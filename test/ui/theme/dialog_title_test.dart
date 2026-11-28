@@ -12,5 +12,14 @@ void main() {
       expect(style.fontFamily, LinefmFonts.body);
       expect(style.fontWeight, FontWeight.w600);
     });
+
+    test('$brightness: time input fields look editable, one title style', () {
+      final theme = buildLinefmTheme(brightness);
+      final picker = theme.timePickerTheme;
+      expect(picker.helpTextStyle, theme.dialogTheme.titleTextStyle);
+      final shape = picker.hourMinuteShape! as RoundedRectangleBorder;
+      expect(shape.side.style, BorderStyle.solid);
+      expect(picker.inputDecorationTheme!.enabledBorder, isNotNull);
+    });
   }
 }

@@ -7,9 +7,9 @@ This list is for the client and the operator. It works as a template for every s
 **How to read an entry**
 
 - `[x]` means the point is met today, `[ ]` means something is still to do.
-- **Status:** `OK` (met and checked in the repository), `open` (work in the repository is still missing) or `owner` (the client or the operator decides or acts in a store console).
-- **Where:** the place where the point is handled: a path in this repository, a field in a store console or a page on the website.
-- **Source:** link to the official page and the date it was retrieved. "not verified" means the page was not read in full on that date or does not state the point. "internal rule" means no official source exists; the point is our own rule. Read the source before relying on the entry.
+- The status is `OK` (met and checked in the repository), `open` (work in the repository is still missing) or `owner` (the client or the operator decides or acts in a store console).
+- "Where" names the place where the point is handled: a path in this repository, a field in a store console or a page on the website.
+- "Source" links to the official page and gives the date it was retrieved. "not verified" means the page was not read in full on that date or does not state the point. "internal rule" means no official source exists; the point is our own rule. Read the source before relying on the entry.
 
 **Decisions already taken (2026-11-26)**
 

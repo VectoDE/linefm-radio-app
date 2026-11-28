@@ -76,6 +76,15 @@ abstract final class LinefmText {
     height: 1.3,
   );
 
+  /// Dialog titles (Poppins SemiBold 20). Syncopate has no lower case, so a
+  /// mixed-case title such as "Clear storage?" rendered as "cLear storage?";
+  /// dialog titles are sentences and stay in the body family.
+  static final TextStyle dialogTitle = _body.copyWith(
+    fontWeight: FontWeight.w600,
+    fontSize: LinefmType.title,
+    height: 1.3,
+  );
+
   /// Kuenstler im Player (16).
   static final TextStyle playerArtist = _body.copyWith(
     fontSize: LinefmType.bodyLarge,

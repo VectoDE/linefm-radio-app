@@ -69,4 +69,35 @@ void main() {
     expect((d.border! as Border).top.color, accent);
     expect(d.boxShadow, isNull);
   });
+
+  testWidgets('200 % text: list names wrap to two lines instead of one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildLinefmTheme(Brightness.dark),
+        home: MediaQuery.withClampedTextScaling(
+          minScaleFactor: 2,
+          maxScaleFactor: 2,
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 260,
+                child: StationCard(
+                  station: stationsCatalog[1],
+                  semanticLabel: 'LineFM',
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final name = tester.widget<Text>(
+      find.text(stationsCatalog[1].displayName.toUpperCase()),
+    );
+    expect(name.maxLines, 2);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -3,7 +3,14 @@ part of 'player_view.dart';
 /// Waagerechter Abstand von [gap] links und rechts, aber nur, wenn das Kind
 /// sichtbar ist (Breite > 0). Ein leerer Slot belegt so keinen Platz.
 class SlotGap extends SingleChildRenderObjectWidget {
-  const SlotGap({super.key, this.gap = 5, required Widget super.child});
+  const SlotGap({
+    super.key,
+    this.gap = defaultGap,
+    required Widget super.child,
+  });
+
+  /// Space on each side of a visible slot.
+  static const double defaultGap = 5;
 
   final double gap;
 

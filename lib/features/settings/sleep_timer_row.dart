@@ -29,9 +29,17 @@ String sleepTimerStatusText(
 /// Zeile "Sleeptimer": Beschreibung mit Live-Status und Auswahl Aus / 15 / 30 /
 /// 45 / 60 Min. / Ende des Songs.
 class SleepTimerRow extends ConsumerStatefulWidget {
-  const SleepTimerRow({super.key, this.showDivider = true});
+  const SleepTimerRow({
+    super.key,
+    this.showDivider = true,
+    this.pickerBelow = false,
+  });
 
   final bool showDivider;
+
+  /// Picker directly under the description at every width (player sheet).
+  /// In a wide sheet a picker on the far right drifted away from its label.
+  final bool pickerBelow;
 
   @override
   ConsumerState<SleepTimerRow> createState() => _SleepTimerRowState();
@@ -94,7 +102,10 @@ class _SleepTimerRowState extends ConsumerState<SleepTimerRow> {
       SleepTimerEndOfSong() => l10n.sleepTimerEndOfSong,
     };
 
+    // Own height only: in a Row a full-height column stretched the player's
+    // sleep timer sheet to ~450 dp.
     final copy = Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
@@ -168,8 +179,21 @@ class _SleepTimerRowState extends ConsumerState<SleepTimerRow> {
             final stacked =
                 box.maxWidth < 420 ||
                 MediaQuery.textScalerOf(context).scale(14) > 20;
+            if (widget.pickerBelow) {
+              return Column(
+                key: const ValueKey<String>('sleep-timer-picker-below'),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  copy,
+                  const SizedBox(height: LinefmSpace.md),
+                  picker(expand: stacked),
+                ],
+              );
+            }
             if (stacked) {
               return Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   copy,

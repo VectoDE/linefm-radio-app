@@ -2,7 +2,7 @@
 
 Überblick und Cache-Regeln: [hosting-uebersicht.md](hosting-uebersicht.md).
 
-**Hinweis zum Teststand:** Die CI prüft die Direktiven auf Syntax (`nginx -t` in einem Server-Block, `httpd -t`), vergleicht Header und Cache-Regeln mit den anderen Zielen und startet die `.htaccess` in einem echten Apache 2.4 mit `AllowOverride All` (Job „Hosting smoke (apache)“). Auf einer echten Plesk-Installation sind sie noch nicht getestet. Nach dem Einrichten bitte mit den `curl`-Befehlen unten prüfen. Plesk-Versionen unterscheiden sich in den generierten Konfigurationen.
+Zum Teststand: Die CI prüft die Direktiven auf Syntax (`nginx -t` in einem Server-Block, `httpd -t`), vergleicht Header und Cache-Regeln mit den anderen Zielen und startet die `.htaccess` in einem echten Apache 2.4 mit `AllowOverride All` (Job „Hosting smoke (apache)“). Auf einer echten Plesk-Installation sind sie noch nicht getestet. Nach dem Einrichten bitte mit den `curl`-Befehlen unten prüfen. Plesk-Versionen unterscheiden sich in den generierten Konfigurationen.
 
 ## Welche Variante?
 
@@ -26,11 +26,11 @@ Immer nur **eine** der beiden Header-Quellen verwenden. Sonst entstehen doppelte
 
 ## Deploy
 
-**SFTP/SSH:** Inhalt von `build/web/` in den Dokumentstamm hochladen (`rsync -a --delete build/web/ user@host:httpdocs/`). Die Datei `.htaccess` muss mit hochgeladen werden (versteckte Datei).
+Per SFTP oder SSH lädst du den Inhalt von `build/web/` in den Dokumentstamm hoch (`rsync -a --delete build/web/ user@host:httpdocs/`). Die Datei `.htaccess` muss mit hochgeladen werden (versteckte Datei).
 
-**Git-Erweiterung von Plesk:** Ein Repository mit dem fertigen `build/web`-Inhalt anlegen (z. B. Branch `web-release`, vom Workflow befüllt) und in Plesk unter Git das Ziel "Dokumentstamm" wählen. Plesk zieht per Webhook oder von Hand.
+Mit der Git-Erweiterung von Plesk legst du ein Repository mit dem fertigen `build/web`-Inhalt an (z. B. Branch `web-release`, vom Workflow befüllt) und wählst in Plesk unter Git das Ziel "Dokumentstamm". Plesk zieht per Webhook oder von Hand.
 
-**Automatisch per SSH (`deploy-web.yml`, Ziel `plesk`):** Der Workflow synchronisiert `build/web` per `rsync` über SSH in den Dokumentstamm. `.well-known/` (z. B. `assetlinks.json`) und `cgi-bin/` bleiben unberührt, die `.htaccess` aus dem Upload wird mitgeliefert. Voraussetzung ist ein Plesk-Abonnement mit SSH-Zugang und Schlüssel-Login (Plesk > Websites & Domains > Webspace-Zugang, Shell aktivieren, öffentlichen Schlüssel unter "SSH-Schlüssel" eintragen). Der Betreiber trägt die Secrets `PLESK_SSH_HOST`, `PLESK_SSH_USER`, `PLESK_SSH_KEY`, `PLESK_SSH_KNOWN_HOSTS` und die Variable `PLESK_DOCROOT` (z. B. `httpdocs`) ein, dazu `plesk` in `WEB_DEPLOY_TARGETS` ([secrets.md](secrets.md)). Passwort-Login per SFTP wird bewusst nicht unterstützt. Wer nur SFTP hat, nimmt die Git-Erweiterung oder lädt von Hand hoch.
+Automatisch per SSH (`deploy-web.yml`, Ziel `plesk`) synchronisiert der Workflow `build/web` per `rsync` über SSH in den Dokumentstamm. `.well-known/` (z. B. `assetlinks.json`) und `cgi-bin/` bleiben unberührt, die `.htaccess` aus dem Upload wird mitgeliefert. Voraussetzung ist ein Plesk-Abonnement mit SSH-Zugang und Schlüssel-Login (Plesk > Websites & Domains > Webspace-Zugang, Shell aktivieren, öffentlichen Schlüssel unter "SSH-Schlüssel" eintragen). Der Betreiber trägt die Secrets `PLESK_SSH_HOST`, `PLESK_SSH_USER`, `PLESK_SSH_KEY`, `PLESK_SSH_KNOWN_HOSTS` und die Variable `PLESK_DOCROOT` (z. B. `httpdocs`) ein, dazu `plesk` in `WEB_DEPLOY_TARGETS` ([secrets.md](secrets.md)). Passwort-Login per SFTP wird bewusst nicht unterstützt. Wer nur SFTP hat, nimmt die Git-Erweiterung oder lädt von Hand hoch.
 
 ## Komprimierung und Brotli
 

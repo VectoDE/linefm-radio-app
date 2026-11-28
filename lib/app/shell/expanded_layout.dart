@@ -145,7 +145,9 @@ class _ExpandedLayout extends ConsumerWidget {
     // The counter is part of the spoken name (semanticLabel), not a separate
     // "1" read before the destination.
     icon: ExcludeSemantics(
-      child: _NavIcon(icon: icon, badge: badge),
+      child: _RailFocusMarker(
+        child: _NavIcon(icon: icon, badge: badge),
+      ),
     ),
     // Fixed width: long words (e.g. "EINSTELLUNGEN") are shrunk
     // instead of widening the bar or being cut off. The screen reader
@@ -170,3 +172,76 @@ class _ExpandedLayout extends ConsumerWidget {
 }
 
 // -------------------------------------------------------------- Header
+
+/// Keyboard focus ring for a rail destination. NavigationRail only tints its
+/// selection pill on focus, so a focused item looked selected and focus on the
+/// selected item was invisible. The ring is drawn around the pill, 2 dp in
+/// `accent`, and only in traditional (keyboard) highlight mode.
+class _RailFocusMarker extends StatefulWidget {
+  const _RailFocusMarker({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RailFocusMarker> createState() => _RailFocusMarkerState();
+}
+
+class _RailFocusMarkerState extends State<_RailFocusMarker> {
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
+    super.dispose();
+  }
+
+  void _onHighlightMode(FocusHighlightMode _) {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The nearest focus node is the destination's own ink response; reading
+    // it registers a dependency, so focus changes rebuild this widget.
+    final focused =
+        (Focus.maybeOf(context)?.hasPrimaryFocus ?? false) &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    const gap = 4.0;
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: <Widget>[
+        widget.child,
+        if (focused)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: OverflowBox(
+                maxWidth: double.infinity,
+                maxHeight: double.infinity,
+                child: SizedBox(
+                  key: const ValueKey<String>('rail-focus-ring'),
+                  width: LinefmMetrics.navIndicatorWidth + 2 * gap,
+                  height: LinefmMetrics.navIndicatorHeight + 2 * gap,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(
+                        LinefmMetrics.radiusPill,
+                      ),
+                      border: Border.all(
+                        color: context.linefm.accent,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

@@ -98,52 +98,88 @@ class _SecondaryRow extends StatelessWidget {
     // Abstand nur um sichtbare Elemente: Cast- und AirPlay-Slot sind ohne
     // Geraet leer (SizedBox.shrink) und duerfen die Mitte nicht verschieben.
     Widget gap(Widget child) => SlotGap(child: child);
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: <Widget>[
-        if (hasTrack)
-          gap(
-            _PillAction(
-              label: strings.openSongIn,
-              icon: FontAwesomeIcons.music,
-              color: color,
-              border: border,
-              onPressed: onOpenMusicLinks,
-            ),
-          ),
-        if (hasTrack)
-          gap(
-            _IconAction(
-              label: strings.shareSong,
-              onPressed: onShare,
-              color: color,
-              border: border,
-              child: FaIcon(
-                FontAwesomeIcons.shareNodes,
-                size: 18,
-                color: color,
-              ),
-            ),
-          ),
-        if (onSleepTimer != null)
-          gap(
-            _IconAction(
-              label: strings.sleepTimer,
-              onPressed: onSleepTimer,
-              color: color,
-              border: sleepTimerActive ? color : border,
-              child: Icon(
-                sleepTimerActive ? Icons.bedtime : Icons.bedtime_outlined,
-                size: 20,
-                color: color,
-              ),
-            ),
-          ),
-        if (castSlot != null) gap(castSlot!),
-        if (airPlaySlot != null) gap(airPlaySlot!),
-      ],
+    final round = <bool>[
+      hasTrack,
+      onSleepTimer != null,
+      castSlot != null,
+      airPlaySlot != null,
+    ].where((v) => v).length;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Narrow phones (320/360 dp) or large text: the labelled pill plus the
+        // round buttons do not fit one line, and the last button (cast) ended
+        // up alone on a second line under the bottom navigation. Then the pill
+        // becomes a round icon button with the same label as tooltip and name.
+        final iconOnly =
+            hasTrack &&
+            _PillAction.widthFor(context, strings.openSongIn) +
+                    round * (LinefmMetrics.minTarget + 2 * SlotGap.defaultGap) +
+                    2 * SlotGap.defaultGap >
+                box.maxWidth;
+        return Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: _children(gap, hasTrack, border, iconOnly: iconOnly),
+        );
+      },
     );
+  }
+
+  List<Widget> _children(
+    Widget Function(Widget) gap,
+    bool hasTrack,
+    Color border, {
+    required bool iconOnly,
+  }) {
+    return <Widget>[
+      if (hasTrack && iconOnly)
+        gap(
+          _IconAction(
+            key: const ValueKey<String>('open-song-icon'),
+            label: strings.openSongIn,
+            onPressed: onOpenMusicLinks,
+            color: color,
+            border: border,
+            child: FaIcon(FontAwesomeIcons.music, size: 16, color: color),
+          ),
+        )
+      else if (hasTrack)
+        gap(
+          _PillAction(
+            label: strings.openSongIn,
+            icon: FontAwesomeIcons.music,
+            color: color,
+            border: border,
+            onPressed: onOpenMusicLinks,
+          ),
+        ),
+      if (hasTrack)
+        gap(
+          _IconAction(
+            label: strings.shareSong,
+            onPressed: onShare,
+            color: color,
+            border: border,
+            child: FaIcon(FontAwesomeIcons.shareNodes, size: 18, color: color),
+          ),
+        ),
+      if (onSleepTimer != null)
+        gap(
+          _IconAction(
+            label: strings.sleepTimer,
+            onPressed: onSleepTimer,
+            color: color,
+            border: sleepTimerActive ? color : border,
+            child: Icon(
+              sleepTimerActive ? Icons.bedtime : Icons.bedtime_outlined,
+              size: 20,
+              color: color,
+            ),
+          ),
+        ),
+      if (castSlot != null) gap(castSlot!),
+      if (airPlaySlot != null) gap(airPlaySlot!),
+    ];
   }
 }
 
@@ -151,6 +187,7 @@ class _SecondaryRow extends StatelessWidget {
 /// und Fokusring. Optional mit feinem Rand.
 class _IconAction extends StatelessWidget {
   const _IconAction({
+    super.key,
     required this.label,
     required this.onPressed,
     required this.child,
@@ -220,6 +257,23 @@ class _PillAction extends StatelessWidget {
   final Color border;
   final VoidCallback onPressed;
 
+  static TextStyle _style(Color color) =>
+      LinefmText.listMeta.copyWith(color: color, fontWeight: FontWeight.w600);
+
+  /// Laid-out width of a pill with [label] at the current text scale:
+  /// padding, icon, gap, text and border.
+  static double widthFor(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _style(const Color(0xFF000000))),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return 2 * LinefmSpace.gutter + 15 + LinefmSpace.md + width + 2;
+  }
+
   @override
   Widget build(BuildContext context) {
     // Eigener, fokussierbarer Semantik-Knoten wie bei _IconAction.
@@ -256,13 +310,7 @@ class _PillAction extends StatelessWidget {
               children: <Widget>[
                 FaIcon(icon, size: 15, color: color),
                 const SizedBox(width: LinefmSpace.md),
-                Text(
-                  label,
-                  style: LinefmText.listMeta.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                Text(label, style: _style(color)),
               ],
             ),
           ),

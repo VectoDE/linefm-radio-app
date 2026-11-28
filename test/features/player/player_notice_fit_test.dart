@@ -32,7 +32,7 @@ void main() {
       final notice = tester.getRect(
         find.byKey(const ValueKey<String>('storage-notice-on')),
       );
-      final action = tester.getRect(find.text('Song öffnen').first);
+      final action = tester.getRect(find.bySemanticsLabel('Song öffnen').first);
       expect(action.bottom, lessThanOrEqualTo(notice.top));
       expect(tester.takeException(), isNull);
       await disposeApp(tester, host);

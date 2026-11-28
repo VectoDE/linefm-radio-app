@@ -105,6 +105,32 @@ class _NoticeCard extends ConsumerWidget {
                     style: LinefmText.notice.copyWith(color: c.text),
                   ),
                 );
+                if (box.maxWidth < 400) {
+                  // Phones (320 to 399 dp): the text takes the full width and
+                  // the buttons share one row below it. A side column left
+                  // the text ~165 dp wide and nine lines tall, covering most
+                  // of the list.
+                  return Column(
+                    key: const ValueKey<String>('storage-notice-stacked'),
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: LinefmSpace.xs,
+                          right: LinefmSpace.sm,
+                        ),
+                        child: copy,
+                      ),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: LinefmSpace.sm,
+                        children: <Widget>[privacy, dismiss],
+                      ),
+                    ],
+                  );
+                }
                 if (box.maxWidth < 520) {
                   // Schmal: Text links, die beiden Knoepfe rechts
                   // untereinander. Das spart gegenueber Text-ueber-Knoepfen

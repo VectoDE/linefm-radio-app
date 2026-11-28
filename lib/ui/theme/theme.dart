@@ -159,11 +159,40 @@ ThemeData buildLinefmTheme(Brightness brightness) {
         borderRadius: BorderRadius.circular(LinefmMetrics.radiusPopover),
         side: BorderSide(color: tokens.line),
       ),
-      titleTextStyle: LinefmText.sectionHeading.copyWith(
-        fontSize: LinefmType.bodyLarge,
-        color: tokens.text,
-      ),
+      titleTextStyle: LinefmText.dialogTitle.copyWith(color: tokens.text),
       contentTextStyle: LinefmText.listTitle.copyWith(color: tokens.text),
+    ),
+    // Time input (alarm): fields drawn as boxes so they read as editable,
+    // labels under the digits (Material layout) and the heading in the same
+    // style as every other dialog title.
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: tokens.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(LinefmMetrics.radiusPopover),
+        side: BorderSide(color: tokens.line),
+      ),
+      helpTextStyle: LinefmText.dialogTitle.copyWith(color: tokens.text),
+      hourMinuteColor: tokens.surfaceRaised,
+      hourMinuteTextColor: tokens.text,
+      hourMinuteShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(LinefmMetrics.radiusPopover),
+        side: BorderSide(color: tokens.muted),
+      ),
+      timeSelectorSeparatorColor: WidgetStatePropertyAll<Color>(tokens.text),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: tokens.surfaceRaised,
+        contentPadding: EdgeInsets.zero,
+        helperStyle: LinefmText.listMeta.copyWith(color: tokens.muted),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LinefmMetrics.radiusPopover),
+          borderSide: BorderSide(color: tokens.muted),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LinefmMetrics.radiusPopover),
+          borderSide: focusRing,
+        ),
+      ),
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(

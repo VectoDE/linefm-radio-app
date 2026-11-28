@@ -29,6 +29,24 @@ class FocusRing extends StatefulWidget {
 class _FocusRingState extends State<FocusRing> {
   bool _focused = false;
 
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
+    super.dispose();
+  }
+
+  // Focus can arrive before the first key switches the highlight mode; the
+  // ring must still appear once keyboard navigation starts.
+  void _onHighlightMode(FocusHighlightMode _) {
+    if (mounted && _focused) setState(() {});
+  }
+
   bool get _visible =>
       _focused &&
       FocusManager.instance.highlightMode == FocusHighlightMode.traditional;

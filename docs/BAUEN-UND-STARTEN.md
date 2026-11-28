@@ -342,7 +342,7 @@ Für Android bestätigst du einmalig die Lizenzen:
 flutter doctor --android-licenses
 ```
 
-**Erfolgskontrolle:** Öffne ein neues Terminal und führe aus:
+Zur Kontrolle öffnest du ein neues Terminal und führe aus:
 
 ```bash
 flutter doctor
@@ -459,7 +459,7 @@ Was die Schritte tun:
 
 **Ein Doppelklick auf `build\web\index.html` funktioniert nicht.** Der Browser lädt die Programmdateien nur über einen Server. Immer über `http://localhost:...` öffnen.
 
-**Bekannte Falle in Git Bash unter Windows:** Gibst du `--base-href /` an, schreibt Git Bash das `/` zu `C:/Program Files/Git/` um, und der Bau bricht ab. Lass `--base-href` einfach weg (der Standard ist `/`), nutze PowerShell oder setze vorher `MSYS_NO_PATHCONV=1`:
+In Git Bash unter Windows gibt es eine bekannte Falle: Gibst du `--base-href /` an, schreibt Git Bash das `/` zu `C:/Program Files/Git/` um, und der Bau bricht ab. Lass `--base-href` einfach weg (der Standard ist `/`), nutze PowerShell oder setze vorher `MSYS_NO_PATHCONV=1`:
 
 ```bash
 MSYS_NO_PATHCONV=1 flutter build web --release --wasm --no-web-resources-cdn --base-href /

@@ -7,9 +7,9 @@ Diese Liste ist für den Kunden und den Betreiber gedacht. Sie dient als Vorlage
 **So liest du einen Eintrag**
 
 - `[x]` heißt: heute erfüllt. `[ ]` heißt: Hier ist noch etwas zu tun.
-- **Status:** `OK` (erfüllt und im Repository geprüft), `offen` (im Repository fehlt noch Arbeit) oder `Inhaber` (der Kunde oder der Betreiber entscheidet oder handelt in einer Store-Konsole).
-- **Wo:** die Stelle, an der der Punkt erledigt wird: ein Pfad in diesem Repository, ein Feld in einer Store-Konsole oder eine Seite der Website.
-- **Quelle:** Link auf die offizielle Seite und das Abrufdatum. "nicht geprüft" heißt, die Seite wurde an dem Tag nicht vollständig gelesen oder nennt den Punkt nicht. "interne Regel" heißt, es gibt keine offizielle Quelle, der Punkt ist unsere eigene Regel. Vor dem Verlassen auf einen Eintrag die Quelle lesen.
+- Der Status lautet `OK` (erfüllt und im Repository geprüft), `offen` (im Repository fehlt noch Arbeit) oder `Inhaber` (der Kunde oder der Betreiber entscheidet oder handelt in einer Store-Konsole).
+- „Wo“ nennt die Stelle, an der der Punkt erledigt wird: ein Pfad in diesem Repository, ein Feld in einer Store-Konsole oder eine Seite der Website.
+- „Quelle“ verlinkt die offizielle Seite und nennt das Abrufdatum. "nicht geprüft" heißt, die Seite wurde an dem Tag nicht vollständig gelesen oder nennt den Punkt nicht. "interne Regel" heißt, es gibt keine offizielle Quelle, der Punkt ist unsere eigene Regel. Vor dem Verlassen auf einen Eintrag die Quelle lesen.
 
 **Bereits getroffene Entscheidungen (26.11.2026)**
 

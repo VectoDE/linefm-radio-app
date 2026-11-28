@@ -64,11 +64,17 @@ class _Header extends ConsumerWidget {
                 container: true,
                 label: l10n.brandName,
                 excludeSemantics: true,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    l10n.brandName,
-                    style: LinefmText.brandHeader.copyWith(color: tint),
+                // The word mark is a logo: it keeps its size with system text
+                // scaling (at 200 % it was clipped by the 80 dp header). The
+                // name stays readable through the heading semantics.
+                child: MediaQuery.withNoTextScaling(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.brandName,
+                      key: const ValueKey<String>('header-wordmark'),
+                      style: LinefmText.brandHeader.copyWith(color: tint),
+                    ),
                   ),
                 ),
               ),

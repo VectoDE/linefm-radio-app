@@ -4,6 +4,7 @@ import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/features/stations/station_card.dart';
 import 'package:linefm_radio/features/stations/stations_screen.dart';
+import 'package:linefm_radio/l10n/gen/app_localizations_en.dart';
 import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/widgets/section_heading.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,6 +96,26 @@ void main() {
     }
     expect(right - wordmark, lessThanOrEqualTo(PageInsets.maxContentWidth));
     expect(tester.takeException(), isNull);
+    await disposeApp(tester, host);
+  });
+
+  testWidgets('settings: section labels and switch rows share one edge', (
+    tester,
+  ) async {
+    useSize(tester, 1280, 1000);
+    final host = AppHost(settings: _noAutoplay);
+    await pumpApp(
+      tester,
+      host,
+      uri: Uri.parse('https://app.linefm.de/?lang=en'),
+    );
+    host.container.read(navigationProvider.notifier).go(AppScreen.settings);
+    await settleApp(tester);
+    final l10n = AppLocalizationsEn();
+    final label = tester.getRect(find.text(l10n.settingThemeTitle)).left;
+    final row = tester.getRect(find.text(l10n.settingMarqueeTitle)).left;
+    expect(row, label);
+    expect(label, _heading(tester).dx);
     await disposeApp(tester, host);
   });
 }

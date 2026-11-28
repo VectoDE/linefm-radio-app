@@ -8,6 +8,7 @@ import 'package:linefm_radio/features/legal/legal_document.dart';
 import 'package:linefm_radio/features/legal/legal_screen.dart';
 import 'package:linefm_radio/features/loader/made_by_credit.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
+import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/section_heading.dart';
@@ -54,7 +55,6 @@ class AboutScreen extends ConsumerWidget {
     final c = context.linefm;
     final config = ref.watch(appConfigProvider);
     final width = MediaQuery.sizeOf(context).width;
-    final side = width > 760 ? (width - 720) / 2 : 20.0;
 
     final trust = <({String label, String url})>[
       if (config.trustGridinsoftUrl.isNotEmpty)
@@ -70,67 +70,72 @@ class AboutScreen extends ConsumerWidget {
       role: SemanticsRole.main,
       child: Scaffold(
         appBar: AppBar(),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(side, LinefmSpace.gutter, side, 48),
-          children: <Widget>[
-            SectionHeading(
-              l10n.aboutTitle,
-              style: TextStyle(
-                fontSize: width < 600 ? LinefmType.title : LinefmType.heading,
+        body: LayoutBuilder(
+          builder: (context, box) => ListView(
+            padding: PageInsets.horizontal(
+              context,
+              box.maxWidth,
+            ).copyWith(top: LinefmSpace.gutter, bottom: 48),
+            children: <Widget>[
+              SectionHeading(
+                l10n.aboutTitle,
+                style: TextStyle(
+                  fontSize: width < 600 ? LinefmType.title : LinefmType.heading,
+                ),
               ),
-            ),
-            Text(
-              versionText(l10n, config),
-              style: LinefmText.listTitle.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: 28),
-            const _MadeBy(),
-            const SizedBox(height: 28),
-            const RadioGruppeCredit(),
-            const SizedBox(height: 28),
-            const _Developer(),
-            const SizedBox(height: LinefmSpace.sm),
-            Divider(color: c.line, height: 48),
-            _LinkRow(
-              label: l10n.footerImprint,
-              linkUrl: LegalKind.imprint.webUri,
-              onTap: () => openLegal(context, LegalKind.imprint),
-            ),
-            _LinkRow(
-              label: l10n.footerPrivacy,
-              linkUrl: LegalKind.privacy.webUri,
-              onTap: () => openLegal(context, LegalKind.privacy),
-            ),
-            _LinkRow(
-              label: l10n.aboutLicenses,
-              onTap: () => showLicensePage(
-                context: context,
-                applicationName: l10n.appTitle,
-                applicationVersion: versionText(l10n, config),
+              Text(
+                versionText(l10n, config),
+                style: LinefmText.listTitle.copyWith(color: c.muted),
               ),
-            ),
-            _LinkRow(
-              label: l10n.footerWebsite,
-              external: true,
-              linkUrl: Uri.parse(websiteUrl),
-              onTap: () => openExternalUrl(context, ref, websiteUrl),
-            ),
-            if (trust.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 28),
+              const _MadeBy(),
+              const SizedBox(height: 28),
+              const RadioGruppeCredit(),
+              const SizedBox(height: 28),
+              const _Developer(),
+              const SizedBox(height: LinefmSpace.sm),
               Divider(color: c.line, height: 48),
-              Wrap(
-                spacing: LinefmSpace.md,
-                runSpacing: LinefmSpace.md,
-                children: <Widget>[
-                  for (final t in trust)
-                    OutlinedButton.icon(
-                      onPressed: () => openExternalUrl(context, ref, t.url),
-                      icon: const Icon(Icons.open_in_new, size: 18),
-                      label: Text(t.label),
-                    ),
-                ],
+              _LinkRow(
+                label: l10n.footerImprint,
+                linkUrl: LegalKind.imprint.webUri,
+                onTap: () => openLegal(context, LegalKind.imprint),
               ),
+              _LinkRow(
+                label: l10n.footerPrivacy,
+                linkUrl: LegalKind.privacy.webUri,
+                onTap: () => openLegal(context, LegalKind.privacy),
+              ),
+              _LinkRow(
+                label: l10n.aboutLicenses,
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: l10n.appTitle,
+                  applicationVersion: versionText(l10n, config),
+                ),
+              ),
+              _LinkRow(
+                label: l10n.footerWebsite,
+                external: true,
+                linkUrl: Uri.parse(websiteUrl),
+                onTap: () => openExternalUrl(context, ref, websiteUrl),
+              ),
+              if (trust.isNotEmpty) ...<Widget>[
+                Divider(color: c.line, height: 48),
+                Wrap(
+                  spacing: LinefmSpace.md,
+                  runSpacing: LinefmSpace.md,
+                  children: <Widget>[
+                    for (final t in trust)
+                      OutlinedButton.icon(
+                        onPressed: () => openExternalUrl(context, ref, t.url),
+                        icon: const Icon(Icons.open_in_new, size: 18),
+                        label: Text(t.label),
+                      ),
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

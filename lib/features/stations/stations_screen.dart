@@ -11,6 +11,7 @@ import 'package:linefm_radio/features/stations/station_actions.dart';
 import 'package:linefm_radio/features/stations/station_card.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/breakpoints.dart';
+import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/named_dialog.dart';
@@ -26,7 +27,9 @@ String tickerFor(StationLive live) {
 /// Screen "All stations" (spec 4.1).
 ///
 /// - Compact (< 600 dp): list. Medium and wide: grid with 2 columns, from
-///   1200 dp window width 3 columns (web: >= 760 px 2, >= 1000 px 3).
+///   1200 dp window width 3 columns (web: >= 760 px 2, >= 1000 px 3), more
+///   when a card would grow beyond [maxCardWidth]. The content stops at the
+///   shared page width ([PageInsets.maxContentWidth]), aligned with the header.
 /// - The list lives in code; the tickers come from `stationsProvider` and
 ///   stay empty as long as no title info is available. If the fetch fails,
 ///   a notice appears below the heading.
@@ -49,6 +52,12 @@ class StationsScreen extends ConsumerWidget {
   /// and navigation at the bottom.
   final EdgeInsets padding;
 
+  /// Widest grid card; wider windows get another column instead of
+  /// stretched cards (at 1920 dp a card was 420 dp with a 76 dp logo).
+  static const double maxCardWidth = 300;
+
+  static const double _gridGap = 16;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -70,7 +79,9 @@ class StationsScreen extends ConsumerWidget {
 
     final windowClass = WindowClass.of(context);
     final grid = windowClass != WindowClass.compact;
-    final columns = MediaQuery.sizeOf(context).width >= 1200 ? 3 : 2;
+    final minColumns = MediaQuery.sizeOf(context).width >= 1200 ? 3 : 2;
+    // Set per layout pass from the content width (see LayoutBuilder below).
+    var columns = minColumns;
 
     Widget card(Station station) {
       final item = tracks[station.slug];
@@ -107,8 +118,8 @@ class StationsScreen extends ConsumerWidget {
         return SliverGrid(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
+            mainAxisSpacing: _gridGap,
+            crossAxisSpacing: _gridGap,
             mainAxisExtent: 196 * math.max(1, scale * 0.9),
           ),
           delegate: SliverChildBuilderDelegate(
@@ -133,73 +144,90 @@ class StationsScreen extends ConsumerWidget {
       onRefresh: () => ref.read(nowPlayingRepositoryProvider).refresh(),
       color: colors.accent,
       backgroundColor: colors.surfaceRaised,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: <Widget>[
-          SliverPadding(
-            padding: padding,
-            sliver: SliverMainAxisGroup(
-              slivers: <Widget>[
-                if (hasFavorites) ...<Widget>[
-                  SliverToBoxAdapter(child: SectionHeading(l10n.stationsYours)),
-                  SliverSemantics(
-                    container: true,
-                    label: l10n.stationsYoursListLabel,
-                    sliver: section(favoriteStations),
-                  ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 28)),
-                ],
-                SliverToBoxAdapter(
-                  child: SectionHeading(
-                    l10n.stationsTitle,
-                    headingLevel: hasFavorites ? 2 : 1,
-                    padding: EdgeInsets.only(
-                      bottom: offline ? LinefmSpace.xs : LinefmSpace.md,
-                    ),
-                  ),
-                ),
-                if (offline)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: LinefmSpace.lg),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 2,
-                                right: LinefmSpace.sm,
-                              ),
-                              child: FaIcon(
-                                FontAwesomeIcons.wifi,
-                                size: 12,
-                                color: colors.muted,
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                l10n.stationsOffline,
-                                style: LinefmText.listMeta.copyWith(
-                                  color: colors.muted,
-                                ),
-                              ),
-                            ),
-                          ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final rest = box.maxWidth - padding.left - PageInsets.maxContentWidth;
+          final inset = rest > padding.right
+              ? padding.copyWith(right: rest)
+              : padding;
+          final content = box.maxWidth - inset.horizontal;
+          columns = math.max(
+            minColumns,
+            ((content + _gridGap) / (maxCardWidth + _gridGap)).ceil(),
+          );
+          return CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: <Widget>[
+              SliverPadding(
+                padding: inset,
+                sliver: SliverMainAxisGroup(
+                  slivers: <Widget>[
+                    if (hasFavorites) ...<Widget>[
+                      SliverToBoxAdapter(
+                        child: SectionHeading(l10n.stationsYours),
+                      ),
+                      SliverSemantics(
+                        container: true,
+                        label: l10n.stationsYoursListLabel,
+                        sliver: section(favoriteStations),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 28)),
+                    ],
+                    SliverToBoxAdapter(
+                      child: SectionHeading(
+                        l10n.stationsTitle,
+                        headingLevel: hasFavorites ? 2 : 1,
+                        padding: EdgeInsets.only(
+                          bottom: offline ? LinefmSpace.xs : LinefmSpace.md,
                         ),
                       ),
                     ),
-                  ),
-                SliverSemantics(
-                  container: true,
-                  label: l10n.stationsListLabel,
-                  sliver: section(ref.watch(stationsCatalogProvider)),
+                    if (offline)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: LinefmSpace.lg,
+                          ),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 2,
+                                    right: LinefmSpace.sm,
+                                  ),
+                                  child: FaIcon(
+                                    FontAwesomeIcons.wifi,
+                                    size: 12,
+                                    color: colors.muted,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    l10n.stationsOffline,
+                                    style: LinefmText.listMeta.copyWith(
+                                      color: colors.muted,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    SliverSemantics(
+                      container: true,
+                      label: l10n.stationsListLabel,
+                      sliver: section(ref.watch(stationsCatalogProvider)),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -203,16 +203,13 @@ class SettingsScreen extends ConsumerWidget {
     double width,
     List<Widget> children,
   ) {
-    final side = PageInsets.side(context, width);
     return ListView(
       // 20 dp at the top like the station list, so that the heading sits
       // equally far below the header on all screens.
-      padding: EdgeInsets.fromLTRB(
-        side,
-        LinefmSpace.gutter,
-        side,
-        LinefmSpace.xxl,
-      ),
+      padding: PageInsets.horizontal(
+        context,
+        width,
+      ).copyWith(top: LinefmSpace.gutter, bottom: LinefmSpace.xxl),
       children: children,
     );
   }

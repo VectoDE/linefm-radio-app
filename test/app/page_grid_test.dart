@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
+import 'package:linefm_radio/features/stations/station_card.dart';
+import 'package:linefm_radio/features/stations/stations_screen.dart';
 import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/widgets/section_heading.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,5 +63,38 @@ void main() {
         await disposeApp(tester, host);
       });
     }
+  });
+
+  testWidgets('1920 dp: every page starts at the word mark, one max width', (
+    tester,
+  ) async {
+    useSize(tester, 1920, 1080);
+    final host = AppHost(settings: _noAutoplay);
+    await pumpApp(tester, host);
+    final wordmark = _wordmarkLeft(tester);
+
+    for (final screen in <AppScreen>[
+      AppScreen.stations,
+      AppScreen.history,
+      AppScreen.favorites,
+      AppScreen.settings,
+    ]) {
+      host.container.read(navigationProvider.notifier).go(screen);
+      await settleApp(tester);
+      expect(_heading(tester).dx, wordmark, reason: '$screen');
+    }
+
+    host.container.read(navigationProvider.notifier).go(AppScreen.stations);
+    await settleApp(tester);
+    final cards = find.byType(StationCard);
+    var right = 0.0;
+    for (final e in cards.evaluate()) {
+      final rect = tester.getRect(find.byWidget(e.widget));
+      expect(rect.width, lessThanOrEqualTo(StationsScreen.maxCardWidth));
+      if (rect.right > right) right = rect.right;
+    }
+    expect(right - wordmark, lessThanOrEqualTo(PageInsets.maxContentWidth));
+    expect(tester.takeException(), isNull);
+    await disposeApp(tester, host);
   });
 }

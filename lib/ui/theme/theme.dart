@@ -159,10 +159,7 @@ ThemeData buildLinefmTheme(Brightness brightness) {
         borderRadius: BorderRadius.circular(LinefmMetrics.radiusPopover),
         side: BorderSide(color: tokens.line),
       ),
-      titleTextStyle: LinefmText.sectionHeading.copyWith(
-        fontSize: LinefmType.bodyLarge,
-        color: tokens.text,
-      ),
+      titleTextStyle: LinefmText.dialogTitle.copyWith(color: tokens.text),
       contentTextStyle: LinefmText.listTitle.copyWith(color: tokens.text),
     ),
     tooltipTheme: TooltipThemeData(

@@ -139,7 +139,7 @@ class MiniPlayer extends ConsumerWidget {
                   child: _MiniBackdrop(
                     color: station.color,
                     coverUrl: cover,
-                    base: c.miniPlayerBg,
+                    base: base,
                     veil: c.background,
                   ),
                 ),

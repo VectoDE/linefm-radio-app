@@ -41,7 +41,7 @@ class _FakeSleepTimer extends NoopSleepTimerService {
 }
 
 void main() {
-  testWidgets('Hell-Theme: Grundflaeche aus miniPlayerBg, nicht dunkel', (
+  testWidgets('light theme: opaque base from miniPlayerBg, not dark', (
     tester,
   ) async {
     setSize(tester, 390);
@@ -58,7 +58,12 @@ void main() {
           ),
         )
         .map((b) => b.color);
-    expect(base, contains(LinefmColors.light.miniPlayerBg));
+    const c = LinefmColors.light;
+    final opaque = Color.alphaBlend(c.miniPlayerBg, c.background);
+    // Opaque: list text must not show through the mini player.
+    expect(opaque.a, 1);
+    expect(base, contains(opaque));
+    expect(base, isNot(contains(c.miniPlayerBg)));
   });
 
   testWidgets('zeigt Titel, Kuenstler; Play startet, Stop stoppt, Ereignisse', (

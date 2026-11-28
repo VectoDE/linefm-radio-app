@@ -53,7 +53,7 @@ if command -v create-dmg >/dev/null 2>&1; then
     --icon "$APP_NAME" 170 170
     --hide-extension "$APP_NAME"
     --app-drop-link 490 170
-    --icon "README.txt" 95 60
+    --icon "README.txt" 590 330
     --no-internet-enable
   )
   if [ -f "$BACKGROUND" ]; then

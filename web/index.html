@@ -191,6 +191,10 @@
     #static-shell .muted { color: #a4a7b6; font-size: 0.75rem; margin: 0; }
     #static-shell .muted b { color: #ffffff; font-weight: 600; }
     #static-shell .heart { color: #ff4b6e; }
+    /* Shell language: German is the markup default (crawlers, no script);
+       flutter_bootstrap.js adds .lang-en for ?lang=en or a non-German browser
+       language, the same rule the app uses. */
+    html:not(.lang-en) #static-shell [data-l="en"], html.lang-en #static-shell [data-l="de"] { display: none; }
     #static-shell .legal { margin-top: 4px; }
     #static-shell a { color: #ffffff; display: inline-block; padding: 4px 2px; }
     /* Description and station list for search engines, AI search and screen
@@ -219,15 +223,16 @@
     <div class="stage">
       <div class="tile" aria-hidden="true">LINEFM</div>
       <div class="start-slot">
-        <button id="start-app" type="button">Radio starten</button>
+        <button id="start-app" type="button"><span data-l="de">Radio starten</span><span data-l="en" lang="en">Start radio</span></button>
         <div id="shell-loading" class="dots" role="status" aria-label="LINEFM wird geladen"><i></i><i></i><i></i></div>
       </div>
     </div>
     <footer>
       <noscript><p class="muted" lang="de">Für das Radio wird JavaScript benötigt. Bitte aktiviere es in deinem Browser.</p><p class="muted" lang="en">The radio needs JavaScript. Please enable it in your browser.</p></noscript>
       <p class="muted" lang="en">Made by <a href="https://github.com/VectoDE" rel="noopener"><b>Tim Hauke</b></a> with <span class="heart">&#9829;</span></p>
-      <p class="muted legal">LineFM ist ein Angebot der <a href="https://radiogruppe.de" rel="noopener">RadioGruppe Deutschland</a> im Auftrag der LINEFM Gruppe. LineFM Studios gehört Julian Gebauer.</p>
-      <p class="muted legal">&copy; __COPYRIGHT_YEARS__ LineFM Studios · <a href="https://linefm.de" rel="noopener">linefm.de</a> · <a href="impressum/">Impressum</a> · <a href="datenschutz/">Datenschutz</a></p>
+      <p class="muted legal" data-l="de">LineFM ist ein Angebot der <a href="https://radiogruppe.de" rel="noopener">RadioGruppe Deutschland</a> im Auftrag der LINEFM Gruppe. LineFM Studios gehört Julian Gebauer.</p>
+      <p class="muted legal" data-l="en" lang="en">LineFM is a service of <a href="https://radiogruppe.de" rel="noopener">RadioGruppe Deutschland</a> on behalf of the LINEFM Group. LineFM Studios is owned by Julian Gebauer.</p>
+      <p class="muted legal">&copy; __COPYRIGHT_YEARS__ LineFM Studios · <a href="https://linefm.de" rel="noopener">linefm.de</a> · <a href="impressum/"><span data-l="de">Impressum</span><span data-l="en" lang="en">Imprint</span></a> · <a href="datenschutz/"><span data-l="de">Datenschutz</span><span data-l="en" lang="en">Privacy</span></a></p>
     </footer>
   </main>
   <script src="analytics.js" defer></script>

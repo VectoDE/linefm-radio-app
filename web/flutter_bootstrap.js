@@ -25,6 +25,23 @@ function linefmEvaluateFlutterLoader() {
   };
   /*__CANVASKIT_BASE_URL__*/
 
+  // Language of the static shell (start button, footer, loading label):
+  // ?lang=de|en first, otherwise the browser language, English for anything
+  // that is not German. Same order as the app without a stored choice.
+  // index.html shows German by default and hides it again via .lang-en.
+  (function applyShellLanguage() {
+    var param = null;
+    try { param = new URLSearchParams(location.search).get('lang'); } catch (e) { /* old browser */ }
+    var code = param === 'de' || param === 'en'
+      ? param
+      : (/^de(-|$)/i.test(navigator.language || '') ? 'de' : 'en');
+    if (code !== 'en') return;
+    document.documentElement.classList.add('lang-en');
+    document.documentElement.lang = 'en';
+    var dots = document.getElementById('shell-loading');
+    if (dots) dots.setAttribute('aria-label', 'LINEFM is loading');
+  })();
+
   // Nach dem Start zeichnet Flutter die Oberflaeche. Die statische Huelle
   // bleibt fuer Crawler im DOM, ist aber fuer Screenreader und Tastatur
   // weg: kein zweites h1, keine unsichtbaren 0x0-Links im Tab-Weg.

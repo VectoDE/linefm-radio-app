@@ -63,6 +63,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       context: context,
       showDragHandle: true,
       backgroundColor: c.surface,
+      // Reading width like dialogs; the height follows the content.
+      constraints: const BoxConstraints(maxWidth: 560),
       builder: (context) => NamedSheet(
         label: AppLocalizations.of(context).sleepTimerTitle,
         child: const SafeArea(
@@ -73,7 +75,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               LinefmSpace.gutter,
               LinefmSpace.md,
             ),
-            child: SleepTimerRow(showDivider: false),
+            child: SleepTimerRow(showDivider: false, pickerBelow: true),
           ),
         ),
       ),

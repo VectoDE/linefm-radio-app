@@ -145,16 +145,16 @@ void main() {
       () => _slugsOnScreen().contains(_addedSlug),
       'card of $_addedSlug',
     );
-    final onScreen = _slugsOnScreen();
+    await _shot(tester, 'stations-variant-list');
+    // The list is built lazily: scroll through it and collect every card.
+    final onScreen = await _collectSlugs(tester);
     expect(
-      onScreen.toSet(),
+      onScreen,
       _expectedSlugs.toSet(),
-      reason: 'cards on screen (a favorite may show a second card)',
+      reason: 'cards found while scrolling the list',
     );
     expect(onScreen, isNot(contains(_removedSlug)));
-    expect(find.text(_addedName), findsWidgets);
     expect(find.text('FobFM'), findsNothing);
-    await _shot(tester, 'stations-variant-list');
 
     // The stored alarm of the removed station falls back to the first station.
     expect(alarmStationFor(_removedSlug).slug, _expectedSlugs.first);
@@ -191,6 +191,30 @@ List<String> _slugsOnScreen() => <String>[
   for (final e in find.byType(StationCard).evaluate())
     (e.widget as StationCard).station.slug,
 ];
+
+/// Slugs of all cards in the list: scrolls down in steps and back to the top.
+Future<Set<String>> _collectSlugs(WidgetTester tester) async {
+  final scrollable = find
+      .ancestor(
+        of: find.byType(StationCard).first,
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  final found = <String>{};
+  for (var i = 0; i < 20; i++) {
+    found.addAll(_slugsOnScreen());
+    await tester.drag(scrollable, const Offset(0, -240));
+    await _pumpFor(tester, const Duration(milliseconds: 250));
+  }
+  found.addAll(_slugsOnScreen());
+  await _shot(tester, 'stations-variant-list-end');
+  for (var i = 0; i < 20; i++) {
+    await tester.drag(scrollable, const Offset(0, 240));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await _pumpFor(tester, const Duration(milliseconds: 300));
+  return found;
+}
 
 /// laut.fm fake without data: the list itself is under test.
 class _IdleApi implements LautApi {

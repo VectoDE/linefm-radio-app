@@ -28,6 +28,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Merge queue: required checks must also report for the temporary merge group branch.
+  merge_group:
+    types: [checks_requested]
   schedule:
     - cron: "23 5 * * 3"
   workflow_dispatch:

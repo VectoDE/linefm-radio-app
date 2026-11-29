@@ -17,6 +17,9 @@ name: Accessibility
 
 on:
   pull_request:
+  # Merge queue: required checks must also report for the temporary merge group branch.
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   # Weekly, so new failures show up even without a commit.

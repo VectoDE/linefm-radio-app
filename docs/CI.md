@@ -110,6 +110,11 @@ flowchart LR
   t_branch_protection_rule --> wf_scorecard["OpenSSF Scorecard / scorecard.yml"]
   t_issues(["Ticket geschlossen"])
   t_issues --> wf_reopen_unfinished_tickets["Reopen unfinished tickets / reopen-unfinished-tickets.yml"]
+  t_merge_group(["Ereignis merge_group"])
+  t_merge_group --> wf_a11y["Accessibility / a11y.yml"]
+  t_merge_group --> wf_ci["CI / ci.yml"]
+  t_merge_group --> wf_codeql["CodeQL / codeql.yml"]
+  t_merge_group --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_release(["Ereignis release"])
   t_release --> wf_verify_release["Verify release signatures / verify-release.yml"]
   wf_release -->|"ruft auf"| wf_build
@@ -819,6 +824,11 @@ flowchart LR
   t_branch_protection_rule --> wf_scorecard["OpenSSF Scorecard / scorecard.yml"]
   t_issues(["Ticket closed"])
   t_issues --> wf_reopen_unfinished_tickets["Reopen unfinished tickets / reopen-unfinished-tickets.yml"]
+  t_merge_group(["Event merge_group"])
+  t_merge_group --> wf_a11y["Accessibility / a11y.yml"]
+  t_merge_group --> wf_ci["CI / ci.yml"]
+  t_merge_group --> wf_codeql["CodeQL / codeql.yml"]
+  t_merge_group --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_release(["Event release"])
   t_release --> wf_verify_release["Verify release signatures / verify-release.yml"]
   wf_release -->|"calls"| wf_build

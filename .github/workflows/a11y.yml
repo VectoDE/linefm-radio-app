@@ -111,6 +111,14 @@ jobs:
         timeout-minutes: 5
         run: node csp_check.mjs --web ../../build/web --hosting ../../build/hosting
 
+      # Favicon, apple-touch-icon and every manifest icon (any and maskable) at
+      # real size on a light and a dark background; fails on a missing icon,
+      # a non-PNG or a size that differs from the declared one.
+      - name: Web icon evidence (favicon and manifest icons)
+        working-directory: tool/a11y
+        timeout-minutes: 5
+        run: node icons.mjs --web ../../build/web --out out-icons
+
       - name: CSP without IDs has no Google sources
         run: |
           if grep -q "googletagmanager" build/hosting/nginx/snippets/linefm-headers.conf; then
@@ -137,6 +145,15 @@ jobs:
         with:
           name: axe-report-${{ github.sha }}
           path: tool/a11y/out/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload web icon evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-icon-evidence-${{ github.sha }}
+          path: tool/a11y/out-icons/
           retention-days: 30
           if-no-files-found: warn
 
@@ -264,6 +281,42 @@ jobs:
           adb shell am start -W -n de.linefm.app/.MainActivity >/dev/null
           sleep 20
           python3 -I tool/a11y/android_walk.py "$(command -v adb)" --out tool/a11y/out-android
+
+      # The launcher icon the way a user sees it: HOME, then the app drawer.
+      # Fails when no launcher entry named "LINEFM Radio" appears; the
+      # screenshots (home screen and drawer) go into the artifact.
+      - name: Launcher icon evidence (home screen and app drawer)
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          out=tool/a11y/out-android
+          adb shell input keyevent KEYCODE_HOME
+          sleep 4
+          adb exec-out screencap -p > "$out/launcher-home.png"
+          size="$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)"
+          width="${size%x*}"
+          height="${size#*x}"
+          x=$((width / 2))
+          y_from=$((height * 80 / 100))
+          y_to=$((height * 25 / 100))
+          found=0
+          for attempt in 1 2 3 4 5 6; do
+            adb shell input swipe "$x" "$y_from" "$x" "$y_to" 300
+            sleep 3
+            adb exec-out screencap -p > "$out/launcher-drawer-$attempt.png"
+            adb shell uiautomator dump /sdcard/launcher.xml >/dev/null
+            adb exec-out cat /sdcard/launcher.xml > "$out/launcher-$attempt.xml"
+            if grep -q 'text="LINEFM Radio"\|content-desc="LINEFM Radio"' "$out/launcher-$attempt.xml"; then
+              found=1
+              cp "$out/launcher-drawer-$attempt.png" "$out/launcher-icon.png"
+              break
+            fi
+          done
+          if [ "$found" != 1 ]; then
+            echo "::error::No launcher entry named LINEFM Radio in the app drawer"
+            exit 1
+          fi
+          adb shell input keyevent KEYCODE_HOME
 
       - name: TalkBack on the running app
         timeout-minutes: 10

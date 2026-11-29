@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640">
+  <!-- Source of social-preview.png (1280x640, GitHub's recommended size).
+       Quelle von social-preview.png (1280x640, von GitHub empfohlene Groesse).
+       Render with Edge headless from the repo root (the relative paths below
+       resolve against this file, fonts and logo come from assets/):
+       msedge headless, disable-gpu, hide-scrollbars, window-size 1280,640
+         virtual-time-budget 3000, screenshot switch to docs/assets/social-preview.png
+         file:///<repo>/docs/assets/social-preview.svg
+       Colors are the app tokens from lib/ui/theme/tokens.dart: background
+       0F1221, secondary text A4A7B6. Upload is owner-only (GitHub web UI:
+       Settings > General > Social preview). -->
+  <defs>
+    <style>
+      @font-face { font-family: "Syncopate"; font-weight: 700; src: url("../../assets/fonts/Syncopate-Bold.ttf"); }
+      @font-face { font-family: "Poppins"; font-weight: 400; src: url("../../assets/fonts/Poppins-Regular.ttf"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url("../../assets/fonts/Poppins-SemiBold.ttf"); }
+    </style>
+    <clipPath id="tile"><rect x="90" y="110" width="420" height="420" rx="94" ry="94"/></clipPath>
+  </defs>
+  <rect width="1280" height="640" fill="#0F1221"/>
+  <image href="../../assets/branding/icon_1024.png" xlink:href="../../assets/branding/icon_1024.png" x="90" y="110" width="420" height="420" clip-path="url(#tile)"/>
+  <text x="560" y="270" font-family="Syncopate" font-weight="700" font-size="58" fill="#FFFFFF">LINEFM</text>
+  <text x="560" y="350" font-family="Syncopate" font-weight="700" font-size="58" fill="#A4A7B6">RADIO</text>
+  <text x="562" y="430" font-family="Poppins" font-weight="400" font-size="26" fill="#A4A7B6">Live radio: +MAIN, +RAP, +GAMING, +LOFI</text>
+  <text x="562" y="480" font-family="Poppins" font-weight="600" font-size="22" fill="#FFFFFF">Android · iOS · Windows · macOS · Linux · Web</text>
+</svg>

@@ -191,12 +191,9 @@ magick "$W/alpha600.png" -crop 326x142+135+218 +repage -filter Lanczos -resize 6
 magick -size 1200x630 xc:white "$W/og_mask.png" -alpha off -compose CopyOpacity -composite "$W/og_fg.png"
 magick "$W/og_bg.png" "$W/og_fg.png" -compose Over -composite -strip web/icons/og-image.png
 
-# 10. Social-Preview 1280x640 (GitHub, Hochladen nur im Browser durch den Inhaber).
-# Nur vorhandene Bestandteile: Logo-Kachel, Markenfarben, Schriften aus assets/fonts.
-F=assets/fonts
-mkdir -p docs/assets
-magick -size 420x420 xc:black -fill white -draw "roundrectangle 0,0 419,419 94,94" "$W/pm.png"
-magick "$SRC" -filter Lanczos -resize 420x420 "$W/pm.png" -alpha off -compose CopyOpacity -composite "$W/tile.png"
-magick -size 1280x640 "xc:#0F1221" "$W/tile.png" -geometry +90+110 -composite   -font "$F/Syncopate-Bold.ttf" -fill white -pointsize 58 -annotate +560+270 'LINEFM'   -font "$F/Syncopate-Bold.ttf" -fill '#A4A7B6' -pointsize 58 -annotate +560+350 'RADIO'   -font "$F/Poppins-Regular.ttf" -fill '#A4A7B6' -pointsize 26 -annotate +562+430 'LineFM +MAIN, +RAP, +GAMING, +LOFI live hören'   -font "$F/Poppins-SemiBold.ttf" -fill white -pointsize 22 -annotate +562+480 'Android · iOS · Windows · macOS · Linux · Web'   -depth 8 -strip -define png:color-type=2 docs/assets/social-preview.png
+# 10. Social-Preview 1280x640: Quelle ist docs/assets/social-preview.svg, gerendert mit Edge headless
+# (Befehl im Kopf der SVG-Datei). Hochladen nur im Browser durch den Inhaber.
+# 10. Social preview 1280x640: source is docs/assets/social-preview.svg, rendered with headless Edge
+# (command in the SVG header). Upload is only possible in the browser, by the owner.
 
 echo "Icons erzeugt."

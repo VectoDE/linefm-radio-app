@@ -61,6 +61,19 @@ def load(root: Path, name: str):
     return json.loads(path.read_text(encoding="utf-8")) if path else None
 
 
+def runner_cpu(web: dict, profile: str) -> str:
+    """CPU model of the runner that measured the profile's page load.
+
+    The unthrottled desktop LCP follows the hosted runner's CPU generation,
+    so the table names it next to the limit.
+    """
+    for shard in web.get("shards", []):
+        part = str(shard.get("part", ""))
+        if part.startswith(profile) and "load" in (shard.get("phases") or ["load"]):
+            return str((shard.get("environment") or {}).get("cpu", {}).get("model", ""))
+    return ""
+
+
 def median(values) -> float | None:
     numbers = [v for v in values if isinstance(v, (int, float))]
     return statistics.median(numbers) if numbers else None
@@ -93,7 +106,12 @@ def evaluate(root: Path, budget: dict) -> tuple[list[Check], list[str]]:
         stats = web.get("stats", {})
         for profile, key in (("mobile", "web_mobile_lcp_ms"), ("desktop", "web_desktop_lcp_ms")):
             lcp = stats.get(f"{profile}.cold", {}).get("lcp", {})
-            checks.append(Check(f"Web {profile}: LCP, first visit (ms)", lcp.get("median"), budget.get(key)))
+            checks.append(Check(
+                f"Web {profile}: LCP, first visit (ms)",
+                lcp.get("median"),
+                budget.get(key),
+                runner_cpu(web, profile),
+            ))
 
     current = load(root, "android-start-current.json")
     baseline = load(root, "android-start-baseline.json")

@@ -1,0 +1,25 @@
+title: "How-to: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Wissen für die Wissensbasis: Anleitungen, Hintergründe, Erfahrungen. / Knowledge for the knowledge base: guides, background, experience.
+  - type: input
+    id: topic
+    attributes:
+      label: Thema / Topic
+      description: Worum geht es in einem Satz? / What is it about, in one sentence?
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: Inhalt / Content
+      description: Schritte, Erklärung oder Erkenntnis. / Steps, explanation or insight.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Quellen / Sources
+      description: Links zu Dokumentation, Code oder Tickets. / Links to documentation, code or tickets.

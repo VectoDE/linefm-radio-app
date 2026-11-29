@@ -157,6 +157,15 @@
       ]
     },
     {
+      "source": "/barrierefreiheit/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
       "source": "/main.(.*)",
       "headers": [
         {

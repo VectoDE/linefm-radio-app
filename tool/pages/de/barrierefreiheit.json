@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "lang": "de",
+  "title": "Erklärung zur Barrierefreiheit",
+  "description": "Stand der Barrierefreiheit von LINEFM Radio: Ziel, geprüfte Bereiche, bekannte Lücken, Barrieren melden und zuständige Stelle.",
+  "schemaType": "WebPage",
+  "updated": "2026-11-27",
+  "reviewNote": "ENTWURF. Muss vor Veröffentlichung rechtlich geprüft werden (BFSG: Geltung und Pflicht zur Erklärung sind nicht geklärt) und mit den Betreiberdaten befüllt werden.",
+  "blocks": [
+    {"type": "h1", "text": "Erklärung zur Barrierefreiheit"},
+    {"type": "p", "text": "Entwurf, freiwillig. Ob für LINEFM Radio nach dem Barrierefreiheitsstärkungsgesetz (BFSG) eine Erklärung Pflicht ist, ist nicht geklärt und wird rechtlich geprüft. Dieser Text ist keine Rechtsberatung."},
+    {"type": "h2", "text": "Unser Ziel"},
+    {"type": "p", "text": "LINEFM Radio soll sich ohne Maus, mit Screenreader, mit starker Vergrößerung und bei eingeschränktem Sehen benutzen lassen. Maßstab ist WCAG 2.2, Stufe AA, und, wo es machbar ist, AAA. Für die App kommt EN 301 549 dazu."},
+    {"type": "p", "text": "Das ist ein Ziel. Wir behaupten nicht, dass die App WCAG AA erfüllt. Was belegt ist und was fehlt, steht unten."},
+    {"type": "h2", "text": "Was geprüft ist"},
+    {"type": "p", "text": "Stand der Prüfung: 22. November 2026. Geprüft wurde die Web-Version automatisch mit axe-core und von Hand mit Tastatur und Zugriffsbaum."},
+    {"type": "ul", "items": [
+      "axe-core prüft Sender, Player, Verlauf, Favoriten, Einstellungen, Wecker, Über, zwei Dialoge, zwei Auswahlfenster sowie Impressum und Datenschutz, bei 390 und 1280 px, hell und dunkel. Letzter dokumentierter Lauf (19. November 2026): 58 Läufe, keine Verstöße.",
+      "Die Farbwerte der App sind per Test belegt: Text erreicht auf den Grundflächen mindestens 4,5:1.",
+      "Namen und Rollen von Schaltflächen, Dialogen und Navigation sind in Widget-Tests geprüft.",
+      "Alle Funktionen sind mit der Tastatur erreichbar, die Bereiche sind als Landmarks ausgezeichnet.",
+      "Heller und dunkler Modus, auch nach Systemeinstellung. Deutsch und Englisch, die Sprache der Seite ist ausgezeichnet.",
+      "Die animierten Ladepunkte stehen still, wenn das System „Bewegung reduzieren“ meldet."
+    ]},
+    {"type": "p", "text": "Automatische Werkzeuge finden nur einen Teil der Probleme. Ein grüner axe-Lauf sagt nichts über den Screenreader-Ablauf oder die Verständlichkeit."},
+    {"type": "h2", "text": "Bekannte Lücken"},
+    {"type": "p", "text": "Diese Punkte sind offen. Nichts davon ist behoben."},
+    {"type": "ul", "items": [
+      "Alle Plattformen: nicht mit echten Screenreadern geprüft (TalkBack, VoiceOver, NVDA). Der Zugriffsbaum ist per Test belegt, das Vorlesen nicht.",
+      "Desktop: Die Schaltflächen der eigenen Titelleiste (Minimieren, Maximieren, Schließen) sind per Tab nicht erreichbar. Ob Fenster-Aktionen per Tastatur über das Systemmenü zuverlässig gehen, ist nicht geprüft.",
+      "Windows-Installer: nicht mit der UI-Automation-Schnittstelle von Windows oder mit NVDA geprüft.",
+      "Desktop, Einstellungen: Bei Fensterbreite 880 bricht die Beschriftung „Systemsprache“ mitten im Wort um.",
+      "Web: Zoom auf 400 Prozent ohne waagerechtes Scrollen ist nicht vollständig geprüft.",
+      "Web: Beim Tabben über das Seitenende hinaus landet der Fokus kurz auf unbeschrifteten Flutter-Elementen.",
+      "App: Ein rotes Herz-Symbol im hellen Schema hat etwa 4,2:1. Das genügt für Bedienelemente (3:1), nicht für Text.",
+      "Radiowecker: Die Systemdialoge des Weckers sind nicht auf Barrierefreiheit geprüft.",
+      "Livestream: Es gibt keine Untertitel und keine Transkripte für gesprochene Inhalte. Das Programm kommt von laut.fm bzw. den Sendern."
+    ]},
+    {"type": "h2", "text": "Eine Barriere melden"},
+    {"type": "p", "text": "Wenn dir eine Stelle nicht zugänglich ist, schreib uns oder öffne ein Ticket mit der Vorlage „Barriere melden“. Nenne bitte Gerät, Betriebssystem, App-Version und Hilfstechnik (zum Beispiel NVDA mit Firefox) und was du tun wolltest."},
+    {"type": "mail", "text": "{{BETREIBER_EMAIL}}", "address": "{{BETREIBER_EMAIL}}"},
+    {"type": "link", "text": "Barriere melden (GitHub)", "url": "https://github.com/VectoDE/linefm-radio-app/issues/new?template=accessibility.yml"},
+    {"type": "p", "text": "Das Projekt betreut eine einzelne Person. Antworten kommen meist innerhalb einer Woche, ohne feste Zusage."},
+    {"type": "h2", "text": "Zuständige Stelle bei Beschwerden"},
+    {"type": "p", "text": "Anbieter und erste Anlaufstelle: {{BETREIBER_NAME}}, {{BETREIBER_STRASSE}}, {{BETREIBER_PLZ_ORT}}."},
+    {"type": "p", "text": "Falls das BFSG gilt, ist die Marktüberwachungsstelle der Länder für die Barrierefreiheit von Produkten und Dienstleistungen (MLBF) in Magdeburg zuständig. Ob das BFSG für diese kostenlose Radio-App gilt (Umfang der Dienstleistung, Ausnahme für Kleinstunternehmen), wird geprüft."},
+    {"type": "link", "text": "mlbf-barrierefrei.de", "url": "https://www.mlbf-barrierefrei.de"},
+    {"type": "h2", "text": "So prüfen wir weiter"},
+    {"type": "ul", "items": [
+      "Automatisch bei jedem Änderungsvorschlag und jedem Push auf den Hauptzweig: axe-core über die genannten Ansichten, mit Fehlschlag bei jedem Verstoß.",
+      "Von Hand vor jedem Release: Tastaturdurchlauf, Zoom, Screenreader-Stichprobe. Diese Handprüfung ist noch nicht gelaufen.",
+      "Nach jeder Änderung an Farben, Navigation oder Formularen neu messen."
+    ]},
+    {"type": "p", "text": "Diese Erklärung wird aktualisiert, sobald sich eine Einschränkung ändert."}
+  ]
+}

@@ -56,6 +56,9 @@
 /support/*
   Cache-Control: no-cache
 
+/barrierefreiheit/*
+  Cache-Control: no-cache
+
 /main.*
   Cache-Control: public, max-age=31536000, immutable
 

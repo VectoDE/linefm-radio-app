@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "lang": "en",
+  "title": "Accessibility statement",
+  "description": "Accessibility of LINEFM Radio: goal, what has been tested, known gaps, how to report barriers and the competent body.",
+  "schemaType": "WebPage",
+  "updated": "2026-11-27",
+  "reviewNote": "DRAFT. Needs legal review before publication (BFSG: applicability and the duty to publish a statement are unclear) and the operator data.",
+  "blocks": [
+    {"type": "h1", "text": "Accessibility statement"},
+    {"type": "p", "text": "Draft, voluntary. Whether a statement is mandatory for LINEFM Radio under the German Accessibility Strengthening Act (BFSG) is not settled and is being reviewed legally. This text is not legal advice."},
+    {"type": "h2", "text": "Our goal"},
+    {"type": "p", "text": "LINEFM Radio should work without a mouse, with a screen reader, with strong magnification and with low vision. The yardstick is WCAG 2.2 level AA, and AAA where feasible. For the app, EN 301 549 applies as well."},
+    {"type": "p", "text": "This is a goal. We do not state that the app meets WCAG AA. What is proven and what is missing is listed below."},
+    {"type": "h2", "text": "What has been tested"},
+    {"type": "p", "text": "Status of testing: 22 November 2026. The web version was tested automatically with axe-core and by hand with keyboard and accessibility tree."},
+    {"type": "ul", "items": [
+      "axe-core checks Stations, Player, History, Favorites, Settings, Alarm, About, two dialogs, two sheets, plus the legal notice and privacy policy, at 390 and 1280 px, light and dark. Last documented run (19 November 2026): 58 runs, no violations.",
+      "The app's color values are covered by a test: text reaches at least 4.5:1 on the base surfaces.",
+      "Names and roles of buttons, dialogs and navigation are checked in widget tests.",
+      "All functions can be reached with the keyboard, and the areas are marked as landmarks.",
+      "Light and dark mode, also following the system setting. German and English, the page language is declared.",
+      "The animated loading dots stop when the system asks to reduce motion."
+    ]},
+    {"type": "p", "text": "Automatic tools find only part of the problems. A green axe run says nothing about screen reader use or readability."},
+    {"type": "h2", "text": "Known gaps"},
+    {"type": "p", "text": "These items are open. None of them is fixed."},
+    {"type": "ul", "items": [
+      "All platforms: not tested with real screen readers (TalkBack, VoiceOver, NVDA). The accessibility tree is covered by tests; spoken output is not.",
+      "Desktop: The buttons of the custom title bar (minimize, maximize, close) cannot be reached with Tab. Whether window actions work reliably from the keyboard through the system menu has not been checked.",
+      "Windows installer: not checked with Windows UI Automation or NVDA.",
+      "Desktop, Settings: At a window width of 880, the label \"Systemsprache\" breaks in the middle of the word.",
+      "Web: Zoom to 400 percent without horizontal scrolling is not fully checked.",
+      "Web: Tabbing past the end of the page briefly lands focus on unlabeled Flutter elements.",
+      "App: A red heart icon in the light theme has about 4.2:1. That is enough for controls (3:1), not for text.",
+      "Radio alarm: The system dialogs of the alarm have not been checked for accessibility.",
+      "Live stream: There are no captions and no transcripts for spoken content. The programme comes from laut.fm and the stations."
+    ]},
+    {"type": "h2", "text": "Report a barrier"},
+    {"type": "p", "text": "If something is not accessible to you, write to us or report it on GitHub using the barrier report form. Please include your device, operating system, app version and assistive technology (for example NVDA with Firefox), and what you were trying to do."},
+    {"type": "mail", "text": "{{BETREIBER_EMAIL}}", "address": "{{BETREIBER_EMAIL}}"},
+    {"type": "link", "text": "Report a barrier (GitHub)", "url": "https://github.com/VectoDE/linefm-radio-app/issues/new?template=accessibility.yml"},
+    {"type": "p", "text": "One person maintains this project. Replies usually come within a week, with no fixed commitment."},
+    {"type": "h2", "text": "Competent body for complaints"},
+    {"type": "p", "text": "Provider and first point of contact: {{BETREIBER_NAME}}, {{BETREIBER_STRASSE}}, {{BETREIBER_PLZ_ORT}}."},
+    {"type": "p", "text": "If the BFSG applies, the competent body is the market surveillance authority of the German states for the accessibility of products and services (MLBF) in Magdeburg. Whether the BFSG applies to this free radio app (scope of the service, micro-enterprise exemption) is being reviewed."},
+    {"type": "link", "text": "mlbf-barrierefrei.de", "url": "https://www.mlbf-barrierefrei.de"},
+    {"type": "h2", "text": "How we keep testing"},
+    {"type": "ul", "items": [
+      "Automatically on every proposed change and every push to the main branch: axe-core across the views above, failing on any violation.",
+      "By hand before each release: keyboard walkthrough, zoom, screen reader spot check. This manual check has not been run yet.",
+      "Measure again after every change to colors, navigation or forms."
+    ]},
+    {"type": "p", "text": "This statement is updated as soon as a limitation changes."}
+  ]
+}

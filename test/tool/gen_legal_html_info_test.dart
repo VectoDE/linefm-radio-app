@@ -43,7 +43,9 @@ void main() {
     });
 
     test('indexierbar, ohne Platzhalter, ohne Entwurfskommentar', () {
-      for (final String kind in infoKinds) {
+      for (final String kind in infoKinds.where(
+        (String k) => !draftInfoKinds.contains(k),
+      )) {
         for (final String lang in <String>['de', 'en']) {
           final String html = render(kind, lang);
           expect(html, contains('index, follow'), reason: '$kind/$lang');
@@ -53,6 +55,68 @@ void main() {
           expect(html, contains('<meta name="description" content="'));
         }
       }
+    });
+
+    test(
+      'Barrierefreiheit: Entwurf, Platzhalter offen, noindex, Navigation',
+      () {
+        for (final String lang in <String>['de', 'en']) {
+          final String html = render('barrierefreiheit', lang);
+          expect(html, contains('ENTWURF'), reason: lang);
+          expect(html, contains('noindex, nofollow'), reason: lang);
+          expect(html, contains('<mark class="ph">{{BETREIBER_EMAIL}}</mark>'));
+          expect(html, contains('hreflang="x-default"'));
+          expect(html, contains('mlbf-barrierefrei.de'));
+        }
+        expect(
+          render('barrierefreiheit', 'en'),
+          contains(
+            '<link rel="canonical" href="https://app.linefm.de/barrierefreiheit/en/">',
+          ),
+        );
+        expect(render('lizenz', 'de'), contains('href="/barrierefreiheit/"'));
+      },
+    );
+
+    test('Sitemap fuehrt Entwurfsseiten nur wenn indexierbar', () {
+      const String base =
+          '<urlset>\n  <url>\n    <loc>https://app.linefm.de/</loc>\n'
+          '  </url>\n  <!-- c -->\n</urlset>\n';
+      final String on = sitemapWithDraftPages(
+        base,
+        'https://app.linefm.de',
+        '2026-11-27',
+        indexable: true,
+      );
+      expect(on, contains('https://app.linefm.de/barrierefreiheit/en/</loc>'));
+      expect(on.indexOf('/barrierefreiheit/'), lessThan(on.indexOf('<!--')));
+      expect(
+        sitemapWithDraftPages(
+          on,
+          'https://app.linefm.de',
+          '2026-11-27',
+          indexable: false,
+        ),
+        base,
+      );
+    });
+
+    test('--strict: Betreiber-Platzhalter der Seite sind Pflicht', () {
+      final Set<String> open = openPlaceholders(
+        _infoDoc('de', 'barrierefreiheit'),
+        <String>{},
+        const <String, String>{},
+      );
+      final Object? reg = jsonDecode(
+        File('assets/legal/placeholders.json').readAsStringSync(),
+      );
+      final Map<String, Object?> required =
+          (reg! as Map<String, Object?>)['placeholders']!
+              as Map<String, Object?>;
+      expect(
+        requiredOpen(open, required, <String>{}),
+        containsAll(<String>['BETREIBER_EMAIL', 'BETREIBER_NAME']),
+      );
     });
 
     test('kanonische Adresse und JSON-LD stammen aus der Quelle', () {
@@ -127,8 +191,17 @@ void main() {
       final String index = File('web/index.html').readAsStringSync();
       final String llms = File('web/llms.txt').readAsStringSync();
       for (final String kind in infoKinds) {
-        expect(sitemap, contains('<loc>https://app.linefm.de/$kind/</loc>'));
-        expect(sitemap, contains('<loc>https://app.linefm.de/$kind/en/</loc>'));
+        // Entwurfsseiten stehen erst nach Befuellung der Platzhalter drin.
+        final Matcher listed = draftInfoKinds.contains(kind)
+            ? isNot(contains('<loc>https://app.linefm.de/$kind/'))
+            : contains('<loc>https://app.linefm.de/$kind/</loc>');
+        expect(sitemap, listed);
+        if (!draftInfoKinds.contains(kind)) {
+          expect(
+            sitemap,
+            contains('<loc>https://app.linefm.de/$kind/en/</loc>'),
+          );
+        }
         expect(index, contains('<a href="$kind/">'));
         expect(llms, contains('https://app.linefm.de/$kind/'));
       }

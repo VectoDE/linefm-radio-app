@@ -57,6 +57,8 @@ if [ -z "$win" ]; then
   check 'X11 window found' 0 'no visible window named LINEFM'
 else
   sleep 8
+  # Leave room right and below the window for the drag and resize checks.
+  xdotool windowsize "$win" 900 600
   xdotool windowmove "$win" 100 80
   sleep 1
   import -window root "$out/x11-01-start.png"

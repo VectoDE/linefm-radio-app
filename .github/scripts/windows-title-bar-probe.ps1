@@ -102,7 +102,7 @@ $proc = Start-Process -FilePath $Exe -PassThru
 $h = [IntPtr]::Zero
 for ($i = 0; $i -lt 90 -and ($h -eq [IntPtr]::Zero -or -not [Probe]::IsWindowVisible($h)); $i++) {
   Start-Sleep -Seconds 1
-  $h = [Probe]::FindWindow($null, 'LINEFM | Radio')
+  $h = [Probe]::FindWindow([NullString]::Value, 'LINEFM | Radio')
 }
 if ($h -eq [IntPtr]::Zero) { Write-Log 'FAIL window not found'; exit 1 }
 Start-Sleep -Seconds 10

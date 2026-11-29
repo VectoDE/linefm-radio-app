@@ -610,12 +610,14 @@ flowchart LR
   j_gitleaks["Secret scan (gitleaks)"]
   j_trivy["Trivy (filesystem, configuration, web container)"]
   j_workflows["Workflow check (zizmor, actionlint)"]
+  j_dependency_review["Dependency review"]
   j_log_gate{{"Log gate"}}
   j_osv -.-> j_log_gate
   j_osv_native -.-> j_log_gate
   j_gitleaks -.-> j_log_gate
   j_trivy -.-> j_log_gate
   j_workflows -.-> j_log_gate
+  j_dependency_review -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
 ```
@@ -1339,12 +1341,14 @@ flowchart LR
   j_gitleaks["Secret scan (gitleaks)"]
   j_trivy["Trivy (filesystem, configuration, web container)"]
   j_workflows["Workflow check (zizmor, actionlint)"]
+  j_dependency_review["Dependency review"]
   j_log_gate{{"Log gate"}}
   j_osv -.-> j_log_gate
   j_osv_native -.-> j_log_gate
   j_gitleaks -.-> j_log_gate
   j_trivy -.-> j_log_gate
   j_workflows -.-> j_log_gate
+  j_dependency_review -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
 ```

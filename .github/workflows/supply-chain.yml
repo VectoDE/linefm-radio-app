@@ -20,6 +20,8 @@ name: Supply Chain
 #   (GHSA-69fq-xp46-6x23). SARIF (all severities) goes to code scanning,
 #   HIGH/CRITICAL fail the job (image: fixable only, see step).
 #   Justified individual exceptions belong in .trivyignore.yaml.
+# - Dependency review: known vulnerabilities (high and up) and forbidden licences
+#   in the dependency changes of a change proposal (actions/dependency-review-action).
 # - Workflow check: zizmor (SARIF to code scanning, configuration in
 #   .github/zizmor.yml) and actionlint (CLI with pinned SHA-256).
 # SARIF uploads only run if the token may write (not for change proposals from forks).
@@ -425,12 +427,43 @@ jobs:
           "$RUNNER_TEMP/actionlint" -version
           "$RUNNER_TEMP/actionlint" -color
 
+  # Blocks change proposals that add a dependency with a known high or critical
+  # vulnerability or with a licence that cannot ship in a closed-source app (the
+  # LICENSE is all rights reserved). Reads the dependency graph diff through the
+  # API, so it only runs for change proposals. Copyleft that is bundled on
+  # purpose (libmpv, FFmpeg) is native and not part of a manifest diff.
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime
+          comment-summary-in-pr: never
+          deny-licenses: AGPL-3.0-only, AGPL-3.0-or-later, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, SSPL-1.0, EUPL-1.2, CC-BY-NC-4.0, CC-BY-NC-SA-4.0
+
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Log gate
-    needs: [osv, osv-native, gitleaks, trivy, workflows]
+    needs: [osv, osv-native, gitleaks, trivy, workflows, dependency-review]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

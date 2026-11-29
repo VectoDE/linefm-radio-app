@@ -17,7 +17,7 @@ class _DomSink implements PreconnectSink {
           null) {
         continue;
       }
-      final link = web.document.createElement('link') as web.HTMLLinkElement
+      final link = web.HTMLLinkElement()
         ..rel = 'preconnect'
         ..href = origin;
       head.append(link);

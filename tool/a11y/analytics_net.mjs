@@ -164,8 +164,10 @@ async function findSwitch(page) {
   const name = /Reichweitenmessung mit Google/;
   const target = page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name })).first();
   const size = page.viewportSize();
-  for (let i = 0; i < 12 && (await target.count()) === 0; i++) {
-    await page.mouse.move(size.width / 2, size.height / 2);
+  // Wheel in the upper third: the storage notice sits at the bottom and does
+  // not scroll the list.
+  for (let i = 0; i < 20 && (await target.count()) === 0; i++) {
+    await page.mouse.move(size.width / 2, size.height / 3);
     await page.mouse.wheel(0, size.height * 0.5);
     await page.waitForTimeout(400);
   }

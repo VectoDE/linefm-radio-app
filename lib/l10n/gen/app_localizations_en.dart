@@ -932,11 +932,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preloadStreamsBody =>
-      'Connects to the laut.fm stream servers before your first click so the sound starts faster. laut.fm receives your IP address. Default: off.';
+      'The page connects to laut.fm (LAUT AG, stream.laut.fm and linefm.stream.laut.fm) before you press play so the sound starts faster. laut.fm receives your IP address. You can turn this off here at any time.';
 
   @override
-  String get preloadStreamsYes => 'Yes';
-
-  @override
-  String get preloadStreamsNo => 'No';
+  String get preloadStreamsLink => 'Preload streams…';
 }

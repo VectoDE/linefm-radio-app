@@ -39,8 +39,10 @@ void main() {
       expect(inlineScriptHashes(html), hasLength(1));
       expect(html, contains('html.lang-en #static-shell [data-l="de"]'));
       expect(html, contains("classList.add('lang-en')"));
-      expect(bootstrap, contains("classList.add('lang-en')"));
-      expect(bootstrap, contains(r'/^de(-|$)/i'));
+      expect(html, contains(r'/^de(-|$)/i'));
+      // The language rule lives only in index.html; the bootstrap reads it.
+      expect(bootstrap, isNot(contains(r'/^de(-|$)/i')));
+      expect(bootstrap, contains("classList.contains('lang-en')"));
     });
 
     test('inlineScriptHashes skips src scripts and JSON-LD', () {

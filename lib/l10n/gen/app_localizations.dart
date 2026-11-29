@@ -1649,20 +1649,14 @@ abstract class AppLocalizations {
   /// No description provided for @preloadStreamsBody.
   ///
   /// In de, this message translates to:
-  /// **'Verbindet sich schon vor dem ersten Klick mit den Stream-Servern von laut.fm, damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Standard: aus.'**
+  /// **'Die Seite verbindet sich schon vor dem Abspielen mit laut.fm (LAUT AG, stream.laut.fm und linefm.stream.laut.fm), damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Jederzeit hier widerrufbar.'**
   String get preloadStreamsBody;
 
-  /// No description provided for @preloadStreamsYes.
+  /// No description provided for @preloadStreamsLink.
   ///
   /// In de, this message translates to:
-  /// **'Ja'**
-  String get preloadStreamsYes;
-
-  /// No description provided for @preloadStreamsNo.
-  ///
-  /// In de, this message translates to:
-  /// **'Nein'**
-  String get preloadStreamsNo;
+  /// **'Streams vorladen…'**
+  String get preloadStreamsLink;
 }
 
 class _AppLocalizationsDelegate

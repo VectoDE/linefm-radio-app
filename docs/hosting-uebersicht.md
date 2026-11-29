@@ -93,6 +93,12 @@ Bewusste Entscheidungen:
 - HSTS mit `preload`. Der Header allein trägt die Domain nicht in die Preload-Liste ein. Eine Anmeldung auf hstspreload.org ist ein eigener Schritt und betrifft `linefm.de` samt allen Subdomains. Das entscheidet der Betreiber der Hauptdomain.
 - `interest-cohort` fehlt in der Permissions-Policy, weil Chrome das Feature nicht mehr kennt und dafür eine Konsolenwarnung ausgibt.
 
+### HTML nicht umschreiben (CSP-Hash)
+
+`index.html` enthält ein kleines Inline-Skript (Sprache der Startseite vor dem ersten Bild). Die CSP erlaubt es nur über seinen SHA-256-Hash, den `tool/web_postbuild.dart` in `script-src` einträgt. Jede Änderung am Skripttext bricht den Hash, und der Browser blockiert das Skript. Deshalb am Host und im CDN abschalten: HTML-Minify, „Auto Minify“, Rocket Loader, Email Obfuscation und andere HTML-Umschreibungen (Cloudflare: Speed > Optimization; Plesk/nginx: kein `sub_filter` oder `pagespeed` auf `index.html`).
+
+English: `index.html` carries one small inline script that the CSP allows by its SHA-256 hash (set by `tool/web_postbuild.dart`). Turn off HTML minification and any HTML rewriting at the host or CDN (Cloudflare Auto Minify, Rocket Loader, Email Obfuscation; no `sub_filter`/`pagespeed` on `index.html`), otherwise the hash no longer matches and the browser blocks the script.
+
 ## Automatische Prüfung in der CI
 
 Die CI (`.github/workflows/ci.yml`) prüft die Hosting-Dateien in drei Stufen. Docker-Images werden nur dort gebaut, nie auf dem Entwicklungsrechner.

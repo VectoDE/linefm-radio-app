@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/features/legal/legal_document.dart';
 import 'package:linefm_radio/features/legal/legal_screen.dart';
@@ -181,8 +182,8 @@ class _NoticeCard extends ConsumerWidget {
   }
 }
 
-/// Own opt-in for preloading the streams: equal-weight No/Yes, "No" by
-/// default. Independent of "Got it" (acknowledging is not consent).
+/// Link to the opt-in "preload streams" in the settings (web). The notice
+/// itself offers no choice: acknowledging it is not consent.
 class _PreloadChoice extends ConsumerWidget {
   const _PreloadChoice();
 
@@ -190,48 +191,35 @@ class _PreloadChoice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final c = context.linefm;
-    final on = ref.watch(settingsProvider.select((s) => s.preloadStreams));
-    return Padding(
-      padding: const EdgeInsets.only(right: LinefmSpace.sm),
-      child: Wrap(
-        key: const ValueKey<String>('storage-notice-preload'),
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: LinefmSpace.sm,
-        runSpacing: LinefmSpace.xs,
-        children: <Widget>[
-          Text(
-            l10n.preloadStreamsTitle,
-            style: LinefmText.notice.copyWith(color: c.text),
-          ),
-          Semantics(
-            label: l10n.preloadStreamsTitle,
-            container: true,
-            child: SegmentedButton<bool>(
-              showSelectedIcon: false,
-              style: const ButtonStyle(
-                minimumSize: WidgetStatePropertyAll<Size>(
-                  Size(LinefmMetrics.minTarget, LinefmMetrics.minTarget),
-                ),
-                tapTargetSize: MaterialTapTargetSize.padded,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: MergeSemantics(
+        child: Semantics(
+          link: true,
+          child: TextButton(
+            key: const ValueKey<String>('storage-notice-preload'),
+            onPressed: () {
+              ref
+                  .read(settingsFocusProvider.notifier)
+                  .request(preloadStreamsRow);
+              ref.read(navigationProvider.notifier).go(AppScreen.settings);
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: c.text,
+              minimumSize: const Size(
+                LinefmMetrics.minTarget,
+                LinefmMetrics.minTarget,
               ),
-              segments: <ButtonSegment<bool>>[
-                ButtonSegment<bool>(
-                  value: false,
-                  label: Text(l10n.preloadStreamsNo),
-                ),
-                ButtonSegment<bool>(
-                  value: true,
-                  label: Text(l10n.preloadStreamsYes),
-                ),
-              ],
-              selected: <bool>{on},
-              onSelectionChanged: (v) => ref
-                  .read(settingsProvider.notifier)
-                  .update((s) => s.copyWith(preloadStreams: v.first)),
+              padding: const EdgeInsets.symmetric(horizontal: LinefmSpace.sm),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.standard,
+            ),
+            child: Text(
+              l10n.preloadStreamsLink,
+              style: const TextStyle(decoration: TextDecoration.underline),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

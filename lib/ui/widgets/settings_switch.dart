@@ -22,6 +22,7 @@ class SettingsSwitch extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.showDivider = true,
+    this.autofocus = false,
   });
 
   final String title;
@@ -31,6 +32,9 @@ class SettingsSwitch extends StatefulWidget {
 
   /// Divider under the row (`border-bottom` of the web app).
   final bool showDivider;
+
+  /// Take the keyboard focus when shown (opened from a link to this row).
+  final bool autofocus;
 
   @override
   State<SettingsSwitch> createState() => _SettingsSwitchState();
@@ -70,6 +74,7 @@ class _SettingsSwitchState extends State<SettingsSwitch> {
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
+                autofocus: widget.autofocus,
                 onTap: enabled ? () => widget.onChanged!(!widget.value) : null,
                 borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
                 focusColor: Colors.transparent,

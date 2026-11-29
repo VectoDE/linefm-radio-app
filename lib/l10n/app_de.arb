@@ -601,7 +601,6 @@
   "windowRestore": "Wiederherstellen",
   "windowClose": "Schließen",
   "preloadStreamsTitle": "Streams vorladen",
-  "preloadStreamsBody": "Verbindet sich schon vor dem ersten Klick mit den Stream-Servern von laut.fm, damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Standard: aus.",
-  "preloadStreamsYes": "Ja",
-  "preloadStreamsNo": "Nein"
+  "preloadStreamsBody": "Die Seite verbindet sich schon vor dem Abspielen mit laut.fm (LAUT AG, stream.laut.fm und linefm.stream.laut.fm), damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Jederzeit hier widerrufbar.",
+  "preloadStreamsLink": "Streams vorladen…"
 }

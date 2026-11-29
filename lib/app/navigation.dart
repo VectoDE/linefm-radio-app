@@ -35,3 +35,21 @@ class NavigationNotifier extends Notifier<AppScreen> {
     return true;
   }
 }
+
+/// Settings row to focus when the settings open from a link elsewhere (for
+/// example "Preload streams…" in the storage notice). Cleared once used.
+class SettingsFocusNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void request(String row) => state = row;
+
+  void clear() => state = null;
+}
+
+final settingsFocusProvider = NotifierProvider<SettingsFocusNotifier, String?>(
+  SettingsFocusNotifier.new,
+);
+
+/// Row key of the "preload streams" switch.
+const String preloadStreamsRow = 'preload-streams';

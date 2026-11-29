@@ -122,7 +122,7 @@ class PlayerView extends StatelessWidget {
   static const double _chromeHeight = 330;
 
   /// Smallest cover the full-screen player shrinks to; below that it scrolls.
-  static const double _minCover = 96;
+  static const double _minCover = 120;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +155,11 @@ class PlayerView extends StatelessWidget {
             ? double.infinity
             : math.max(_minCover, available - _chromeHeight);
         final coverSize = math.min(math.min(width * 0.68, coverMax), byHeight);
+        // Cover already at its minimum (small phone with the web notice):
+        // tighter gaps around it instead of a smaller cover.
+        final tight = !embedded && available - _chromeHeight < _minCover;
+        final gap = tight ? 8.0 : (short ? 18.0 : 28.0);
+        final gapBelow = tight ? 8.0 : (short ? 18.0 : 30.0);
         final radius = width < 600
             ? LinefmMetrics.radiusCoverCompact
             : LinefmMetrics.radiusCover;
@@ -185,9 +190,9 @@ class PlayerView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    SizedBox(height: short ? 18 : 28),
+                    SizedBox(height: gap),
                     cover,
-                    SizedBox(height: short ? 18 : 30),
+                    SizedBox(height: gapBelow),
                     _StationLine(
                       name: station.displayName,
                       live: playing,

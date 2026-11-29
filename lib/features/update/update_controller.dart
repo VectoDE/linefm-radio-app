@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:http/http.dart' as http;
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/update/app_version.dart';
 import 'package:linefm_radio/core/update/update_platform.dart' as platform;
 import 'package:linefm_radio/core/update/update_policy.dart';
@@ -26,6 +29,22 @@ final updateLauncherProvider =
     Provider<Future<void> Function(String path, DesktopTarget target)>(
       (ref) => platform.launchInstaller,
     );
+
+/// Overrides main() adds for the updater (GitHub releases of this
+/// repository only). Store builds compile with UPDATER_ENABLED=false and get
+/// none: no client, no request. The client is created with the first use and
+/// closed with the container.
+List<Override> updaterOverrides(
+  AppConfig config, {
+  http.Client Function() clientFactory = http.Client.new,
+}) => <Override>[
+  if (config.updaterEnabled)
+    updateServiceProvider.overrideWith((ref) {
+      final client = clientFactory();
+      ref.onDispose(client.close);
+      return UpdateService(client);
+    }),
+];
 
 enum UpdatePhase {
   /// Updater off (compile-time flag, development build, web or mobile).

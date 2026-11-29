@@ -15,9 +15,20 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Every action needs a tap; nothing is downloaded or installed on its own.
 class UpdateNotices extends ConsumerStatefulWidget {
-  const UpdateNotices({required this.child, super.key});
+  const UpdateNotices({
+    required this.child,
+    this.webUpdates = webUpdateAvailable,
+    this.reload = reloadWebApp,
+    super.key,
+  });
 
   final Widget child;
+
+  /// Fires when a new web build took over; replaced in tests.
+  final Stream<void> Function() webUpdates;
+
+  /// Reloads the web app; replaced in tests.
+  final VoidCallback reload;
 
   @override
   ConsumerState<UpdateNotices> createState() => _UpdateNoticesState();
@@ -37,7 +48,7 @@ class _UpdateNoticesState extends ConsumerState<UpdateNotices> {
         _showReady(next);
       }
     });
-    _web = webUpdateAvailable().listen((_) => _showWebReload());
+    _web = widget.webUpdates().listen((_) => _showWebReload());
   }
 
   @override
@@ -84,7 +95,7 @@ class _UpdateNoticesState extends ConsumerState<UpdateNotices> {
     _show(
       l10n.webUpdateNotice,
       l10n.webUpdateReload,
-      reloadWebApp,
+      widget.reload,
       const Duration(days: 1),
     );
   }

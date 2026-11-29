@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/platform/desktop/desktop_controller.dart';
 import 'package:linefm_radio/platform/desktop/desktop_strings.dart';
@@ -32,7 +32,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
   Future<void> init() async {
     try {
       if (!_tray.isSupported) {
-        debugPrint('Tray vom System nicht unterstuetzt.');
+        logInfo('Tray vom System nicht unterstuetzt.');
         return;
       }
       _tray.addListener(this);
@@ -44,7 +44,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
     } on Object catch (e) {
       // Kein Tray (z. B. GNOME ohne AppIndicator): App laeuft ohne weiter.
       _available = false;
-      debugPrint('Tray nicht verfuegbar: $e');
+      logInfo('Tray nicht verfuegbar: $e');
     }
   }
 
@@ -55,7 +55,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
     try {
       await _tray.setToolTip(text);
     } on Object catch (e) {
-      debugPrint('Tray-Tooltip nicht gesetzt: $e');
+      logInfo('Tray-Tooltip nicht gesetzt: $e');
     }
   }
 
@@ -138,7 +138,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
       // Windows kappt Tooltips bei 127 Zeichen.
       await setTooltip(tip.length > 120 ? '${tip.substring(0, 117)}...' : tip);
     } on Object catch (e) {
-      debugPrint('Tray-Menue nicht gesetzt: $e');
+      logInfo('Tray-Menue nicht gesetzt: $e');
     }
   }
 
@@ -167,7 +167,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
     try {
       await _tray.destroy();
     } on Object catch (e) {
-      debugPrint('Tray nicht sauber abgebaut: $e');
+      logInfo('Tray nicht sauber abgebaut: $e');
     }
   }
 }

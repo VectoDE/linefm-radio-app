@@ -4,9 +4,9 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/platform/desktop/desktop_controller.dart';
 import 'package:linefm_radio/platform/desktop/hotkeys.dart';
 import 'package:linefm_radio/platform/desktop/hotkeys_impl.dart';
@@ -31,7 +31,7 @@ Future<void> initDesktopRuntime() async {
     try {
       prefs = await SharedPreferences.getInstance();
     } on Object catch (e) {
-      debugPrint('Speicher fuer Fensterwerte nicht lesbar: $e');
+      logInfo('Speicher fuer Fensterwerte nicht lesbar: $e');
     }
 
     final window = WindowManagerDesktopWindow(prefs);
@@ -45,7 +45,7 @@ Future<void> initDesktopRuntime() async {
       try {
         maximized = await window.isMaximized();
       } on Object catch (e) {
-        debugPrint('Fensterzustand nicht lesbar: $e');
+        logInfo('Fensterzustand nicht lesbar: $e');
       }
       desktop.caption = WindowManagerCaptionControls(
         style: WindowManagerCaptionControls.platformStyle(),
@@ -83,7 +83,7 @@ Future<void> initDesktopRuntime() async {
     });
   } on Object catch (e) {
     // Desktop-Extras sind optional: die App muss auch ohne starten.
-    debugPrint('Desktop-Extras nicht gestartet: $e');
+    logInfo('Desktop-Extras nicht gestartet: $e');
   }
 }
 
@@ -98,6 +98,6 @@ Future<void> _startTrayAndHotkeys(
     window.trayAvailable = tray.isAvailable;
     await hotkeys.register();
   } on Object catch (e) {
-    debugPrint('Desktop-Extras nicht gestartet: $e');
+    logInfo('Desktop-Extras nicht gestartet: $e');
   }
 }

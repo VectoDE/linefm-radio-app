@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 import 'package:home_widget/home_widget.dart';
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/logging.dart';
+import 'package:linefm_radio/core/net/capped_get.dart';
 import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
@@ -222,11 +223,11 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
 Future<Uint8List?> _httpFetchCover(Uri url) async {
   final client = http.Client();
   try {
-    final response = await client.get(url).timeout(const Duration(seconds: 8));
-    if (response.statusCode != 200) return null;
-    final bytes = response.bodyBytes;
-    if (bytes.isEmpty || bytes.length > _maxCoverBytes) return null;
-    return bytes;
+    return await getCappedImage(
+      client,
+      url,
+      maxBytes: _maxCoverBytes,
+    ).timeout(const Duration(seconds: 8));
   } on Object catch (e) {
     logError('Widget-Cover nicht geladen', e);
     return null;

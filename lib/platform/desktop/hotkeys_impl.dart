@@ -5,10 +5,10 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart'
     show LogicalKeyboardKey, PlatformException;
 import 'package:hotkey_manager/legacy.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/platform/desktop/desktop_controller.dart';
 import 'package:linefm_radio/platform/desktop/hotkeys.dart';
 // SMTC-Bruecke laeuft nur, wenn die Rust-Bibliothek geladen wurde; das zeigt
@@ -105,16 +105,16 @@ class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
         // erweiterte Scancodes der Medientasten liegen ueber 0xFF). Das ist
         // eine Plattformgrenze des Pakets, kein Fehler der App; die Medien-
         // tasten bedient SMTC bzw. das System.
-        debugPrint(
+        logInfo(
           'Info: Tastenkuerzel ${hotKey.key} auf dieser '
           'Plattform nicht registrierbar (unsupported_hotkey).',
         );
       } else {
-        debugPrint('Tastenkuerzel nicht registriert (${hotKey.key}): $e');
+        logInfo('Tastenkuerzel nicht registriert (${hotKey.key}): $e');
       }
     } on Object catch (e) {
       // Belegt oder vom System nicht erlaubt (z. B. Wayland ohne Portal).
-      debugPrint('Tastenkuerzel nicht registriert (${hotKey.key}): $e');
+      logInfo('Tastenkuerzel nicht registriert (${hotKey.key}): $e');
     }
   }
 
@@ -124,7 +124,7 @@ class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
       try {
         await _manager.unregister(hotKey);
       } on Object catch (e) {
-        debugPrint('Tastenkuerzel nicht entfernt: $e');
+        logInfo('Tastenkuerzel nicht entfernt: $e');
       }
     }
     _registered.clear();

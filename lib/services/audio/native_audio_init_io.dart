@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:smtc_windows/smtc_windows.dart';
 
 /// Windows/Linux: just_audio ueber media_kit (libmpv). Muss vor dem ersten
@@ -28,7 +28,7 @@ Future<Object?> attachDesktopMediaControls(AudioHandler handler) async {
   } on Object catch (e) {
     // Fehlt die native Bibliothek (Build ohne Rust), laeuft die App ohne
     // Medienflyout weiter.
-    debugPrint('SMTC nicht verfuegbar: $e');
+    logInfo('SMTC nicht verfuegbar: $e');
     return null;
   }
 }
@@ -119,7 +119,7 @@ class WindowsSmtcBridge {
     try {
       await action();
     } on Object catch (e) {
-      debugPrint('SMTC-Aktualisierung fehlgeschlagen: $e');
+      logInfo('SMTC-Aktualisierung fehlgeschlagen: $e');
     }
   }
 

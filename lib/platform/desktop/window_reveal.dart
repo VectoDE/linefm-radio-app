@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:linefm_radio/core/logging.dart';
 
 /// Channel to the Windows runner (windows/runner/flutter_window.cpp).
 const MethodChannel windowRevealChannel = MethodChannel(
@@ -33,7 +34,7 @@ Future<void> revealWindowWhenPresented({
     await (presented ?? loaderPresented)();
     await channel.invokeMethod<void>('reveal');
   } on Object catch (e) {
-    debugPrint('Window reveal signal failed: $e');
+    logInfo('Window reveal signal failed: $e');
   } finally {
     shown.complete();
     pendingWindowReveal = null;

@@ -20,7 +20,7 @@ class ArtworkResult {
     final v = json['v'];
     return ArtworkResult(
       artworkUrl: a is String ? a : null,
-      trackViewUrl: v is String ? v : null,
+      trackViewUrl: appleMusicUrlOrNull(v),
     );
   }
 }

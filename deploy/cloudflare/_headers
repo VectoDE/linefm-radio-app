@@ -1,6 +1,10 @@
 # Cloudflare Pages (Spec 6.2/6.3). Pages setzt ETags selbst und komprimiert automatisch (gzip/Brotli).
 # Mehrere passende Regeln werden zusammengefuehrt; Cache-Control steht darum nur in den Pfadregeln,
 # die Security-Header nur in /*. __CSP_CONNECT_EXTRA__ ersetzt tool/web_postbuild.dart.
+# Die Inline-Freigabe der Stil-Direktive ist nur ein Platzhalter: tool/web_postbuild.dart ersetzt es beim Bau
+# durch die Build-Nonce und SHA-256-Hashes der Inline-Stile; tool/a11y/csp_check.mjs bricht ab, wenn es
+# stehen bleibt. Trusted Types (require-trusted-types-for) sind bewusst nicht gesetzt: Google Tag Manager
+# und gtag.js fuegen Skripte ohne Trusted-Types-Policy ein (SECURITY.md).
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' __CSP_SCRIPT_EXTRA__; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.linefm.de https://*.mzstatic.com https://assets.laut.fm __CSP_IMG_EXTRA__; connect-src 'self' https://api.laut.fm wss://api.laut.fm https://itunes.apple.com https://*.mzstatic.com https://cdn.linefm.de https://assets.laut.fm __CSP_CONNECT_EXTRA__; media-src https://*.laut.fm blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload

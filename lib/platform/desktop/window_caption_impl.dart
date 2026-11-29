@@ -8,6 +8,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/platform/desktop/window_caption.dart';
 import 'package:window_manager/legacy.dart'
     show DragToMoveArea, DragToResizeArea, WindowListener, WindowManager;
@@ -52,7 +53,7 @@ class WindowManagerCaptionControls
       final maximized = await _wm.isMaximized();
       _update((s) => s.copyWith(maximized: maximized));
     } on Object catch (e) {
-      debugPrint('Fensterzustand nicht lesbar: $e');
+      logInfo('Fensterzustand nicht lesbar: $e');
     }
   }
 

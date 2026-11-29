@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/clock.dart';
 import 'package:linefm_radio/core/logging.dart';
+import 'package:linefm_radio/core/net/capped_get.dart';
+import 'package:linefm_radio/core/net/external_url_policy.dart';
 import 'package:linefm_radio/domain/track.dart';
 
 part 'artwork_service.dart';
@@ -204,12 +206,12 @@ class ItunesArtworkService implements ArtworkService {
   Future<void> _run(_Job job) async {
     try {
       networkRequests++;
-      final response = await _client
-          .get(
-            searchUri(job.track),
-            headers: const <String, String>{'Accept': 'application/json'},
-          )
-          .timeout(timeout);
+      final response = await getCapped(
+        _client,
+        searchUri(job.track),
+        headers: const <String, String>{'Accept': 'application/json'},
+        maxBytes: jsonMaxBytes,
+      ).timeout(timeout);
       if (response.statusCode == 403 || response.statusCode == 429) {
         _blockedUntil = _clock.now().add(penalty);
         logInfo(
@@ -262,9 +264,7 @@ class ItunesArtworkService implements ArtworkService {
     final artworkUrl = art is String && art.startsWith('https://')
         ? upscale(art)
         : null;
-    final trackViewUrl = view is String && view.startsWith('https://')
-        ? view
-        : null;
+    final trackViewUrl = appleMusicUrlOrNull(view);
     if (artworkUrl == null && trackViewUrl == null) return null;
     return ArtworkResult(artworkUrl: artworkUrl, trackViewUrl: trackViewUrl);
   }

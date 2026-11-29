@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/config/app_config.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/data/storage/prefs_store.dart';
 import 'package:linefm_radio/services/telemetry/firebase_hook.dart';
 import 'package:linefm_radio/services/telemetry/sentry_sink.dart';
@@ -79,7 +80,7 @@ class TelemetryHub {
   }) async {
     if (!active) {
       // Ohne Einwilligung nur lokal loggen (Spec 2.3).
-      debugPrint('Fehler (lokal): $error\n$stack');
+      logInfo('Fehler (lokal): $error\n$stack');
       return;
     }
     for (final s in crash) {
@@ -106,7 +107,7 @@ class TelemetryHub {
     try {
       await action();
     } on Object catch (e) {
-      debugPrint('Telemetrie-Sink-Fehler: $e');
+      logInfo('Telemetrie-Sink-Fehler: $e');
     }
   }
 }

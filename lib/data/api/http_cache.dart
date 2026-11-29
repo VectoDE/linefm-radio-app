@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/clock.dart';
+import 'package:linefm_radio/core/net/capped_get.dart';
 
 /// In-Memory-HTTP-Cache fuer api.laut.fm (Spec 3.3).
 ///
@@ -89,7 +90,12 @@ class HttpCache {
     final http.Response response;
     try {
       networkRequests++;
-      response = await _client.get(uri, headers: headers).timeout(timeout);
+      response = await getCapped(
+        _client,
+        uri,
+        headers: headers,
+        maxBytes: jsonMaxBytes,
+      ).timeout(timeout);
     } on Object {
       if (entry != null) {
         return entry.toResponse(<String, String>{staleHeader: '1'});

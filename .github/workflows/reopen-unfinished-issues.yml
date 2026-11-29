@@ -34,8 +34,34 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.issue.number }}
+          SENDER: ${{ github.event.sender.login }}
         run: |
           set -euo pipefail
+          # Only closes by people with write access count. Anyone else (for
+          # example an outside author closing their own ticket) cannot make the
+          # bot post or reopen, so the workflow cannot be used to spam.
+          if [[ "$SENDER" == *"[bot]" ]]; then
+            echo "Closed by a bot ($SENDER), nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          permission="$(gh api "repos/$REPO/collaborators/$SENDER/permission" --jq '.permission' 2>/dev/null || echo none)"
+          case "$permission" in
+            admin|maintain|write) ;;
+            *)
+              echo "Closed by $SENDER without write access ($permission), nothing to do." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+              ;;
+          esac
+
+          # Rate limit: at most one automatic reopen per ticket per hour.
+          recent="$(gh api --paginate "repos/$REPO/issues/$NUMBER/events" \
+            --jq '[.[] | select(.event == "reopened" and .actor.login == "github-actions[bot]" and ((.created_at | fromdateiso8601) > (now - 3600)))] | length' \
+            | awk '{ s += $1 } END { print s + 0 }')"
+          if [ "$recent" -gt 0 ]; then
+            echo "Ticket was already reopened automatically within the last hour, skipping." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           # Read the current state via the API (not from the event, in case it was edited since).
           issue_json="$(gh api "repos/$REPO/issues/$NUMBER")"
           state="$(jq -r '.state' <<< "$issue_json")"
@@ -55,6 +81,10 @@ jobs:
               # Defuse @ (zero-width space): the bot comment must not mention anyone
               # and must not trigger a team notification (N3-Sec).
               gsub(/@/, "@\342\200\213", line)
+              # Defuse ticket references (hash plus number, also with owner/repo,
+              # and the GitHub short prefix) so the comment never links other tickets.
+              gsub(/#/, "#\342\200\213", line)
+              gsub(/GH-/, "GH\342\200\213-", line)
               print line
             }
           ' > open_tasks.txt

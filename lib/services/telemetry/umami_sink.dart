@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/config/app_config.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/services/telemetry/telemetry.dart';
 
 /// Umami (selbst gehostet oder Cloud) ueber `POST {UMAMI_URL}/api/send`
@@ -123,11 +124,11 @@ class UmamiSink implements AnalyticsSink {
             )
             .timeout(const Duration(seconds: 10));
         if (response.statusCode >= 400) {
-          debugPrint('Umami: HTTP ${response.statusCode}, Rest verworfen');
+          logInfo('Umami: HTTP ${response.statusCode}, Rest verworfen');
           return;
         }
       } on Object catch (e) {
-        debugPrint('Umami: Versand fehlgeschlagen ($e), Rest verworfen');
+        logInfo('Umami: Versand fehlgeschlagen ($e), Rest verworfen');
         return;
       }
     }

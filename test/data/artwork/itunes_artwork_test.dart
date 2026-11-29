@@ -294,4 +294,27 @@ void main() {
       isNull,
     );
   });
+
+  group('trackViewUrl host check', () {
+    test('drops a trackViewUrl outside Apple Music', () {
+      const body =
+          '{"results":[{"artworkUrl100":"https://x/a/100x100bb.jpg",'
+          '"trackViewUrl":"https://evil.example/phish"}]}';
+      final r = ItunesArtworkService.parseSearch(body);
+      expect(r!.trackViewUrl, isNull);
+      expect(r.artworkUrl, isNotNull);
+    });
+
+    test('drops a tampered trackViewUrl from the cache', () {
+      final r = ArtworkResult.fromJson(<String, Object?>{
+        'a': 'https://x/a.jpg',
+        'v': 'https://evil.example/phish',
+      });
+      expect(r!.trackViewUrl, isNull);
+      final ok = ArtworkResult.fromJson(<String, Object?>{
+        'v': 'https://music.apple.com/de/album/a/1',
+      });
+      expect(ok!.trackViewUrl, 'https://music.apple.com/de/album/a/1');
+    });
+  });
 }

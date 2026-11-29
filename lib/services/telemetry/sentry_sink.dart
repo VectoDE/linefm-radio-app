@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:linefm_radio/core/config/app_config.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/services/telemetry/telemetry.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -63,14 +64,71 @@ class SentrySink implements CrashSink {
       ..beforeSend = scrubEvent;
   }
 
-  /// Entfernt Geraetename, Server-Name und IP/Nutzerangaben.
+  /// Removes device name, server name and user data, and scrubs URLs and
+  /// local paths from breadcrumbs, messages, exceptions and the request:
+  /// query strings and fragments (iTunes search terms) and home folders
+  /// (user names) never leave the device.
   static FutureOr<SentryEvent?> scrubEvent(SentryEvent event, Hint hint) {
     event
       ..serverName = null
       ..user = null;
     event.contexts.device?.name = null;
+    final message = event.message;
+    if (message != null) message.formatted = scrubText(message.formatted);
+    for (final exception in event.exceptions ?? const <SentryException>[]) {
+      final value = exception.value;
+      if (value != null) exception.value = scrubText(value);
+    }
+    for (final crumb in event.breadcrumbs ?? const <Breadcrumb>[]) {
+      final text = crumb.message;
+      if (text != null) crumb.message = scrubText(text);
+      final data = crumb.data;
+      if (data != null) {
+        crumb.data = <String, dynamic>{
+          for (final entry in data.entries)
+            if (_safeBreadcrumbKeys.contains(entry.key))
+              entry.key: entry.value is String
+                  ? scrubText(entry.value as String)
+                  : entry.value,
+        };
+      }
+    }
+    final request = event.request;
+    if (request != null) {
+      // Keep only method and the scrubbed URL (no query, body, cookies).
+      final url = request.url;
+      event.request = SentryRequest(
+        url: url == null ? null : scrubText(url).split('?').first,
+        method: request.method,
+      );
+    }
     return event;
   }
+
+  /// Breadcrumb data that carries no personal content.
+  static const Set<String> _safeBreadcrumbKeys = <String>{
+    'url',
+    'method',
+    'status_code',
+    'reason',
+    'duration',
+    'state',
+    'from',
+    'to',
+  };
+
+  static final RegExp _urlQuery = RegExp(r'(https?://[^\s?#]+)[?#][^\s]*');
+  static final RegExp _homePath = RegExp(
+    r'(?:[A-Za-z]:\\Users\\|/Users/|/home/)[^\\/\s]+',
+    caseSensitive: false,
+  );
+
+  /// [text] without URL query strings/fragments and with home folders
+  /// replaced by `~`.
+  @visibleForTesting
+  static String scrubText(String text) => text
+      .replaceAllMapped(_urlQuery, (m) => '${m[1]}?<redacted>')
+      .replaceAll(_homePath, '~');
 
   @override
   Future<void> setEnabled({required bool enabled}) async {
@@ -91,7 +149,7 @@ class SentrySink implements CrashSink {
     bool fatal = false,
   }) async {
     if (!_enabled || !_sdkReady) {
-      debugPrint('Fehler (lokal, keine Einwilligung): $error');
+      logInfo('Fehler (lokal, keine Einwilligung): $error');
       return;
     }
     await _capture(error, stack);

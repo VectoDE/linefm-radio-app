@@ -45,6 +45,13 @@ function(third_party_patch_plugins platform)
     third_party_patch("${mk}"
       "  make_directory(\"\${LIBMPV_SRC}\")"
       "  file(MAKE_DIRECTORY \"\${LIBMPV_SRC}\")")
+    # Security, not a warning fix: upstream verifies the prebuilt libmpv
+    # archive only by MD5. Pin its SHA-256 as well (value of the archive whose
+    # MD5 and size match the upstream pin and the 2023-09-24 release asset);
+    # a mismatch deletes the archive and stops the build.
+    third_party_patch("${mk}"
+      "  \${LIBMPV_ARCHIVE}\n)\n"
+      "  \${LIBMPV_ARCHIVE}\n)\nfile(SHA256 \"\${LIBMPV_ARCHIVE}\" LIBMPV_SHA256_ACTUAL)\nif(NOT LIBMPV_SHA256_ACTUAL STREQUAL \"583af5a291fc99ae2641794ede1955c368eb4c19dc05f4f0a9c7f9456edeb6a8\")\n  file(REMOVE \"\${LIBMPV_ARCHIVE}\")\n  message(FATAL_ERROR \"libmpv archive SHA-256 mismatch: \${LIBMPV_SHA256_ACTUAL}\")\nendif()\n")
     # cargokit: Get-Item without -Force fails on hidden directories such as
     # %USERPROFILE%\AppData, which holds the pub cache on Windows.
     third_party_patch("${links}/smtc_windows/cargokit/cmake/resolve_symlinks.ps1"

@@ -195,4 +195,43 @@ void main() {
       );
     });
   });
+
+  group('hosting templates', () {
+    const templates = <String>[
+      'deploy/cloudflare/_headers',
+      'deploy/nginx/snippets/linefm-headers.conf',
+      'deploy/plesk/nginx-additional.conf',
+      'deploy/plesk/.htaccess',
+    ];
+    final cspLine = RegExp(r'^.*Content-Security-Policy.*$', multiLine: true);
+
+    String cspOf(String path) => cspLine
+        .allMatches(File(path).readAsStringSync())
+        .map((m) => m.group(0)!)
+        .singleWhere((l) => !l.trimLeft().startsWith('#'));
+
+    test("'unsafe-inline' only appears as the style-src placeholder", () {
+      for (final path in templates) {
+        final csp = cspOf(path);
+        expect("'unsafe-inline'".allMatches(csp), hasLength(1), reason: path);
+        expect(csp, contains("style-src 'self' 'unsafe-inline';"));
+        expect(csp, isNot(contains("'unsafe-eval'")), reason: path);
+        expect(csp, contains("base-uri 'self'"), reason: path);
+        expect(csp, contains("form-action 'none'"), reason: path);
+      }
+    });
+
+    test('the build replaces the placeholder in every template', () {
+      final hashes = <String>["'nonce-N'", cspSha256('a{}')];
+      for (final path in templates) {
+        final rendered = renderStyleHashes(cspOf(path), hashes);
+        expect(rendered, isNot(contains("'unsafe-inline'")), reason: path);
+        expect(
+          rendered,
+          contains("style-src 'self' 'nonce-N' ${cspSha256('a{}')};"),
+          reason: path,
+        );
+      }
+    });
+  });
 }

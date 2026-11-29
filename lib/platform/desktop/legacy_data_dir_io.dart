@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:linefm_radio/core/logging.dart';
 
 /// Company name the Windows runner used before the data folder rename (`windows/runner/Runner.rc`).
 const String legacyCompanyName = 'de.linefm';
@@ -34,7 +35,7 @@ Future<void> migrateLegacyDataDir({
     );
   } on Object catch (e) {
     // Never block the start: the app then runs with fresh settings.
-    debugPrint('Legacy data folder not migrated: $e');
+    logInfo('Legacy data folder not migrated: $e');
   }
 }
 

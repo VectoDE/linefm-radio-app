@@ -23,4 +23,13 @@ class _DomSink implements PreconnectSink {
       head.append(link);
     }
   }
+
+  @override
+  void remove(List<String> origins) {
+    for (final origin in origins) {
+      web.document
+          .querySelector('link[rel="preconnect"][href="$origin"]')
+          ?.remove();
+    }
+  }
 }

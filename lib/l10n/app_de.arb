@@ -39,7 +39,7 @@
   "creditsDeveloperOpen": "Tim Hauke auf GitHub öffnen",
   "radioGruppeName": "RadioGruppe Deutschland",
   "radioGruppeOpen": "RadioGruppe Deutschland öffnen",
-  "storageNoticeBodyWeb": "LINEFM Radio speichert Einstellungen, Favoriten, den zuletzt gehörten Sender sowie zuletzt gespielte Titel in diesem Browser, damit die App sie beim nächsten Start kennt. Eine selbst gewählte Sprache bleibt immer gespeichert. Nach deiner Bestätigung verbindet sich die Seite vorab mit den Stream-Servern von laut.fm, damit der Ton schneller startet.",
+  "storageNoticeBodyWeb": "LINEFM Radio speichert Einstellungen, Favoriten, den zuletzt gehörten Sender sowie zuletzt gespielte Titel in diesem Browser, damit die App sie beim nächsten Start kennt. Eine selbst gewählte Sprache bleibt immer gespeichert.",
   "storageNoticeBodyDevice": "LINEFM Radio speichert Einstellungen, Favoriten, den zuletzt gehörten Sender sowie zuletzt gespielte Titel auf diesem Gerät, damit die App sie beim nächsten Start kennt. Eine selbst gewählte Sprache bleibt immer gespeichert.",
   "storageNoticePrivacy": "Datenschutz",
   "storageNoticeDismiss": "Verstanden",
@@ -599,5 +599,9 @@
   "windowMinimize": "Minimieren",
   "windowMaximize": "Maximieren",
   "windowRestore": "Wiederherstellen",
-  "windowClose": "Schließen"
+  "windowClose": "Schließen",
+  "preloadStreamsTitle": "Streams vorladen",
+  "preloadStreamsBody": "Verbindet sich schon vor dem ersten Klick mit den Stream-Servern von laut.fm, damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Standard: aus.",
+  "preloadStreamsYes": "Ja",
+  "preloadStreamsNo": "Nein"
 }

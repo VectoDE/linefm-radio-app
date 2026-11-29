@@ -94,81 +94,144 @@ class _NoticeCard extends ConsumerWidget {
               LinefmSpace.sm,
               LinefmSpace.sm,
             ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // Live-Region nur um den Text, nicht um die Knoepfe.
-                final copy = Semantics(
-                  container: true,
-                  liveRegion: true,
-                  child: Text(
-                    text,
-                    style: LinefmText.notice.copyWith(color: c.text),
-                  ),
-                );
-                if (box.maxWidth < 400) {
-                  // Phones (320 to 399 dp): the text takes the full width and
-                  // the buttons share one row below it. A side column left
-                  // the text ~165 dp wide and nine lines tall, covering most
-                  // of the list.
-                  return Column(
-                    key: const ValueKey<String>('storage-notice-stacked'),
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: LinefmSpace.xs,
-                          right: LinefmSpace.sm,
-                        ),
-                        child: copy,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                LayoutBuilder(
+                  builder: (context, box) {
+                    // Live-Region nur um den Text, nicht um die Knoepfe.
+                    final copy = Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Text(
+                        text,
+                        style: LinefmText.notice.copyWith(color: c.text),
                       ),
-                      Wrap(
-                        alignment: WrapAlignment.end,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: LinefmSpace.sm,
-                        children: <Widget>[privacy, dismiss],
-                      ),
-                    ],
-                  );
-                }
-                if (box.maxWidth < 520) {
-                  // Schmal: Text links, die beiden Knoepfe rechts
-                  // untereinander. Das spart gegenueber Text-ueber-Knoepfen
-                  // eine ganze Zeile.
-                  return Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: LinefmSpace.sm,
+                    );
+                    if (box.maxWidth < 400) {
+                      // Phones (320 to 399 dp): the text takes the full width and
+                      // the buttons share one row below it. A side column left
+                      // the text ~165 dp wide and nine lines tall, covering most
+                      // of the list.
+                      return Column(
+                        key: const ValueKey<String>('storage-notice-stacked'),
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: LinefmSpace.xs,
+                              right: LinefmSpace.sm,
+                            ),
+                            child: copy,
                           ),
-                          child: copy,
-                        ),
-                      ),
-                      const SizedBox(width: LinefmSpace.sm),
-                      IntrinsicWidth(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[dismiss, privacy],
-                        ),
-                      ),
-                    ],
-                  );
-                }
-                return Row(
-                  children: <Widget>[
-                    Expanded(child: copy),
-                    const SizedBox(width: LinefmSpace.lg),
-                    privacy,
-                    const SizedBox(width: LinefmSpace.sm),
-                    dismiss,
-                  ],
-                );
-              },
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: LinefmSpace.sm,
+                            children: <Widget>[privacy, dismiss],
+                          ),
+                        ],
+                      );
+                    }
+                    if (box.maxWidth < 520) {
+                      // Schmal: Text links, die beiden Knoepfe rechts
+                      // untereinander. Das spart gegenueber Text-ueber-Knoepfen
+                      // eine ganze Zeile.
+                      return Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: LinefmSpace.sm,
+                              ),
+                              child: copy,
+                            ),
+                          ),
+                          const SizedBox(width: LinefmSpace.sm),
+                          IntrinsicWidth(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[dismiss, privacy],
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: <Widget>[
+                        Expanded(child: copy),
+                        const SizedBox(width: LinefmSpace.lg),
+                        privacy,
+                        const SizedBox(width: LinefmSpace.sm),
+                        dismiss,
+                      ],
+                    );
+                  },
+                ),
+                const _PreloadChoice(),
+              ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Own opt-in for preloading the streams: equal-weight No/Yes, "No" by
+/// default. Independent of "Got it" (acknowledging is not consent).
+class _PreloadChoice extends ConsumerWidget {
+  const _PreloadChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final c = context.linefm;
+    final on = ref.watch(settingsProvider.select((s) => s.preloadStreams));
+    return Padding(
+      padding: const EdgeInsets.only(right: LinefmSpace.sm),
+      child: Wrap(
+        key: const ValueKey<String>('storage-notice-preload'),
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: LinefmSpace.sm,
+        runSpacing: LinefmSpace.xs,
+        children: <Widget>[
+          Text(
+            l10n.preloadStreamsTitle,
+            style: LinefmText.notice.copyWith(color: c.text),
+          ),
+          Semantics(
+            label: l10n.preloadStreamsTitle,
+            container: true,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              style: const ButtonStyle(
+                minimumSize: WidgetStatePropertyAll<Size>(
+                  Size(LinefmMetrics.minTarget, LinefmMetrics.minTarget),
+                ),
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              segments: <ButtonSegment<bool>>[
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text(l10n.preloadStreamsNo),
+                ),
+                ButtonSegment<bool>(
+                  value: true,
+                  label: Text(l10n.preloadStreamsYes),
+                ),
+              ],
+              selected: <bool>{on},
+              onSelectionChanged: (v) => ref
+                  .read(settingsProvider.notifier)
+                  .update((s) => s.copyWith(preloadStreams: v.first)),
+            ),
+          ),
+        ],
       ),
     );
   }

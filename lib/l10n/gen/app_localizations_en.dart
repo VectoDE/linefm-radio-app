@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storageNoticeBodyWeb =>
-      'LINEFM Radio stores your settings, favorites, last station and recently played tracks in this browser so the app remembers them next time. A language you choose yourself is always kept. After you confirm, the page connects to the laut.fm stream servers in advance so the sound starts faster.';
+      'LINEFM Radio stores your settings, favorites, last station and recently played tracks in this browser so the app remembers them next time. A language you choose yourself is always kept.';
 
   @override
   String get storageNoticeBodyDevice =>
@@ -926,4 +926,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get windowClose => 'Close';
+
+  @override
+  String get preloadStreamsTitle => 'Preload streams';
+
+  @override
+  String get preloadStreamsBody =>
+      'Connects to the laut.fm stream servers before your first click so the sound starts faster. laut.fm receives your IP address. Default: off.';
+
+  @override
+  String get preloadStreamsYes => 'Yes';
+
+  @override
+  String get preloadStreamsNo => 'No';
 }

@@ -7,4 +7,7 @@ class _NoopSink implements PreconnectSink {
 
   @override
   void preconnect(List<String> origins) {}
+
+  @override
+  void remove(List<String> origins) {}
 }

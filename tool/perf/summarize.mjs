@@ -111,7 +111,7 @@ if (web) {
   for (const [key, v] of Object.entries(S)) {
     if (!key.startsWith('audio.')) continue;
     const label = key.slice(6);
-    row('Web audio', `${label}: click to audio "playing"`, v.playing, 'time', `Playwright desktop, real laut.fm streams, storage notice confirmed, stream preconnect in ${v.preconnected ?? 0}/${v.tried} runs, ${v.ok}/${v.tried} runs with audio`, webLink);
+    row('Web audio', `${label}: click to audio "playing"`, v.playing, 'time', `Playwright desktop, real laut.fm streams, opt-in "preload streams" on, stream preconnect in ${v.preconnected ?? 0}/${v.tried} runs, ${v.ok}/${v.tried} runs with audio`, webLink);
     row('Web audio', `${label}: click to display "playing"`, v.markPlaying, 'time', 'Dart mark player-playing (at least 1 s, minConnectDuration)', webLink);
   }
 }

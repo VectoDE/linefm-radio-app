@@ -88,6 +88,14 @@ class SettingsScreen extends ConsumerWidget {
           value: settings.loadArtwork,
           onChanged: (v) => notifier.update((s) => s.copyWith(loadArtwork: v)),
         ),
+        if (platform.isWeb)
+          SettingsSwitch(
+            title: l10n.preloadStreamsTitle,
+            subtitle: l10n.preloadStreamsBody,
+            value: settings.preloadStreams,
+            onChanged: (v) =>
+                notifier.update((s) => s.copyWith(preloadStreams: v)),
+          ),
         if (platform.isDesktop || platform.isWeb)
           SettingsSwitch(
             title: l10n.settingShortcutsTitle,

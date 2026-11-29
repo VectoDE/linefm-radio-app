@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @storageNoticeBodyWeb.
   ///
   /// In de, this message translates to:
-  /// **'LINEFM Radio speichert Einstellungen, Favoriten, den zuletzt gehörten Sender sowie zuletzt gespielte Titel in diesem Browser, damit die App sie beim nächsten Start kennt. Eine selbst gewählte Sprache bleibt immer gespeichert. Nach deiner Bestätigung verbindet sich die Seite vorab mit den Stream-Servern von laut.fm, damit der Ton schneller startet.'**
+  /// **'LINEFM Radio speichert Einstellungen, Favoriten, den zuletzt gehörten Sender sowie zuletzt gespielte Titel in diesem Browser, damit die App sie beim nächsten Start kennt. Eine selbst gewählte Sprache bleibt immer gespeichert.'**
   String get storageNoticeBodyWeb;
 
   /// No description provided for @storageNoticeBodyDevice.
@@ -1639,6 +1639,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Schließen'**
   String get windowClose;
+
+  /// No description provided for @preloadStreamsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Streams vorladen'**
+  String get preloadStreamsTitle;
+
+  /// No description provided for @preloadStreamsBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindet sich schon vor dem ersten Klick mit den Stream-Servern von laut.fm, damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Standard: aus.'**
+  String get preloadStreamsBody;
+
+  /// No description provided for @preloadStreamsYes.
+  ///
+  /// In de, this message translates to:
+  /// **'Ja'**
+  String get preloadStreamsYes;
+
+  /// No description provided for @preloadStreamsNo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nein'**
+  String get preloadStreamsNo;
 }
 
 class _AppLocalizationsDelegate

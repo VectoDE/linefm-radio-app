@@ -181,6 +181,8 @@ const SEED = () => {
     if (localStorage.getItem('flutter.linefm-storage-notice-dismissed') === null) {
       localStorage.setItem('flutter.linefm-storage-notice-dismissed', 'true');
       localStorage.setItem('flutter.linefm-setting-autoplay', 'false');
+      // Opt-in "preload streams" on: the audio runs measure with the preconnect.
+      localStorage.setItem('flutter.linefm-setting-preload-streams', 'true');
     }
   } catch {
     /* no storage */

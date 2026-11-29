@@ -1,58 +1,87 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/services/preconnect/stream_preconnect.dart';
 
+import '../../support/in_memory_prefs_store.dart';
+
 class _RecordingSink implements PreconnectSink {
-  final calls = <List<String>>[];
+  final log = <String>[];
 
   @override
-  void preconnect(List<String> origins) => calls.add(origins);
+  void preconnect(List<String> origins) => log.add('add ${origins.join(',')}');
+
+  @override
+  void remove(List<String> origins) => log.add('remove ${origins.join(',')}');
 }
 
-class _Consent extends StorageConsentNotifier {
-  _Consent(this.initial);
-
-  final bool initial;
-
-  @override
-  bool build() => initial;
-
-  @override
-  Future<void> set({required bool value}) async => state = value;
-}
-
-ProviderContainer _container(_RecordingSink sink, {required bool consent}) {
+Future<ProviderContainer> _container(
+  _RecordingSink sink, {
+  AppSettings settings = const AppSettings(),
+  bool storageConfirmed = false,
+}) async {
+  final prefs = InMemoryPrefsStore();
+  await prefs.setStorageConsent(value: storageConfirmed);
+  await prefs.writeSettings(settings);
   final c = ProviderContainer(
     overrides: [
+      prefsProvider.overrideWithValue(prefs),
       preconnectSinkProvider.overrideWithValue(sink),
-      storageConsentProvider.overrideWith(() => _Consent(consent)),
     ],
   );
   addTearDown(c.dispose);
+  c.read(streamPreconnectProvider);
   return c;
 }
 
+void _set(ProviderContainer c, {required bool on}) => c
+    .read(settingsProvider.notifier)
+    .update((s) => s.copyWith(preloadStreams: on));
+
 void main() {
-  test('no connection to laut.fm without confirmation', () {
+  final add = 'add ${lautStreamOrigins.join(',')}';
+  final remove = 'remove ${lautStreamOrigins.join(',')}';
+
+  test('off by default: no connection to laut.fm', () async {
+    expect(const AppSettings().preloadStreams, isFalse);
     final sink = _RecordingSink();
-    _container(sink, consent: false).read(streamPreconnectProvider);
-    expect(sink.calls, isEmpty);
+    await _container(sink);
+    expect(sink.log, isEmpty);
   });
 
-  test('preconnects once after the confirmation', () async {
+  test('acknowledging the storage notice alone does not preconnect', () async {
     final sink = _RecordingSink();
-    final c = _container(sink, consent: false)..read(streamPreconnectProvider);
+    final c = await _container(sink);
     await c.read(storageConsentProvider.notifier).set(value: true);
-    await c.read(storageConsentProvider.notifier).set(value: false);
-    await c.read(storageConsentProvider.notifier).set(value: true);
-    expect(sink.calls, <List<String>>[lautStreamOrigins]);
+    expect(sink.log, isEmpty);
   });
 
-  test('a stored confirmation preconnects at start', () {
+  test('opt-in preconnects exactly once', () async {
     final sink = _RecordingSink();
-    _container(sink, consent: true).read(streamPreconnectProvider);
-    expect(sink.calls, <List<String>>[lautStreamOrigins]);
+    final c = await _container(sink);
+    _set(c, on: true);
+    _set(c, on: true);
+    expect(sink.log, <String>[add]);
+  });
+
+  test('a stored opt-in preconnects at start', () async {
+    final sink = _RecordingSink();
+    await _container(
+      sink,
+      settings: const AppSettings(preloadStreams: true),
+      storageConfirmed: true,
+    );
+    expect(sink.log, <String>[add]);
     expect(lautStreamOrigins, everyElement(startsWith('https://')));
+  });
+
+  test('revoking removes the links and stops further ones', () async {
+    final sink = _RecordingSink();
+    final c = await _container(sink);
+    _set(c, on: true);
+    _set(c, on: false);
+    await c.read(storageConsentProvider.notifier).set(value: true);
+    expect(sink.log, <String>[add, remove]);
   });
 }

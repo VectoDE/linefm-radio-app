@@ -40,6 +40,7 @@ class AppSettings {
     this.keyboardShortcuts = true,
     this.language = AppLanguage.system,
     this.coverCacheLimit = CoverCacheLimit.mb40,
+    this.preloadStreams = false,
   });
 
   /// Tolerant: fehlende oder falsch typisierte Felder erhalten den Standard.
@@ -73,6 +74,7 @@ class AppSettings {
         (l) => l.name == cacheLimit,
         orElse: () => defaults.coverCacheLimit,
       ),
+      preloadStreams: flag('preloadStreams', defaults.preloadStreams),
     );
   }
 
@@ -102,6 +104,11 @@ class AppSettings {
   /// Size limit of the on-device cover cache; lowering it trims at once.
   final CoverCacheLimit coverCacheLimit;
 
+  /// Web: open the connection to the laut.fm stream hosts ahead of the first
+  /// click. Opt-in, off by default; no request to laut.fm before the click
+  /// while it is off.
+  final bool preloadStreams;
+
   AppSettings copyWith({
     bool? marquee,
     bool? rememberVolume,
@@ -112,6 +119,7 @@ class AppSettings {
     bool? keyboardShortcuts,
     AppLanguage? language,
     CoverCacheLimit? coverCacheLimit,
+    bool? preloadStreams,
   }) => AppSettings(
     marquee: marquee ?? this.marquee,
     rememberVolume: rememberVolume ?? this.rememberVolume,
@@ -122,6 +130,7 @@ class AppSettings {
     keyboardShortcuts: keyboardShortcuts ?? this.keyboardShortcuts,
     language: language ?? this.language,
     coverCacheLimit: coverCacheLimit ?? this.coverCacheLimit,
+    preloadStreams: preloadStreams ?? this.preloadStreams,
   );
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -134,6 +143,7 @@ class AppSettings {
     'keyboardShortcuts': keyboardShortcuts,
     'language': language.name,
     'coverCacheLimit': coverCacheLimit.name,
+    'preloadStreams': preloadStreams,
   };
 
   @override
@@ -147,7 +157,8 @@ class AppSettings {
       other.loadArtwork == loadArtwork &&
       other.keyboardShortcuts == keyboardShortcuts &&
       other.language == language &&
-      other.coverCacheLimit == coverCacheLimit;
+      other.coverCacheLimit == coverCacheLimit &&
+      other.preloadStreams == preloadStreams;
 
   @override
   int get hashCode => Object.hash(
@@ -160,5 +171,6 @@ class AppSettings {
     keyboardShortcuts,
     language,
     coverCacheLimit,
+    preloadStreams,
   );
 }

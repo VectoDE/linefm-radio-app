@@ -9,9 +9,11 @@ const List<String> lautStreamOrigins = <String>[
   'https://linefm.stream.laut.fm',
 ];
 
-/// Adds `<link rel="preconnect">` elements to the page (web only).
+/// Adds and removes `<link rel="preconnect">` elements (web only).
 abstract interface class PreconnectSink {
   void preconnect(List<String> origins);
+
+  void remove(List<String> origins);
 }
 
 /// Sink of the platform: DOM links in the browser, nothing elsewhere.
@@ -19,20 +21,22 @@ final preconnectSinkProvider = Provider<PreconnectSink>(
   (ref) => createPreconnectSink(),
 );
 
-/// Opens the connection to the stream hosts ahead of the first click, but
-/// only after the storage and privacy notice is confirmed: no request to
-/// laut.fm before that. Confirmed earlier (stored) counts too. Runs once.
+/// Opens the connection to the stream hosts ahead of the first click, only
+/// while the opt-in "preload streams" is on (off by default). Acknowledging
+/// the storage notice alone is not consent. Turning it off removes the links
+/// and stops further ones.
 final streamPreconnectProvider = Provider<void>((ref) {
-  var done = false;
-  void apply(bool confirmed) {
-    if (done || !confirmed) return;
-    done = true;
-    ref.read(preconnectSinkProvider).preconnect(lautStreamOrigins);
+  var active = false;
+  void apply(bool on) {
+    if (on == active) return;
+    active = on;
+    final sink = ref.read(preconnectSinkProvider);
+    on ? sink.preconnect(lautStreamOrigins) : sink.remove(lautStreamOrigins);
   }
 
   ref.listen<bool>(
-    storageConsentProvider,
-    (_, confirmed) => apply(confirmed),
+    settingsProvider.select((s) => s.preloadStreams),
+    (_, on) => apply(on),
     fireImmediately: true,
   );
 });

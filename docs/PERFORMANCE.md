@@ -177,7 +177,7 @@ Geprüft gegen den Code auf `main` und Lauf [46189552844](https://github.com/Vec
 | 1 | erledigt | Playwright mobil TBT 12,83 s → 3,14 s, Lighthouse mobil TBT 13,18 s → 0 ms, Performance 62 → 100 |
 | 2 | erledigt, Restwert offen | Windows CPU im Leerlauf 350 % → 175 % (Runner ohne GPU); Abschnitt „Engpass 2: Stand nach der Behebung“ |
 | 3 | erledigt | `minConnectDuration` steht auf `Duration.zero` (`lib/services/audio/audio_handler.dart`) |
-| 4 | umgesetzt, Wirkung im nächsten Messlauf | Ton nach Klick Web vorher 4,33 s, Lauf 46189552844: 4,18 s. Entscheidung des Inhabers: `preconnect` zu `stream.laut.fm` und `linefm.stream.laut.fm` erst nach Bestätigung des Hinweises „Speicher auf diesem Gerät“ (auch bei gespeicherter Bestätigung), zur Laufzeit eingefügt (`lib/services/preconnect/`). Ohne Bestätigung keine Verbindung zu laut.fm; Datenschutzerklärung und Hinweistext nennen es. Der Rest ist Puffern im Browser |
+| 4 | umgesetzt, Wirkung im nächsten Messlauf | Ton nach Klick Web vorher 4,33 s, Lauf 46189552844: 4,18 s. Entscheidung des Inhabers: eigene Einwilligung „Streams vorladen“ (Standard aus, Ja/Nein gleichrangig im Hinweis, widerrufbar in den Einstellungen). Nur wenn an, fügt die App zur Laufzeit `preconnect` zu `stream.laut.fm` und `linefm.stream.laut.fm` ein (`lib/services/preconnect/`); Widerruf entfernt die Links. Die Bestätigung des Speicher-Hinweises allein reicht nicht. Messung mit Einwilligung an. Der Rest ist Puffern im Browser |
 | 5 | erledigt | Windows erstes Bild 1,07 s → 358 ms |
 | 6 | erledigt | keine Mindestdauer, Ausblenden 150 ms (`lib/features/loader/app_loader.dart`) |
 | 7 | erledigt im Build | `tool/web_postbuild.dart` Schritt 7 legt `.gz` und `.br` ab; `brotli_static` am Server prüft LineFM beim Go-live (Entscheidung vom 26.11.2026) |
@@ -186,7 +186,7 @@ Geprüft gegen den Code auf `main` und Lauf [46189552844](https://github.com/Vec
 | 10 | erledigt | Lighthouse Best Practices 77 → 100 (mobil und Desktop) |
 | 11 | erledigt | Hintergrund des Miniplayers in eigener `RepaintBoundary` (`lib/features/mini_player/mini_player.dart`), wird beim Scrollen nicht neu gezeichnet |
 
-English: bottlenecks 1, 3, 5, 6, 8, 10 and 11 are done with the evidence above, 2 and 7 are done with a remainder (idle CPU on a GPU-less runner; server-side brotli at go-live), 4 is implemented (preconnect to the laut.fm stream hosts only after the storage notice is confirmed), 9 stays open.
+English: bottlenecks 1, 3, 5, 6, 8, 10 and 11 are done with the evidence above, 2 and 7 are done with a remainder (idle CPU on a GPU-less runner; server-side brotli at go-live), 4 is implemented (preconnect to the laut.fm stream hosts only with the separate opt-in "preload streams", off by default), 9 stays open.
 
 ## Messlücken
 

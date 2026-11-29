@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:linefm_radio/domain/schedule_slot.dart';
 import 'package:linefm_radio/domain/track.dart';
 
@@ -234,9 +235,17 @@ class LautParsers {
     'linefm.de',
   };
 
+  /// Loopback hosts, accepted over `http` in debug builds only.
+  static const Set<String> _loopbackHosts = <String>{
+    '127.0.0.1',
+    'localhost',
+    '[::1]',
+    '::1',
+  };
+
   /// [url] as `https`: kept if already `https`, upgraded if it is `http` to a
   /// host in [httpsUpgradeDomains], otherwise `null`. No cleartext stream or
-  /// cover is ever loaded.
+  /// cover is ever loaded in release builds.
   static String? secureMediaUrl(String url) {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
@@ -245,6 +254,9 @@ class LautParsers {
     if (uri.isScheme('https')) return url;
     if (!uri.isScheme('http')) return null;
     final host = uri.host.toLowerCase();
+    // Debug builds only: the Windows integration test serves its fixtures
+    // from a loopback HTTP server. Release builds never accept cleartext.
+    if (kDebugMode && _loopbackHosts.contains(host)) return url;
     final upgradable = httpsUpgradeDomains.any(
       (d) => host == d || host.endsWith('.$d'),
     );

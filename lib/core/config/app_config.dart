@@ -5,6 +5,11 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 
+/// Build value UPDATER_ENABLED as a compile-time constant. Every reference
+/// to updater code sits behind `if (kUpdaterEnabled)`, so builds without it
+/// (all store builds) drop the updater libraries in tree shaking.
+const bool kUpdaterEnabled = bool.fromEnvironment('UPDATER_ENABLED');
+
 /// Build-Konfiguration (Spec 2.4). Werte kommen per
 /// --dart-define-from-file=config/app.json; fehlende Werte bleiben leer.
 class AppConfig {
@@ -52,7 +57,7 @@ class AppConfig {
     trustTrustpilotUrl: String.fromEnvironment('TRUST_TRUSTPILOT_URL'),
     stationsUrl: String.fromEnvironment('STATIONS_URL'),
     showListenerCount: bool.fromEnvironment('showListenerCount'),
-    updaterEnabled: bool.fromEnvironment('UPDATER_ENABLED'),
+    updaterEnabled: kUpdaterEnabled,
     updaterChannel: String.fromEnvironment(
       'UPDATER_CHANNEL',
       defaultValue: 'auto',

@@ -102,7 +102,9 @@ Future<void> main(List<String> args) async {
           playback: playback,
           telemetry: telemetry,
         ),
-        ...updaterOverrides(appConfig),
+        // Desktop updater (GitHub releases of this repository only). The
+        // constant keeps the updater code out of builds without the flag.
+        if (kUpdaterEnabled) ...updaterOverrides(appConfig),
       ],
       child: const LinefmApp(),
     ),

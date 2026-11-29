@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/domain/alarm/alarm_schedule.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/features/about/about_screen.dart';
@@ -206,7 +207,8 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (v) =>
                 ref.read(castConsentProvider.notifier).set(value: v),
           ),
-        const UpdateSection(),
+        // Constant: without the updater the section is not compiled in.
+        if (kUpdaterEnabled) const UpdateSection(),
         const _StorageSection(),
         _NavRow(title: l10n.settingAboutTitle, onTap: () => openAbout(context)),
         const SizedBox(height: 40),

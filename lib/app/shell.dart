@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/features/about/about_screen.dart';
@@ -369,7 +370,8 @@ class _AppShellState extends ConsumerState<AppShell> {
           child: Scaffold(
             backgroundColor: context.linefm.background,
             // New desktop release or new web build: notice with action.
-            body: UpdateNotices(child: body),
+            // Both conditions are constants; other builds drop the code.
+            body: kUpdaterEnabled || kIsWeb ? UpdateNotices(child: body) : body,
           ),
         ),
       ),

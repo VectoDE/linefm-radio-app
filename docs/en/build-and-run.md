@@ -31,3 +31,13 @@ The four Gatekeeper images above live in `docs/assets/macos/`. They come from a 
 gh workflow run widget-evidence.yml --ref main
 gh run download <run-id> -n gatekeeper-screenshots -D docs/assets/macos
 ```
+
+## CI on stacked change proposals
+
+A `gh stack` stack is a chain of `stack/…` branches, each built on the one below. The top change proposal contains every change of the stack. So that not every change proposal in the stack starts the full CI of about 60 jobs:
+
+- Every change proposal runs the nine required checks of the `main-schutz` ruleset in full: Analyze (format + analyzer), Tests, Golden tests (Windows), Check translations, Web build (smoke), axe (WCAG 2.2, Web), CodeQL actions, OSV (pubspec.lock, a11y tool), Secret scan (gitleaks). They carry no stack condition and are never skipped.
+- Heavy jobs that are not required (platform builds, macOS, iOS, emulator, performance, Lighthouse, probes, DAST, load, Flatpak, Snap, widget evidence, release verification) run on a change proposal from a `stack/…` branch only when it carries the label `full-ci`. Put that label on the top change proposal of the stack.
+- Pushes to `main`, schedules and manual runs are unchanged.
+- The log gates stay green: skipped jobs have no log and are not scanned.
+- Add the label before the next push. A label added later only restarts the Build workflow; the other workflows see it on the next push.

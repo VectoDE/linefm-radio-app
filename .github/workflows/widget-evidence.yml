@@ -41,6 +41,8 @@ concurrency:
 jobs:
   ios-widget:
     name: iOS widget light and dark
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:
@@ -165,6 +167,8 @@ jobs:
 
   macos-desktop:
     name: macOS Gatekeeper, title bar and icon
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: macos-latest
     timeout-minutes: 30
     permissions:
@@ -448,6 +452,8 @@ jobs:
 
   linux-desktop:
     name: Linux title bar light and dark
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

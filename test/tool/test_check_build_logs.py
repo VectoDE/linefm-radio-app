@@ -126,6 +126,24 @@ class AnnotationTest(unittest.TestCase):
         self.assertEqual(cbl.scan_annotations("job", "warning\tNode.js 20 actions are deprecated", allow), [])
 
 
+class ConcurrencyCancelTest(unittest.TestCase):
+    CANCEL = "Canceling since a higher priority waiting request for snyk-248 exists"
+
+    def test_superseded_run_is_ignored(self) -> None:
+        for level in ("failure", "warning"):
+            self.assertEqual(cbl.scan_annotations("job", f"{level}	{self.CANCEL}", []), [])
+
+    def test_nothing_broader_is_ignored(self) -> None:
+        for message in (
+            "Canceling since a higher priority waiting request exists",
+            f"Process failed. {self.CANCEL}",
+            f"{self.CANCEL} and more",
+            "The operation was canceled.",
+            "Process completed with exit code 1.",
+        ):
+            self.assertEqual(len(cbl.scan_annotations("job", f"failure	{message}", [])), 1, message)
+
+
 class AllowListFileTest(unittest.TestCase):
     def test_repository_allow_list_is_valid(self) -> None:
         _, problems = cbl.load_allowlist(cbl.DEFAULT_ALLOWLIST)

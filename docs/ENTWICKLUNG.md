@@ -168,6 +168,16 @@ Der Job „Tests“ der CI misst Zeilen- und Zweigabdeckung (`flutter test --cov
 - Schwere Builds (APK, Windows, Web) laufen nicht parallel zu `flutter test`, das braucht viel Arbeitsspeicher.
 - Eine Live-Probe der laut.fm-Schnittstelle liegt in `tool/dev/now_playing_probe.dart`.
 
+## CI bei gestapelten Änderungsvorschlägen (Stacks)
+
+Ein Stack aus `gh stack` besteht aus Branches `stack/…`, die aufeinander aufbauen. Der oberste Änderungsvorschlag enthält alle Änderungen der darunterliegenden. Damit nicht jeder Änderungsvorschlag des Stacks die komplette CI mit rund 60 Jobs startet, gilt:
+
+- Jeder Änderungsvorschlag führt die neun Pflichtprüfungen des Rulesets `main-schutz` vollständig aus: Analyze (format + analyzer), Tests, Golden tests (Windows), Check translations, Web build (smoke), axe (WCAG 2.2, Web), CodeQL actions, OSV (pubspec.lock, a11y tool), Secret scan (gitleaks). Sie haben keine Stack-Bedingung und werden nie übersprungen.
+- Schwere Jobs ohne Pflichtstatus (Plattform-Builds, macOS, iOS, Emulator, Performance, Lighthouse, Proben, DAST, Last, Flatpak, Snap, Widget-Nachweise, Release-Prüfung) laufen bei einem Änderungsvorschlag aus einem Branch `stack/…` nur, wenn er das Label `full-ci` trägt. Das Label gehört auf den obersten Änderungsvorschlag des Stacks.
+- Push auf `main`, Zeitpläne und manuelle Starts sind nicht betroffen.
+- Die Log-Gates bleiben grün: übersprungene Jobs haben kein Protokoll und werden nicht gescannt.
+- Das Label vor dem nächsten Push setzen. Ein nachträglich gesetztes Label startet nur den Build-Workflow neu; die übrigen Workflows sehen es erst beim nächsten Push.
+
 ## Architektur im Überblick
 
 ```

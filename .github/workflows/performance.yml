@@ -67,6 +67,8 @@ jobs:
   # so slices never share CPU and the numbers match the former single job.
   web-build:
     name: Web build
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -347,6 +349,8 @@ jobs:
   # Fails when an engine breaks that behaviour; it is a check, not a measurement.
   web-autoplay:
     name: Web autoplay (${{ matrix.browser }})
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     needs: web-build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -447,6 +451,8 @@ jobs:
 
   windows:
     name: Windows (start, memory, CPU, audio)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: windows-latest
     timeout-minutes: 75
     permissions:
@@ -501,6 +507,8 @@ jobs:
 
   android:
     name: Android (sizes)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions:
@@ -581,6 +589,8 @@ jobs:
 
   android-start:
     name: Android (cold start, emulator)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -697,7 +707,8 @@ jobs:
   report:
     name: Report
     needs: [web, windows, android, android-start]
-    if: ${{ always() }}
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: ${{ always() && (github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

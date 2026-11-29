@@ -32,6 +32,8 @@ concurrency:
 jobs:
   linux-keyboard:
     name: Linux keyboard shortcuts (Xvfb)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:

@@ -133,6 +133,12 @@ def scan(job: str, text: str, allow: list[dict]) -> list[str]:
 # Annotation levels that fail the check; "notice" is informational.
 FAILING_ANNOTATION_LEVELS = {"warning", "failure"}
 
+# GitHub's own annotation for a run that a newer run of the same concurrency
+# group superseded. A cancellation by concurrency is intended, not a defect.
+CONCURRENCY_CANCEL = re.compile(
+    r"^Canceling since a higher priority waiting request for \S+ exists$"
+)
+
 
 def scan_annotations(job: str, text: str, allow: list[dict]) -> list[str]:
     hits: list[str] = []
@@ -141,6 +147,8 @@ def scan_annotations(job: str, text: str, allow: list[dict]) -> list[str]:
         if not sep or level not in FAILING_ANNOTATION_LEVELS:
             continue
         message = message.strip()
+        if CONCURRENCY_CANCEL.match(message):
+            continue
         if any(
             e["_re"].search(message) and (e["_job"] is None or e["_job"].search(job))
             for e in allow

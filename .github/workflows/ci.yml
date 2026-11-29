@@ -211,6 +211,8 @@ jobs:
 
   integration:
     name: Integration test (playback flow)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -475,6 +477,8 @@ jobs:
   # Apache with the Plesk .htaccess. Images are built here, never on the developer machine.
   hosting-smoke:
     name: Hosting smoke (${{ matrix.variant }})
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     needs: web-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 25

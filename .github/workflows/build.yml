@@ -109,6 +109,8 @@ jobs:
           EVENT_ACTION: ${{ github.event.action }}
           LABEL_NAME: ${{ github.event.label.name }}
           HAS_APPLE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:apple') }}
+          HEAD_REF: ${{ github.head_ref }}
+          HAS_FULL_CI_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -116,8 +118,13 @@ jobs:
         run: |
           set -euo pipefail
           run=true
-          # A new label only triggers the run if it is ci:apple.
-          if [ "$EVENT_NAME" = "pull_request" ] && [ "$EVENT_ACTION" = "labeled" ] && [ "$LABEL_NAME" != "ci:apple" ]; then
+          # A new label only triggers the run if it is ci:apple or full-ci.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$EVENT_ACTION" = "labeled" ] && [ "$LABEL_NAME" != "ci:apple" ] && [ "$LABEL_NAME" != "full-ci" ]; then
+            run=false
+          fi
+          # Stacks: only the top change proposal (label full-ci) builds the platforms;
+          # it contains every change of the branches below it.
+          if [ "$EVENT_NAME" = "pull_request" ] && [[ "$HEAD_REF" == stack/* ]] && [ "$HAS_FULL_CI_LABEL" != "true" ]; then
             run=false
           fi
 

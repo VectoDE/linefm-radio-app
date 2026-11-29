@@ -49,6 +49,8 @@ concurrency:
 jobs:
   windows-integration:
     name: Windows integration test
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:
@@ -131,6 +133,8 @@ jobs:
 
   title-bar-probe:
     name: Windows title bar probe
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:
@@ -193,6 +197,8 @@ jobs:
 
   stations-variant:
     name: Windows stations variant
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:

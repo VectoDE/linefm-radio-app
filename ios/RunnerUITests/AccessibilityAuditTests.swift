@@ -68,6 +68,15 @@ final class AccessibilityAuditTests: XCTestCase {
       }
       XCTAssertTrue(entry.waitForExistence(timeout: 10), "settings row \(row) not found")
       entry.tap()
+      // Audit only once the pushed screen has replaced Settings: during the
+      // push the list behind it is still in the tree, with rows half
+      // scrolled under the header.
+      let heading = app.descendants(matching: .any)["SETTINGS"].firstMatch
+      let gone = NSPredicate(format: "exists == false")
+      let left = XCTNSPredicateExpectation(predicate: gone, object: heading)
+      XCTAssertEqual(
+        XCTWaiter().wait(for: [left], timeout: 10), .completed,
+        "\(row) screen did not open")
       try audit(app, screen: row)
       goBack(app)
     }

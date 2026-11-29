@@ -7,6 +7,9 @@ name: Supply Chain
 #   google/osv-scanner-action. packages/linefm_firebase has no lock file of its
 #   own (library package); its dependencies only appear in pubspec.lock after
 #   tool/enable_firebase.dart and are covered from then on.
+# - OSV native: lock files that plugins ship for their native code (for example
+#   Cargo.lock of smtc_windows), collected from the pub cache after pub get.
+#   Accepted findings with expiry date and reason: osv-scanner-native.toml.
 # - Secret scan: gitleaks over the entire git history. As a CLI from the release,
 #   because the gitleaks action requires a license for organizations. Version and
 #   SHA-256 are pinned here; an update changes both values together.
@@ -90,6 +93,92 @@ jobs:
         with:
           name: osv-report
           path: osv-results.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  osv-native:
+    name: OSV (native plugin lock files)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      # Plugins with native code bring their own lock files (for example the
+      # Rust part of smtc_windows). They live in the pub cache, outside the
+      # workspace the scanner container sees, so they are copied in first.
+      - name: Collect native lock files
+        run: |
+          set -euo pipefail
+          cache="${PUB_CACHE:-$HOME/.pub-cache}/hosted/pub.dev"
+          mkdir -p native-locks
+          while IFS=' ' read -r name version; do
+            dir="$cache/$name-$version"
+            [ -d "$dir" ] || continue
+            while IFS= read -r lock; do
+              rel="${lock#"$dir"/}"
+              dest="native-locks/$name-$version/$rel"
+              mkdir -p "$(dirname "$dest")"
+              cp "$lock" "$dest"
+            done < <(find "$dir" -type f \( -name Cargo.lock -o -name package-lock.json -o -name Podfile.lock -o -name gradle.lockfile \) -not -path '*/example/*')
+          done < <(yq -r '.packages | to_entries[] | select(.value.source == "hosted") | .key + " " + .value.version' pubspec.lock)
+          count="$(find native-locks -type f | wc -l)"
+          echo "Native lock files: $count"
+          find native-locks -type f | sort
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No native lock files found; the pub cache layout may have changed"
+            exit 1
+          fi
+
+      - name: OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --format=json
+            --output-file=osv-native-results.json
+            --config=osv-scanner-native.toml
+            --recursive
+            ./native-locks
+
+      - name: OSV summary
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "### OSV (native plugin lock files)"
+            if [ -s osv-native-results.json ]; then
+              vulns="$(jq '[.results[]?.packages[]?.vulnerabilities[]?] | length' osv-native-results.json)"
+              echo "- Findings not covered by an accepted entry in osv-scanner-native.toml: ${vulns}"
+              if [ "$vulns" != "0" ]; then
+                echo ""
+                echo "| Lock file | Package | Version | IDs |"
+                echo "|---|---|---|---|"
+                jq -r '.results[]? as $r | $r.packages[]? | select((.vulnerabilities // []) | length > 0)
+                  | "| \($r.source.path) | \(.package.name) | \(.package.version) | \([.vulnerabilities[].id] | join(", ")) |"' osv-native-results.json
+              fi
+            else
+              echo "- No report generated (scanner did not run?)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload OSV report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: osv-native-report
+          path: osv-native-results.json
           if-no-files-found: ignore
           retention-days: 14
 
@@ -341,7 +430,7 @@ jobs:
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Log gate
-    needs: [osv, gitleaks, trivy, workflows]
+    needs: [osv, osv-native, gitleaks, trivy, workflows]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

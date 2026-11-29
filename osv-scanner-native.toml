@@ -1,0 +1,33 @@
+# Accepted OSV findings in lock files that plugins ship for their native code
+# (supply-chain.yml, job "OSV (native plugin lock files)"). Each entry needs a
+# reason and an expiry date; after ignoreUntil the finding fails the job again.
+# Assessment: SECURITY.md, section "Bekannte, bewusst akzeptierte Punkte".
+
+# smtc_windows 1.1.0 (latest release on pub.dev, 2025-08-18), rust/Cargo.lock.
+# No upstream release with updated crates exists; the plugin only drives the
+# Windows media controls.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2025-0023"
+ignoreUntil = 2027-05-31
+reason = "tokio broadcast channel unsoundness needs a Send but not Sync value with a custom Clone; the plugin source (rust/src) uses no broadcast channel. No upstream release of smtc_windows. Also covers the alias GHSA-rr8g-9fpq-6wmg."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0386"
+ignoreUntil = 2027-05-31
+reason = "tokio AsyncFd I/O safety; AsyncFd is unix-only and not compiled for this Windows-only plugin."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0190"
+ignoreUntil = 2027-05-31
+reason = "anyhow Error::downcast_mut unsoundness after Error::context; the plugin source (rust/src) never calls downcast_mut."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2025-0056"
+ignoreUntil = 2027-05-31
+reason = "adler is unmaintained (informational, no vulnerability), transitive in the plugin lock file."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0441"
+ignoreUntil = 2027-05-31
+reason = "pin-utils is unmaintained (informational, no vulnerability), transitive in the plugin lock file."

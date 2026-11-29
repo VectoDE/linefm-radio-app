@@ -70,6 +70,7 @@ PROBES: list[tuple[str, str]] = [
     ("/datenschutz/", NO_CACHE),
     ("/lizenz/", NO_CACHE),
     ("/support/en/", NO_CACHE),
+    ("/barrierefreiheit/", NO_CACHE),
     ("/.well-known/assetlinks.json", HOUR),
     ("/.well-known/apple-app-site-association", HOUR),
 ]

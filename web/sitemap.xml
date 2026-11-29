@@ -46,5 +46,5 @@
   </url>
   <!-- lastmod setzt tool/web_postbuild.dart auf das Build-Datum. -->
   <!-- Englisch hat kein eigenes HTML (nur ?lang=en in der App), deshalb kein englischer Alternate-Eintrag. -->
-  <!-- /impressum/ und /datenschutz/ (de/en) tragen noindex und stehen deshalb bewusst nicht in der Sitemap. /lizenz/ und /support/ (de/en) stehen drin, ihre Seiten erzeugt tool/gen_legal_html.dart. -->
+  <!-- /impressum/ und /datenschutz/ (de/en) tragen noindex und stehen deshalb bewusst nicht in der Sitemap. /lizenz/ und /support/ (de/en) stehen drin, ihre Seiten erzeugt tool/gen_legal_html.dart. /barrierefreiheit/ (de/en) nimmt der Generator erst auf, wenn alle Platzhalter gefuellt sind (gleiche Regel wie noindex). -->
 </urlset>

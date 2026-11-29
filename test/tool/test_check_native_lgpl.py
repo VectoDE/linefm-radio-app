@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("check_native_lgpl", ROOT / "tool/check_native_lgpl.py")
+assert _spec is not None and _spec.loader is not None
 cnl = importlib.util.module_from_spec(_spec)
-assert _spec.loader is not None
 _spec.loader.exec_module(cnl)
 
 MPV_LGPL = b"\x00Configuration: -Dgpl=false -Dlibmpv=true\x00"

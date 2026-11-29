@@ -36,6 +36,7 @@ import re
 import sys
 import unicodedata
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
 
 # Same pattern as placeholderPattern in tool/gen_legal_html.dart (a test
@@ -99,7 +100,7 @@ def visible(value: str) -> str:
     )
 
 
-def non_blank(values: dict[str, object]) -> dict[str, str]:
+def non_blank(values: Mapping[str, object]) -> dict[str, str]:
     """Only non-empty JSON strings count as set."""
     return {k: v for k, v in values.items() if isinstance(v, str) and visible(v)}
 

@@ -1,0 +1,14 @@
+{
+  "name": "linefm-pyright",
+  "private": true,
+  "description": "Pinned Pyright type check for the Python tooling and tests, see pyrightconfig.json",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "pyright --project ../../pyrightconfig.json"
+  },
+  "devDependencies": {
+    "pyright": "1.1.414"
+  }
+}

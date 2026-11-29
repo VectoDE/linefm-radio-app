@@ -41,3 +41,7 @@ A `gh stack` stack is a chain of `stack/…` branches, each built on the one bel
 - Pushes to `main`, schedules and manual runs are unchanged.
 - The log gates stay green: skipped jobs have no log and are not scanned.
 - Add the label before the next push. A label added later only restarts the Build workflow; the other workflows see it on the next push.
+
+## Type check of the Python tooling
+
+The Python scripts in `tool/` and their tests in `test/tool/` are also checked with Pyright in the CI (mode `standard`, `pyrightconfig.json`, version pinned exactly through `tool/pyright/package-lock.json`). Locally: `cd tool/pyright && npm ci --ignore-scripts && npx --no-install pyright --project ../../pyrightconfig.json`. Type errors are fixed in the code, not silenced with ignore comments.

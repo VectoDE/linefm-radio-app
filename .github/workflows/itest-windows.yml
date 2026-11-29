@@ -8,8 +8,12 @@ name: Windows integration test
 # - Tray menu actions (play/stop, stations, always on top, mini player, show
 #   window) and the mini window (360 x 120).
 # Screenshots per step as the artifact "windows-itest-screens" (Flutter view and
-# screen capture including the window frame). Cannot be tested: dragging, docking,
-# snap layouts (real mouse input from the operating system).
+# screen capture including the window frame).
+# The job "Windows title bar probe" drives the release build with operating
+# system mouse and keyboard input (.github/scripts/windows-title-bar-probe.ps1):
+# WM_NCHITTEST of the maximize button (snap layouts) and all edges, drag to
+# move, resize, double-click, Win+Left snap, DWM frame (artifact
+# "windows-title-bar-probe"). The snap layout flyout itself is only looked at.
 # Change proposals that touch the app, the Windows runner or the tests, nightly
 # on main and manually; no access to secrets.
 
@@ -22,6 +26,7 @@ on:
       - pubspec.yaml
       - pubspec.lock
       - .github/workflows/itest-windows.yml
+      - .github/scripts/windows-title-bar-probe.ps1
       - .github/actions/**
   schedule:
     - cron: "23 1 * * *"
@@ -116,12 +121,74 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  title-bar-probe:
+    name: Windows title bar probe
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain (for smtc_windows)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Write configuration
+        uses: ./.github/actions/write-config
+        with:
+          app-env: dev
+
+      - name: Build Windows release
+        run: flutter build windows --release --dart-define-from-file=config/app.json
+
+      - name: Probe the title bar with operating system input
+        shell: pwsh
+        run: |
+          ./.github/scripts/windows-title-bar-probe.ps1 `
+            -Exe "$PWD/build/windows/x64/runner/Release/linefm_radio.exe" `
+            -Out "$PWD/title-bar-probe"
+
+      - name: Summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          {
+            echo "### Windows title bar probe"
+            echo '```'
+            cat title-bar-probe/title-bar-probe.txt 2>/dev/null || echo "No probe log."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload probe evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-title-bar-probe
+          path: title-bar-probe/
+          retention-days: 14
+          if-no-files-found: warn
+
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Log gate
-    needs: [windows-integration]
+    needs: [windows-integration, title-bar-probe]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

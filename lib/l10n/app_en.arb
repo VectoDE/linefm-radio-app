@@ -21,7 +21,7 @@
   "creditsDeveloperOpen": "Open Tim Hauke on GitHub",
   "radioGruppeName": "RadioGruppe Deutschland",
   "radioGruppeOpen": "Open RadioGruppe Deutschland",
-  "storageNoticeBodyWeb": "LINEFM Radio stores your settings, favorites, last station and recently played tracks in this browser so the app remembers them next time. A language you choose yourself is always kept.",
+  "storageNoticeBodyWeb": "LINEFM Radio stores your settings, favorites, last station and recently played tracks in this browser so the app remembers them next time. A language you choose yourself is always kept. After you confirm, the page connects to the laut.fm stream servers in advance so the sound starts faster.",
   "storageNoticeBodyDevice": "LINEFM Radio stores your settings, favorites, last station and recently played tracks on this device so the app remembers them next time. A language you choose yourself is always kept.",
   "storageNoticePrivacy": "Privacy",
   "storageNoticeDismiss": "Got it",

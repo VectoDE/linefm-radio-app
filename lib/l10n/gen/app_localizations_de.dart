@@ -75,7 +75,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storageNoticeBodyWeb =>
-      'LINEFM Radio speichert Einstellungen, Favoriten, den zuletzt gehörten Sender sowie zuletzt gespielte Titel in diesem Browser, damit die App sie beim nächsten Start kennt. Eine selbst gewählte Sprache bleibt immer gespeichert.';
+      'LINEFM Radio speichert Einstellungen, Favoriten, den zuletzt gehörten Sender sowie zuletzt gespielte Titel in diesem Browser, damit die App sie beim nächsten Start kennt. Eine selbst gewählte Sprache bleibt immer gespeichert. Nach deiner Bestätigung verbindet sich die Seite vorab mit den Stream-Servern von laut.fm, damit der Ton schneller startet.';
 
   @override
   String get storageNoticeBodyDevice =>

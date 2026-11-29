@@ -66,7 +66,7 @@ Willst du einen Sender nur kurz ausblenden, setze stattdessen `aktiv: false`.
 Die CI belegt in Web- und Windows-Build, dass die Datei bestimmt, was die App zeigt. Sie kopiert `test/fixtures/stations/stations_variant.yaml` (ohne `fobfm`, dafür mit dem Testsender `teststation`) nur im Arbeitsverzeichnis des Laufs über `config/stations.yaml` (`tool/ci/apply_station_variant.sh`, nie eingecheckt) und baut die App.
 
 - Web (`Accessibility`, Job „Stations variant (Web)“): `tool/a11y/stations_variant.mjs` prüft die gebündelte Datei im Build und die Senderliste in der laufenden App.
-- Windows (`Windows integration test`, Job „Stations variant“): `integration_test/windows_stations_variant_test.dart` lädt die echte Liste aus dem Build, prüft Anzahl, Reihenfolge und Karten und führt gespeicherte Favoriten, Wecker und Links auf `fobfm` ohne Fehler aus. Die Bilder liegen im Artefakt `windows-stations-variant`.
+- Windows (`Windows integration test`, Job „Windows stations variant“): `integration_test/windows_stations_variant_test.dart` lädt die echte Liste aus dem Build, prüft Anzahl, Reihenfolge und Karten und führt gespeicherte Favoriten, Wecker und Links auf `fobfm` ohne Fehler aus. Die Bilder liegen im Artefakt `windows-stations-variant`.
 
 Lokal: `bash tool/ci/apply_station_variant.sh`, danach bauen oder testen und die Datei mit `git checkout config/stations.yaml` zurücksetzen.
 
@@ -75,6 +75,6 @@ Lokal: `bash tool/ci/apply_station_variant.sh`, danach bauen oder testen und die
 CI proves in the web and Windows builds that the file decides what the app shows. It copies `test/fixtures/stations/stations_variant.yaml` (without `fobfm`, with the test station `teststation`) over `config/stations.yaml` in the workspace of the run only (`tool/ci/apply_station_variant.sh`, never committed) and builds the app.
 
 - Web (workflow `Accessibility`, job "Stations variant (Web)"): `tool/a11y/stations_variant.mjs` checks the bundled file in the build and the station list in the running app.
-- Windows (workflow `Windows integration test`, job "Stations variant"): `integration_test/windows_stations_variant_test.dart` loads the real list from the build, checks count, order and cards, and runs stored favorites, alarms and links to `fobfm` without an error. The images are in the artifact `windows-stations-variant`.
+- Windows (workflow `Windows integration test`, job "Windows stations variant"): `integration_test/windows_stations_variant_test.dart` loads the real list from the build, checks count, order and cards, and runs stored favorites, alarms and links to `fobfm` without an error. The images are in the artifact `windows-stations-variant`.
 
 Locally: `bash tool/ci/apply_station_variant.sh`, then build or test, and reset the file with `git checkout config/stations.yaml`.

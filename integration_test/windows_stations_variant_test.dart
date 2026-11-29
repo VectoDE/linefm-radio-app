@@ -1,7 +1,7 @@
 // Windows integration test: the station list in config/stations.yaml decides
 // what the built app shows.
 //
-// The CI job "Stations variant" first copies test/fixtures/stations/
+// The CI job "Windows stations variant" first copies test/fixtures/stations/
 // stations_variant.yaml over config/stations.yaml in its own workspace
 // (tool/ci/apply_station_variant.sh): "fobfm" removed, "teststation" added.
 // This test does NOT install a fixed list. It loads the list the way main()

@@ -14,7 +14,7 @@ name: Windows integration test
 # WM_NCHITTEST of the maximize button (snap layouts) and all edges, drag to
 # move, resize, double-click, Win+Left snap, DWM frame (artifact
 # "windows-title-bar-probe"). The snap layout flyout itself is only looked at.
-# The job "Stations variant" proves that config/stations.yaml decides what the
+# The job "Windows stations variant" proves that config/stations.yaml decides what the
 # built Windows app shows: it copies test/fixtures/stations/stations_variant.yaml
 # over config/stations.yaml in its own workspace (fobfm removed, a test station
 # added, never committed) and runs integration_test/windows_stations_variant_test.dart
@@ -192,7 +192,7 @@ jobs:
           if-no-files-found: warn
 
   stations-variant:
-    name: Stations variant
+    name: Windows stations variant
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:

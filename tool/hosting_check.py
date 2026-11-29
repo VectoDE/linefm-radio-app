@@ -68,6 +68,8 @@ PROBES: list[tuple[str, str]] = [
     ("/impressum/", NO_CACHE),
     ("/impressum/index.html", NO_CACHE),
     ("/datenschutz/", NO_CACHE),
+    ("/lizenz/", NO_CACHE),
+    ("/support/en/", NO_CACHE),
     ("/.well-known/assetlinks.json", HOUR),
     ("/.well-known/apple-app-site-association", HOUR),
 ]
@@ -386,7 +388,7 @@ def smoke(args) -> list[str]:
         status, _, _ = client.get(path)
         check(status == 404, f"{path}: status {status}, expected 404")
     if (web / "impressum").is_dir():
-        for path in ("/impressum/", "/impressum/index.html", "/datenschutz/"):
+        for path in ("/impressum/", "/impressum/index.html", "/datenschutz/", "/lizenz/", "/support/", "/support/en/"):
             status, _, _ = client.get(path)
             check(status == 200, f"{path}: status {status}, expected 200")
         status, _, _ = client.get("/impressum/gibtsnicht")

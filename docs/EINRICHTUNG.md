@@ -2324,7 +2324,7 @@ Das Betriebshandbuch mit Deploy, Rollback und Wiederherstellung ist [betrieb/RUN
 ### 20.1 Support-Kontakt und Support-URL
 
 - Wer: Betreiber prüft das Postfach, Entwickler stellt die Support-Seite bereit.
-- Was: Die Adresse `support@linefm.de` besteht bereits (Schritt 1.7). Nutze sie und die Seite `/support/` der Web-App (de: `https://app.linefm.de/support/`, en: `https://app.linefm.de/en/support/`) als Support-URL. Beides trägst du in jedes Support-Feld jedes Stores ein.
+- Was: Die Adresse `support@linefm.de` besteht bereits (Schritt 1.7). Nutze sie und die Seite `/support/` der Web-App (de: `https://app.linefm.de/support/`, en: `https://app.linefm.de/support/en/`) als Support-URL. Beides trägst du in jedes Support-Feld jedes Stores ein.
 - Wozu: Google verlangt eine Kontakt-E-Mail, Apple eine Support-URL, Microsoft Support-Kontaktdaten. Fehlende oder tote Kontakte sind ein häufiger Ablehnungsgrund.
 - Wo eintragen:
   1. Play Console > "Grow users" > "Store presence" > "Store settings" (Kontaktdaten).

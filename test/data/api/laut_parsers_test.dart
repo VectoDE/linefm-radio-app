@@ -214,6 +214,43 @@ void main() {
       );
       expect(LautParsers.parseStreamUrl(null), isNull);
     });
+
+    test('cleartext media URLs are upgraded to https or rejected', () {
+      expect(
+        LautParsers.parseStreamUrl(<String, Object?>{
+          'stream_url': 'http://stream.laut.fm/linefm',
+        }),
+        'https://stream.laut.fm/linefm',
+      );
+      expect(
+        LautParsers.parseStreamUrl(<String, Object?>{
+          'stream_url': 'http://evil.example/stream',
+        }),
+        isNull,
+      );
+      expect(
+        LautParsers.parseStreamUrl(<String, Object?>{
+          'stream_url': 'http://stream.laut.fm:8000/linefm',
+        }),
+        isNull,
+      );
+      expect(
+        LautParsers.parseSong(<String, Object?>{
+          'title': 'T',
+          'image': 'http://is1-ssl.mzstatic.com/a.jpg',
+        })!.artworkUrl,
+        'https://is1-ssl.mzstatic.com/a.jpg',
+      );
+      expect(
+        LautParsers.parseSong(<String, Object?>{
+          'title': 'T',
+          'image': 'http://covers.example/a.jpg',
+        })!.artworkUrl,
+        isNull,
+      );
+      expect(LautParsers.secureMediaUrl('https://user@x.example/a'), isNull);
+      expect(LautParsers.secureMediaUrl('https://x.example/a'), isNotNull);
+    });
   });
 
   group('WebSocket-Frame (JSONL)', () {

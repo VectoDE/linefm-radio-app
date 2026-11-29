@@ -166,11 +166,7 @@ class LautParsers {
     if (json is! Map) return null;
     final url = _string(json['stream_url']);
     if (url == null) return null;
-    final uri = Uri.tryParse(url);
-    if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) {
-      return null;
-    }
-    return url;
+    return secureMediaUrl(url);
   }
 
   /// A WebSocket frame contains several JSON documents separated by
@@ -227,12 +223,34 @@ class LautParsers {
 
   static String? _httpUrl(Object? value) {
     final text = _string(value);
-    if (text == null) return null;
-    final uri = Uri.tryParse(text);
-    if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) {
+    return text == null ? null : secureMediaUrl(text);
+  }
+
+  /// Hosts known to serve the same content over `https`; a cleartext `http`
+  /// URL to one of them (or a subdomain) is upgraded instead of dropped.
+  static const Set<String> httpsUpgradeDomains = <String>{
+    'laut.fm',
+    'mzstatic.com',
+    'linefm.de',
+  };
+
+  /// [url] as `https`: kept if already `https`, upgraded if it is `http` to a
+  /// host in [httpsUpgradeDomains], otherwise `null`. No cleartext stream or
+  /// cover is ever loaded.
+  static String? secureMediaUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
       return null;
     }
-    return text;
+    if (uri.isScheme('https')) return url;
+    if (!uri.isScheme('http')) return null;
+    final host = uri.host.toLowerCase();
+    final upgradable = httpsUpgradeDomains.any(
+      (d) => host == d || host.endsWith('.$d'),
+    );
+    // An explicit port would not carry over to https: drop such URLs.
+    if (!upgradable || uri.hasPort) return null;
+    return uri.replace(scheme: 'https').toString();
   }
 
   static String? _firstString(Map<Object?, Object?> json, List<String> keys) {

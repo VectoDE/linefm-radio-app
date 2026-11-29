@@ -1,0 +1,98 @@
+# Path-based labels for change proposals (actions/labeler, workflow labeler.yml).
+# Only labels that already exist in the repository are used. Labels are only
+# added, never removed (sync-labels is off), so hand-set labels stay.
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/workflows/**
+          - .github/actions/**
+          - .github/dependabot.yml
+          - .github/zizmor.yml
+
+typ:infra:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+          - tool/**
+          - deploy/**
+          - installer/**
+          - packaging/**
+          - cmake/**
+          - fastlane/**
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/**
+          - "*.md"
+          - .github/ISSUE_TEMPLATE/**
+          - .github/DISCUSSION_TEMPLATE/**
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - pubspec.yaml
+          - pubspec.lock
+          - packages/**/pubspec.yaml
+          - tool/a11y/package.json
+          - tool/a11y/package-lock.json
+
+accessibility:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/BARRIEREFREIHEIT.md
+          - .github/ACCESSIBILITY.md
+          - tool/a11y/**
+          - test/a11y/**
+
+typ:design:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/ui/**
+          - assets/**
+
+typ:recht:
+  - changed-files:
+      - any-glob-to-any-file:
+          - LICENSE
+          - NOTICE
+          - docs/legal/**
+          - docs/LIZENZEN-DRITTE.md
+          - docs/VERARBEITUNGSVERZEICHNIS.md
+          - docs/STORE-DATENSCHUTZANGABEN.md
+
+typ:release:
+  - changed-files:
+      - any-glob-to-any-file:
+          - fastlane/**
+          - .github/workflows/release.yml
+          - .github/workflows/store-*.yml
+          - docs/FREIGABE-CHECKLISTE.md
+          - docs/STORE-*.md
+
+plattform:android:
+  - changed-files:
+      - any-glob-to-any-file:
+          - android/**
+
+plattform:ios:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ios/**
+
+plattform:desktop:
+  - changed-files:
+      - any-glob-to-any-file:
+          - windows/**
+          - linux/**
+          - macos/**
+          - installer/**
+          - packaging/**
+
+plattform:web:
+  - changed-files:
+      - any-glob-to-any-file:
+          - web/**
+          - netlify.toml
+          - vercel.json
+          - deploy/**

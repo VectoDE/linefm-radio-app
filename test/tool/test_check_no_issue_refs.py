@@ -72,6 +72,18 @@ class AuditIdTest(unittest.TestCase):
         self.assertEqual(cr.main(), 0)
 
 
+class ActionInputNameTest(unittest.TestCase):
+    def test_stale_action_inputs_are_allowed(self) -> None:
+        for line in (
+            "          stale-iss~ue-label: stale",
+            "          exempt-iss~ue-labels: pinned,collection",
+        ):
+            self.assertFalse(cr.forbidden_word(_j(line)), line)
+
+    def test_prose_with_the_word_stays_forbidden(self) -> None:
+        self.assertTrue(cr.forbidden_word(_j("# stale iss~ue handling")))
+
+
 class QuotedTabNameTest(unittest.TestCase):
     def test_quoted_tab_names_are_allowed(self) -> None:
         for line in (

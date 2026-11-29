@@ -24,6 +24,7 @@ flowchart LR
   t_pr -.-> wf_hosting_headers["Hosting headers / hosting-headers.yml"]
   t_pr -.-> wf_itest_linux["Linux integration test / itest-linux.yml"]
   t_pr -.-> wf_itest_windows["Windows integration test / itest-windows.yml"]
+  t_pr --> wf_labeler["Labeler / labeler.yml"]
   t_pr -.-> wf_load["Load test / load.yml"]
   t_pr -.-> wf_pages["Pages / pages.yml"]
   t_pr -.-> wf_performance["Performance / performance.yml"]
@@ -80,6 +81,7 @@ flowchart LR
   t_schedule --> wf_semgrep["Semgrep / semgrep.yml"]
   t_schedule --> wf_snyk["Snyk / snyk.yml"]
   t_schedule --> wf_sonar["SonarCloud / sonar.yml"]
+  t_schedule --> wf_stale["Stale / stale.yml"]
   t_schedule --> wf_store_policy_watch["Store policy watch / store-policy-watch.yml"]
   t_schedule --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_schedule --> wf_uptime["Uptime / uptime.yml"]
@@ -106,6 +108,7 @@ flowchart LR
   t_dispatch --> wf_semgrep["Semgrep / semgrep.yml"]
   t_dispatch --> wf_snyk["Snyk / snyk.yml"]
   t_dispatch --> wf_sonar["SonarCloud / sonar.yml"]
+  t_dispatch --> wf_stale["Stale / stale.yml"]
   t_dispatch --> wf_store_apple["Store Apple / store-apple.yml"]
   t_dispatch --> wf_store_google["Store Google Play / store-google.yml"]
   t_dispatch --> wf_store_microsoft["Store Microsoft / store-microsoft.yml"]
@@ -352,6 +355,13 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### Labeler (`labeler.yml`)
+
+```mermaid
+flowchart LR
+  j_label["Label by paths"]
+```
+
 #### Load test (`load.yml`)
 
 ```mermaid
@@ -534,6 +544,13 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### Stale (`stale.yml`)
+
+```mermaid
+flowchart LR
+  j_stale["Mark inactive items"]
+```
+
 #### Store Apple (`store-apple.yml`)
 
 ```mermaid
@@ -673,7 +690,7 @@ Das Diagramm zeigt alle Workflows, die am Vorschlag laufen. Welche davon den Mer
 ```mermaid
 flowchart TD
   pr(["Änderungsvorschlag (pull_request)"])
-  pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
+  pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge in main"}}
   merge --> main["Läufe auf main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml"]
   merge --> r_start(["Release: release.yml"])
@@ -755,6 +772,7 @@ flowchart LR
   t_pr -.-> wf_hosting_headers["Hosting headers / hosting-headers.yml"]
   t_pr -.-> wf_itest_linux["Linux integration test / itest-linux.yml"]
   t_pr -.-> wf_itest_windows["Windows integration test / itest-windows.yml"]
+  t_pr --> wf_labeler["Labeler / labeler.yml"]
   t_pr -.-> wf_load["Load test / load.yml"]
   t_pr -.-> wf_pages["Pages / pages.yml"]
   t_pr -.-> wf_performance["Performance / performance.yml"]
@@ -811,6 +829,7 @@ flowchart LR
   t_schedule --> wf_semgrep["Semgrep / semgrep.yml"]
   t_schedule --> wf_snyk["Snyk / snyk.yml"]
   t_schedule --> wf_sonar["SonarCloud / sonar.yml"]
+  t_schedule --> wf_stale["Stale / stale.yml"]
   t_schedule --> wf_store_policy_watch["Store policy watch / store-policy-watch.yml"]
   t_schedule --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_schedule --> wf_uptime["Uptime / uptime.yml"]
@@ -837,6 +856,7 @@ flowchart LR
   t_dispatch --> wf_semgrep["Semgrep / semgrep.yml"]
   t_dispatch --> wf_snyk["Snyk / snyk.yml"]
   t_dispatch --> wf_sonar["SonarCloud / sonar.yml"]
+  t_dispatch --> wf_stale["Stale / stale.yml"]
   t_dispatch --> wf_store_apple["Store Apple / store-apple.yml"]
   t_dispatch --> wf_store_google["Store Google Play / store-google.yml"]
   t_dispatch --> wf_store_microsoft["Store Microsoft / store-microsoft.yml"]
@@ -1083,6 +1103,13 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### Labeler (`labeler.yml`)
+
+```mermaid
+flowchart LR
+  j_label["Label by paths"]
+```
+
 #### Load test (`load.yml`)
 
 ```mermaid
@@ -1265,6 +1292,13 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### Stale (`stale.yml`)
+
+```mermaid
+flowchart LR
+  j_stale["Mark inactive items"]
+```
+
 #### Store Apple (`store-apple.yml`)
 
 ```mermaid
@@ -1404,7 +1438,7 @@ The diagram shows every workflow that runs on the proposed change. The ruleset f
 ```mermaid
 flowchart TD
   pr(["Proposed change (pull_request)"])
-  pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
+  pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge into main"}}
   merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml"]
   merge --> r_start(["Release: release.yml"])

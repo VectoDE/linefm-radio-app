@@ -50,7 +50,9 @@ Allow-list (false positives, each with its reason):
     the "issues:" and "pull-requests:" permission keys and "issues:" trigger,
     "gh issue ..." and "gh api ..." calls, "github.event.issue", API paths
     "repos/.../issues", the web path "/issues/new" of the new-report form, and
-    Dependabot's "open-pull-requests-limit". They cannot be renamed. The
+    Dependabot's "open-pull-requests-limit", and the input names
+    "stale-issue-label", "exempt-issue-labels" etc. of actions/stale. They
+    cannot be renamed. The
     identifiers pull_request, pull_request_target and ISSUE_TEMPLATE contain
     an underscore and are not words, so they need no entry.
 
@@ -83,6 +85,7 @@ WORD_ALLOW = [
         r"repos/\S*/issues",
         r"/issues/new",
         r"open-pull-requests-limit",
+        r"^\s*(?:stale|exempt)-issue-[\w-]+:",
     )
 ]
 # Quoted GitHub UI labels, e.g. the tab "Issues" or the button "New issue".

@@ -122,16 +122,26 @@ final class AccessibilityAuditTests: XCTestCase {
     shot.name = "screen-\(screen)"
     shot.lifetime = .keepAlways
     add(shot)
-    do {
-      try runAudit(app, types: types, screen: screen)
-    } catch let error as NSError
-      where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56
-    {
-      // "Audit failed to complete in time" comes from the audit daemon on a
-      // busy simulator, not from a finding. Run it once more; a second
-      // timeout or any other error still fails the test.
-      try runAudit(app, types: types, screen: screen)
+    // "Audit failed to complete in time" (code -56) comes from the audit
+    // daemon on a busy hosted simulator, not from a finding: it hit the first
+    // and the second screen of otherwise unchanged runs, and a single quick
+    // retry timed out again. Give the daemon a pause and up to three tries;
+    // a timeout on the last try or any other error still fails the test.
+    let attempts = 3
+    for attempt in 1...attempts {
+      do {
+        try runAudit(app, types: types, screen: screen)
+        return
+      } catch let error as NSError
+        where Self.isAuditTimeout(error) && attempt < attempts
+      {
+        Thread.sleep(forTimeInterval: 10)
+      }
     }
+  }
+
+  private static func isAuditTimeout(_ error: NSError) -> Bool {
+    error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56
   }
 
   @available(iOS 17.0, *)

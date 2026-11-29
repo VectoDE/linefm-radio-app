@@ -239,9 +239,21 @@ void main() {
     test('Fehlschlag wirft', () {
       backend = _Backend(launchOk: false);
       expect(
-        service().openUrl(Uri.parse('https://example.org')),
+        service().openUrl(Uri.parse('https://music.youtube.com/search?q=x')),
         throwsStateError,
       );
+    });
+
+    test('refuses hosts outside the allowlist without launching', () async {
+      await expectLater(
+        service().openUrl(Uri.parse('https://evil.example/x')),
+        throwsStateError,
+      );
+      await expectLater(
+        service().openUrl(Uri.parse('http://open.spotify.com/x')),
+        throwsStateError,
+      );
+      expect(backend.launched, isEmpty);
     });
   });
 }

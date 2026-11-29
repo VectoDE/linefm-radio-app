@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:linefm_radio/core/logging.dart';
+import 'package:linefm_radio/core/net/external_url_policy.dart';
 import 'package:linefm_radio/domain/favorite.dart';
 import 'package:linefm_radio/domain/favorites/favorites_export.dart';
 import 'package:linefm_radio/domain/station.dart';
@@ -229,6 +230,9 @@ class SystemShareService implements ShareService {
 
   @override
   Future<void> openUrl(Uri uri) async {
+    if (!isAllowedExternalUri(uri)) {
+      throw StateError('Link nicht erlaubt: ${uri.scheme}://${uri.host}');
+    }
     final ok = await _backend.launch(uri);
     if (!ok) throw StateError('Link konnte nicht geoeffnet werden: $uri');
   }

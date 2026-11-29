@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/clock.dart';
 import 'package:linefm_radio/core/logging.dart';
+import 'package:linefm_radio/core/net/external_url_policy.dart';
 import 'package:linefm_radio/domain/track.dart';
 
 part 'artwork_service.dart';
@@ -262,9 +263,7 @@ class ItunesArtworkService implements ArtworkService {
     final artworkUrl = art is String && art.startsWith('https://')
         ? upscale(art)
         : null;
-    final trackViewUrl = view is String && view.startsWith('https://')
-        ? view
-        : null;
+    final trackViewUrl = appleMusicUrlOrNull(view);
     if (artworkUrl == null && trackViewUrl == null) return null;
     return ArtworkResult(artworkUrl: artworkUrl, trackViewUrl: trackViewUrl);
   }

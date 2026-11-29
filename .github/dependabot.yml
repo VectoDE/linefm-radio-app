@@ -123,3 +123,18 @@ updates:
       a11y-tools-security:
         patterns: ["*"]
         applies-to: security-updates
+
+  # Pinned Pyright for the type check of the Python tooling, CI only.
+  - package-ecosystem: npm
+    directory: /tool/pyright
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    labels:
+      - dependencies
+      - ci

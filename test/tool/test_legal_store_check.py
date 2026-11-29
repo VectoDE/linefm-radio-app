@@ -17,8 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("legal_store_check", ROOT / "tool/legal_store_check.py")
+assert _spec is not None and _spec.loader is not None
 lsc = importlib.util.module_from_spec(_spec)
-assert _spec.loader is not None
 _spec.loader.exec_module(lsc)
 
 

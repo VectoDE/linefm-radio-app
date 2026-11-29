@@ -78,6 +78,23 @@ jobs:
       - name: Python tool tests
         run: python3 -m unittest discover -s test/tool -p "test_*.py"
 
+      # Type check of the Python tooling and its tests (pyrightconfig.json),
+      # Pyright pinned exactly through tool/pyright/package-lock.json.
+      - name: Set up Node.js (Pyright)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tool/pyright/package-lock.json
+
+      - name: Install Pyright
+        working-directory: tool/pyright
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Pyright (Python tool type check)
+        working-directory: tool/pyright
+        run: npx --no-install pyright --project ../../pyrightconfig.json
+
       - name: Performance tool tests (Node)
         run: node --test "tool/perf/test/*.test.mjs"
 

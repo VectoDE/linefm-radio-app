@@ -133,6 +133,7 @@ flutter analyze --fatal-infos
 flutter test
 ```
 
+- Python-Werkzeuge in `tool/` und ihre Tests in `test/tool/` prüft die CI zusätzlich mit Pyright (Modus `standard`, `pyrightconfig.json`, Version fest über `tool/pyright/package-lock.json`). Lokal: `cd tool/pyright && npm ci --ignore-scripts && npx --no-install pyright --project ../../pyrightconfig.json`. Typfehler werden im Code behoben, nicht mit Ignore-Kommentaren übergangen.
 - `test/` spiegelt die Struktur von `lib/`: `domain`, `data`, `services`, `features`, `platform`, `ui`, `app`, `tool`. Netzwerk-Fixtures liegen in `test/fixtures/`.
 - Getestet wird, was absichert: Logik, Parser, Regeln, Wecker-Berechnung, Sleeptimer, Deep Links, Persistenz, Verdrahtung. Reine Optik nur über Goldens.
 - Dienste werden über Provider mit Fakes ersetzt (siehe `test/app/app_host.dart` und `test/features/feature_host.dart`). Echtes Netzwerk gibt es in Tests nicht.

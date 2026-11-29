@@ -12,6 +12,7 @@ _SPEC = importlib.util.spec_from_file_location(
     "android_tree_check",
     Path(__file__).resolve().parents[2] / "tool" / "a11y" / "android_tree_check.py",
 )
+assert _SPEC is not None and _SPEC.loader is not None
 c = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(c)
 

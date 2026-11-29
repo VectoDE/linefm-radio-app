@@ -14,10 +14,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "tool/check_dependency_overrides.sh"
-BASH = shutil.which("bash")
+BASH = shutil.which("bash") or ""
 
 
-@unittest.skipIf(BASH is None, "bash not available")
+@unittest.skipIf(not BASH, "bash not available")
 class CheckDependencyOverridesTest(unittest.TestCase):
     def _run(self, text: str) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as tmp:

@@ -31,3 +31,7 @@ The four Gatekeeper images above live in `docs/assets/macos/`. They come from a 
 gh workflow run widget-evidence.yml --ref main
 gh run download <run-id> -n gatekeeper-screenshots -D docs/assets/macos
 ```
+
+## Type check of the Python tooling
+
+The Python scripts in `tool/` and their tests in `test/tool/` are also checked with Pyright in the CI (mode `standard`, `pyrightconfig.json`, version pinned exactly through `tool/pyright/package-lock.json`). Locally: `cd tool/pyright && npm ci --ignore-scripts && npx --no-install pyright --project ../../pyrightconfig.json`. Type errors are fixed in the code, not silenced with ignore comments.

@@ -100,7 +100,7 @@ Entscheidung des Inhabers vom 27.11.2026: Mit „200 %“ ist gemeint, dass die 
 | Web Desktop: LCP | 112 ms | 92 ms (84 – 140 ms) | −18 % | ≤ 56 ms | nicht erreichbar, Ziel laut Inhaber erfüllt (siehe unten) |
 | Lighthouse mobil: LCP (simuliert) | 658 ms | 863 ms (832 – 890 ms) | +31 % | ≤ 329 ms | nicht erreicht; seit der Korrektur LCP = FCP, Grenze gegen Rückschritt 1.000 ms (Abschnitt Lighthouse-Grenzen) |
 | Android: Kaltstart bis erstes Flutter-Bild (Emulator) | 4,62 s (3,68 – 5,66 s) | 2,20 s (2,07 – 3,04 s) | −52 % | ≤ 2,31 s | erreicht, Lauf [46189552844](https://github.com/VectoDE/linefm-radio-app/actions/runs/46189552844) |
-| Android: Bildzeit beim Scrollen und Seitenwechsel (Emulator, 90. Perzentil) | Messung im selben Job, Stand davor | Messung im selben Job, aktueller Stand | – | kein Zeitziel (Vergleich) | Werte im nächsten Messlauf, Tabelle „Core times: before and after“ im Bericht |
+| Android: Bildzeit beim Scrollen und Seitenwechsel (Emulator, 90. Perzentil) | Stand davor: keine verwertbare Messung | aktueller Stand: keine verwertbare Messung | – | kein Zeitziel (Vergleich) | nicht belegt: Lauf [46256647085](https://github.com/VectoDE/linefm-radio-app/actions/runs/46256647085) erfasste in allen 5 Läufen beider Stände 0 Bilder (`dumpsys gfxinfo` leer, Platzhalterwert 4,95 s, Janky 0 %); die Zahlen gelten nicht als Messwert. Messung bleibt offen, siehe „Messlücken“ |
 
 Zwischenwert Windows: Lauf [45985625088](https://github.com/VectoDE/linefm-radio-app/actions/runs/45985625088) (Stand vor dem Optimierungs-Commit) lag bei 623 ms. Die Spanne zwischen Läufen auf verschiedenen Runnern beträgt also rund 20 %; die Grenze von 535 ms hat deshalb nur rund 20 % Luft.
 
@@ -177,7 +177,7 @@ Geprüft gegen den Code auf `main` und Lauf [46189552844](https://github.com/Vec
 | 1 | erledigt | Playwright mobil TBT 12,83 s → 3,14 s, Lighthouse mobil TBT 13,18 s → 0 ms, Performance 62 → 100 |
 | 2 | erledigt, Restwert offen | Windows CPU im Leerlauf 350 % → 175 % (Runner ohne GPU); Abschnitt „Engpass 2: Stand nach der Behebung“ |
 | 3 | erledigt | `minConnectDuration` steht auf `Duration.zero` (`lib/services/audio/audio_handler.dart`) |
-| 4 | umgesetzt, Wirkung im nächsten Messlauf | Ton nach Klick Web vorher 4,33 s, Lauf 46189552844: 4,18 s. Entscheidung des Inhabers: eigene Einwilligung „Streams vorladen“ (Standard aus, Ja/Nein gleichrangig im Hinweis, widerrufbar in den Einstellungen). Nur wenn an, fügt die App zur Laufzeit `preconnect` zu `stream.laut.fm` und `linefm.stream.laut.fm` ein (`lib/services/preconnect/`); Widerruf entfernt die Links. Die Bestätigung des Speicher-Hinweises allein reicht nicht. Messung mit Einwilligung an. Der Rest ist Puffern im Browser |
+| 4 | umgesetzt, Wirkung im nächsten Messlauf | Ton nach Klick Web vorher 4,33 s, Lauf 46189552844: 4,18 s. Entscheidung des Inhabers: eigene Einwilligung „Streams vorladen“ (Standard aus, Ja/Nein gleichrangig im Hinweis, widerrufbar in den Einstellungen). Nur wenn an, fügt die App zur Laufzeit `preconnect` zu `stream.laut.fm` und `linefm.stream.laut.fm` ein (`lib/services/preconnect/`); Widerruf entfernt die Links. Die Bestätigung des Speicher-Hinweises allein reicht nicht. Messung mit Einwilligung an: Lauf 46256647085, `preconnect` in 5 von 5 Läufen vorhanden, Klick bis `playing` 4,29 s (4,22 – 4,56 s), Senderwechsel 4,10 s. Gegenüber 4,33 s kaum Wirkung; der Rest ist Puffern im Browser |
 | 5 | erledigt | Windows erstes Bild 1,07 s → 358 ms |
 | 6 | erledigt | keine Mindestdauer, Ausblenden 150 ms (`lib/features/loader/app_loader.dart`) |
 | 7 | erledigt im Build | `tool/web_postbuild.dart` Schritt 7 legt `.gz` und `.br` ab; `brotli_static` am Server prüft LineFM beim Go-live (Entscheidung vom 26.11.2026) |
@@ -188,9 +188,36 @@ Geprüft gegen den Code auf `main` und Lauf [46189552844](https://github.com/Vec
 
 English: bottlenecks 1, 3, 5, 6, 8, 10 and 11 are done with the evidence above, 2 and 7 are done with a remainder (idle CPU on a GPU-less runner; server-side brotli at go-live), 4 is implemented (preconnect to the laut.fm stream hosts only with the separate opt-in "preload streams", off by default), 9 stays open.
 
+## Nachmessung Lauf 46256647085
+
+Lauf [46256647085](https://github.com/VectoDE/linefm-radio-app/actions/runs/46256647085) (Stand `2f2bff03` auf `main`, Median aus 5 Läufen, Artefakte `perf-report-*`, `perf-android-start-*`, `webslice-lighthouse-*`). Stand vor der Arbeit: Ausgangswerte oben; Android: Stand davor im selben Lauf auf demselben Emulator.
+
+| Kennzahl | Vorher | Nachher | Ziel | Veränderung | Stand |
+|---|---|---|---|---|---|
+| Windows: Prozessstart bis erstes Bild | 1,07 s | 429 ms | ≤ 535 ms | −60 % | erreicht |
+| Web mobil: LCP | 680 ms | 676 ms (672 – 680 ms) | ≤ 750 ms | −1 % | Grenze eingehalten |
+| Web Desktop: LCP | 112 ms | 88 ms (80 – 128 ms) | ≤ 150 ms | −21 % | Grenze eingehalten |
+| Android: Kaltstart bis erstes Flutter-Bild | 5,23 s (3,80 – 6,81 s) | 1,79 s (1,77 – 1,94 s) | ≤ 2,31 s | −66 % | erreicht |
+| Android: Scrollen, 90. Perzentil Bildzeit | – | – | kein Zeitziel | – | keine verwertbare Messung (0 Bilder erfasst) |
+| Android: Seitenwechsel, 90. Perzentil Bildzeit | – | – | kein Zeitziel | – | keine verwertbare Messung (0 Bilder erfasst) |
+| Web: Klick bis Ton (Streams vorladen an, `preconnect` in 5 von 5 Läufen) | 4,33 s | 4,29 s (4,22 – 4,56 s) | 1,44 s | −1 % | nicht erreicht |
+
+Android-Bildzeiten: Baseline und aktueller Stand zeigen je Lauf `totalFrames` 0, `jankyPct` 0, p50/p90/p95/p99 gleich 4.950 ms. Das ist der Platzhalter für „keine Bilder erfasst“, kein gemessener Wert; ein Vergleich vorher/nachher ist daraus nicht möglich. Ursache ist nicht geklärt (Verdacht: `dumpsys gfxinfo` liefert für die Flutter-Oberfläche auf dem Emulator keine Bildstatistik); Abhilfe in `tool/perf/android_frames.sh` bleibt offen.
+
+Lighthouse (je 5 Läufe, Median, gegen `tool/perf/lighthouse_thresholds.json`):
+
+| Profil | Performance | A11y / Best Practices / SEO | FCP = LCP = Speed Index | TBT | CLS |
+|---|---|---|---|---|---|
+| Mobil (simuliert) | 100 | 100 / 100 / 100 | 890 ms (851 ms – 1,41 s für LCP), Grenze 1.000 ms | 0 ms, Grenze 200 ms | 0,004, Grenze 0,02 |
+| Desktop | 100 | 100 / 100 / 100 | 237 ms (226 – 275 ms), Grenze 275 ms | 0 ms, Grenze 100 ms | 0,001, Grenze 0,02 |
+
+Alle Werte liegen innerhalb der Grenzen. Der mobile LCP-Ausreißer von 1,41 s (ein Lauf) liegt über der Grenze, geprüft wird der Median.
+
+English summary: run 46256647085 (main at 2f2bff03): Windows first frame 429 ms (−60 %), Android cold start 1.79 s vs 5.23 s baseline (−66 %), web LCP 676 ms mobile / 88 ms desktop, Lighthouse 100 in all four categories on both profiles, mobile LCP 890 ms, desktop 237 ms, CLS 0.004 / 0.001 (all within the thresholds). Click to audio with the preload-streams opt-in on: 4.29 s, preconnect present in 5 of 5 runs (baseline 4.33 s, no relevant effect). The Android frame-time measurement captured 0 frames in every run, so scroll and page-change values are not available.
+
 ## Messlücken
 
-- Android Bildrate beim Scrollen und Seitenwechsel: erfasst im Job „Android (cold start, emulator)“ über `dumpsys gfxinfo` (siehe Abschnitt Android-Kaltstart); Emulator ohne GPU, daher nur Vergleichswert.
+- Android Bildrate beim Scrollen und Seitenwechsel: Lauf 46256647085 erfasste 0 Bilder (Platzhalter 4,95 s), Werte unbrauchbar; vorgesehen ist die Erfassung im Job „Android (cold start, emulator)“ über `dumpsys gfxinfo` (siehe Abschnitt Android-Kaltstart); Emulator ohne GPU, daher nur Vergleichswert.
 - Seitenwechsel im ersten Lauf nicht gemessen (behoben, siehe oben).
 - Übertragene Bytes für `main.dart.wasm` zeigt CDP mit 0 (Streaming-Kompilierung); Größe stammt aus dem Build.
 - Kein INP aus Feldern, nur Event-Timing im Labor.

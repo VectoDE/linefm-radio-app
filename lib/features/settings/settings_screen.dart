@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/domain/alarm/alarm_schedule.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
@@ -45,6 +46,12 @@ class SettingsScreen extends ConsumerWidget {
     final platform = ref.watch(platformInfoProvider);
     final telemetry = ref.watch(telemetryProvider);
     final consent = ref.watch(telemetryConsentProvider);
+    final focusRow = ref.watch(settingsFocusProvider);
+    if (focusRow != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ref.read(settingsFocusProvider.notifier).clear(),
+      );
+    }
     // Width of the content area, not of the window: in the wide layout
     // the navigation sits on the left and the player on the right.
     return LayoutBuilder(
@@ -88,6 +95,15 @@ class SettingsScreen extends ConsumerWidget {
           value: settings.loadArtwork,
           onChanged: (v) => notifier.update((s) => s.copyWith(loadArtwork: v)),
         ),
+        if (platform.isWeb)
+          SettingsSwitch(
+            title: l10n.preloadStreamsTitle,
+            subtitle: l10n.preloadStreamsBody,
+            value: settings.preloadStreams,
+            autofocus: focusRow == preloadStreamsRow,
+            onChanged: (v) =>
+                notifier.update((s) => s.copyWith(preloadStreams: v)),
+          ),
         if (platform.isDesktop || platform.isWeb)
           SettingsSwitch(
             title: l10n.settingShortcutsTitle,

@@ -2,7 +2,8 @@ name: Performance
 
 # Reproducible performance measurement. Measuring never fails a run; the
 # budget job does when a start time is over its limit
-# (tool/perf/start_budget.json). Size budgets live in ci.yml and build.yml.
+# (tool/perf/start_budget.json), and the Lighthouse slice does when a median
+# misses tool/perf/lighthouse_thresholds.json. Size budgets live in ci.yml and build.yml.
 #
 # - web:      Wasm build like ci.yml (web-smoke), served by the nginx container
 #             from deploy/traefik/Dockerfile (gzip and cache headers as in
@@ -20,7 +21,8 @@ name: Performance
 # - android:  APK (arm64, with --analyze-size) and AAB, sizes only.
 # - android-start: cold start in an x86_64 emulator (KVM): the build before the
 #             performance work (input baseline-ref) and the build under test,
-#             measured back to back on the same emulator (tool/perf/android_start.sh).
+#             measured back to back on the same emulator (tool/perf/android_start.sh),
+#             plus frame timing while scrolling and changing pages (tool/perf/android_frames.sh).
 # - report:   Table of all results in the run summary.
 # - budget:   Start-time budget gate (tool/perf/start_budget.py,
 #             tool/perf/start_budget.json); fails when a start time is over its limit.
@@ -238,6 +240,12 @@ jobs:
           node lighthouse.mjs --url http://127.0.0.1:8081/ --out out/lighthouse-baseline --runs "$RUNS"
           node hosting_compare.mjs --before out/lighthouse-baseline --after out/lighthouse --out out/hosting-compare.md >> "$GITHUB_STEP_SUMMARY"
           docker rm -f linefm-perf-baseline >/dev/null
+
+      # Gate: medians of the project-server runs against tool/perf/lighthouse_thresholds.json.
+      - name: Lighthouse assertions
+        if: ${{ matrix.slice == 'lighthouse' }}
+        working-directory: tool/perf
+        run: node lighthouse_assert.mjs --summary out/lighthouse/summary.json
 
       - name: Playwright (${{ matrix.slice }})
         if: ${{ matrix.slice != 'lighthouse' }}
@@ -663,14 +671,19 @@ jobs:
         timeout-minutes: 20
         run: bash tool/perf/android_emulator.sh tool/perf/out
 
-      - name: Measure cold start (baseline, then current)
-        timeout-minutes: 30
+      - name: Measure cold start and frame timing (baseline, then current)
+        timeout-minutes: 45
         run: |
           set -euo pipefail
           BUILD_REF="$BASELINE_REF" bash tool/perf/android_start.sh --apk perf-apk/baseline.apk \
             --label baseline --runs "$RUNS" --out tool/perf/out/android-start-baseline.json
+          # Frame timing right after, while the same APK is installed.
+          BUILD_REF="$BASELINE_REF" bash tool/perf/android_frames.sh \
+            --label baseline --runs "$RUNS" --out tool/perf/out/android-frames-baseline.json
           BUILD_REF="$GITHUB_SHA" bash tool/perf/android_start.sh --apk perf-apk/current.apk \
             --label current --runs "$RUNS" --out tool/perf/out/android-start-current.json
+          BUILD_REF="$GITHUB_SHA" bash tool/perf/android_frames.sh \
+            --label current --runs "$RUNS" --out tool/perf/out/android-frames-current.json
 
       - name: Upload results
         if: ${{ always() }}

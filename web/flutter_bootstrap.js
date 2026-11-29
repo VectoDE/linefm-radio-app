@@ -25,19 +25,11 @@ function linefmEvaluateFlutterLoader() {
   };
   /*__CANVASKIT_BASE_URL__*/
 
-  // Language of the static shell (start button, footer, loading label):
-  // ?lang=de|en first, otherwise the browser language, English for anything
-  // that is not German. Same order as the app without a stored choice.
-  // index.html shows German by default and hides it again via .lang-en.
+  // Language of the static shell: the inline script in index.html already
+  // set .lang-en before the first paint (one rule, one place). Here only the
+  // loading label follows it.
   (function applyShellLanguage() {
-    var param = null;
-    try { param = new URLSearchParams(location.search).get('lang'); } catch (e) { /* old browser */ }
-    var code = param === 'de' || param === 'en'
-      ? param
-      : (/^de(-|$)/i.test(navigator.language || '') ? 'de' : 'en');
-    if (code !== 'en') return;
-    document.documentElement.classList.add('lang-en');
-    document.documentElement.lang = 'en';
+    if (!document.documentElement.classList.contains('lang-en')) return;
     var dots = document.getElementById('shell-loading');
     if (dots) dots.setAttribute('aria-label', 'LINEFM is loading');
   })();

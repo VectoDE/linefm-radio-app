@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/features/legal/legal_document.dart';
 import 'package:linefm_radio/features/legal/legal_screen.dart';
@@ -94,78 +95,128 @@ class _NoticeCard extends ConsumerWidget {
               LinefmSpace.sm,
               LinefmSpace.sm,
             ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // Live-Region nur um den Text, nicht um die Knoepfe.
-                final copy = Semantics(
-                  container: true,
-                  liveRegion: true,
-                  child: Text(
-                    text,
-                    style: LinefmText.notice.copyWith(color: c.text),
-                  ),
-                );
-                if (box.maxWidth < 400) {
-                  // Phones (320 to 399 dp): the text takes the full width and
-                  // the buttons share one row below it. A side column left
-                  // the text ~165 dp wide and nine lines tall, covering most
-                  // of the list.
-                  return Column(
-                    key: const ValueKey<String>('storage-notice-stacked'),
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: LinefmSpace.xs,
-                          right: LinefmSpace.sm,
-                        ),
-                        child: copy,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                LayoutBuilder(
+                  builder: (context, box) {
+                    // Live-Region nur um den Text, nicht um die Knoepfe.
+                    final copy = Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Text(
+                        text,
+                        style: LinefmText.notice.copyWith(color: c.text),
                       ),
-                      Wrap(
-                        alignment: WrapAlignment.end,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: LinefmSpace.sm,
-                        children: <Widget>[privacy, dismiss],
-                      ),
-                    ],
-                  );
-                }
-                if (box.maxWidth < 520) {
-                  // Schmal: Text links, die beiden Knoepfe rechts
-                  // untereinander. Das spart gegenueber Text-ueber-Knoepfen
-                  // eine ganze Zeile.
-                  return Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: LinefmSpace.sm,
+                    );
+                    if (box.maxWidth < 400) {
+                      // Phones (320 to 399 dp): the text takes the full width and
+                      // the buttons share one row below it. A side column left
+                      // the text ~165 dp wide and nine lines tall, covering most
+                      // of the list.
+                      return Column(
+                        key: const ValueKey<String>('storage-notice-stacked'),
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: LinefmSpace.xs,
+                              right: LinefmSpace.sm,
+                            ),
+                            child: copy,
                           ),
-                          child: copy,
-                        ),
-                      ),
-                      const SizedBox(width: LinefmSpace.sm),
-                      IntrinsicWidth(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[dismiss, privacy],
-                        ),
-                      ),
-                    ],
-                  );
-                }
-                return Row(
-                  children: <Widget>[
-                    Expanded(child: copy),
-                    const SizedBox(width: LinefmSpace.lg),
-                    privacy,
-                    const SizedBox(width: LinefmSpace.sm),
-                    dismiss,
-                  ],
-                );
-              },
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: LinefmSpace.sm,
+                            children: <Widget>[privacy, dismiss],
+                          ),
+                        ],
+                      );
+                    }
+                    if (box.maxWidth < 520) {
+                      // Schmal: Text links, die beiden Knoepfe rechts
+                      // untereinander. Das spart gegenueber Text-ueber-Knoepfen
+                      // eine ganze Zeile.
+                      return Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: LinefmSpace.sm,
+                              ),
+                              child: copy,
+                            ),
+                          ),
+                          const SizedBox(width: LinefmSpace.sm),
+                          IntrinsicWidth(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[dismiss, privacy],
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: <Widget>[
+                        Expanded(child: copy),
+                        const SizedBox(width: LinefmSpace.lg),
+                        privacy,
+                        const SizedBox(width: LinefmSpace.sm),
+                        dismiss,
+                      ],
+                    );
+                  },
+                ),
+                const _PreloadChoice(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Link to the opt-in "preload streams" in the settings (web). The notice
+/// itself offers no choice: acknowledging it is not consent.
+class _PreloadChoice extends ConsumerWidget {
+  const _PreloadChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final c = context.linefm;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: MergeSemantics(
+        child: Semantics(
+          link: true,
+          child: TextButton(
+            key: const ValueKey<String>('storage-notice-preload'),
+            onPressed: () {
+              ref
+                  .read(settingsFocusProvider.notifier)
+                  .request(preloadStreamsRow);
+              ref.read(navigationProvider.notifier).go(AppScreen.settings);
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: c.text,
+              minimumSize: const Size(
+                LinefmMetrics.minTarget,
+                LinefmMetrics.minTarget,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: LinefmSpace.sm),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.standard,
+            ),
+            child: Text(
+              l10n.preloadStreamsLink,
+              style: const TextStyle(decoration: TextDecoration.underline),
             ),
           ),
         ),

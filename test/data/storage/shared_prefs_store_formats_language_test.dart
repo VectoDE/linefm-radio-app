@@ -82,6 +82,22 @@ void main() {
     });
   });
 
+  group('preload streams opt-in', () {
+    test('kept without the storage notice, off removes it', () async {
+      final store = await open();
+      expect(store.readSettings().preloadStreams, isFalse);
+      await store.writeSettings(const AppSettings(preloadStreams: true));
+      expect((await reopen()).readSettings().preloadStreams, isTrue);
+      await store.writeSettings(const AppSettings());
+      expect(
+        (await SharedPreferences.getInstance()).containsKey(
+          PrefsKeys.preloadStreams,
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('Cover aus ohne Speicher-Bestaetigung', () {
     test('wird gemerkt und gilt nach Neustart', () async {
       final store = await open();

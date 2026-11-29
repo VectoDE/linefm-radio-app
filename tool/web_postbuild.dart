@@ -47,8 +47,9 @@ const String cspImgPlaceholder = '__CSP_IMG_EXTRA__';
 /// Security Policy with Google Tag Manager / Google Analytics 4"
 /// (developers.google.com/tag-platform/security/guides/csp). Only if
 /// GTM_ID or GA4_MEASUREMENT_ID is set; otherwise the CSP stays strict.
-/// Deviation: inline scripts are not needed (the loader lives in
-/// web/analytics.js), and instead of `https://*.google.com` only
+/// Deviation: no inline scripts for the tag (the loader lives in
+/// web/analytics.js; the only inline script is the hashed shell language
+/// switch), and instead of `https://*.google.com` only
 /// `https://*.analytics.google.com` is listed (advertising features are off). GTM tags of
 /// type "Custom HTML" and custom JS variables
 /// deliberately do not work under this CSP.
@@ -263,6 +264,24 @@ List<String> inlineStyleHashes(String html) {
     caseSensitive: false,
   ).allMatches(html)) {
     hashes.add(cspSha256(m.group(1)!));
+  }
+  return hashes.toList()..sort();
+}
+
+/// Hash sources for every inline executable `<script>` in [html] (the shell
+/// language switch before the first paint). Scripts with `src` and JSON-LD
+/// data blocks are skipped; CSP does not apply to data blocks. Sorted, no
+/// duplicates.
+List<String> inlineScriptHashes(String html) {
+  final hashes = <String>{};
+  for (final m in RegExp(
+    r'<script((?:\s[^>]*)?)>([\s\S]*?)</script>',
+    caseSensitive: false,
+  ).allMatches(html)) {
+    final attrs = m.group(1)!;
+    if (RegExp(r'\ssrc\s*=').hasMatch(attrs)) continue;
+    if (attrs.contains('application/ld+json')) continue;
+    hashes.add(cspSha256(m.group(2)!));
   }
   return hashes.toList()..sort();
 }
@@ -809,7 +828,13 @@ List<String> runPostbuild(PostbuildOptions o) {
 
   // 4. Hosting files
   final extra = o.cspConnectExtra ?? deriveCspConnectExtra(o.config);
-  final scriptExtra = deriveCspScriptExtra(o.config);
+  final indexHtml = File('${web.path}/index.html');
+  final scriptExtra = <String>[
+    deriveCspScriptExtra(o.config),
+    ...inlineScriptHashes(
+      indexHtml.existsSync() ? indexHtml.readAsStringSync() : '',
+    ),
+  ].where((s) => s.isNotEmpty).join(' ');
   final imgExtra = deriveCspImgExtra(o.config);
   final written = <String>[];
   final indexFile = File('${web.path}/index.html');

@@ -1639,6 +1639,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Schließen'**
   String get windowClose;
+
+  /// No description provided for @preloadStreamsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Streams vorladen'**
+  String get preloadStreamsTitle;
+
+  /// No description provided for @preloadStreamsBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Seite verbindet sich schon vor dem Abspielen mit laut.fm (LAUT AG, stream.laut.fm und linefm.stream.laut.fm), damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Jederzeit hier widerrufbar.'**
+  String get preloadStreamsBody;
+
+  /// No description provided for @preloadStreamsLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Streams vorladen…'**
+  String get preloadStreamsLink;
 }
 
 class _AppLocalizationsDelegate

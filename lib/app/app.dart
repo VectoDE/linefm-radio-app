@@ -15,6 +15,7 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 import 'package:linefm_radio/platform/desktop/desktop_host.dart';
 import 'package:linefm_radio/platform/web_routes.dart';
+import 'package:linefm_radio/services/preconnect/stream_preconnect.dart';
 import 'package:linefm_radio/services/share/share_feedback.dart';
 import 'package:linefm_radio/ui/theme/theme.dart';
 import 'package:linefm_radio/ui/widgets/cover_image.dart';
@@ -75,6 +76,8 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Warm up the stream hosts once the privacy notice is confirmed.
+    ref.watch(streamPreconnectProvider);
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     final language = ref.watch(settingsProvider.select((s) => s.language));
     ref.listen(settingsProvider.select((s) => s.language), (previous, next) {

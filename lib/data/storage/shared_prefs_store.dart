@@ -32,6 +32,10 @@ abstract final class PrefsKeys {
   /// App language and cover cache limit. Not in the web app.
   static const String language = 'linefm-setting-language';
   static const String coverCacheLimit = 'linefm-setting-cover-cache-limit';
+
+  /// Opt-in "preload streams" (web). Stored as a decision even without the
+  /// storage notice; only "on" is stored, "off" removes the entry.
+  static const String preloadStreams = 'linefm-setting-preload-streams';
   static const String alarms = 'linefm-alarms';
   static const String telemetryConsent = 'linefm-telemetry-consent';
   static const String coverCache = 'linefm-cover-cache';
@@ -59,7 +63,10 @@ abstract final class PrefsKeys {
   /// storage notice: the app language. Only a non-default value is stored;
   /// the system language removes the entry. Survives [SharedPrefsStore.open]
   /// and a revoked confirmation, but not "clear storage".
-  static const List<String> explicitChoices = <String>[language];
+  static const List<String> explicitChoices = <String>[
+    language,
+    preloadStreams,
+  ];
 
   /// Alle Daten-Schluessel, also alles ausser der Speicher-Bestaetigung.
   static const List<String> data = <String>[
@@ -76,6 +83,7 @@ abstract final class PrefsKeys {
     keyboardShortcuts,
     language,
     coverCacheLimit,
+    preloadStreams,
     alarms,
     telemetryConsent,
     coverCache,
@@ -200,6 +208,7 @@ class SharedPrefsStore implements PrefsStore {
       return defaults.copyWith(
         loadArtwork: artwork ?? defaults.loadArtwork,
         language: _readLanguage(),
+        preloadStreams: _readBool(_prefs, PrefsKeys.preloadStreams) ?? false,
       );
     }
     return AppSettings.fromJson(<String, Object?>{
@@ -212,6 +221,7 @@ class SharedPrefsStore implements PrefsStore {
       'keyboardShortcuts': _readBool(_prefs, PrefsKeys.keyboardShortcuts),
       'language': _readString(PrefsKeys.language),
       'coverCacheLimit': _readString(PrefsKeys.coverCacheLimit),
+      'preloadStreams': _readBool(_prefs, PrefsKeys.preloadStreams),
     });
   }
 
@@ -224,8 +234,10 @@ class SharedPrefsStore implements PrefsStore {
             : _prefs.setBool(PrefsKeys.loadArtwork, false),
       );
       await _writeLanguage(settings.language);
+      await _writePreloadStreams(settings.preloadStreams);
       return;
     }
+    await _writePreloadStreams(settings.preloadStreams);
     await _write(() async {
       await _prefs.setBool(PrefsKeys.marquee, settings.marquee);
       await _prefs.setBool(PrefsKeys.rememberVolume, settings.rememberVolume);
@@ -258,6 +270,12 @@ class SharedPrefsStore implements PrefsStore {
     () => language == AppLanguage.system
         ? _prefs.remove(PrefsKeys.language)
         : _prefs.setString(PrefsKeys.language, language.name),
+  );
+
+  Future<void> _writePreloadStreams(bool on) => _write(
+    () => on
+        ? _prefs.setBool(PrefsKeys.preloadStreams, true)
+        : _prefs.remove(PrefsKeys.preloadStreams),
   );
 
   @override

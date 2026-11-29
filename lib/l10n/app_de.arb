@@ -599,5 +599,8 @@
   "windowMinimize": "Minimieren",
   "windowMaximize": "Maximieren",
   "windowRestore": "Wiederherstellen",
-  "windowClose": "Schließen"
+  "windowClose": "Schließen",
+  "preloadStreamsTitle": "Streams vorladen",
+  "preloadStreamsBody": "Die Seite verbindet sich schon vor dem Abspielen mit laut.fm (LAUT AG, stream.laut.fm und linefm.stream.laut.fm), damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Jederzeit hier widerrufbar.",
+  "preloadStreamsLink": "Streams vorladen…"
 }

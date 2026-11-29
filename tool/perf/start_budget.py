@@ -13,10 +13,9 @@ Checks (medians, see docs/PERFORMANCE.md for the baseline behind each limit):
     exceed the limits (no regression; the LCP is bounded by one network round
     trip, so halving it is not possible, see the document).
   - Android: cold start (launch to first Flutter frame) of the current build is
-    at most baseline * android_first_frame_regression_factor, and at most
-    android_first_frame_ms when that is set. Whether it is at most
-    baseline * android_first_frame_goal_factor (halved) is reported as a goal,
-    it does not fail the run.
+    at most baseline * android_first_frame_regression_factor (same emulator,
+    same run) and at most android_first_frame_ms (half of the documented
+    baseline, a fixed limit).
 
 Standard library only. With GITHUB_STEP_SUMMARY set the table is also written
 there. Exit code 1 on any overrun.
@@ -120,14 +119,6 @@ def evaluate(root: Path, budget: dict) -> tuple[list[Check], list[str]]:
                     now,
                     before * regression,
                     f"baseline {before:.0f} ms x {regression}",
-                ))
-                goal = budget.get("android_first_frame_goal_factor", 0.5)
-                checks.append(Check(
-                    "Android: halved against baseline (goal, not a gate)",
-                    now,
-                    before * goal,
-                    f"baseline {before:.0f} ms x {goal}",
-                    gate=False,
                 ))
     return checks, skipped
 

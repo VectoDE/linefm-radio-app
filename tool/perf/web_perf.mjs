@@ -181,6 +181,8 @@ const SEED = () => {
     if (localStorage.getItem('flutter.linefm-storage-notice-dismissed') === null) {
       localStorage.setItem('flutter.linefm-storage-notice-dismissed', 'true');
       localStorage.setItem('flutter.linefm-setting-autoplay', 'false');
+      // Opt-in "preload streams" on: the audio runs measure with the preconnect.
+      localStorage.setItem('flutter.linefm-setting-preload-streams', 'true');
     }
   } catch {
     /* no storage */
@@ -547,6 +549,8 @@ async function measureAudio(browser, run, targets) {
     await page.goto(`${BASE}/`, { waitUntil: 'load', timeout: 120_000 });
     await waitFirstFrame(page);
     await waitQuiet(page);
+    // Storage notice is confirmed (seed), so the app has added the laut.fm preconnects.
+    result.preconnect = await page.evaluate(() => [...document.querySelectorAll('link[rel="preconnect"]')].map((l) => l.href));
     for (const [label, target, station] of [
       ['Click to audio (first station)', targets.stationA, STATION_A],
       ['Station switch to audio', targets.stationB, STATION_B],
@@ -631,6 +635,7 @@ function aggregate(results) {
       markPlaying: pick(rows, (s) => s.markPlaying),
       ok: rows.length,
       tried: audio.length,
+      preconnected: audio.filter((r) => r.preconnect?.some((h) => h.includes('stream.laut.fm'))).length,
     };
   }
   return out;

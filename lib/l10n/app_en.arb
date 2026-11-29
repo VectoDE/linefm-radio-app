@@ -294,5 +294,8 @@
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",
-  "windowClose": "Close"
+  "windowClose": "Close",
+  "preloadStreamsTitle": "Preload streams",
+  "preloadStreamsBody": "The page connects to laut.fm (LAUT AG, stream.laut.fm and linefm.stream.laut.fm) before you press play so the sound starts faster. laut.fm receives your IP address. You can turn this off here at any time.",
+  "preloadStreamsLink": "Preload streams…"
 }

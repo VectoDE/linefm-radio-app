@@ -45,10 +45,13 @@ if ! command -v create-dmg >/dev/null 2>&1 && [ "${CI:-}" = "true" ] && command 
 fi
 
 if command -v create-dmg >/dev/null 2>&1; then
+  # Window size includes the title bar: 32 px on current macOS (28 px on older
+  # releases), so 452 leaves the full 420 px background visible. A shorter
+  # window makes Finder show scrollbars over the instruction panel.
   args=(
     --volname "$VOLNAME"
     --window-pos 200 120
-    --window-size 660 448
+    --window-size 660 452
     --icon-size 96
     --icon "$APP_NAME" 170 170
     --hide-extension "$APP_NAME"

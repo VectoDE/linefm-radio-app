@@ -69,6 +69,7 @@ Festzuhalten, damit später keine Zweifel entstehen:
 
 - [ ] Freigabe, das GitHub-Repository öffentlich zu schalten. Danach sieht jeder den Code.
 - [ ] Freigabe für den Start in jedem Store einzeln (Google Play, Microsoft Store, Flathub, Snap, GitHub Releases; Apple App Store mit Mac App Store später in einer eigenen Runde, siehe EINRICHTUNG.md Abschnitt 15). Je Store vorher die Punkte in [STORE-RICHTLINIEN.md](STORE-RICHTLINIEN.md) abgehakt: [Google Play](STORE-RICHTLINIEN.md#google-play), [Apple](STORE-RICHTLINIEN.md#apple-app-store), [Microsoft](STORE-RICHTLINIEN.md#microsoft-store), [Snap](STORE-RICHTLINIEN.md#snap-store), [Flathub](STORE-RICHTLINIEN.md#flathub), [Web](STORE-RICHTLINIEN.md#web-und-pwa).
+- [ ] Flathub-Domainbestätigung nach der Aufnahme: Token aus dem Developer Portal als DNS-TXT-Eintrag `_flathub.linefm.de` gesetzt (`dig +short TXT _flathub.linefm.de` zeigt es), Haken sichtbar. Schritte: [FLATHUB-DOMAINBESTAETIGUNG.md](FLATHUB-DOMAINBESTAETIGUNG.md).
 
 ## B. Gerätetests (Release-Gate)
 

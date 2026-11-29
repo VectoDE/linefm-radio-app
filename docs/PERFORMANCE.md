@@ -136,6 +136,19 @@ English summary: first evaluated run 46189552844 (median of 5 cold starts): base
 
 Grenzen heben nur mit Begründung in der Commit-Nachricht.
 
+### Lighthouse-Grenzen
+
+`tool/perf/lighthouse_thresholds.json`, geprüft von `tool/perf/lighthouse_assert.mjs` im Schritt „Lighthouse assertions“ der Lighthouse-Scheibe (schlägt bei Unterschreitung fehl). Grundlage: Lauf [46189552844](https://github.com/VectoDE/linefm-radio-app/actions/runs/46189552844), je 5 Läufe, alle vier Kategorien 100.
+
+| Profil | Performance | A11y / Best Practices / SEO | FCP, LCP, Speed Index | TBT | CLS |
+|---|---|---|---|---|---|
+| Mobil (simuliert) | ≥ 95 (gemessen 100) | je 100 | ≤ 1.000 ms (gemessen 863 ms, 832 – 890) | ≤ 200 ms (0) | ≤ 0,02 (0,008) |
+| Desktop | ≥ 95 (gemessen 100) | je 100 | ≤ 275 ms (gemessen 239 ms, 218 – 243) | ≤ 100 ms (0) | ≤ 0,02 (0,001) |
+
+Geprüft wird der Median; weniger als 3 erfolgreiche Läufe je Profil oder ein fehlender Wert gelten als Fehler. Die Prüflogik hat eigene Negativtests (`tool/perf/test/lighthouse_assert.test.mjs`, in `ci.yml` ausgeführt).
+
+English: Lighthouse medians are gated per profile (performance ≥ 95, other categories 100, time limits = measured maximum plus about 12 %); fewer than 3 successful runs fail.
+
 ## Engpässe (Fundliste)
 
 Nach erwarteter Wirkung sortiert. Belegt heißt: Messwert aus dem Lauf oben und Codestelle.

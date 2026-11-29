@@ -2,7 +2,8 @@ name: Performance
 
 # Reproducible performance measurement. Measuring never fails a run; the
 # budget job does when a start time is over its limit
-# (tool/perf/start_budget.json). Size budgets live in ci.yml and build.yml.
+# (tool/perf/start_budget.json), and the Lighthouse slice does when a median
+# misses tool/perf/lighthouse_thresholds.json. Size budgets live in ci.yml and build.yml.
 #
 # - web:      Wasm build like ci.yml (web-smoke), served by the nginx container
 #             from deploy/traefik/Dockerfile (gzip and cache headers as in
@@ -239,6 +240,12 @@ jobs:
           node lighthouse.mjs --url http://127.0.0.1:8081/ --out out/lighthouse-baseline --runs "$RUNS"
           node hosting_compare.mjs --before out/lighthouse-baseline --after out/lighthouse --out out/hosting-compare.md >> "$GITHUB_STEP_SUMMARY"
           docker rm -f linefm-perf-baseline >/dev/null
+
+      # Gate: medians of the project-server runs against tool/perf/lighthouse_thresholds.json.
+      - name: Lighthouse assertions
+        if: ${{ matrix.slice == 'lighthouse' }}
+        working-directory: tool/perf
+        run: node lighthouse_assert.mjs --summary out/lighthouse/summary.json
 
       - name: Playwright (${{ matrix.slice }})
         if: ${{ matrix.slice != 'lighthouse' }}

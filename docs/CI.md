@@ -210,6 +210,7 @@ flowchart LR
   j_web_smoke["Web build (smoke)"]
   j_hosting_config["Hosting config"]
   j_hosting_smoke["Hosting smoke (*)"]
+  j_flathub_metadata["Flathub metadata"]
   j_log_gate{{"Build log gate"}}
   j_web_smoke --> j_hosting_smoke
   j_analyze -.-> j_log_gate
@@ -220,6 +221,7 @@ flowchart LR
   j_web_smoke -.-> j_log_gate
   j_hosting_config -.-> j_log_gate
   j_hosting_smoke -.-> j_log_gate
+  j_flathub_metadata -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
 ```
@@ -917,6 +919,7 @@ flowchart LR
   j_web_smoke["Web build (smoke)"]
   j_hosting_config["Hosting config"]
   j_hosting_smoke["Hosting smoke (*)"]
+  j_flathub_metadata["Flathub metadata"]
   j_log_gate{{"Build log gate"}}
   j_web_smoke --> j_hosting_smoke
   j_analyze -.-> j_log_gate
@@ -927,6 +930,7 @@ flowchart LR
   j_web_smoke -.-> j_log_gate
   j_hosting_config -.-> j_log_gate
   j_hosting_smoke -.-> j_log_gate
+  j_flathub_metadata -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
 ```

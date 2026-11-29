@@ -28,6 +28,7 @@ import 'package:linefm_radio/app/app.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/data/api/laut_api.dart';
 import 'package:linefm_radio/data/config/stations_source.dart';
+import 'package:linefm_radio/data/live/now_playing_repository.dart';
 import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/domain/schedule_slot.dart';
@@ -40,6 +41,7 @@ import 'package:linefm_radio/platform/desktop/desktop_init.dart';
 
 import '../test/support/in_memory_prefs_store.dart';
 import '../test/support/service_doubles.dart';
+import '../test/support/test_doubles.dart';
 
 const String _outDefine = String.fromEnvironment('ITEST_OUT');
 
@@ -116,13 +118,28 @@ void main() {
       ),
     ]);
     await prefs.writeLastStation(_removedSlug);
+    final api = _IdleApi();
     final container = ProviderContainer(
       overrides: [
         prefsProvider.overrideWithValue(prefs),
         playbackServiceProvider.overrideWithValue(NoopPlaybackService()),
         ...noopServiceOverrides(playback: false),
-        lautApiProvider.overrideWithValue(_IdleApi()),
+        lautApiProvider.overrideWithValue(api),
         telemetryConsentProvider.overrideWith(_ConsentGiven.new),
+        nowPlayingRepositoryProvider.overrideWith((ref) {
+          final repo = LiveNowPlayingRepository(
+            artwork: const NoopArtworkService(),
+            api: api,
+            clock: FakeClock(DateTime.now()),
+            activeStation: ref.read(activeStationProvider),
+            // No timers during the test: the station list itself is under test.
+            pollInterval: const Duration(hours: 1),
+            maxEndsAtDelay: const Duration(hours: 1),
+            unknownEndDelay: const Duration(hours: 1),
+          );
+          bindNowPlayingRepository(ref, repo);
+          return repo;
+        }),
       ],
     );
     addTearDown(container.dispose);

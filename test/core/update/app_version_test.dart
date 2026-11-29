@@ -164,9 +164,13 @@ void main() {
       );
     });
 
-    test('0.x -> 1.0.0-rc.N -> 1.0.0', () {
+    test('0.9.x -> 1.0.0-rc.N -> 1.0.0', () {
       expect(
-        nextVersion(last: v('0.4.2'), allowed: ReleaseStage.rc).toString(),
+        nextVersion(last: v('0.9.1'), allowed: ReleaseStage.rc).toString(),
+        '1.0.0-rc.1',
+      );
+      expect(
+        nextVersion(last: v('0.9.1'), allowed: ReleaseStage.stable).toString(),
         '1.0.0-rc.1',
       );
       expect(
@@ -180,9 +184,46 @@ void main() {
         ).toString(),
         '1.0.0',
       );
+    });
+
+    test('owner-only open below 0.9 stays in 0.x', () {
+      expect(
+        nextVersion(last: v('0.4.2'), allowed: ReleaseStage.rc).toString(),
+        '0.4.3',
+      );
       expect(
         nextVersion(last: v('0.4.2'), allowed: ReleaseStage.stable).toString(),
-        '1.0.0',
+        '0.4.3',
+      );
+      expect(
+        nextVersion(
+          last: v('0.4.2'),
+          allowed: ReleaseStage.rc,
+          milestones: {5},
+        ).toString(),
+        '0.5.0',
+      );
+    });
+
+    test('note asks for milestones to reach 0.9 first', () {
+      final last = v('0.4.2');
+      final next = nextVersion(last: last, allowed: ReleaseStage.rc);
+      expect(
+        zeroNineNote(last: last, allowed: ReleaseStage.rc, next: next),
+        contains('0.9'),
+      );
+      expect(
+        zeroNineNote(last: last, allowed: ReleaseStage.alpha, next: next),
+        isNull,
+      );
+      final l9 = v('0.9.1');
+      expect(
+        zeroNineNote(
+          last: l9,
+          allowed: ReleaseStage.rc,
+          next: nextVersion(last: l9, allowed: ReleaseStage.rc),
+        ),
+        isNull,
       );
     });
 

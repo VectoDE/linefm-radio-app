@@ -10,7 +10,8 @@
 // --milestones output of `gh api repos/{owner}/{repo}/milestones?state=closed`
 //             (closed milestones titled 0.N / v0.N raise 0.x to 0.N.0)
 //
-// Output (for $GITHUB_OUTPUT): version=…, tag=…, stage=…, prerelease=…
+// Output (for $GITHUB_OUTPUT): version=…, tag=…, stage=…, prerelease=…, and
+// note=… (only when milestones must reach 0.9 before the release candidate)
 import 'dart:convert';
 import 'dart:io';
 
@@ -62,10 +63,12 @@ void main(List<String> args) {
     change: changeKindOf(subjects),
     milestones: milestones,
   );
+  final note = zeroNineNote(last: last, allowed: allowed, next: next);
   stdout
     ..writeln('last=${last == null ? '' : 'v$last'}')
     ..writeln('version=$next')
     ..writeln('tag=v$next')
     ..writeln('stage=${next.stage!.name}')
     ..writeln('prerelease=${next.isPublishedAsPreRelease}');
+  if (note != null) stdout.writeln('note=$note');
 }

@@ -91,8 +91,9 @@ Die Versionsnummer steht in keiner Datei, `pubspec.yaml` trägt nur den Platzhal
 | erstes Release nach den alten Tags `0.1.0-alpha.N` (oder noch kein Release) | `0.1.0` |
 | jeder weitere Merge auf `main` | `0.1.1`, `0.1.2` |
 | ein Meilenstein mit dem Titel `0.N` (oder `v0.N`) ist geschlossen | `0.2.0`, höchstens `0.9.x` |
-| nur noch Tickets mit `nur-noch:linefm-studios` offen | `1.0.0-rc.1`, `1.0.0-rc.2` |
-| kein Ticket mehr offen | `1.0.0` |
+| nur noch Tickets mit `nur-noch:linefm-studios` offen, Version schon `0.9.x` | `1.0.0-rc.1`, `1.0.0-rc.2` |
+| nur noch diese Tickets offen, Version noch unter `0.9` | weiter 0.x (nächster Meilenstein oder Patch), Hinweis in der Zusammenfassung |
+| kein Ticket mehr offen, letzte Version ein Release-Kandidat | `1.0.0` |
 
 In 0.x gibt es keine Zusätze wie `-alpha` oder `-beta` mehr. Ein Release-Kandidat fällt nie zurück, auch wenn ein Ticket wieder aufgeht. Nach `1.0.0` richtet sich die nächste Nummer nach den Commit-Titeln (`fix:` ergibt 1.0.1, `feat:` 1.1.0, `feat!:` 2.0.0). Die Android-App zeigt die volle Version (zum Beispiel `1.0.0-rc.1`), die Build-Nummer für die Stores steigt mit jedem Lauf. Ein Release ohne Android-Upload-Schlüssel bricht ab, statt eine unsignierte APK zu veröffentlichen.
 

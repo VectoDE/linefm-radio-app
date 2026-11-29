@@ -197,8 +197,12 @@ const SemVer firstVersion = SemVer(0, 1, 0);
 /// - No release yet, or the last one is an old alpha/beta tag of 0.x: its
 ///   stable core (0.1.0-alpha.45 -> 0.1.0).
 /// - Stable 0.x:
-///   - only owner-only tickets open ([allowed] rc) -> 1.0.0-rc.1,
-///     nothing open ([allowed] stable) -> 1.0.0;
+///   - only owner-only tickets open ([allowed] rc) or nothing open
+///     ([allowed] stable), and the current minor is already
+///     [maxZeroMinor] (0.9.x) -> 1.0.0-rc.1; 1.0.0 is only ever reached from
+///     an rc, never directly from 0.x;
+///   - below 0.[maxZeroMinor] those stages do not move the version, the
+///     rules below apply instead and [zeroNineNote] explains why;
 ///   - a closed milestone `0.N` above the current minor -> 0.N.0 (the
 ///     highest such N, capped at 0.[maxZeroMinor]);
 ///   - otherwise a patch bump (0.1.0 -> 0.1.1).
@@ -217,8 +221,11 @@ SemVer nextVersion({
     if (current != ReleaseStage.stable) {
       return SemVer(0, last.minor, last.patch);
     }
-    if (allowed == ReleaseStage.stable) return const SemVer(1, 0, 0);
-    if (allowed == ReleaseStage.rc) return const SemVer(1, 0, 0, 'rc.1');
+    // The release candidate needs 0.9.x first; 1.0.0 only follows an rc.
+    if (last.minor >= maxZeroMinor &&
+        (allowed == ReleaseStage.rc || allowed == ReleaseStage.stable)) {
+      return const SemVer(1, 0, 0, 'rc.1');
+    }
     var target = last.minor;
     for (final m in milestones) {
       if (m > target && m <= maxZeroMinor) target = m;
@@ -242,6 +249,24 @@ SemVer nextVersion({
     last.patch,
     '${current.name}.${last.preNumber + 1}',
   );
+}
+
+/// Hint for the release summary when the open tickets would allow a release
+/// candidate (or 1.0.0) but the version is still below 0.[maxZeroMinor], so
+/// the milestones have to reach 0.9 first. Null when no hint is needed.
+/// [next] is the result of [nextVersion] for the same inputs.
+String? zeroNineNote({
+  required SemVer? last,
+  required ReleaseStage allowed,
+  required SemVer next,
+}) {
+  if (last == null || last.major != 0) return null;
+  if (allowed != ReleaseStage.rc && allowed != ReleaseStage.stable) {
+    return null;
+  }
+  if (next.major != 0 || next.minor >= maxZeroMinor) return null;
+  return 'only owner tasks are open, but milestones must reach '
+      '0.$maxZeroMinor before the release candidate';
 }
 
 /// Update channel = lowest stage an installation accepts. By default the

@@ -52,8 +52,8 @@ Wann laufen die automatischen Abläufe? Jede Änderung auf dem Hauptzweig `main`
 Die Versionsnummer zählt der Ablauf bei jeder Änderung selbst hoch:
 
 - `0.1.1`, `0.1.2` …: jede weitere Änderung. Ist ein Meilenstein wie `0.2` abgeschlossen, springt sie auf `0.2.0`.
-- `-rc`: Es sind nur noch Aufgaben für LineFM Studios offen.
-- `1.0.0`: Es ist nichts mehr offen, wobei die Ausnahmen aus dem Absatz davor gelten (Apple, "entfällt" und Prüfungen, die erst nach 1.0.0 möglich sind).
+- `-rc`: Es sind nur noch Aufgaben für LineFM Studios offen und die Version ist schon `0.9.x`. Vorher bleibt es bei 0.x, die Meilensteine müssen zuerst 0.9 erreichen; die Zusammenfassung des Laufs nennt den Grund.
+- `1.0.0`: Es ist nichts mehr offen und die letzte Version ist ein `-rc`, wobei die Ausnahmen aus dem Absatz davor gelten (Apple, "entfällt" und Prüfungen, die erst nach 1.0.0 möglich sind).
 
 Du löst die Version nicht aus. Du machst sie möglich, indem du deine offenen Aufgaben erledigst. "Offen" heißt: Es gibt noch Tickets im Repository, die diese Aufgaben beschreiben. Du findest sie auf der Startseite des Repositorys im Reiter „Issues“ (die Tickets, also die Liste der Aufgaben und Fehler), dem zweiten von links direkt neben "Code". Den aktuellen Stand erklärt dir der Entwickler. Apple zählt nicht zum ersten Umfang (Abschnitt 15).
 

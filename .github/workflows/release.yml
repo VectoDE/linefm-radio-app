@@ -108,6 +108,8 @@ jobs:
             echo "### Release $(sed -n 's/^tag=//p' "$dir/out.txt")"
             echo "- Stage: $(sed -n 's/^stage=//p' "$dir/out.txt"), previous: ${last:-none}"
             echo "- open tickets: $(jq length "$dir/items.json")"
+            note="$(sed -n 's/^note=//p' "$dir/out.txt")"
+            if [ -n "$note" ]; then echo "- Note: $note"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check tag and pubspec placeholder

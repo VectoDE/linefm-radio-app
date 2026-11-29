@@ -7,6 +7,8 @@ name: Build
 # with apple=true. Documentation-only changes skip the build.
 # Signing steps only run outside change proposals and only when the secrets are set;
 # without secrets the artifacts are unsigned and the summary lists what is missing.
+# Exception: a release build without the Android upload key fails instead of
+# producing an unsigned APK.
 
 on:
   pull_request:
@@ -82,6 +84,7 @@ jobs:
       apple: ${{ steps.version.outputs.apple }}
       label: ${{ steps.version.outputs.label }}
       build_name: ${{ steps.version.outputs.build_name }}
+      android_build_name: ${{ steps.version.outputs.android_build_name }}
       build_number: ${{ steps.version.outputs.build_number }}
       app_env: ${{ steps.version.outputs.app_env }}
       legal_strict: ${{ steps.version.outputs.legal_strict }}
@@ -142,7 +145,11 @@ jobs:
             label="0.0.0-dev+${GITHUB_SHA::7}"
             app_env=dev
           fi
+          # Windows, macOS and iOS only accept X.Y.Z; Android's versionName is free
+          # text and carries the full SemVer incl. pre-release (1.0.0-rc.1).
+          # versionCode stays the monotonic build number.
           build_name="${label%%-*}"
+          android_build_name="${label%%+*}"
           offset="${BUILD_NUMBER_OFFSET:-100}"
           build_number=$(( RUN_NUMBER + offset ))
 
@@ -158,9 +165,9 @@ jobs:
           # also uploads pre-releases (vX.Y.Z-rc.N) to Google Play and Snap, so
           # the same condition applies as for the store uploads. Dev builds only
           # report open placeholders.
-          # Pre-releases (alpha, beta, rc) go to no store.
+          # Pre-releases (0.x, alpha, beta, rc) go to no store.
           legal_strict=false
-          if [ "$app_env" = "prod" ] && ! [[ "$label" =~ -(alpha|beta|rc)\. ]]; then legal_strict=true; fi
+          if [ "$app_env" = "prod" ] && ! [[ "$label" =~ -(alpha|beta|rc)\. ]] && ! [[ "$label" == 0.* ]]; then legal_strict=true; fi
 
           # Release builds (prod) never restore a cache: SDK, pub, Gradle and
           # Swift packages come fresh, so no cached content can reach a release.
@@ -174,6 +181,7 @@ jobs:
             echo "apple=$apple"
             echo "label=$label"
             echo "build_name=$build_name"
+            echo "android_build_name=$android_build_name"
             echo "build_number=$build_number"
             echo "app_env=$app_env"
             echo "may_sign=$may_sign"
@@ -199,6 +207,19 @@ jobs:
             ANDROID_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
             ANDROID_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS != '' }}
             ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+
+      # A release never ships an unsigned APK: missing upload-key secrets stop
+      # it here. Change proposals and manual dev builds stay unsigned and pass.
+      - name: Require Android signing for releases
+        env:
+          MAY_SIGN: ${{ steps.version.outputs.may_sign }}
+          ANDROID_READY: ${{ steps.android.outputs.ready }}
+        run: |
+          set -euo pipefail
+          if [ "$MAY_SIGN" = "true" ] && [ "$ANDROID_READY" != "true" ]; then
+            echo "::error::Release build without Android upload key: set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. An unsigned APK is never published."
+            exit 1
+          fi
 
       - name: Windows code signing gate
         id: windows
@@ -233,7 +254,7 @@ jobs:
       contents: read
     env:
       LABEL: ${{ needs.meta.outputs.label }}
-      BUILD_NAME: ${{ needs.meta.outputs.build_name }}
+      BUILD_NAME: ${{ needs.meta.outputs.android_build_name }}
       BUILD_NUMBER: ${{ needs.meta.outputs.build_number }}
     steps:
       - name: Harden runner
@@ -346,6 +367,17 @@ jobs:
           python3 -I tool/check_android_page_alignment.py "$apk" "$aab"
           zipalign="$(ls "${ANDROID_HOME:?}"/build-tools/*/zipalign | sort -V | tail -n1)"
           "$zipalign" -v -c -P 16 4 "$apk" | tail -n 3
+
+      # Official signature check of the release APK (apksigner, Build-Tools);
+      # prints the signer so the run shows which key signed it.
+      - name: Verify APK signature
+        if: needs.meta.outputs.sign_android == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(ls build/app/outputs/flutter-apk/app-release*.apk | head -n1)"
+          apksigner="$(ls "${ANDROID_HOME:?}"/build-tools/*/apksigner | sort -V | tail -n1)"
+          "$apksigner" verify --verbose --print-certs "$apk" | grep -E '^(Verified using|Signer .* certificate (DN|SHA-256))'
 
       - name: Check Android build has no updater
         run: python3 -I tool/check_store_updater.py build/app/outputs/bundle/release/app-release.aab

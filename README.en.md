@@ -182,6 +182,6 @@ Made by [Tim Hauke](https://github.com/VectoDE) with ♥. LineFM is an offering 
 
 ## Rights
 
-**All rights reserved, no open-source license.** The repository has been public since 19 November 2026. You may read the source code and view it on GitHub. That gives you no right of use: use, copying, modification and distribution need the written permission of the rights holder. The binding text is in [LICENSE](LICENSE) (German).
+**All rights reserved, no open-source license.** The repository has been public since 19 November 2026. You may read the source code and view it on GitHub. That gives you no right of use: use, copying, modification and distribution need the written permission of the rights holder. The binding text is in [LICENSE](LICENSE) (German). It is a custom all-rights-reserved licence, so GitHub shows no SPDX licence.
 
 LINEFM, the logos, the app icon and the station names are trademarks and property of the operator or the respective owners (among others LINEFM, Radio3FM, FobFM, RadioGruppe Deutschland, laut.fm) and are excluded from this grant of rights. Android, Google Play, Android Auto and Chromecast are trademarks of Google; Apple, iOS, CarPlay and AirPlay of Apple; Windows and Microsoft Store of Microsoft. These names are used only to describe compatibility.

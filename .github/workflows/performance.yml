@@ -249,6 +249,14 @@ jobs:
         working-directory: tool/perf
         run: node lighthouse_assert.mjs --summary out/lighthouse/summary.json
 
+      # Static pages (license, support, ...): accessibility, best practices and
+      # SEO at 100 per page; list and noindex exceptions in lighthouse_pages.json.
+      - name: Lighthouse static pages
+        if: ${{ matrix.slice == 'lighthouse' }}
+        working-directory: tool/perf
+        timeout-minutes: 15
+        run: node lighthouse_pages.mjs --base http://127.0.0.1:8080 --out out/lighthouse-pages
+
       - name: Playwright (${{ matrix.slice }})
         if: ${{ matrix.slice != 'lighthouse' }}
         working-directory: tool/perf

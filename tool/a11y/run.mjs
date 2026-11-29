@@ -200,12 +200,16 @@ const EXPECT = {
   'dialog-einwilligung': { dialog: ['alertdialog', /^Statistik und Fehlerberichte$/] },
 };
 
-/** Expected h1 of the static legal pages. */
+/** Expected h1 of the static pages (legal texts, license, support). */
 const LEGAL = {
   '/impressum/': /^Impressum$/,
   '/datenschutz/': /^Datenschutzerklärung$/,
   '/impressum/en/': /^Imprint$/,
   '/datenschutz/en/': /^Privacy policy$/,
+  '/lizenz/': /^Lizenz$/,
+  '/lizenz/en/': /^License$/,
+  '/support/': /^Hilfe und Support$/,
+  '/support/en/': /^Help and support$/,
 };
 
 /**

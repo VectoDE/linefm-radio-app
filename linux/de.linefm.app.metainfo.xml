@@ -4,20 +4,20 @@
      Offen bis zum Store-Release:
      - Screenshots: Platzhalter-URLs unten, LineFM Studios liefert die Bilder (TODO).
      - Release-Datum: je Release anpassen (Store-Pipeline).
-     - Lizenz: proprietär. Flathub verlangt dafür
-       LicenseRef-proprietary mit Link auf den Lizenztext (TODO: Link auf die
-       endgültige Lizenz-/Nutzungsseite eintragen). -->
+     - Lizenz: proprietär. Flathub verlangt dafür LicenseRef-proprietary mit
+       Link auf den Lizenztext, das ist die Seite /lizenz/en/ der Web-Version. -->
 <component type="desktop-application">
   <id>de.linefm.app</id>
   <name>LINEFM Radio</name>
   <summary>Live radio of the LINEFM stations</summary>
   <summary xml:lang="de">Live-Radio der LINEFM-Sender</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-proprietary=https://app.linefm.de/</project_license>
+  <project_license>LicenseRef-proprietary=https://app.linefm.de/lizenz/en/</project_license>
   <developer id="de.linefm">
     <name>LineFM Studios</name>
   </developer>
   <url type="homepage">https://app.linefm.de</url>
+  <url type="help">https://app.linefm.de/support/en/</url>
   <branding>
     <color type="primary" scheme_preference="light">#8a8ad0</color>
     <color type="primary" scheme_preference="dark">#474776</color>

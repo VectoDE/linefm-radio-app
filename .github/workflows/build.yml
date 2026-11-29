@@ -539,6 +539,17 @@ jobs:
           tar -C build/linux/x64/release/bundle -czf "dist/linefm-radio-${LABEL}-linux-x64.tar.gz" .
           ls -la dist
 
+      # Tools for the app packages and the setup AppImage: rpm, xvfb and the
+      # pinned, checksum-verified appimagetool used by both AppImages.
+      - name: Installer tools (xvfb, pinned appimagetool)
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -q --no-install-recommends xvfb xauth desktop-file-utils shellcheck rpm
+          bash installer/linux/fetch-appimagetool.sh build/installer/tools
+
+      - name: Check the installer engine (shellcheck)
+        run: shellcheck -s sh installer/posix/engine.sh installer/posix/root-helper.sh && shellcheck installer/posix/test-installer.sh installer/linux/*.sh installer/macos/*.sh packaging/linux/build-packages.sh packaging/linux/test-packages.sh && shellcheck -s sh packaging/linux/test-in-container.sh
+
       # App packages: .deb, .rpm and AppImage of the app itself (separate
       # from the setup AppImage below).
       - name: Build the Linux packages (deb, rpm, AppImage)
@@ -559,15 +570,6 @@ jobs:
 
       # Installer: the shared setup UI (installer/ui) as an AppImage with
       # the POSIX engine (installer/posix) and the app bundle as payload.
-      - name: Installer tools (xvfb, pinned appimagetool)
-        run: |
-          set -euo pipefail
-          sudo apt-get install -y -q --no-install-recommends xvfb xauth desktop-file-utils shellcheck rpm
-          bash installer/linux/fetch-appimagetool.sh build/installer/tools
-
-      - name: Check the installer engine (shellcheck)
-        run: shellcheck -s sh installer/posix/engine.sh installer/posix/root-helper.sh && shellcheck installer/posix/test-installer.sh installer/linux/*.sh installer/macos/*.sh packaging/linux/build-packages.sh packaging/linux/test-packages.sh && shellcheck -s sh packaging/linux/test-in-container.sh
-
       - name: Build the Linux installer (AppImage)
         run: |
           bash installer/linux/build.sh --version "$LABEL" --app build/linux/x64/release/bundle \

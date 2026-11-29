@@ -82,6 +82,9 @@ jobs:
       - name: Check config folder (config/)
         run: dart run tool/check_config.dart
 
+      - name: Store builds exclude the updater
+        run: python3 -I tool/check_store_updater.py --config
+
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 

@@ -190,10 +190,10 @@ parts:
       flutter --version
       flutter pub get --enforce-lockfile
       if [ -f config/app.json ]; then
-        flutter build linux --release --dart-define-from-file=config/app.json
+        flutter build linux --release --dart-define-from-file=config/app.json --dart-define=UPDATER_ENABLED=false
       else
         echo "config/app.json missing, building with default values" >&2
-        flutter build linux --release
+        flutter build linux --release --dart-define=UPDATER_ENABLED=false
       fi
       cp -a build/linux/*/release/bundle/. "$CRAFT_PART_INSTALL/"
     stage-packages:

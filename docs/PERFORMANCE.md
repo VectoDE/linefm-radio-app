@@ -91,15 +91,16 @@ Der Senderwechsel im Web erreichte in keinem Lauf `playing`; an der Senderwahl w
 
 ## Halbierung der Kernzeiten
 
-Entscheidung des Inhabers vom 27.11.2026: Mit „200 %“ ist gemeint, dass die drei Kernzeiten gegenüber dem Stand vor der Arbeit mindestens halbiert werden, gemessen in der CI und hier dokumentiert. Stand vor der Arbeit = Ausgangswerte oben (Lauf [44950025363](https://github.com/VectoDE/linefm-radio-app/actions/runs/44950025363)). „Nachher“ = der jüngste Lauf auf dem Stand der Optimierungen, [46021774529](https://github.com/VectoDE/linefm-radio-app/actions/runs/46021774529) (Commit `25f5900`). Beide Läufe: Median aus 5 Läufen auf GitHub-Runnern gleicher Art, gleiche Skripte.
+Entscheidung des Inhabers vom 27.11.2026: Mit „200 %“ ist gemeint, dass die drei Kernzeiten gegenüber dem Stand vor der Arbeit mindestens halbiert werden, gemessen in der CI und hier dokumentiert. Stand vor der Arbeit = Ausgangswerte oben (Lauf [44950025363](https://github.com/VectoDE/linefm-radio-app/actions/runs/44950025363)). „Nachher“ = Lauf [46189552844](https://github.com/VectoDE/linefm-radio-app/actions/runs/46189552844) (Commit `09926e6`, Stand 28.11.2026; Android: Stand davor und aktueller Stand im selben Lauf auf demselben Emulator). Beide Läufe: Median aus 5 Läufen auf GitHub-Runnern gleicher Art, gleiche Skripte.
 
 | Kernzeit | Vorher | Nachher | Veränderung | Ziel (halbiert) | Stand |
 |---|---|---|---|---|---|
-| Windows: Prozessstart bis erstes Bild | 1,07 s (0,75 – 1,09 s) | 424 ms (378 – 462 ms) | −60 % | ≤ 535 ms | erreicht |
-| Web mobil (Slow-4G, CPU 4x): LCP | 680 ms | 664 ms | −2 % | ≤ 340 ms | nicht erreichbar, siehe unten |
-| Web Desktop: LCP | 112 ms | 92 ms | −18 % | ≤ 56 ms | nicht erreichbar, siehe unten |
-| Lighthouse mobil: LCP (simuliert) | 658 ms | 1,17 s | +78 % | ≤ 329 ms | Rückschritt, Ursache behoben (siehe unten), Nachmessung steht aus |
+| Windows: Prozessstart bis erstes Bild | 1,07 s (0,75 – 1,09 s) | 358 ms (336 – 483 ms) | −67 % | ≤ 535 ms | erreicht |
+| Web mobil (Slow-4G, CPU 4x): LCP | 680 ms | 668 ms (664 – 700 ms) | −2 % | ≤ 340 ms | nicht erreichbar, Ziel laut Inhaber erfüllt (siehe unten) |
+| Web Desktop: LCP | 112 ms | 92 ms (84 – 140 ms) | −18 % | ≤ 56 ms | nicht erreichbar, Ziel laut Inhaber erfüllt (siehe unten) |
+| Lighthouse mobil: LCP (simuliert) | 658 ms | 863 ms (832 – 890 ms) | +31 % | ≤ 329 ms | nicht erreicht; seit der Korrektur LCP = FCP, Grenze gegen Rückschritt 1.000 ms (Abschnitt Lighthouse-Grenzen) |
 | Android: Kaltstart bis erstes Flutter-Bild (Emulator) | 4,62 s (3,68 – 5,66 s) | 2,20 s (2,07 – 3,04 s) | −52 % | ≤ 2,31 s | erreicht, Lauf [46189552844](https://github.com/VectoDE/linefm-radio-app/actions/runs/46189552844) |
+| Android: Bildzeit beim Scrollen und Seitenwechsel (Emulator, 90. Perzentil) | Messung im selben Job, Stand davor | Messung im selben Job, aktueller Stand | – | kein Zeitziel (Vergleich) | Werte im nächsten Messlauf, Tabelle „Core times: before and after“ im Bericht |
 
 Zwischenwert Windows: Lauf [45985625088](https://github.com/VectoDE/linefm-radio-app/actions/runs/45985625088) (Stand vor dem Optimierungs-Commit) lag bei 623 ms. Die Spanne zwischen Läufen auf verschiedenen Runnern beträgt also rund 20 %; die Grenze von 535 ms hat deshalb nur rund 20 % Luft.
 
@@ -167,6 +168,26 @@ Nach erwarteter Wirkung sortiert. Belegt heißt: Messwert aus dem Lauf oben und 
 | 10 | Best Practices 77 | Low | Audits `errors-in-console` (CORS bei `cdn.linefm.de/images/icons/*.png`, nur unter `127.0.0.1`), `deprecations` (`SharedArrayBuffer`, `Intl.v8BreakIterator` aus der Engine) | CORS-Kopfzeile am CDN prüfen; Engine-Warnungen sind nicht in unserer Hand |
 | 11 | `lib/features/mini_player/mini_player.dart:274` | Low | Blur sigma 22 auf dem Cover im Miniplayer, Bild für Bild beim Scrollen | Unscharfes Cover einmal berechnen und zwischenspeichern; Wirkung im Folgelauf über Scrollwerte prüfen |
 
+### Stand je Engpass (29.11.2026)
+
+Geprüft gegen den Code auf `main` und Lauf [46189552844](https://github.com/VectoDE/linefm-radio-app/actions/runs/46189552844).
+
+| Nr. | Stand | Beleg |
+|---|---|---|
+| 1 | erledigt | Playwright mobil TBT 12,83 s → 3,14 s, Lighthouse mobil TBT 13,18 s → 0 ms, Performance 62 → 100 |
+| 2 | erledigt, Restwert offen | Windows CPU im Leerlauf 350 % → 175 % (Runner ohne GPU); Abschnitt „Engpass 2: Stand nach der Behebung“ |
+| 3 | erledigt | `minConnectDuration` steht auf `Duration.zero` (`lib/services/audio/audio_handler.dart`) |
+| 4 | offen | Ton nach Klick Web 4,33 s → 4,18 s. `preconnect` zu `*.stream.laut.fm` würde schon vor dem Klick eine Verbindung zu einem Drittanbieter öffnen; das braucht eine Entscheidung zum Datenschutz. Der Rest ist Puffern im Browser |
+| 5 | erledigt | Windows erstes Bild 1,07 s → 358 ms |
+| 6 | erledigt | keine Mindestdauer, Ausblenden 150 ms (`lib/features/loader/app_loader.dart`) |
+| 7 | erledigt im Build | `tool/web_postbuild.dart` Schritt 7 legt `.gz` und `.br` ab; `brotli_static` am Server prüft LineFM beim Go-live (Entscheidung vom 26.11.2026) |
+| 8 | erledigt | `modulepreload` aus dem Postbuild, `analytics.js` mit `defer` (`web/index.html`) |
+| 9 | offen | Schriften weiter als volle TTF (Poppins je rund 155 KB mit Devanagari). Untermenge mit fonttools zur Build-Zeit ist freigegeben, braucht aber einen eigenen Build-Schritt in allen Web-Workflows |
+| 10 | erledigt | Lighthouse Best Practices 77 → 100 (mobil und Desktop) |
+| 11 | erledigt | Hintergrund des Miniplayers in eigener `RepaintBoundary` (`lib/features/mini_player/mini_player.dart`), wird beim Scrollen nicht neu gezeichnet |
+
+English: bottlenecks 1, 3, 5, 6, 8, 10 and 11 are done with the evidence above, 2 and 7 are done with a remainder (idle CPU on a GPU-less runner; server-side brotli at go-live), 4 and 9 stay open.
+
 ## Messlücken
 
 - Android Bildrate beim Scrollen und Seitenwechsel: erfasst im Job „Android (cold start, emulator)“ über `dumpsys gfxinfo` (siehe Abschnitt Android-Kaltstart); Emulator ohne GPU, daher nur Vergleichswert.
@@ -185,7 +206,7 @@ Je Maßnahme ein eigener Änderungsvorschlag mit Vorher/Nachher aus diesem Workf
 4. Engpässe 1 und 5: Start-Profil per Trace, Arbeit nach dem ersten Bild verschieben.
 5. Engpass 4: Vorwärmen der Stream-Verbindung, Puffer prüfen.
 6. Engpässe 9 bis 11.
-7. Danach Budgets in der CI: Größenbudget und Startzeit-Budget sind umgesetzt, Lighthouse-Assertions stehen noch aus (der Mobil-LCP muss zuerst wieder auf den Ausgangswert, siehe unten).
+7. Danach Budgets in der CI: Größenbudget, Startzeit-Budget (Android mit fester Grenze) und Lighthouse-Assertions sind umgesetzt.
 
 ### Engpass 2: Stand nach der Behebung
 

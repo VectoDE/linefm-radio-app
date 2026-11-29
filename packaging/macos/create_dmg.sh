@@ -49,11 +49,11 @@ if command -v create-dmg >/dev/null 2>&1; then
     --volname "$VOLNAME"
     --window-pos 200 120
     --window-size 660 448
-    --icon-size 110
+    --icon-size 96
     --icon "$APP_NAME" 170 170
     --hide-extension "$APP_NAME"
     --app-drop-link 490 170
-    --icon "README.txt" 590 330
+    --icon "README.txt" 585 290
     --no-internet-enable
   )
   if [ -f "$BACKGROUND" ]; then

@@ -6,7 +6,9 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import struct
 import tempfile
 import unittest
@@ -92,7 +94,11 @@ class PackageTest(unittest.TestCase):
 
     def test_main_fails_without_native_libs(self) -> None:
         path = self.build({"base/manifest/AndroidManifest.xml": b"x"})
-        self.assertEqual(cap.main([path]), 1)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cap.main([path])
+        self.assertEqual(code, 1)
+        self.assertIn("no 64-bit native library found", out.getvalue() + err.getvalue())
 
 
 if __name__ == "__main__":

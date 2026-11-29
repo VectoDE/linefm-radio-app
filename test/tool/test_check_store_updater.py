@@ -6,7 +6,9 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import tempfile
 import unittest
 import zipfile
@@ -21,6 +23,14 @@ _spec.loader.exec_module(csu)
 
 def tmpdir() -> Path:
     return Path(tempfile.mkdtemp())
+
+
+def run_main(args: list[str]) -> tuple[int, str]:
+    """Run main() with stdout and stderr captured so no annotation reaches the CI log."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = csu.main(args)
+    return code, out.getvalue() + err.getvalue()
 
 
 class ScanTest(unittest.TestCase):
@@ -50,9 +60,15 @@ class ScanTest(unittest.TestCase):
         clean.write_bytes(b"ok")
         dirty = d / "dirty.bin"
         dirty.write_bytes(b"UPDATER_ED25519")
-        self.assertEqual(csu.main([str(clean)]), 0)
-        self.assertEqual(csu.main([str(dirty)]), 1)
-        self.assertEqual(csu.main([str(d / "missing")]), 1)
+        code, output = run_main([str(clean)])
+        self.assertEqual(code, 0)
+        self.assertNotIn("error", output)
+        code, output = run_main([str(dirty)])
+        self.assertEqual(code, 1)
+        self.assertIn("contains updater marker 'UPDATER_ED25519'", output)
+        code, output = run_main([str(d / "missing")])
+        self.assertEqual(code, 1)
+        self.assertIn("not found", output)
 
 
 class ConfigTest(unittest.TestCase):

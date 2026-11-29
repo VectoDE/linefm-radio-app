@@ -224,5 +224,32 @@ void main() {
       await store.writeSettings(const AppSettings(language: AppLanguage.de));
       expect((await reopen()).readSettings().language, AppLanguage.de);
     });
+
+    test('every other setting keeps following the consent rule', () async {
+      final store = await open();
+      await store.writeSettings(
+        const AppSettings(
+          language: AppLanguage.en,
+          marquee: false,
+          autoplay: false,
+          rememberVolume: false,
+          themeMode: AppThemeMode.dark,
+        ),
+      );
+      final read = (await reopen()).readSettings();
+      const defaults = AppSettings();
+      expect(read.language, AppLanguage.en);
+      expect(read.marquee, defaults.marquee);
+      expect(read.autoplay, defaults.autoplay);
+      expect(read.rememberVolume, defaults.rememberVolume);
+      expect(read.themeMode, defaults.themeMode);
+    });
+
+    test('InMemoryPrefsStore resets the language on clearAll', () async {
+      final m = InMemoryPrefsStore();
+      await m.writeSettings(const AppSettings(language: AppLanguage.en));
+      await m.clearAll();
+      expect(m.readSettings().language, AppLanguage.system);
+    });
   });
 }

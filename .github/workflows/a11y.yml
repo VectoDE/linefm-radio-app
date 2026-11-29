@@ -242,6 +242,11 @@ jobs:
         with:
           app-env: dev
 
+      # dart run of the config check resolves the native build hooks of the
+      # app packages, which need the GTK development packages.
+      - name: Linux dependencies
+        uses: ./.github/actions/linux-deps
+
       - name: Apply the station variant (fobfm removed, test station added)
         run: bash tool/ci/apply_station_variant.sh
 

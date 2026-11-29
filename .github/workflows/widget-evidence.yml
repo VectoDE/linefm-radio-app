@@ -189,7 +189,9 @@ jobs:
           app-env: dev
 
       - name: Build macOS app (unsigned)
-        run: flutter build macos --release --dart-define-from-file=config/app.json
+        run: |
+          dart tool/copyright_xcconfig.dart
+          flutter build macos --release --dart-define-from-file=config/app.json
 
       - name: Unsigned DMG with quarantine flag
         shell: bash

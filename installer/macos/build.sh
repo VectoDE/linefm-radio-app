@@ -36,6 +36,7 @@ out=$(cd "$(dirname "$out")" && pwd)/$(basename "$out")
 entitlements=$repo/installer/ui/macos/Runner/Release.entitlements
 
 if [ "$skip_ui" = 0 ]; then
+  dart "$repo/tool/copyright_xcconfig.dart"
   (cd "$repo/installer/ui" && flutter pub get && flutter build macos --release --build-name "$numeric")
 fi
 ui_app="$repo/installer/ui/build/macos/Build/Products/Release/LINEFM Radio Setup.app"

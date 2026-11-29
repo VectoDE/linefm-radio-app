@@ -191,6 +191,7 @@ case "$ziel" in
     ;;
   macos)
     schritt "Building macOS"
+    dart tool/copyright_xcconfig.dart || fehler "Writing the copyright years failed. The message is above." 1
     flutter build macos --release ${define_args[@]+"${define_args[@]}"} || fehler "flutter build macos failed. The message is above." 1
     ergebnis="$repo/build/macos/Build/Products/Release/LINEFM Radio.app"
     ;;

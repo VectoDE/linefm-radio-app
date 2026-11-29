@@ -388,6 +388,7 @@ jobs:
           BUILD_NAME: ${{ steps.version.outputs.build_name }}
           BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
+          dart tool/copyright_xcconfig.dart
           flutter build macos --release --dart-define-from-file=config/app.json \
             --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 

@@ -35,3 +35,7 @@ gh run download <run-id> -n gatekeeper-screenshots -D docs/assets/macos
 ## Type check of the Python tooling
 
 The Python scripts in `tool/` and their tests in `test/tool/` are also checked with Pyright in the CI (mode `standard`, `pyrightconfig.json`, version pinned exactly through `tool/pyright/package-lock.json`). Locally: `cd tool/pyright && npm ci --ignore-scripts && npx --no-install pyright --project ../../pyrightconfig.json`. Type errors are fixed in the code, not silenced with ignore comments.
+
+## Copyright years: one source
+
+The first year lives only in `cmake/copyright-first-year.txt`. Windows (`cmake/copyright.cmake`), web (`tool/web_postbuild.dart`) and macOS read it and append the build year (`2026` or `2026-2027`). macOS gets the years from `Copyright.xcconfig`, which `dart tool/copyright_xcconfig.dart` writes before every `flutter build macos` (not committed; `AppInfo.xcconfig` holds the fallback line with the first year). `LICENSE` deliberately stays static with the first year. `python3 tool/check_copyright.py` (CI, job "Analyze") fails when a place carries its own year or a macOS build skips the generator. To change the start year, edit only the text file and `LICENSE`.

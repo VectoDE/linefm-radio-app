@@ -334,4 +334,59 @@ void main() {
       expect(result.contexts.device?.name, isNull);
     });
   });
+
+  group('scrubEvent removes URLs and personal paths', () {
+    test('breadcrumbs, exceptions, message and request', () async {
+      final event = SentryEvent(
+        message: SentryMessage('open /home/alice/x?y'),
+        exceptions: <SentryException>[
+          SentryException(
+            type: 'ClientException',
+            value:
+                'GET https://itunes.apple.com/search?term=Secret+Song failed '
+                r'in C:\Users\Bob\AppData\x',
+          ),
+        ],
+        breadcrumbs: <Breadcrumb>[
+          Breadcrumb(
+            message: 'GET https://api.laut.fm/station/x?token=abc',
+            data: <String, dynamic>{
+              'url': 'https://itunes.apple.com/search?term=Secret',
+              'method': 'GET',
+              'body': 'secret',
+            },
+          ),
+        ],
+        request: SentryRequest(
+          url: 'https://app.linefm.de/?q=secret',
+          method: 'GET',
+          cookies: 'sid=1',
+        ),
+      );
+      final result = (await SentrySink.scrubEvent(event, Hint()))!;
+      final all = <String>[
+        result.message!.formatted,
+        result.exceptions!.single.value!,
+        result.breadcrumbs!.single.message!,
+        '${result.breadcrumbs!.single.data}',
+        '${result.request!.url} ${result.request!.cookies}',
+      ].join(' ');
+      expect(all, isNot(contains('Secret')));
+      expect(all, isNot(contains('secret')));
+      expect(all, isNot(contains('token=')));
+      expect(all, isNot(contains('alice')));
+      expect(all, isNot(contains('Bob')));
+      expect(result.breadcrumbs!.single.data!.keys, <String>['url', 'method']);
+      expect(result.request!.url, 'https://app.linefm.de/');
+      expect(result.request!.method, 'GET');
+    });
+
+    test('scrubText keeps plain text', () {
+      expect(SentrySink.scrubText('plain error 42'), 'plain error 42');
+      expect(
+        SentrySink.scrubText('see https://linefm.de/a#frag'),
+        'see https://linefm.de/a?<redacted>',
+      );
+    });
+  });
 }

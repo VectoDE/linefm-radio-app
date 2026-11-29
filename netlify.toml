@@ -86,6 +86,11 @@
     Cache-Control = "no-cache"
 
 [[headers]]
+  for = "/barrierefreiheit/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
   for = "/main.*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"

@@ -111,7 +111,7 @@ Zwischenwert Windows: Lauf [45985625088](https://github.com/VectoDE/linefm-radio
 - Der LCP ist die statische Hülle in `web/index.html` (ein Dokument von 13,8 KB, ohne blockierende Unterdateien, CSS inline). Auf dem Handy-Profil trägt die DevTools-Drosselung 562,5 ms Latenz pro Anfrage ein; das Dokument braucht genau eine. 664 ms bestehen aus 562,5 ms Latenz plus gut 100 ms für Übertragung und Zeichnen. Unter 562,5 ms kommt kein Bild, ein Ziel von 340 ms liegt unter der Netzgrenze des Messverfahrens.
 - Auf dem Desktop (ohne Drosselung) liegt der Wert bei 92 ms (Spanne 84 – 112 ms); das Ziel von 56 ms läge im Bereich der Messauflösung von Chromium-Zeitmarken und einer lokalen Anfrage.
 - Was sich tun lässt: Rückschritte vermeiden. Der Lighthouse-LCP stieg von 658 ms auf 1,17 s, weil ein Textstück der Fußzeile (rechtliche Hinweise) erst per Skript sichtbar wurde und damit zum größten Element wurde. Seit dieser Änderung steht der Text schon im ersten Bild; das Element ist dann das erste gezeichnete und der LCP fällt mit dem FCP zusammen. Nachgemessen ist das noch nicht (Messläufe laufen nur in der CI). Auch der Lighthouse-FCP stieg von 658 auf rund 850 ms; die Ursache ist nicht geklärt (Verdacht: das synchrone `cast.js` am Ende des Dokuments im Lantern-Simulator) und wird im nächsten Lauf anhand des Berichts „Main-thread work“ geprüft.
-- Das Budget (`start_budget.json`) begrenzt den Web-LCP deshalb nach oben (mobil 750 ms, Desktop 150 ms), statt eine Halbierung zu verlangen. Offen für den Inhaber: ob „Web-LCP halbiert“ durch eine andere Kennzahl ersetzt wird (zum Beispiel „erstes Flutter-Bild“ oder „bedienbar“).
+- Das Budget (`start_budget.json`) begrenzt den Web-LCP deshalb nach oben (mobil 750 ms, Desktop 180 ms), statt eine Halbierung zu verlangen. Offen für den Inhaber: ob „Web-LCP halbiert“ durch eine andere Kennzahl ersetzt wird (zum Beispiel „erstes Flutter-Bild“ oder „bedienbar“).
 
 ### Web: erstes Flutter-Bild mobil (zur Einordnung)
 
@@ -133,7 +133,7 @@ English summary: first evaluated run 46189552844 (median of 5 cold starts): base
 |---|---|---|
 | Windows: Start bis erstes Bild (Median) | 535 ms | Hälfte des Ausgangswerts 1,07 s |
 | Web mobil: LCP | 750 ms | Ausgangswert 680 ms plus rund 10 % |
-| Web Desktop: LCP | 150 ms | Spanne des Ausgangswerts bis 136 ms plus Reserve |
+| Web Desktop: LCP | 180 ms | Ohne Drosselung hängt der Wert an der CPU des gehosteten Runners: dieselbe statische Startseite ergab im Median 76 bis 92 ms auf Intel Xeon 6975P und AMD EPYC 9V74, 156 ms auf AMD EPYC 7763 (Lauf 46317156809). Grenze = langsamster Runner plus ein Zeichenschritt Reserve; die Tabelle des Jobs nennt die CPU neben der Grenze |
 | Android: erstes Bild gegenüber dem Stand davor | höchstens 1,1x | kein Rückschritt, gleiche Läufe, gleicher Emulator |
 | Android: Start bis erstes Flutter-Bild (Median) | 2.312 ms | Hälfte des Ausgangswerts 4,62 s (Lauf 46189552844), feste Grenze |
 

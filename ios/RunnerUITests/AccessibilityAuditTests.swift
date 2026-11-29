@@ -70,12 +70,15 @@ final class AccessibilityAuditTests: XCTestCase {
       entry.tap()
       // Audit only once the pushed screen has replaced Settings: during the
       // push the list behind it is still in the tree, with rows half
-      // scrolled under the header.
+      // scrolled under the header. The header swaps its "SETTINGS" title
+      // before the transition ends, so also wait until the tapped row, which
+      // lives in that list, has left the tree.
       let heading = app.descendants(matching: .any)["SETTINGS"].firstMatch
       let gone = NSPredicate(format: "exists == false")
       let left = XCTNSPredicateExpectation(predicate: gone, object: heading)
+      let listLeft = XCTNSPredicateExpectation(predicate: gone, object: entry)
       XCTAssertEqual(
-        XCTWaiter().wait(for: [left], timeout: 10), .completed,
+        XCTWaiter().wait(for: [left, listLeft], timeout: 10), .completed,
         "\(row) screen did not open")
       try audit(app, screen: row)
       goBack(app)

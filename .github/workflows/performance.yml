@@ -285,7 +285,7 @@ jobs:
   web:
     name: Web (Lighthouse + Playwright)
     needs: web-measure
-    if: ${{ always() && needs.web-measure.result != 'skipped' }}
+    if: ${{ !cancelled() && needs.web-measure.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

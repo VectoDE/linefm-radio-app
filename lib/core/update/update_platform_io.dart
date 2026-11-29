@@ -60,31 +60,55 @@ class _FileSink implements DownloadSink {
   }
 }
 
+/// Starts a detached process; [Process.start] in production.
+typedef InstallerProcessStarter = Future<Process> Function(
+  String executable,
+  List<String> arguments, {
+  ProcessStartMode mode,
+});
+
+/// Runs a process to completion; [Process.run] in production.
+typedef InstallerProcessRunner = Future<ProcessResult> Function(
+  String executable,
+  List<String> arguments,
+);
+
+/// Tool that mounts a DMG on macOS.
+const String macOpenTool = '/usr/bin/open';
+
+Future<Process> _startProcess(
+  String executable,
+  List<String> arguments, {
+  ProcessStartMode mode = ProcessStartMode.normal,
+}) => Process.start(executable, arguments, mode: mode);
+
+Future<ProcessResult> _runProcess(String executable, List<String> arguments) =>
+    Process.run(executable, arguments);
+
 /// Starts the verified installer. Each installer keeps the installed
 /// version until its own copy step succeeded and restores it on failure
 /// (installer/windows and installer/posix); the user data stays untouched.
-Future<void> launchInstaller(String path, DesktopTarget target) async {
+///
+/// [start], [run] and [openTool] default to the real process APIs and
+/// exist so callers can run against fakes instead of host tools.
+Future<void> launchInstaller(
+  String path,
+  DesktopTarget target, {
+  InstallerProcessStarter start = _startProcess,
+  InstallerProcessRunner run = _runProcess,
+  String openTool = macOpenTool,
+}) async {
   switch (target) {
     case DesktopTarget.windows:
-      await Process.start(
-        path,
-        const <String>[],
-        mode: ProcessStartMode.detached,
-      );
+      await start(path, const <String>[], mode: ProcessStartMode.detached);
     case DesktopTarget.macos:
       // Mounts the DMG; the user starts "LINEFM Radio Setup" from it.
-      await Process.start('/usr/bin/open', <String>[
-        path,
-      ], mode: ProcessStartMode.detached);
+      await start(openTool, <String>[path], mode: ProcessStartMode.detached);
     case DesktopTarget.linux:
-      final chmod = await Process.run('chmod', <String>['0700', path]);
+      final chmod = await run('chmod', <String>['0700', path]);
       if (chmod.exitCode != 0) {
         throw FileSystemException('chmod failed', path);
       }
-      await Process.start(
-        path,
-        const <String>[],
-        mode: ProcessStartMode.detached,
-      );
+      await start(path, const <String>[], mode: ProcessStartMode.detached);
   }
 }

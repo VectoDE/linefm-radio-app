@@ -15,6 +15,11 @@ Iterable<FileSystemEntity> _updateFolders() => Directory.systemTemp
     .listSync()
     .where((e) => e.path.contains('linefm-radio-update-'));
 
+class _FakeProcess implements Process {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 void main() {
   test('currentDesktopTarget follows the host operating system', () {
     final expected = Platform.isWindows
@@ -88,16 +93,86 @@ void main() {
     });
 
     test(
-      'macOS target: open is used, a missing tool fails elsewhere',
+      'macOS target: the DMG is handed to the open tool, detached',
       () async {
-        final result = launchInstaller('/nonexistent.dmg', DesktopTarget.macos);
-        if (Platform.isMacOS) {
-          await result;
-        } else {
-          await expectLater(result, throwsA(isA<IOException>()));
-        }
+        final calls = <(String, List<String>, ProcessStartMode)>[];
+        await launchInstaller(
+          '/tmp/LINEFM.dmg',
+          DesktopTarget.macos,
+          start: (exe, args, {mode = ProcessStartMode.normal}) async {
+            calls.add((exe, args, mode));
+            return _FakeProcess();
+          },
+        );
+        expect(calls, hasLength(1));
+        expect(calls.single.$1, macOpenTool);
+        expect(calls.single.$2, <String>['/tmp/LINEFM.dmg']);
+        expect(calls.single.$3, ProcessStartMode.detached);
       },
     );
+
+    test('macOS target: a missing open tool fails with an IOException', () {
+      expect(
+        () => launchInstaller(
+          '/nonexistent.dmg',
+          DesktopTarget.macos,
+          openTool: '${Directory.systemTemp.path}/linefm-no-such-open-tool',
+        ),
+        throwsA(isA<IOException>()),
+      );
+    });
+
+    test(
+      'Windows target: the setup starts detached without arguments',
+      () async {
+        final calls = <(String, List<String>, ProcessStartMode)>[];
+        await launchInstaller(
+          r'C:\tmp\setup.exe',
+          DesktopTarget.windows,
+          start: (exe, args, {mode = ProcessStartMode.normal}) async {
+            calls.add((exe, args, mode));
+            return _FakeProcess();
+          },
+        );
+        expect(calls.single.$1, r'C:\tmp\setup.exe');
+        expect(calls.single.$2, isEmpty);
+        expect(calls.single.$3, ProcessStartMode.detached);
+      },
+    );
+
+    test('Linux target: chmod runs first, a failing chmod aborts', () async {
+      final order = <String>[];
+      await launchInstaller(
+        '/tmp/setup.AppImage',
+        DesktopTarget.linux,
+        run: (exe, args) async {
+          order.add('$exe ${args.join(' ')}');
+          return ProcessResult(1, 0, '', '');
+        },
+        start: (exe, args, {mode = ProcessStartMode.normal}) async {
+          order.add('start $exe');
+          return _FakeProcess();
+        },
+      );
+      expect(order, <String>[
+        'chmod 0700 /tmp/setup.AppImage',
+        'start /tmp/setup.AppImage',
+      ]);
+      var started = false;
+      await expectLater(
+        launchInstaller(
+          '/tmp/setup.AppImage',
+          DesktopTarget.linux,
+          run: (exe, args) async => ProcessResult(1, 1, '', 'denied'),
+          start: (exe, args, {mode = ProcessStartMode.normal}) async {
+            started = true;
+            return _FakeProcess();
+          },
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(started, isFalse);
+    });
 
     test('Linux target: a missing installer fails and is reported', () {
       final missing = '${Directory.systemTemp.path}/linefm-no-such.AppImage';

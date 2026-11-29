@@ -83,6 +83,8 @@ function Drag([int]$x, [int]$y, [int]$dx, [int]$dy) {
   Start-Sleep -Milliseconds 200
   for ($i = 1; $i -le 20; $i++) {
     [Probe]::SetCursorPos($x + [int]($dx * $i / 20), $y + [int]($dy * $i / 20)) | Out-Null
+    # A zero relative move queues a real mouse input event at the new position.
+    [Probe]::mouse_event(0x1, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 30
   }
   Start-Sleep -Milliseconds 200
@@ -165,6 +167,8 @@ Shot 'probe-03-after-drag'
 
 # Resize at the left edge (the right edge can lie beyond the screen after the drag).
 $w0 = $f2.Right - $f2.Left
+$edgeY = [int](($f2.Top + $f2.Bottom) / 2)
+Write-Log "hit test at the resize start ($($f2.Left - 3),$edgeY): $(Hit $h ($f2.Left - 3) $edgeY)"
 Drag ($f2.Left - 3) ([int](($f2.Top + $f2.Bottom) / 2)) -100 0
 $f3 = Get-Frame $h
 $w1 = $f3.Right - $f3.Left

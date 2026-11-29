@@ -57,6 +57,9 @@ if [ -z "$win" ]; then
   check 'X11 window found' 0 'no visible window named LINEFM'
 else
   sleep 8
+  # The first match can be a short-lived window; take the main window by its title.
+  win=$(xdotool search --onlyvisible --name '^LINEFM \| Radio$' 2>/dev/null | tail -n 1)
+  echo "window id: $win" | tee -a "$log"
   # Leave room right and below the window for the drag and resize checks.
   xdotool windowsize "$win" 900 600
   xdotool windowmove "$win" 100 80

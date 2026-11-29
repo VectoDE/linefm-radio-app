@@ -602,5 +602,91 @@
   "windowClose": "Schließen",
   "preloadStreamsTitle": "Streams vorladen",
   "preloadStreamsBody": "Die Seite verbindet sich schon vor dem Abspielen mit laut.fm (LAUT AG, stream.laut.fm und linefm.stream.laut.fm), damit der Ton schneller startet. Dabei erhält laut.fm deine IP-Adresse. Jederzeit hier widerrufbar.",
-  "preloadStreamsLink": "Streams vorladen…"
+  "preloadStreamsLink": "Streams vorladen…",
+  "updateTitle": "Updates",
+  "updateBody": "Die App fragt bei GitHub nach neuen Versionen. Laden und installieren passiert erst, wenn du zustimmst, und nur mit passender Prüfsumme.",
+  "updateChannelLabel": "Kanal",
+  "updateChannelStable": "Stabil",
+  "updateChannelRc": "Release Candidate",
+  "updateChannelBeta": "Beta",
+  "updateCheckNow": "Jetzt suchen",
+  "updateDownload": "Herunterladen",
+  "updateSkip": "Diese Version überspringen",
+  "updateInstall": "Installieren",
+  "updateStatusIdle": "Noch nicht gesucht.",
+  "updateStatusChecking": "Suche nach neuen Versionen …",
+  "updateStatusUpToDate": "Du hast die neueste Version.",
+  "updateStatusAvailable": "Version {version} ist verfügbar.",
+  "@updateStatusAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateStatusDownloading": "Version {version} wird geladen ({percent} %).",
+  "@updateStatusDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateStatusReady": "Version {version} ist geladen und geprüft.",
+  "@updateStatusReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateStatusInstalling": "Der Installer für Version {version} läuft.",
+  "@updateStatusInstalling": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFailedNetwork": "GitHub ist gerade nicht erreichbar. Die App versucht es später noch einmal.",
+  "updateFailedWrongHost": "Abgebrochen: Der Download kam von einer unerwarteten Adresse.",
+  "updateFailedTooLarge": "Abgebrochen: Die Datei ist größer als erlaubt.",
+  "updateFailedBadResponse": "Die Antwort von GitHub war nicht lesbar.",
+  "updateFailedNoAsset": "Die neue Version hat keinen Installer für dieses System.",
+  "updateFailedChecksumMissing": "Für den Installer fehlt die Prüfsumme. Es wurde nichts installiert.",
+  "updateFailedChecksumMismatch": "Die Prüfsumme stimmt nicht. Die Datei ist gelöscht, es wurde nichts installiert.",
+  "updateFailedLaunch": "Der Installer ließ sich nicht starten.",
+  "updateConfirmTitle": "Version {version} installieren?",
+  "@updateConfirmTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConfirmBody": "Der Installer startet und schließt dafür LINEFM Radio. Einstellungen und Favoriten bleiben erhalten. Bricht die Installation ab, bleibt die bisherige Version installiert.",
+  "updateConfirmLater": "Später",
+  "updateAvailableNotice": "LINEFM Radio {version} ist verfügbar.",
+  "@updateAvailableNotice": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateReadyNotice": "Version {version} ist bereit zur Installation.",
+  "@updateReadyNotice": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "webUpdateNotice": "Eine neue Version der App ist da.",
+  "webUpdateReload": "Neu laden",
+  "updateManualBody": "Automatische Updates sind in dieser Version aus. Neue Versionen findest du auf der Release-Seite bei GitHub. Lade dort den Installer für dein System und starte ihn.",
+  "updateOpenReleases": "Releases auf GitHub öffnen"
 }

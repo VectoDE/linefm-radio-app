@@ -1,7 +1,8 @@
 name: Write build configuration
 description: >
   Generates config/app.json (build values for --dart-define-from-file) from
-  config/app.example.yaml and config/features.example.yaml and overrides only the
+  config/app.example.yaml, config/features.example.yaml and config/updater.example.yaml
+  (or config/updater.yaml) and overrides only the
   values that are set as inputs (from repository variables/secrets).
   Empty inputs keep the default from the example file. All values end up in the
   binary and are publicly readable: pass public IDs only.
@@ -161,6 +162,12 @@ runs:
           }
         }
         foreach ($k in $feat.Keys) { $cfg[$k] = $feat[$k] }
+        # Desktop updater from config/updater.yaml (operator copy) or the
+        # example file: enabled -> UPDATER_ENABLED, channel -> UPDATER_CHANNEL.
+        $updPath = if (Test-Path 'config/updater.yaml') { 'config/updater.yaml' } else { 'config/updater.example.yaml' }
+        $upd = Read-FlatYaml $updPath
+        $cfg['UPDATER_ENABLED'] = $upd['enabled']
+        $cfg['UPDATER_CHANNEL'] = $upd['channel']
         New-Item -ItemType Directory -Force -Path 'config' | Out-Null
         $cfg | ConvertTo-Json -Depth 5 | Set-Content -Path 'config/app.json' -Encoding utf8NoBOM
 

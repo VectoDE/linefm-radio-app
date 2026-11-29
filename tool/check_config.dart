@@ -3,8 +3,9 @@
 //   dart run tool/check_config.dart              check the whole folder
 //   dart run tool/check_config.dart file.yaml    only this file(s)
 //   dart run tool/check_config.dart --defines config/app.json
-//       writes the build values (app + features: default values, overridden
-//       by config/app.yaml and config/features.yaml, if present) as
+//       writes the build values (app + features + updater: default values,
+//       overridden by config/app.yaml, features.yaml and updater.yaml, if
+//       present) as
 //       flat JSON for `flutter build --dart-define-from-file=...`.
 //
 // Rules:
@@ -19,8 +20,9 @@
 // - config/stations.yaml is the only real file in the repo and is checked
 //   strictly (lib/domain/stations_config.dart, same rule as in the app).
 // - app.example.yaml must contain every value that the app code reads via
-//   String/bool.fromEnvironment (except those from features and the values set
-//   by the build: APP_VERSION, APP_COMMIT, LINEFM_PERF_MARKS).
+//   String/bool.fromEnvironment (except those from features, the UPDATER_*
+//   values from updater.yaml and the values set by the build: APP_VERSION,
+//   APP_COMMIT, LINEFM_PERF_MARKS).
 //
 // New topic = new entry in [_schemas]; loading path and CI stay the same.
 // Exit code 0 = all good, 1 = at least one error.
@@ -108,7 +110,7 @@ const Map<String, Map<String, _Type>> _schemas = <String, Map<String, _Type>>{
   },
   'updater': <String, _Type>{
     'enabled': _bool,
-    'channel': _OneOf(<String>['stable', 'beta']),
+    'channel': _OneOf(<String>['auto', 'stable', 'rc', 'beta', 'alpha']),
   },
 };
 
@@ -261,6 +263,12 @@ List<String> _checkSchema(
   return errors;
 }
 
+// Build values from config/updater.yaml (key in the file -> define name).
+const Map<String, String> _updaterDefines = <String, String>{
+  'enabled': 'UPDATER_ENABLED',
+  'channel': 'UPDATER_CHANNEL',
+};
+
 // Set by the build or release workflow, never by the operator.
 const Set<String> _injectedKeys = <String>{
   'APP_VERSION',
@@ -283,7 +291,11 @@ List<String> _appKeysInCode(String text) {
       .toSet();
   final features = _schemas['features']!.keys.toSet();
   return <String>[
-    for (final key in read.difference(features).difference(_injectedKeys))
+    for (final key
+        in read
+            .difference(features)
+            .difference(_injectedKeys)
+            .difference(_updaterDefines.values.toSet()))
       if (!data.containsKey(key))
         'Key "$key" is missing (read by the app code).',
   ];
@@ -309,13 +321,15 @@ List<String> _checkStations(File file, List<String> notes) {
 }
 
 /// Build values for --dart-define-from-file: default values of the schemas,
-/// overridden by config/app.yaml and config/features.yaml (validated).
+/// overridden by config/app.yaml, config/features.yaml and
+/// config/updater.yaml (validated; updater keys as UPDATER_*).
 int _writeDefines(File out) {
   final values = <String, Object>{};
-  for (final topic in <String>['app', 'features']) {
+  for (final topic in <String>['app', 'features', 'updater']) {
     final schema = _schemas[topic]!;
+    String name(String key) => topic == 'updater' ? _updaterDefines[key]! : key;
     for (final e in schema.entries) {
-      values[e.key] = e.value.standard;
+      values[name(e.key)] = e.value.standard;
     }
     final real = File('config/$topic.yaml');
     if (!real.existsSync()) continue;
@@ -329,7 +343,7 @@ int _writeDefines(File out) {
     }
     for (final e in _readYaml(text, <String>[])!.entries) {
       final v = e.value;
-      if (v != null) values[e.key] = v;
+      if (v != null) values[name(e.key)] = v;
     }
     stdout.writeln('${real.path} applied.');
   }

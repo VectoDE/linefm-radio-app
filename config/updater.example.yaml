@@ -1,11 +1,18 @@
-# Hinweis auf neue App-Versionen.
-# Stand: nur das Schema. Die App liest diese Datei noch nicht.
+# Desktop-Updater der direkten Downloads (Windows, macOS, Linux).
+# Fragt nur die GitHub-Releases von VectoDE/linefm-radio-app ab, lädt den
+# Installer erst nach Zustimmung, prüft ihn gegen SHA256SUMS.txt und startet
+# ihn erst nach einer zweiten Bestätigung. Store-Builds setzen immer
+# --dart-define=UPDATER_ENABLED=false.
+# Gelesen beim Bauen (tool/check_config.dart --defines, write-config).
 # Anleitung: docs/KONFIGURATION.md
 
-# Update-Hinweis einschalten.
+# Updater einschalten. false = keine Anfrage an GitHub, nur ein Link zur Release-Seite.
+# Standard aus: SHA256SUMS.txt stammt aus demselben Release wie der Installer
+# und belegt keine Herkunft (docs/KONFIGURATION.md, Desktop-Updater).
 # Optional. Werte: true oder false. Standard: false. Beispiel: true
 enabled: false
 
-# Welche Versionen gemeldet werden.
-# Optional. Werte: stable oder beta. Standard: stable. Beispiel: beta
-channel: stable
+# Standard-Kanal, solange in den Einstellungen nichts gewählt ist.
+# auto = Stufe der installierten Version (stabil bekommt nur stabile Versionen).
+# Optional. Werte: auto, stable, rc, beta oder alpha. Standard: auto. Beispiel: beta
+channel: auto

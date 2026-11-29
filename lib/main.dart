@@ -2,14 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:http/http.dart' as http;
 import 'package:linefm_radio/app/app.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/perf/perf_marks.dart';
+import 'package:linefm_radio/core/update/update_service.dart';
 import 'package:linefm_radio/data/artwork/cover_disk_cache.dart';
 import 'package:linefm_radio/data/config/stations_source.dart';
 import 'package:linefm_radio/data/storage/prefs_store.dart';
 import 'package:linefm_radio/data/storage/webapp_migration.dart';
+import 'package:linefm_radio/features/update/update_controller.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 import 'package:linefm_radio/platform/carplay_bridge.dart';
 import 'package:linefm_radio/platform/deep_links.dart';
@@ -93,12 +97,22 @@ Future<void> main(List<String> args) async {
   }
   runApp(
     ProviderScope(
-      overrides: productionOverrides(
-        config: appConfig,
-        prefs: prefs,
-        playback: playback,
-        telemetry: telemetry,
-      ),
+      overrides: <Override>[
+        ...productionOverrides(
+          config: appConfig,
+          prefs: prefs,
+          playback: playback,
+          telemetry: telemetry,
+        ),
+        // Desktop updater (GitHub releases of this repository only). Store
+        // builds compile with UPDATER_ENABLED=false: no client, no request.
+        if (appConfig.updaterEnabled)
+          updateServiceProvider.overrideWith((ref) {
+            final client = http.Client();
+            ref.onDispose(client.close);
+            return UpdateService(client);
+          }),
+      ],
       child: const LinefmApp(),
     ),
   );

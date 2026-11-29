@@ -41,6 +41,8 @@ class AppSettings {
     this.language = AppLanguage.system,
     this.coverCacheLimit = CoverCacheLimit.mb40,
     this.preloadStreams = false,
+    this.updateChannel = '',
+    this.skippedUpdateVersion = '',
   });
 
   /// Tolerant: fehlende oder falsch typisierte Felder erhalten den Standard.
@@ -55,6 +57,8 @@ class AppSettings {
     final theme = json['themeMode'];
     final language = json['language'];
     final cacheLimit = json['coverCacheLimit'];
+    final channel = json['updateChannel'];
+    final skipped = json['skippedUpdateVersion'];
     return AppSettings(
       marquee: flag('marquee', defaults.marquee),
       rememberVolume: flag('rememberVolume', defaults.rememberVolume),
@@ -75,6 +79,10 @@ class AppSettings {
         orElse: () => defaults.coverCacheLimit,
       ),
       preloadStreams: flag('preloadStreams', defaults.preloadStreams),
+      updateChannel: channel is String ? channel : defaults.updateChannel,
+      skippedUpdateVersion: skipped is String
+          ? skipped
+          : defaults.skippedUpdateVersion,
     );
   }
 
@@ -109,6 +117,15 @@ class AppSettings {
   /// while it is off.
   final bool preloadStreams;
 
+  /// Update channel chosen by the user (desktop updater): stable, rc, beta
+  /// or alpha. Empty = the default from config/updater.yaml.
+  final String updateChannel;
+
+  /// Release the user chose to skip (desktop updater), e.g. `0.1.0-beta.3`.
+  /// Automatic checks do not offer exactly this version again; a newer one
+  /// is offered as usual. Empty = nothing skipped.
+  final String skippedUpdateVersion;
+
   AppSettings copyWith({
     bool? marquee,
     bool? rememberVolume,
@@ -120,6 +137,8 @@ class AppSettings {
     AppLanguage? language,
     CoverCacheLimit? coverCacheLimit,
     bool? preloadStreams,
+    String? updateChannel,
+    String? skippedUpdateVersion,
   }) => AppSettings(
     marquee: marquee ?? this.marquee,
     rememberVolume: rememberVolume ?? this.rememberVolume,
@@ -131,6 +150,8 @@ class AppSettings {
     language: language ?? this.language,
     coverCacheLimit: coverCacheLimit ?? this.coverCacheLimit,
     preloadStreams: preloadStreams ?? this.preloadStreams,
+    updateChannel: updateChannel ?? this.updateChannel,
+    skippedUpdateVersion: skippedUpdateVersion ?? this.skippedUpdateVersion,
   );
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -144,6 +165,8 @@ class AppSettings {
     'language': language.name,
     'coverCacheLimit': coverCacheLimit.name,
     'preloadStreams': preloadStreams,
+    'updateChannel': updateChannel,
+    'skippedUpdateVersion': skippedUpdateVersion,
   };
 
   @override
@@ -158,7 +181,9 @@ class AppSettings {
       other.keyboardShortcuts == keyboardShortcuts &&
       other.language == language &&
       other.coverCacheLimit == coverCacheLimit &&
-      other.preloadStreams == preloadStreams;
+      other.preloadStreams == preloadStreams &&
+      other.updateChannel == updateChannel &&
+      other.skippedUpdateVersion == skippedUpdateVersion;
 
   @override
   int get hashCode => Object.hash(
@@ -172,5 +197,7 @@ class AppSettings {
     language,
     coverCacheLimit,
     preloadStreams,
+    updateChannel,
+    skippedUpdateVersion,
   );
 }

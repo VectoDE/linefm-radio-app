@@ -1657,6 +1657,210 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Streams vorladen…'**
   String get preloadStreamsLink;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Updates'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Die App fragt bei GitHub nach neuen Versionen. Laden und installieren passiert erst, wenn du zustimmst, und nur mit passender Prüfsumme.'**
+  String get updateBody;
+
+  /// No description provided for @updateChannelLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kanal'**
+  String get updateChannelLabel;
+
+  /// No description provided for @updateChannelStable.
+  ///
+  /// In de, this message translates to:
+  /// **'Stabil'**
+  String get updateChannelStable;
+
+  /// No description provided for @updateChannelRc.
+  ///
+  /// In de, this message translates to:
+  /// **'Release Candidate'**
+  String get updateChannelRc;
+
+  /// No description provided for @updateChannelBeta.
+  ///
+  /// In de, this message translates to:
+  /// **'Beta'**
+  String get updateChannelBeta;
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt suchen'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In de, this message translates to:
+  /// **'Herunterladen'**
+  String get updateDownload;
+
+  /// No description provided for @updateSkip.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Version überspringen'**
+  String get updateSkip;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In de, this message translates to:
+  /// **'Installieren'**
+  String get updateInstall;
+
+  /// No description provided for @updateStatusIdle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht gesucht.'**
+  String get updateStatusIdle;
+
+  /// No description provided for @updateStatusChecking.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche nach neuen Versionen …'**
+  String get updateStatusChecking;
+
+  /// No description provided for @updateStatusUpToDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast die neueste Version.'**
+  String get updateStatusUpToDate;
+
+  /// No description provided for @updateStatusAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Version {version} ist verfügbar.'**
+  String updateStatusAvailable(String version);
+
+  /// No description provided for @updateStatusDownloading.
+  ///
+  /// In de, this message translates to:
+  /// **'Version {version} wird geladen ({percent} %).'**
+  String updateStatusDownloading(String version, int percent);
+
+  /// No description provided for @updateStatusReady.
+  ///
+  /// In de, this message translates to:
+  /// **'Version {version} ist geladen und geprüft.'**
+  String updateStatusReady(String version);
+
+  /// No description provided for @updateStatusInstalling.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Installer für Version {version} läuft.'**
+  String updateStatusInstalling(String version);
+
+  /// No description provided for @updateFailedNetwork.
+  ///
+  /// In de, this message translates to:
+  /// **'GitHub ist gerade nicht erreichbar. Die App versucht es später noch einmal.'**
+  String get updateFailedNetwork;
+
+  /// No description provided for @updateFailedWrongHost.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen: Der Download kam von einer unerwarteten Adresse.'**
+  String get updateFailedWrongHost;
+
+  /// No description provided for @updateFailedTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen: Die Datei ist größer als erlaubt.'**
+  String get updateFailedTooLarge;
+
+  /// No description provided for @updateFailedBadResponse.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Antwort von GitHub war nicht lesbar.'**
+  String get updateFailedBadResponse;
+
+  /// No description provided for @updateFailedNoAsset.
+  ///
+  /// In de, this message translates to:
+  /// **'Die neue Version hat keinen Installer für dieses System.'**
+  String get updateFailedNoAsset;
+
+  /// No description provided for @updateFailedChecksumMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Für den Installer fehlt die Prüfsumme. Es wurde nichts installiert.'**
+  String get updateFailedChecksumMissing;
+
+  /// No description provided for @updateFailedChecksumMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Prüfsumme stimmt nicht. Die Datei ist gelöscht, es wurde nichts installiert.'**
+  String get updateFailedChecksumMismatch;
+
+  /// No description provided for @updateFailedLaunch.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Installer ließ sich nicht starten.'**
+  String get updateFailedLaunch;
+
+  /// No description provided for @updateConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Version {version} installieren?'**
+  String updateConfirmTitle(String version);
+
+  /// No description provided for @updateConfirmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Installer startet und schließt dafür LINEFM Radio. Einstellungen und Favoriten bleiben erhalten. Bricht die Installation ab, bleibt die bisherige Version installiert.'**
+  String get updateConfirmBody;
+
+  /// No description provided for @updateConfirmLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get updateConfirmLater;
+
+  /// No description provided for @updateAvailableNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'LINEFM Radio {version} ist verfügbar.'**
+  String updateAvailableNotice(String version);
+
+  /// No description provided for @updateReadyNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'Version {version} ist bereit zur Installation.'**
+  String updateReadyNotice(String version);
+
+  /// No description provided for @webUpdateNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine neue Version der App ist da.'**
+  String get webUpdateNotice;
+
+  /// No description provided for @webUpdateReload.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu laden'**
+  String get webUpdateReload;
+
+  /// No description provided for @updateManualBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Automatische Updates sind in dieser Version aus. Neue Versionen findest du auf der Release-Seite bei GitHub. Lade dort den Installer für dein System und starte ihn.'**
+  String get updateManualBody;
+
+  /// No description provided for @updateOpenReleases.
+  ///
+  /// In de, this message translates to:
+  /// **'Releases auf GitHub öffnen'**
+  String get updateOpenReleases;
 }
 
 class _AppLocalizationsDelegate

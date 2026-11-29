@@ -15,6 +15,7 @@ import 'package:linefm_radio/features/legal/legal_screen.dart';
 import 'package:linefm_radio/features/settings/clear_storage.dart';
 import 'package:linefm_radio/features/settings/platform_info.dart';
 import 'package:linefm_radio/features/settings/sleep_timer_row.dart';
+import 'package:linefm_radio/features/update/update_section.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
@@ -205,6 +206,7 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (v) =>
                 ref.read(castConsentProvider.notifier).set(value: v),
           ),
+        const UpdateSection(),
         const _StorageSection(),
         _NavRow(title: l10n.settingAboutTitle, onTap: () => openAbout(context)),
         const SizedBox(height: 40),

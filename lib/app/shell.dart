@@ -28,6 +28,7 @@ import 'package:linefm_radio/features/stations/favorite_stations.dart';
 import 'package:linefm_radio/features/stations/stations_screen.dart';
 import 'package:linefm_radio/features/storage_notice/storage_notice.dart';
 import 'package:linefm_radio/features/storage_notice/storage_notice_dialog.dart';
+import 'package:linefm_radio/features/update/update_notices.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/breakpoints.dart';
 import 'package:linefm_radio/ui/theme/page_insets.dart';
@@ -367,7 +368,8 @@ class _AppShellState extends ConsumerState<AppShell> {
           onKeyEvent: _onKey,
           child: Scaffold(
             backgroundColor: context.linefm.background,
-            body: body,
+            // New desktop release or new web build: notice with action.
+            body: UpdateNotices(child: body),
           ),
         ),
       ),

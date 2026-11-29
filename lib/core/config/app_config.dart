@@ -26,6 +26,8 @@ class AppConfig {
     this.trustTrustpilotUrl = '',
     this.stationsUrl = '',
     this.showListenerCount = false,
+    this.updaterEnabled = false,
+    this.updaterChannel = 'auto',
   });
 
   /// Liest die per --dart-define gesetzten Werte.
@@ -50,6 +52,11 @@ class AppConfig {
     trustTrustpilotUrl: String.fromEnvironment('TRUST_TRUSTPILOT_URL'),
     stationsUrl: String.fromEnvironment('STATIONS_URL'),
     showListenerCount: bool.fromEnvironment('showListenerCount'),
+    updaterEnabled: bool.fromEnvironment('UPDATER_ENABLED'),
+    updaterChannel: String.fromEnvironment(
+      'UPDATER_CHANNEL',
+      defaultValue: 'auto',
+    ),
   );
 
   final String appEnv;
@@ -95,6 +102,14 @@ class AppConfig {
   /// Hoererzahl im Player anzeigen (config/features.yaml,
   /// `showListenerCount`). Standard aus; ohne Datei wird sie nicht abgefragt.
   final bool showListenerCount;
+
+  /// Desktop updater on/off (config/updater.yaml `enabled`). Off by
+  /// default until the checksum file carries an independent signature.
+  final bool updaterEnabled;
+
+  /// Default update channel (config/updater.yaml `channel`): auto, stable,
+  /// rc, beta or alpha. The choice in the settings wins.
+  final String updaterChannel;
 
   bool get umamiConfigured => umamiUrl.isNotEmpty && umamiWebsiteId.isNotEmpty;
   bool get sentryConfigured => sentryDsn.isNotEmpty;

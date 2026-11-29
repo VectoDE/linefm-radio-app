@@ -140,9 +140,36 @@ class _Footer extends ConsumerWidget {
       ),
     );
 
+    // The accessibility statement is a web page only (no in-app text).
+    final statementUrl = accessibilityStatementUrl(
+      ref.watch(appConfigProvider).webBaseUrl,
+      legalLanguageFor(Localizations.localeOf(context)),
+    );
     final dot = ExcludeSemantics(
       child: Text('·', style: TextStyle(color: c.muted)),
     );
+    final links = <Widget>[
+      link(
+        l10n.footerWebsite,
+        Uri.parse(websiteUrl),
+        () => openExternalUrl(context, ref, websiteUrl),
+      ),
+      link(
+        l10n.footerImprint,
+        LegalKind.imprint.webUri,
+        () => openLegal(context, LegalKind.imprint),
+      ),
+      link(
+        l10n.footerPrivacy,
+        LegalKind.privacy.webUri,
+        () => openLegal(context, LegalKind.privacy),
+      ),
+      link(
+        l10n.footerAccessibility,
+        Uri.parse(statementUrl),
+        () => openExternalUrl(context, ref, statementUrl),
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -154,23 +181,13 @@ class _Footer extends ConsumerWidget {
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              link(
-                l10n.footerWebsite,
-                Uri.parse(websiteUrl),
-                () => openExternalUrl(context, ref, websiteUrl),
-              ),
-              dot,
-              link(
-                l10n.footerImprint,
-                LegalKind.imprint.webUri,
-                () => openLegal(context, LegalKind.imprint),
-              ),
-              dot,
-              link(
-                l10n.footerPrivacy,
-                LegalKind.privacy.webUri,
-                () => openLegal(context, LegalKind.privacy),
-              ),
+              for (final (i, item) in links.indexed)
+                // The separator travels with the following link, so a
+                // wrapped line never ends on a dot.
+                if (i == 0)
+                  item
+                else
+                  Row(mainAxisSize: MainAxisSize.min, children: [dot, item]),
             ],
           ),
         ),

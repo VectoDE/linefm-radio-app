@@ -210,6 +210,8 @@ const LEGAL = {
   '/lizenz/en/': /^License$/,
   '/support/': /^Hilfe und Support$/,
   '/support/en/': /^Help and support$/,
+  '/barrierefreiheit/': /^Erklärung zur Barrierefreiheit$/,
+  '/barrierefreiheit/en/': /^Accessibility statement$/,
 };
 
 /**

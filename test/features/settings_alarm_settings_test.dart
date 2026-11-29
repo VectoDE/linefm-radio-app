@@ -35,8 +35,36 @@ void main() {
         'Website',
         'Impressum',
         'Datenschutz',
+        'Barrierefreiheit',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
+      }
+    });
+
+    testWidgets('Fußzeile öffnet die Erklärung zur Barrierefreiheit', (
+      tester,
+    ) async {
+      useSize(tester, 420, 2600);
+      for (final (locale, label, url) in <(Locale, String, String)>[
+        (
+          const Locale('de'),
+          'Barrierefreiheit',
+          'https://app.linefm.de/barrierefreiheit/',
+        ),
+        (
+          const Locale('en'),
+          'Accessibility',
+          'https://app.linefm.de/barrierefreiheit/en/',
+        ),
+      ]) {
+        final host = FeatureHost();
+        await tester.pumpWidget(
+          host.app(const SettingsScreen(), locale: locale),
+        );
+        await tester.pump();
+        await tester.tap(find.text(label));
+        await tester.pump();
+        expect(host.opened, <Uri>[Uri.parse(url)], reason: label);
       }
     });
 

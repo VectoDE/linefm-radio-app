@@ -4,6 +4,8 @@
     { "path": "/lizenz/" },
     { "path": "/lizenz/en/" },
     { "path": "/support/" },
-    { "path": "/support/en/" }
+    { "path": "/support/en/" },
+    { "path": "/barrierefreiheit/", "noindex": true },
+    { "path": "/barrierefreiheit/en/", "noindex": true }
   ]
 }

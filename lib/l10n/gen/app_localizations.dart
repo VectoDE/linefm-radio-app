@@ -938,6 +938,12 @@ abstract class AppLocalizations {
   /// **'Datenschutz'**
   String get footerPrivacy;
 
+  /// No description provided for @footerAccessibility.
+  ///
+  /// In de, this message translates to:
+  /// **'Barrierefreiheit'**
+  String get footerAccessibility;
+
   /// No description provided for @footerLinksLabel.
   ///
   /// In de, this message translates to:

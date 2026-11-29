@@ -519,6 +519,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get footerPrivacy => 'Datenschutz';
 
   @override
+  String get footerAccessibility => 'Barrierefreiheit';
+
+  @override
   String get footerLinksLabel => 'LINEFM Links';
 
   @override

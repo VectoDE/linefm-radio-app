@@ -526,8 +526,10 @@ jobs:
           trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
-      - name: Build Linux
-        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+      # tar.gz, deb, rpm and the app AppImage never carry the desktop updater
+      # (UPDATER_ENABLED=false); only the setup AppImage may (rebuilt below).
+      - name: Build Linux (without updater)
+        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
 
       - name: Create tar.gz
         run: |
@@ -536,6 +538,24 @@ jobs:
           # The bundle contents sit directly in the archive root (Flatpak/Snap unpack there).
           tar -C build/linux/x64/release/bundle -czf "dist/linefm-radio-${LABEL}-linux-x64.tar.gz" .
           ls -la dist
+
+      # App packages: .deb, .rpm and AppImage of the app itself (separate
+      # from the setup AppImage below).
+      - name: Build the Linux packages (deb, rpm, AppImage)
+        run: |
+          bash packaging/linux/build-packages.sh --version "$LABEL"             --app build/linux/x64/release/bundle --out dist
+
+      - name: Test the Linux packages (install, start, update, downgrade, uninstall)
+        run: bash packaging/linux/test-packages.sh --version "$LABEL" --app build/linux/x64/release/bundle --dist dist --artifacts build/packages-test
+
+      - name: Updater switch from the build configuration
+        id: updater
+        run: echo "enabled=$(jq -r '.UPDATER_ENABLED // false' config/app.json)" >> "$GITHUB_OUTPUT"
+
+      # Setup AppImage only: rebuild with the value from config/updater.yaml.
+      - name: Build Linux for the setup (updater from config)
+        if: steps.updater.outputs.enabled == 'true'
+        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       # Installer: the shared setup UI (installer/ui) as an AppImage with
       # the POSIX engine (installer/posix) and the app bundle as payload.
@@ -564,15 +584,6 @@ jobs:
           xvfb-run -a -s '-screen 0 1280x900x24' bash installer/posix/test-installer.sh --os linux \
             --setup "$setup" --setup-dir build/installer/extract/squashfs-root/usr/lib/linefm-setup/setup \
             --artifacts build/installer-test
-
-      # App packages: .deb, .rpm and AppImage of the app itself (separate
-      # from the setup AppImage above).
-      - name: Build the Linux packages (deb, rpm, AppImage)
-        run: |
-          bash packaging/linux/build-packages.sh --version "$LABEL"             --app build/linux/x64/release/bundle --out dist
-
-      - name: Test the Linux packages (install, start, update, downgrade, uninstall)
-        run: bash packaging/linux/test-packages.sh --version "$LABEL" --app build/linux/x64/release/bundle --dist dist --artifacts build/packages-test
 
       - name: Upload package test logs
         if: always()
@@ -680,9 +691,11 @@ jobs:
           trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
-      - name: Build Windows
+      # ZIP and MSIX never carry the desktop updater (UPDATER_ENABLED=false);
+      # only the setup may (rebuilt before "Pack installer").
+      - name: Build Windows (without updater)
         shell: bash
-        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
 
       - name: Provide code signing certificate
         id: cert
@@ -749,6 +762,32 @@ jobs:
         shell: bash
         run: |
           echo "- Windows: MSIX skipped, assets/branding/icon_1024.png still missing" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Updater switch from the build configuration
+        id: updater
+        shell: bash
+        run: echo "enabled=$(jq -r '.UPDATER_ENABLED // false' config/app.json)" >> "$GITHUB_OUTPUT"
+
+      # Setup only: rebuild with the value from config/updater.yaml and sign
+      # the rebuilt app again.
+      - name: Build Windows for the setup (updater from config)
+        if: steps.updater.outputs.enabled == 'true'
+        shell: bash
+        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+
+      - name: Sign EXE of the setup build
+        if: steps.updater.outputs.enabled == 'true' && needs.meta.outputs.sign_windows == 'true'
+        shell: pwsh
+        env:
+          PFX_PATH: ${{ steps.cert.outputs.path }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          foreach ($f in Get-ChildItem 'build/windows/x64/runner/Release' -Recurse -Include *.exe) {
+            & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $env:PFX_PATH /p $env:PFX_PASSWORD $f.FullName
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed for $($f.Name)" }
+          }
 
       - name: Pack installer (own UI)
         shell: pwsh

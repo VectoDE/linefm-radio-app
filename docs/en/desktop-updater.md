@@ -7,7 +7,7 @@ German version: [docs/de/desktop-updater.md](../de/desktop-updater.md)
 | Edition | Updater |
 |---|---|
 | Direct download from the GitHub release page: Windows setup (`…-windows-x64-setup.exe`), macOS DMG (`…-macos-setup.dmg`), Linux AppImage (`…-linux-x64-setup.AppImage`) | yes, if switched on at build time |
-| Windows ZIP, Linux `tar.gz`, `.deb`, `.rpm` | the same program as in the setup; with the updater on, it offers the setup installer or the AppImage. For `.deb`/`.rpm` this is still open (the package manager should update those) |
+| Windows ZIP, sideload MSIX, Linux `tar.gz`, `.deb`, `.rpm` and the app AppImage (`…-linux-x64.AppImage`) | never. The build workflow builds these packages with `--dart-define=UPDATER_ENABLED=false`; the settings only show the link to the release page. Only the setup EXE, the DMG and the setup AppImage are rebuilt with the value from `updater.yaml`, and only when it is `true` |
 | Store builds (Microsoft Store, Mac App Store, Flathub, Snap, Google Play, App Store) | never. Every store build sets `--dart-define=UPDATER_ENABLED=false`; updates come through the store |
 | Android, iOS | never (updates through the store) |
 | Web | no updater, a "Reload" notice instead (see below) |
@@ -28,10 +28,7 @@ The switch is the compile-time value `UPDATER_ENABLED` (default `false`). It com
 
 `SHA256SUMS.txt` sits in the same release as the installer. Whoever can change a release can swap both files. The checksum proves integrity, not origin. The release files do carry Sigstore bundles (`<file>.sigstore.json`, see [Verify a release](../RELEASE-VERIFIZIEREN.md), German), but the app does not verify them: that would mean checking the certificate chain, the workflow identity and the Rekor transparency log entry itself, and there is no maintained Dart package for that.
 
-Only once one of these checks is in the app should `enabled` become `true`:
-
-- sign `SHA256SUMS.txt` with an Ed25519 key kept outside GitHub (planned secret `UPDATER_ED25519_PRIVATE_KEY`), public key built into the app;
-- or check the installer's platform signature (Authenticode, codesign) against a fixed publisher before starting it.
+Decided: the release workflow signs `SHA256SUMS.txt` with Ed25519 (secret `UPDATER_ED25519_PRIVATE_KEY` in the environment `release`); the app pins the public key and trusts the checksums only after the signature checks out. Until that is in place, the updater stays off. The work is tracked on the project board under the title "Sign SHA256SUMS.txt with Ed25519 so the desktop updater can verify release origin".
 
 ## Web: new version notice
 

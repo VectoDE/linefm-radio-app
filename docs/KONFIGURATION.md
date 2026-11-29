@@ -43,7 +43,7 @@ Ohne Skript: `dart run tool/check_config.dart --defines config/app.json`, danach
 In der CI gibt es keine echten Dateien. Die Werte kommen aus den Repository-Einstellungen (Settings → Secrets and variables → Actions). `.github/actions/write-config` nimmt die Standardwerte aus `app.example.yaml` und `features.example.yaml`, setzt die Variablen ein und schreibt `config/app.json`:
 
 - Werte für `app.yaml`: Variablen und Secrets wie in [Einrichtung](EINRICHTUNG.md) beschrieben.
-- Updater: `config/updater.example.yaml` gilt unverändert (aus, Kanal `auto`). Einschalten nur über eine `config/updater.yaml` mit `enabled: true`, die der Workflow vor `write-config` anlegt. Store-Builds hängen zusätzlich `--dart-define=UPDATER_ENABLED=false` an.
+- Updater: `config/updater.example.yaml` gilt unverändert (aus, Kanal `auto`). Einschalten nur über eine `config/updater.yaml` mit `enabled: true`, die der Workflow vor `write-config` anlegt. Store-Builds sowie Windows-ZIP, MSIX, `tar.gz`, `.deb`, `.rpm` und das App-AppImage hängen zusätzlich `--dart-define=UPDATER_ENABLED=false` an; nur Setup-EXE, DMG und Setup-AppImage übernehmen den Wert.
 - Schalter: Variable `FEATURES_JSON` mit den Schaltern als JSON, z. B. `{"showListenerCount": true}`. Ohne Variable gilt `features.example.yaml`, also alles aus. Unbekannte Schlüssel oder andere Werte als `true`/`false` brechen den Build mit einer Meldung ab.
 
 ## Prüfung in der CI

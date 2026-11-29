@@ -7,7 +7,7 @@ English version: [docs/en/desktop-updater.md](../en/desktop-updater.md)
 | Ausgabe | Updater |
 |---|---|
 | Direkter Download von der GitHub-Release-Seite: Windows-Setup (`…-windows-x64-setup.exe`), macOS-DMG (`…-macos-setup.dmg`), Linux-AppImage (`…-linux-x64-setup.AppImage`) | ja, wenn beim Bauen eingeschaltet |
-| Windows-ZIP, Linux `tar.gz`, `.deb`, `.rpm` | dasselbe Programm wie im Setup; ist der Updater eingeschaltet, bietet er den Setup-Installer bzw. das AppImage an. Für `.deb`/`.rpm` ist das noch offen (eigentlich aktualisiert dort die Paketverwaltung) |
+| Windows-ZIP, MSIX zum Querladen, Linux `tar.gz`, `.deb`, `.rpm` und das App-AppImage (`…-linux-x64.AppImage`) | nie. Der Build-Workflow baut diese Pakete mit `--dart-define=UPDATER_ENABLED=false`; die Einstellungen zeigen nur den Link zur Release-Seite. Nur Setup-EXE, DMG und Setup-AppImage werden mit dem Wert aus `updater.yaml` neu gebaut, und nur wenn er `true` ist |
 | Store-Builds (Microsoft Store, Mac App Store, Flathub, Snap, Google Play, App Store) | nie. Jeder Store-Build setzt `--dart-define=UPDATER_ENABLED=false`; Updates kommen über den Store |
 | Android, iOS | nie (Updates über den Store) |
 | Web | kein Updater, sondern ein Hinweis „Neu laden“ (siehe unten) |
@@ -28,10 +28,7 @@ Der Schalter ist der Kompilier-Wert `UPDATER_ENABLED` (Standard `false`). Er kom
 
 `SHA256SUMS.txt` liegt im selben Release wie der Installer. Wer ein Release verändern kann, kann beide Dateien austauschen. Die Prüfsumme belegt also Vollständigkeit, nicht Herkunft. Die Release-Dateien tragen zwar Sigstore-Bundles (`<datei>.sigstore.json`, siehe [Release prüfen](../RELEASE-VERIFIZIEREN.md)), die App prüft sie aber nicht: Dafür müsste sie Zertifikatskette, Identität des Workflows und den Eintrag im Transparenzlog Rekor selbst prüfen, und dafür gibt es kein gepflegtes Dart-Paket.
 
-Erst wenn eine dieser Prüfungen in der App steckt, sollte `enabled` auf `true` gehen:
-
-- `SHA256SUMS.txt` mit einem Ed25519-Schlüssel außerhalb von GitHub signieren (geplantes Secret `UPDATER_ED25519_PRIVATE_KEY`), öffentlicher Schlüssel fest in der App;
-- oder vor dem Start die Plattform-Signatur des Installers prüfen (Authenticode, codesign) gegen einen fest eingetragenen Herausgeber.
+Entschieden ist: Der Release-Workflow signiert `SHA256SUMS.txt` mit Ed25519 (Secret `UPDATER_ED25519_PRIVATE_KEY` in der Umgebung `release`), die App enthält den öffentlichen Schlüssel fest und glaubt den Prüfsummen erst nach geprüfter Signatur. Bis das umgesetzt ist, bleibt der Updater aus. Die Aufgabe steht im Projekt-Board unter dem Titel „Sign SHA256SUMS.txt with Ed25519 so the desktop updater can verify release origin“.
 
 ## Web: Hinweis auf eine neue Version
 

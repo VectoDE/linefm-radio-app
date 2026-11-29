@@ -186,8 +186,9 @@ void main() {
 }
 
 /// Reading order of the Tab stops: in a window tall enough that nothing has to
-/// scroll, the stops of the content area never jump back up the page, and
-/// within one row they run left to right (the text direction).
+/// scroll, the stops of each content pane never jump back up the page, within
+/// one row they run left to right (the text direction), and the panes follow
+/// each other from left to right.
 void _focusReadingOrderTests() {
   group('focus reading order', () {
     for (final screen in _screens) {
@@ -225,9 +226,18 @@ void _focusReadingOrderTests() {
 
         // Navigation rail stops (left edge) come first, then the content.
         final content = stops.where((r) => r.left >= 110).toList();
+        // A wide window shows the page and the player panel side by side.
+        // Each pane is read top to bottom on its own; the next pane starts
+        // only once focus leaves everything read so far towards the right.
+        var paneRight = content.isEmpty ? 0.0 : content.first.right;
         for (var i = 1; i < content.length; i++) {
           final prev = content[i - 1];
           final next = content[i];
+          if (next.left >= paneRight) {
+            paneRight = next.right;
+            continue; // first stop of the next pane to the right
+          }
+          if (next.right > paneRight) paneRight = next.right;
           // A control nested in a card shares the card's top edge; controls of
           // different height in one bar share their centre line.
           final sameRow =

@@ -185,7 +185,7 @@ Die Schrittnummern bleiben stabil. In dieser Reihenfolge arbeitest du sie ab, we
 | 5. Rechtstexte | 3.3, 3.4, 3.1 abschließen (danach Web neu bauen, Schritt 1.5), 17.5a (Nutzungsbedingungen-Seite für den Händlerstatus aus 17.5, der Anwalt liefert den Text), 2.4, 2.5, 17.3, 17.1, 17.2, 17.4, 17.6, 17.9, 17.11, 17.12, 18.3, 18.4 | Stores verlangen die URLs und Texte |
 | 6. Google | 14 (Bilder müssen jetzt bereitliegen), 6.1, 17.5, 6.2, 6.3 (Schlüsselsicherung sofort, Schritt 19.3), 6.4, 6.5 bis 6.13 (6.9 erst nach dem ersten Upload), 13.1 | |
 | 7. Microsoft | 7.1 bis 7.3, 7.6, 7.7, danach 7.4 und 7.5 (sie trägst du erst nach dem ersten Pipeline-Lauf aus 7.7 final ein), 7.8. Schritt 13.2 kommt zwischen 7.3 und 7.4 | 7.2, 13.2 und 7.6 vor 7.7, Bilder aus 14 liegen bereit |
-| 8. Linux | 8.2 (Anmeldedaten sofort sichern, Schritt 19.3), 13.3, dann 8.1 (Einreichung bei Flathub, Verifizierungsdatei erst nach Aufnahme) | |
+| 8. Linux | 8.2 (Anmeldedaten sofort sichern, Schritt 19.3), 13.3, dann 8.1 (Einreichung bei Flathub, DNS-Eintrag erst nach Aufnahme) | |
 | 9. Optional | 9 (Telemetrie), 10.1, 10.3, 10.2, 11, 12 | 10.3 vor 10.2 |
 | 10. Bilder | Abschnitt 14 ist schon in Phase 6 eingeordnet, weil die Stores dort Bilder verlangen. Stoß die Bilder früh an, die Stores in Phase 6, 7 und 8 brauchen sie | |
 | 11. Abnahme | 16, 19.4, 19.5, 19.9 | |
@@ -1160,30 +1160,26 @@ Quelle: [packaging/windows/README.md](../packaging/windows/README.md).
 
 Quelle: [packaging/flathub/README.md](../packaging/flathub/README.md).
 
-- Wer: Entwickler reicht bei Flathub ein. Betreiber stimmt vorab zu und legt später die Verifizierungsdatei auf der Hauptdomain `linefm.de` ab (die Datei liefert der Entwickler, sobald Flathub den Inhalt nennt).
-- Was: Flathub ist der große App-Laden für Linux. Die Einreichung macht der Entwickler. Deine Aufgaben sind, vorab per Mail zuzustimmen und später eine Textdatei auf `linefm.de` abzulegen. Reihenfolge:
+- Wer: Entwickler reicht bei Flathub ein. Betreiber stimmt vorab zu. Später setzt, wer den DNS-Zugang für `linefm.de` hat, einen TXT-Eintrag (den Wert liefert der Entwickler, sobald Flathub das Token nennt).
+- Was: Flathub ist der große App-Laden für Linux. Die Einreichung macht der Entwickler. Deine Aufgaben sind, vorab per Mail zuzustimmen und später einen DNS-TXT-Eintrag für `linefm.de` setzen zu lassen. Reihenfolge:
   1. Zuerst Schritt 13.3 (Altersangabe in der Metainfo, das ist die Beschreibungsdatei der App).
   2. Dann reicht der Entwickler ein (Anhang G, Abschnitt 8.1).
-  3. Erst nach der Aufnahme legst du die Verifizierungsdatei ab (Punkt 1 unter "Wo eintragen").
+  3. Erst nach der Aufnahme setzt du den DNS-Eintrag (Punkt 1 unter "Wo eintragen").
 - Wozu: Flathub prüft, dass `de.linefm.app` dir gehört, und braucht die Erlaubnis zur Weiterverteilung. LINEFM Radio ist proprietär (nicht frei nutzbar, alle Rechte vorbehalten). Das ist bei Flathub erlaubt, wenn du die Weitergabe ausdrücklich erlaubst. Schriftlich bestätigen (Nutzungsrechtevertrag, Schritt 2.5).
 - Wo eintragen:
-  1. Datei `https://linefm.de/.well-known/org.flathub.VerifiedApps.txt` auf der Hauptdomain bereitstellen, nach der Aufnahme der App bei Flathub. Die Verifizierung geht erst, wenn du Zugriff auf das Flathub-Repository der App hast, die Einladung kommt bei Aufnahme. Der Ablauf: erst einreichen, nach der Aufnahme das Portal öffnen, dann die Datei ablegen (Quelle: <https://docs.flathub.org/docs/for-app-authors/verification>, abgerufen 26.11.2026).
-  2. Den Inhalt zeigt dir das Flathub Developer Portal: auf <https://flathub.org> anmelden, "Developer Portal" suchen, App wählen, "Verification". Findest du das Portal nicht, zeigt es dir der Entwickler. HTTPS ist Pflicht, Weiterleitungen werden befolgt.
-  3. Ablegen über die Plesk-Dateiverwaltung (Zugang: Schritt 1.7). Stand 27.11.2026 liefert `https://linefm.de/.well-known/org.flathub.VerifiedApps.txt` Status 404, die Datei fehlt also noch.
-     - In Plesk anmelden, "Websites & Domains" > Domain `linefm.de` > "Files" öffnen.
-     - Im Document root (laut Plesk-Doku meist `httpdocs`) den Ordner `.well-known` anlegen, falls er fehlt. Lässt die Dateiverwaltung keinen Ordnernamen mit Punkt am Anfang zu, bitte den Hoster, den Ordner anzulegen.
-     - "Upload File" (oder "Upload Directory") wählen und die Datei in den Ordner `.well-known` laden. Bei einem ZIP-Archiv geht "Extract Files".
-     - Quelle: <https://docs.plesk.com/en-US/obsidian/customer-guide/websites-and-domains/website-content/uploading-content-with-file-manager.74105/> (abgerufen 27.11.2026). Plesk steht hier als Hauptweg, weil dort die Hauptdomain liegt.
+  1. TXT-Eintrag `_flathub.linefm.de` in der DNS-Zone von `linefm.de` anlegen, nach der Aufnahme der App bei Flathub. Die Verifizierung geht erst, wenn du Zugriff auf das Flathub-Repository der App hast, die Einladung kommt bei Aufnahme. Der Ablauf: erst einreichen, nach der Aufnahme das Portal öffnen, dann den Eintrag setzen (Quelle: <https://docs.flathub.org/docs/for-app-authors/verification>, abgerufen 29.11.2026). Ausführliche Schritte: [FLATHUB-DOMAINBESTAETIGUNG.md](FLATHUB-DOMAINBESTAETIGUNG.md).
+  2. Den Wert (das Token) zeigt dir das Flathub Developer Portal: auf <https://flathub.org> anmelden, "Developer Portal" suchen, App wählen, "Verification". Findest du das Portal nicht, zeigt es dir der Entwickler. Bestehende TXT-Einträge der Domain bleiben unberührt.
+  3. Eintragen beim DNS-Anbieter (Registrar oder DNS-Hoster) von `linefm.de`: Name `_flathub` (bzw. `_flathub.linefm.de`), Typ TXT, Wert das Token ohne Anführungszeichen. Wer den DNS-Zugang hat, steht im Repository nicht; das klärst du vor der Einreichung. DNS-Änderungen brauchen etwas Zeit.
   4. Altersangabe, Screenshots und die Einreichung selbst macht der Entwickler (Anhang G, Abschnitt 8.1). Du stimmst vorab per Mail zu. Nach der Aufnahme lädt Flathub den Maintainer (die betreuende Person) in ein neues Repo ein. Das betrifft Tim Hauke, nicht dich: Er aktiviert die Zwei-Faktor-Anmeldung bei GitHub und nimmt die Einladung innerhalb einer Woche an.
-- Woher: Inhalt der Verifizierungsdatei von Flathub.
-- Prüfschritt: Du öffnest `https://linefm.de/.well-known/org.flathub.VerifiedApps.txt` im Browser und siehst den Inhalt aus dem Portal als reinen Text. Vor dem Ablegen siehst du den Status 404, das ist der Ausgangsstand. Flathub bestätigt die Verifizierung. Der Entwickler prüft mit `curl` (Anhang G, Abschnitt 8.1).
+- Woher: Token aus dem Flathub Developer Portal.
+- Prüfschritt: Der Entwickler prüft mit `dig +short TXT _flathub.linefm.de` oder `nslookup -type=TXT _flathub.linefm.de`, ob das Token erscheint (Anhang G, Abschnitt 8.1). Vor dem Setzen ist die Antwort leer, das ist der Ausgangsstand. Danach löst der Entwickler im Developer Portal die Prüfung aus, und Flathub bestätigt die Verifizierung.
 - Hinweis zur Binärdatei:
   1. Unser Flathub-Paket enthält eine fertig gebaute Datei statt des Quelltexts. Flathub verlangt bei offenen Programmen einen Bau aus dem Quelltext und lässt für fremde, nicht weitergebbare Inhalte nur besondere Wege zu. Ausnahmen gibt es nur fallweise für bekannte Hersteller (<https://docs.flathub.org/docs/for-app-authors/requirements>, abgerufen 27.11.2026).
   2. Ob Flathub unsere Variante akzeptiert, steht in der offiziellen Doku nicht. Flathub kann ablehnen oder eine Ausnahme verlangen. Das klärt der Entwickler durch Nachfragen bei den Flathub-Betreuern, du musst nichts entscheiden.
   3. Wird die Einreichung abgelehnt, hast du nichts falsch gemacht: Melde dich bei Tim Hauke. Es bleiben der Snap Store und der Tarball auf GitHub.
-- Wer macht was bei Flathub: Du stimmst vorab per Mail zu und legst die Verifizierungsdatei ab. Tim Hauke reicht ein und pflegt nach der Aufnahme das Flathub-Repo für das Manifest. Flathub verlangt dafür einen Menschen (LineFM Studios oder in deinem Auftrag Tim Hauke) und verbietet KI-erzeugte Inhalte in Manifesten sowie Einreichungen und Antworten durch KI. Den Anteil von KI an der App legt der Entwickler gegenüber Flathub offen, und nur dort. Du musst dazu nichts entscheiden.
+- Wer macht was bei Flathub: Du stimmst vorab per Mail zu und lässt den DNS-Eintrag setzen. Tim Hauke reicht ein und pflegt nach der Aufnahme das Flathub-Repo für das Manifest. Flathub verlangt dafür einen Menschen (LineFM Studios oder in deinem Auftrag Tim Hauke) und verbietet KI-erzeugte Inhalte in Manifesten sowie Einreichungen und Antworten durch KI. Den Anteil von KI an der App legt der Entwickler gegenüber Flathub offen, und nur dort. Du musst dazu nichts entscheiden.
 - Pflege sichtbar halten: Flathub achtet auf nachvollziehbare Historie, echte Nutzung und sichtbare Pflege. Releases mit Datum in der Metainfo, Fragen der Betreuer zügig beantworten.
-- Verifizierungsweg: Die Verifizierung läuft über die Datei unter `/.well-known/` auf `linefm.de`, nicht über einen DNS-TXT-Eintrag. Die Datei muss ohne Weiterleitung auf der Hauptdomain liegen, also dort, wo der Web-Server von `linefm.de` sie ausliefert. Der Entwickler prüft, dass die Hosting-Konfiguration `/.well-known/` durchreicht.
+- Verifizierungsweg: Die Verifizierung läuft über einen DNS-TXT-Eintrag `_flathub.linefm.de` (Entscheidung des Inhabers), nicht über die Datei unter `/.well-known/`. Die Datei würde die Hauptdomain statt `app.linefm.de` verlangen, die unser Web-Deploy nicht bedient.
 - Wenn es nicht klappt:
   1. Flathub meldet "verification failed": Die Datei ist nicht unter genau dieser Adresse erreichbar oder enthält Leerzeichen. Mit dem Browser prüfen.
   2. Die App taucht im Portal nicht auf: Dort "Refresh" drücken.
@@ -2305,7 +2301,7 @@ Das Betriebshandbuch mit Deploy, Rollback und Wiederherstellung ist [betrieb/RUN
 
 - Wer: Entwickler und Betreiber gemeinsam.
 - Was: Vier Punkte, die erst gehen, wenn die Web-App erreichbar ist:
-  1. Flathub-Domainbestätigung: Die Datei `org.flathub.VerifiedApps.txt` mit dem Inhalt, den Flathub nach der Aufnahme im Entwicklerportal anzeigt, legst du über die Plesk-Dateiverwaltung im Ordner `.well-known` der Hauptdomain `linefm.de` ab (Schritt 8.1, mit Klickfolge). Weiterleitungen folgt Flathub, HTTPS ist Pflicht. Der Dateityp ist `text/plain`.
+  1. Flathub-Domainbestätigung: Das Token, das Flathub nach der Aufnahme im Entwicklerportal anzeigt, wird als TXT-Eintrag `_flathub.linefm.de` in der DNS-Zone von `linefm.de` gesetzt (Schritt 8.1). Bestehende TXT-Einträge bleiben unberührt.
   2. Brotli auf dem Server: Für nginx das Modul `ngx_brotli` aktivieren bzw. bei Plesk und Traefik die Kompression laut [hosting-uebersicht.md](hosting-uebersicht.md) einschalten. Cloudflare macht es selbst.
   3. Telemetrie-Adressen in der Sicherheitsrichtlinie: Nach dem Setzen von `UMAMI_URL`, `SENTRY_DSN` oder Firebase die Web-App neu bauen und die Server-Header neu ausrollen, sonst blockiert die CSP die Anfragen (Schritt 9.2). Läuft Umami oder GlitchTip auf eigenem Server, dort die Server-Logs auf die in der Datenschutzerklärung genannte Dauer begrenzen und IP-Adressen kürzen bzw. nicht speichern.
   4. Search Console und Sitemap (Schritt 10.1) und Vertrauens-Badges (Abschnitt 11) sind schon in Phase 9 erledigt. Hier nur nachsehen, ob die Sitemap weiter gelesen wird.
@@ -2834,7 +2830,7 @@ Alphabetisch sortiert. Findest du einen Begriff nicht, frag den Entwickler.
 | Uptime-Monitor | Dienst, der regelmäßig prüft, ob eine Seite erreichbar ist, und bei Ausfall eine Mail schickt (Schritt 19.6) |
 | USt-IdNr. | Umsatzsteuer-Identifikationsnummer. Falls vorhanden, gehört sie ins Impressum |
 | Variable | nicht geheimer Wert, der lesbar bleibt |
-| Verifizierungsdatei (`.well-known`) | Kleine Datei in einem festen Ordner der Domain, mit der du gegenüber Flathub, Google oder Apple beweist, dass die Domain dir gehört |
+| Verifizierung (`.well-known` oder DNS-TXT) | Kleiner Nachweis in einem festen Ordner der Domain oder als DNS-Eintrag, mit dem du gegenüber Flathub, Google oder Apple beweist, dass die Domain dir gehört. Flathub nutzen wir über den DNS-Eintrag |
 | versionCode, Manifest, Postbuild | Laufende Nummer jeder Android-Version, Steckbrief-Datei der App, Arbeitsschritt nach dem Bauen der Web-App. Entwicklerthemen |
 | Verwertungsgesellschaft | Organisation, die Rechte von Urhebern einsammelt und Gebühren verteilt (hier GEMA und GVL) |
 | Vorabversion (Prerelease) | eine Version, die nur zum Testen gedacht ist (erkennbar an `-alpha`, `-beta`, `-rc`), sie erscheint nicht in den Stores |
@@ -2865,7 +2861,7 @@ Umgebungen (Environments) in GitHub: Die Abläufe unter `.github/workflows/` nut
 
 Messwerte der Abfragen (nslookup und curl am 27.11.2026): `linefm.de`, `www.linefm.de`, `cdn.linefm.de` und `webmail.linefm.de` zeigen auf dieselbe Adresse 37.114.59.23. Dort läuft ein Plesk-Server mit nginx in Frankfurt am Main.
 
-Der Hoster ist laut Reverse-DNS synlinq.de bzw. aarisno.de. Die Nameserver sind a bis d.ns14.net. Der MX-Eintrag von `linefm.de` zeigt auf `webmail.linefm.de`, es ist also weder Google Workspace noch Microsoft 365. Für `linefm.de` gibt es weder SPF- noch DMARC-Eintrag, DKIM ist offen (Selector unbekannt). `app.linefm.de` ist im öffentlichen DNS nicht vorhanden. Die Dateien `org.flathub.VerifiedApps.txt` und `assetlinks.json` lieferten auf `linefm.de` Status 404.
+Der Hoster ist laut Reverse-DNS synlinq.de bzw. aarisno.de. Die Nameserver sind a bis d.ns14.net. Der MX-Eintrag von `linefm.de` zeigt auf `webmail.linefm.de`, es ist also weder Google Workspace noch Microsoft 365. Für `linefm.de` gibt es weder SPF- noch DMARC-Eintrag, DKIM ist offen (Selector unbekannt). `app.linefm.de` ist im öffentlichen DNS nicht vorhanden. Die Datei `assetlinks.json` lieferte auf `linefm.de` Status 404.
 
 #### 3.1 Pflicht-Platzhalter ausfüllen
 
@@ -2963,7 +2959,7 @@ Signiert werden die App-EXE, der Setup-Stub (er ist zugleich `uninstall.exe`), d
 
 #### 8.1 Flathub
 
-Prüfung der Verifizierungsdatei: `curl -s https://linefm.de/.well-known/org.flathub.VerifiedApps.txt` liefert den Inhalt, `curl -I` zeigt Status und Weiterleitungen. Die Datei muss ohne Weiterleitung unter genau dieser Adresse liegen.
+Prüfung des Flathub-Eintrags: `dig +short TXT _flathub.linefm.de` oder `nslookup -type=TXT _flathub.linefm.de` zeigt das Token aus dem Developer Portal.
 
 Aufgaben des Entwicklers bei der Einreichung:
 
@@ -3052,7 +3048,7 @@ Fingerabdruck eines Schlüssels (eine Prüfsumme) mit dem Original vergleichen: 
 
 Prüfbefehle nach dem Start der Web-App:
 
-- Flathub-Datei: `curl -sI https://linefm.de/.well-known/org.flathub.VerifiedApps.txt` zeigt Status 200. Stand 27.11.2026 lieferte die Adresse 404.
+- Flathub-Eintrag: `dig +short TXT _flathub.linefm.de` zeigt das Token. Vor der Aufnahme ist die Antwort leer.
 - Brotli: `curl -sI -H "Accept-Encoding: br" https://app.linefm.de/main.dart.js | grep -i content-encoding` zeigt `br`.
 - App-Links Android: Die Datei gehört auf `app.linefm.de` (Schritt 6.9). Auf `linefm.de` lieferte `/.well-known/assetlinks.json` am 27.11.2026 ebenfalls 404, `app.linefm.de` gab es im DNS noch nicht. Nach dem Deploy erwartet der Entwickler Status 200 und `application/json` (Soll-Wert offen).
 - Apple-Datei `apple-app-site-association`: ohne Dateiendung, `application/json`, ohne Weiterleitung (Schritt 15.6).

@@ -175,6 +175,7 @@ jobs:
       - name: Build iOS and macOS (Swift extraction)
         run: |
           flutter build ios --debug --no-codesign --dart-define-from-file=config/app.json
+          dart tool/copyright_xcconfig.dart
           flutter build macos --debug --dart-define-from-file=config/app.json
 
       - name: Analyze

@@ -27,6 +27,10 @@ flutter run -d chrome        # oder windows, android, ...
 
 Die Version steht in `.fvmrc` (`3.50.0`). FVM liest die Datei, wenn du es nutzt (`fvm use`, optional, nicht nötig). Dieselbe Version steht an vier weiteren Stellen: im Standardwert von `.github/actions/setup-flutter/action.yml` (CI), in `.devcontainer/Dockerfile`, als Untergrenze in `pubspec.yaml` und in der Tabelle oben. Der Test `test/tool/flutter_version_test.dart` schlägt fehl, sobald eine Stelle abweicht, und prüft auch, dass kein Workflow eine eigene Version setzt. Ein Flutter-Update ändert alle Stellen in einem Änderungsvorschlag. Bei dem neuen Dockerfile zusätzlich die Prüfsumme aus `https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json` übernehmen (Feld `sha256` der Version).
 
+### Copyright-Jahre: eine Quelle
+
+Das erste Jahr steht nur in `cmake/copyright-first-year.txt`. Windows (`cmake/copyright.cmake`), Web (`tool/web_postbuild.dart`) und macOS lesen es und hängen das Baujahr an (`2026` oder `2026-2027`). macOS bekommt die Jahre aus `Copyright.xcconfig`, die `dart tool/copyright_xcconfig.dart` vor jedem `flutter build macos` schreibt (nicht eingecheckt, `AppInfo.xcconfig` hat die Rückfallzeile mit dem ersten Jahr). `LICENSE` bleibt bewusst statisch beim ersten Jahr. `python3 tool/check_copyright.py` (CI, Job „Analyze“) schlägt fehl, wenn eine Stelle ein eigenes Jahr trägt oder ein macOS-Build den Generator auslässt. Neues Startjahr: nur die Textdatei und `LICENSE` ändern.
+
 ### Aufgaben-Starter: `tool/task.dart`
 
 Ein Einstieg für alle Systeme (Windows, Linux, macOS), ohne zusätzliche Programme:

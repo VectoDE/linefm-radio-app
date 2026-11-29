@@ -88,8 +88,24 @@ const String buildIdPlaceholder = '__BUILD_ID__';
 /// Placeholder for the year range of the copyright line in index.html.
 const String copyrightYearsPlaceholder = '__COPYRIGHT_YEARS__';
 
-/// First year of the copyright line. Counterpart: cmake/copyright.cmake.
-const int copyrightFirstYear = 2026;
+/// File holding the first year of the copyright line, the single source for all
+/// builds (cmake/copyright.cmake, tool/copyright_xcconfig.dart). Relative to the
+/// project folder, the working directory of build and tests.
+const String copyrightFirstYearFile = 'cmake/copyright-first-year.txt';
+
+/// First year of the copyright line, read from [copyrightFirstYearFile].
+int get copyrightFirstYear {
+  final f = File(copyrightFirstYearFile);
+  if (!f.existsSync()) {
+    throw PostbuildException('$copyrightFirstYearFile is missing');
+  }
+  final year = int.tryParse(f.readAsStringSync().trim());
+  if (year == null) {
+    throw PostbuildException('$copyrightFirstYearFile holds no year');
+  }
+  return year;
+}
+
 const String firebaseConnectSources =
     'https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com';
 
@@ -469,9 +485,10 @@ DateTime buildDate([Map<String, String>? env]) {
 
 /// Year range of the copyright line: first year to the year of the build, with
 /// the same year only one (e.g. `2026` or `2026-2027`).
-String copyrightYears(DateTime build) => build.year > copyrightFirstYear
-    ? '$copyrightFirstYear-${build.year}'
-    : '$copyrightFirstYear';
+String copyrightYears(DateTime build) {
+  final first = copyrightFirstYear;
+  return build.year > first ? '$first-${build.year}' : '$first';
+}
 
 /// Replaces the default domain with another base URL (text files only).
 String rewriteBaseUrl(String text, String baseUrl) {

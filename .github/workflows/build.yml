@@ -875,6 +875,7 @@ jobs:
           set -euo pipefail
           numeric=${LABEL%%[-+]*}
           flutter pub get
+          dart "$GITHUB_WORKSPACE/tool/copyright_xcconfig.dart"
           flutter build macos --release --build-name "$numeric"
           # tar keeps the framework symlinks that upload-artifact would flatten.
           tar -C build/macos/Build/Products/Release -czf "$RUNNER_TEMP/setup-ui.tar.gz" "LINEFM Radio Setup.app"
@@ -960,7 +961,9 @@ jobs:
           key: spm-macos-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock', 'macos/Runner.xcodeproj/project.pbxproj') }}
 
       - name: Build macOS
-        run: flutter build macos $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          dart tool/copyright_xcconfig.dart
+          flutter build macos $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Import Developer ID certificate
         if: needs.meta.outputs.sign_macos == 'true'

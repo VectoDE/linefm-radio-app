@@ -53,6 +53,10 @@ jobs:
       - name: English GitHub Actions
         run: python3 tool/check_english_ci.py
 
+      # One copyright year source for web, Windows, macOS; LICENSE keeps the first year.
+      - name: Copyright years
+        run: python3 tool/check_copyright.py
+
       # dependency_overrides only with a documented reason.
       - name: Dependency overrides documented
         run: bash tool/check_dependency_overrides.sh

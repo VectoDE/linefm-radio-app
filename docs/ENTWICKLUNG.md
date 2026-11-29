@@ -281,3 +281,11 @@ Entscheidung: kein eigener Fork des Plugins. Die Datenschutzerklärung (Abschnit
 - Telemetrie und Selbsthosting von Umami und GlitchTip: [telemetry.md](telemetry.md)
 - Verpackung und Signierung: [packaging/README.md](../packaging/README.md)
 - Release-Gate: [FREIGABE-CHECKLISTE.md](FREIGABE-CHECKLISTE.md)
+
+## Web-Manifest (PWA)
+
+`web/manifest.webmanifest` enthält neben den Symbolen `screenshots` und `shortcuts`.
+
+- **Screenshots** (`web/screenshots/`): Kopien der Golden-Bilder `shell_stations_390_dark.png` (390x844, `form_factor: narrow`) und `shell_rail_1280_de_dark.png` (1280x800, `form_factor: wide`). Chrome zeigt sie in der erweiterten Installationsabfrage. Vorgaben nach web.dev ("Richer install UI") und MDN (`screenshots`): PNG/JPEG/WebP, Kantenlänge 320 bis 3840 px, längere Seite höchstens 2,3-mal die kürzere, je `form_factor` gleiches Seitenverhältnis. Ändert sich die Oberfläche, die Golden-Bilder neu erzeugen und die Kopien ersetzen.
+- **Shortcuts**: vier Einträge (+MAIN, +RAP, +GAMING, +LOFI) mit `url: ./?station=<kürzel>`. Das ist der Web-Deep-Link, den `DeepLinks` beim Start auswertet (`lib/platform/deep_links.dart`). Die Symbole `web/icons/shortcut-<kürzel>.png` (192x192) sind verkleinerte Senderlogos aus `assets/images/stations/`. Android zeigt höchstens vier Shortcuts, Radio3FM und FobFM bleiben deshalb draußen.
+- **`related_applications`**: bewusst weggelassen, `prefer_related_applications` bleibt `false`. Solange die Apps in keinem Store live sind, gäbe es nichts zu verlinken, und ein gesetztes `prefer_related_applications: true` würde die Installation der PWA unterdrücken. Erst nach der Store-Veröffentlichung neu entscheiden (Eintrag mit `platform: play` und Package-ID); dieser Punkt bleibt bis dahin offen.

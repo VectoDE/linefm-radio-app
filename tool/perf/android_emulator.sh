@@ -48,6 +48,26 @@ if ! emulator -list-avds 2>/dev/null | grep -qx perf; then
   exit 1
 fi
 
+# One adb key pair before anything can create one. The emulator reads
+# ~/.android/adbkey.pub at launch and hands it to the guest; the adb server
+# signs with ~/.android/adbkey. When both are missing, the emulator and the
+# first adb call each create a key at the same moment and the halves can end
+# up from different pairs: the guest then reports the device as
+# "unauthorized" for good (boot completes, getprop never answers), and a
+# retry with -wipe-data keeps the same mismatched files. Writing the pair once
+# with "adb keygen" and starting the server on it removes the race.
+fresh_adb_key() {
+  adb kill-server >/dev/null 2>&1 || true
+  mkdir -p "$HOME/.android"
+  rm -f "$HOME/.android/adbkey" "$HOME/.android/adbkey.pub"
+  adb keygen "$HOME/.android/adbkey" >"$log_dir/adb-keygen.log" 2>&1
+  if [ ! -s "$HOME/.android/adbkey" ] || [ ! -s "$HOME/.android/adbkey.pub" ]; then
+    echo "adb keygen did not write a key pair, see adb-keygen.log" >&2
+    exit 1
+  fi
+  adb start-server >/dev/null 2>&1
+}
+
 booted() {
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ]
 }
@@ -60,6 +80,7 @@ booted() {
 start_and_wait() {
   nohup emulator -avd perf -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics     -gpu swiftshader_indirect -memory 4096 -cores 3 -accel on "$@"     >>"$log_dir/emulator.log" 2>&1 &
   emulator_pid=$!
+  unauthorized=0
   for _ in $(seq 1 "${EMULATOR_BOOT_POLLS:-240}"); do
     if ! kill -0 "$emulator_pid" 2>/dev/null; then
       echo "The emulator exited during boot, see emulator.log" >&2
@@ -67,6 +88,17 @@ start_and_wait() {
     fi
     if booted; then
       return 0
+    fi
+    # A key mismatch does not heal: stop after 30 s of "unauthorized"
+    # instead of polling until the limit.
+    if adb devices 2>/dev/null | grep -q 'unauthorized$'; then
+      unauthorized=$((unauthorized + 1))
+      if [ "$unauthorized" -ge 15 ]; then
+        echo "adb reports the emulator as unauthorized (key mismatch)" >&2
+        return 1
+      fi
+    else
+      unauthorized=0
     fi
     sleep 2
   done
@@ -76,12 +108,13 @@ start_and_wait() {
 # A cold boot of the system image occasionally stalls before
 # sys.boot_completed (seen with the Play Store image on hosted runners).
 # One more attempt on wiped data recovers it; a second stall fails.
+fresh_adb_key
 echo "Starting the emulator"
 if ! start_and_wait; then
   echo "The emulator did not finish booting, retrying once on wiped data"
   kill "$emulator_pid" 2>/dev/null || true
   wait "$emulator_pid" 2>/dev/null || true
-  adb kill-server >/dev/null 2>&1 || true
+  fresh_adb_key
   if ! start_and_wait -wipe-data || ! booted; then
     echo "The emulator did not finish booting" >&2
     exit 1

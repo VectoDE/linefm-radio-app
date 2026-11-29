@@ -65,10 +65,10 @@ else
 
   hints=$(xprop -id "$win" _MOTIF_WM_HINTS 2>&1)
   extents=$(xprop -id "$win" _NET_FRAME_EXTENTS 2>&1)
-  echo "_MOTIF_WM_HINTS: $hints" >> "$log"
-  echo "_NET_FRAME_EXTENTS: $extents" >> "$log"
+  echo "_MOTIF_WM_HINTS: $hints" | tee -a "$log"
+  echo "_NET_FRAME_EXTENTS: $extents" | tee -a "$log"
   # Third field of _MOTIF_WM_HINTS is the decorations flag.
-  deco=$(echo "$hints" | sed -n 's/.*= *[0-9x]*, *[0-9x]*, *\([0-9x]*\).*/\1/p')
+  deco=$(echo "$hints" | awk -F'= ' 'NF > 1 { split($2, v, ", *"); print v[3] }')
   ok=0; [ "$deco" = 0 ] || [ "$deco" = 0x0 ] && ok=1
   check 'X11 no system decoration requested' "$ok" "decorations=$deco"
   ok=0; echo "$extents" | grep -Eq '= *0, *0, *0, *0' && ok=1

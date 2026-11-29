@@ -84,19 +84,20 @@ Ersetze `apple=true` durch `apple=false`, wenn du keinen Mac-Bau brauchst. `gh r
 
 Jeder Merge auf `main` (eine geprüfte Änderung wird in die Hauptlinie übernommen) erzeugt automatisch ein Release (`release.yml`). Du setzt dafür keinen Tag. Der Ablauf baut alle Plattformen und legt die Dateien mit Prüfsummen (`SHA256SUMS.txt`), cosign-Signaturen (`*.sigstore.json`), Herkunftsnachweis und SBOM (SPDX und CycloneDX) in ein GitHub-Release. Die Release Notes entstehen aus den Titeln der gemergten Änderungsvorschläge. Wie du Release-Dateien auf Echtheit prüfst, steht in [RELEASE-VERIFIZIEREN.md](RELEASE-VERIFIZIEREN.md).
 
-Die Versionsnummer steht in keiner Datei, `pubspec.yaml` trägt nur den Platzhalter `0.0.0-dev`. Der Ablauf berechnet sie aus dem letzten Release und den offenen Tickets:
+Die Versionsnummer steht in keiner Datei, `pubspec.yaml` trägt nur den Platzhalter `0.0.0-dev`. Der Ablauf berechnet sie aus dem letzten Release, den geschlossenen Meilensteinen und den offenen Tickets:
 
-| Stand der offenen Tickets | Stufe | Beispiel |
-| --- | --- | --- |
-| noch kein Release | Start | `0.1.0-alpha.1` |
-| mindestens ein Ticket mit `typ:feature` offen | Alpha | `0.1.0-alpha.2`, `0.1.0-alpha.3` |
-| kein `typ:feature` mehr offen | Beta | `0.1.0-beta.1` |
-| nur noch Tickets mit `nur-noch:linefm-studios` offen | Release-Kandidat | `1.0.0-rc.1` |
-| kein Ticket mehr offen | Stabil | `1.0.0` |
+| Auslöser | Beispiel |
+| --- | --- |
+| erstes Release nach den alten Tags `0.1.0-alpha.N` (oder noch kein Release) | `0.1.0` |
+| jeder weitere Merge auf `main` | `0.1.1`, `0.1.2` |
+| ein Meilenstein mit dem Titel `0.N` (oder `v0.N`) ist geschlossen | `0.2.0`, höchstens `0.9.x` |
+| nur noch Tickets mit `nur-noch:linefm-studios` offen, Version schon `0.9.x` | `1.0.0-rc.1`, `1.0.0-rc.2` |
+| nur noch diese Tickets offen, Version noch unter `0.9` | weiter 0.x (nächster Meilenstein oder Patch), Hinweis in der Zusammenfassung |
+| kein Ticket mehr offen, letzte Version ein Release-Kandidat | `1.0.0` |
 
-Jeder Merge zählt die letzte Zahl hoch. Eine Stufe fällt nie zurück, auch wenn ein Ticket wieder aufgeht. Nach `1.0.0` richtet sich die nächste Nummer nach den Commit-Titeln (`fix:` ergibt 1.0.1, `feat:` 1.1.0, `feat!:` 2.0.0). Die Build-Nummer für die Stores steigt mit jedem Lauf.
+In 0.x gibt es keine Zusätze wie `-alpha` oder `-beta` mehr. Ein Release-Kandidat fällt nie zurück, auch wenn ein Ticket wieder aufgeht. Nach `1.0.0` richtet sich die nächste Nummer nach den Commit-Titeln (`fix:` ergibt 1.0.1, `feat:` 1.1.0, `feat!:` 2.0.0). Die Android-App zeigt die volle Version (zum Beispiel `1.0.0-rc.1`), die Build-Nummer für die Stores steigt mit jedem Lauf. Ein Release ohne Android-Upload-Schlüssel bricht ab, statt eine unsignierte APK zu veröffentlichen.
 
-Alpha-, Beta- und RC-Versionen sind GitHub-Vorabversionen und gehen in keinen Store. Erst ab `1.0.0` laden die Store-Abläufe zu Google Play, Snap, Microsoft, Apple und Flathub hoch und die Web-Version wird aktualisiert, soweit eingerichtet. Der Windows-Installer kommt später dazu.
+Alle 0.x-Versionen und RC-Versionen sind GitHub-Vorabversionen und gehen in keinen Store. Der Updater einer 0.x-Installation bietet auch RC-Versionen an. Erst ab `1.0.0` laden die Store-Abläufe zu Google Play, Snap, Microsoft, Apple und Flathub hoch und die Web-Version wird aktualisiert, soweit eingerichtet. Der Windows-Installer kommt später dazu.
 
 **Welche Datei für welches Gerät.** Jedes Release enthält diese Dateien (`X.Y.Z` steht für die Version). Zu jeder Datei gehört eine cosign-Signatur `<Datei>.sigstore.json`, alle Prüfsummen stehen in `SHA256SUMS.txt` (selbst signiert als `SHA256SUMS.txt.sigstore.json`).
 
@@ -209,7 +210,7 @@ Auf beiden Systemen prüft das Setup vor dem Kopieren den SHA-256 der mitgeliefe
 
 Woran du erkennst, dass es klappt: Die App "LINEFM Radio" erscheint in der App-Liste.
 
-Die Datei `...-android.aab` ist ein App Bundle. Sie ist nur für den Play Store gedacht und lässt sich nicht aufs Handy installieren. Die APK ist unsigniert, solange kein Upload-Schlüssel eingerichtet ist. Sie installiert sich trotzdem.
+Die Datei `...-android.aab` ist ein App Bundle. Sie ist nur für den Play Store gedacht und lässt sich nicht aufs Handy installieren. Releases tragen immer die Signatur des Upload-Schlüssels. Nur Testbuilds aus Änderungsvorschlägen sind unsigniert, sie installieren sich trotzdem.
 
 #### Web
 

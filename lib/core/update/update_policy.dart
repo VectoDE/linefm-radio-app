@@ -79,7 +79,8 @@ enum DesktopTarget {
 }
 
 /// Update channel chosen in the settings or in config/updater.yaml.
-/// [auto] follows the stage of the running version.
+/// [auto] follows the stage of the running version; a stable 0.x version
+/// follows rc so it also receives 1.0.0-rc.N.
 enum UpdateChannel {
   auto,
   stable,

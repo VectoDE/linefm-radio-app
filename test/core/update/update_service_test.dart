@@ -122,9 +122,12 @@ void main() {
       _release('0.1.0-alpha.1'),
     ];
 
-    test('stable installation gets only stable releases by default', () async {
+    test('stable channel gets only stable releases', () async {
       final s = UpdateService(_github(releases: releases));
-      expect((await _check(s))!.version, v('0.3.0'));
+      expect(
+        (await _check(s, channel: UpdateChannel.stable))!.version,
+        v('0.3.0'),
+      );
     });
 
     test('beta channel takes the newest beta, rc or stable', () async {
@@ -148,7 +151,10 @@ void main() {
 
     test('drafts and older versions are ignored', () async {
       final s = UpdateService(_github(releases: releases));
-      expect(await _check(s, running: '0.3.0'), isNull);
+      expect(
+        await _check(s, running: '0.3.0', channel: UpdateChannel.stable),
+        isNull,
+      );
     });
 
     test('UpdateChannel.parse falls back to auto', () {

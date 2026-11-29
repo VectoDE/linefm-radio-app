@@ -31,8 +31,14 @@ on:
 
 permissions: {}
 
+# One group per triggering run. A single shared group keeps only ONE pending run
+# and cancels every older pending one, and four workflows finish on each push to
+# main, so runs ended as "cancelled". A unique group per triggering run never
+# queues, so nothing is cancelled. Parallel runs are safe: the sync is idempotent
+# (it converges on the current alert list) and the last step closes duplicate
+# tickets that two runs may have created at the same moment.
 concurrency:
-  group: security-alerts
+  group: security-alerts-${{ github.event.workflow_run.id || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -127,11 +133,21 @@ jobs:
             fi
           done < "$work/tickets.tsv"
 
+          # Parallel runs can both create the ticket for the same new alert. Keep
+          # the lowest-numbered open ticket per alert and close the others.
+          gh issue list --repo "$REPO" --label "$LABEL" --state open --limit 1000             --json number,body             --jq '.[] | (.body | capture("<!-- sicherheitsfund:(?<k>[a-z-]+):(?<n>[0-9]+) -->")?) as $m
+                  | select($m != null) | [$m.k + ":" + $m.n, (.number|tostring)] | @tsv'             | sort -t$'	' -k1,1 -k2,2n > "$work/open-tickets.tsv"
+          duplicates=0
+          while IFS=$'	' read -r key inum; do
+            gh issue close "$inum" --repo "$REPO" --reason "not planned"               --comment "Duplicate ticket for alert $key (created by a parallel run)."
+            duplicates=$((duplicates + 1))
+          done < <(awk -F'	' 'seen[$1]++ {print $1 "	" $2}' "$work/open-tickets.tsv")
+
           {
             echo "### Security findings"
             echo "- Open alerts: $(wc -l < "$work/open.tsv")"
             echo "- Source: Code Scanning only (for Dependabot/Secret Scanning see the Security view)"
-            echo "- Tickets created: $created, reopened: $reopened, closed: $closed"
+            echo "- Tickets created: $created, reopened: $reopened, closed: $closed, duplicates closed: $duplicates"
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Zero-warning rule: any warning or error in a job log or a check-run

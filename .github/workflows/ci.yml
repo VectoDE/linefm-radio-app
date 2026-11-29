@@ -78,6 +78,9 @@ jobs:
       - name: Python tool tests
         run: python3 -m unittest discover -s test/tool -p "test_*.py"
 
+      - name: Performance tool tests (Node)
+        run: node --test "tool/perf/test/*.test.mjs"
+
   test:
     name: Tests
     runs-on: ubuntu-latest

@@ -4,8 +4,9 @@
 //   node summarize.mjs --in <folder with the artifacts> --out perf-summary.md
 //
 // Reads whatever is present: web-perf.json, lighthouse/summary.json,
-// sizes.json, windows-perf.json, android-sizes.json, android-start-baseline.json and
-// android-start-current.json (at any depth in the folder).
+// sizes.json, windows-perf.json, android-sizes.json, android-start-baseline.json,
+// android-start-current.json, android-frames-baseline.json and
+// android-frames-current.json (at any depth in the folder).
 // Node standard library only.
 
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -47,6 +48,7 @@ const sizes = load('sizes.json');
 const win = load('windows-perf.json');
 const android = load('android-sizes.json');
 const androidStart = { baseline: load('android-start-baseline.json'), current: load('android-start-current.json') };
+const androidFrames = { baseline: load('android-frames-baseline.json'), current: load('android-frames-current.json') };
 
 const de = (x, digits = 0) => (x === null || x === undefined || Number.isNaN(x) ? '–' : x.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits }));
 const ms = (x) => (x === null || x === undefined ? '–' : x >= 1000 ? `${de(x / 1000, 2)} s` : `${de(x)} ms`);
@@ -181,6 +183,19 @@ for (const [which, data] of Object.entries(androidStart)) {
   row(A, 'am start -W TotalTime (activity window shown)', stats(runs.map((r) => r.totalTimeMs)), 'time', meth, L);
 }
 
+for (const [which, data] of Object.entries(androidFrames)) {
+  if (!data) continue;
+  const L = data.environment?.runUrl ?? null;
+  const runs = data.results ?? [];
+  const meth = `x86_64 emulator, SwiftShader (no GPU), ${which === 'baseline' ? 'state before the performance work' : 'build under test'}, dumpsys gfxinfo, ${runs.length} runs`;
+  for (const [phase, label] of [['scroll', 'Scroll station list'], ['pageChange', 'Page change (bottom navigation)']]) {
+    const A = `Android frames (${which})`;
+    row(A, `${label}: janky frames`, stats(runs.map((r) => r[phase]?.jankyPct)), 'pct', meth, L);
+    row(A, `${label}: 90th percentile frame`, stats(runs.map((r) => r[phase]?.p90Ms)), 'time', meth, L);
+    row(A, `${label}: 99th percentile frame`, stats(runs.map((r) => r[phase]?.p99Ms)), 'time', meth, L);
+  }
+}
+
 if (sizes) {
   const g = sizes.groups;
   for (const name of ['main.dart.wasm', 'main.dart.mjs', 'skwasm (Wasm renderer)', 'Fonts (app)', 'Images']) {
@@ -208,6 +223,42 @@ lines.push('| Area | Metric | Median | Spread | Target | Method |');
 lines.push('|---|---|---|---|---|---|');
 for (const r of rows) {
   lines.push(`| ${r.area} | ${r.name} | ${r.median} | ${r.spread} | ${r.target} | ${r.method}${r.link ? ` ([run](${r.link}))` : ''} |`);
+}
+
+// Core times against the state before the performance work (docs/PERFORMANCE.md,
+// section "Halbierung der Kernzeiten"): before | after | goal | change.
+// Windows and web use the documented baseline run; Android uses the baseline
+// build measured in this run on the same emulator. Goals come from start_budget.json.
+const budget = JSON.parse(readFileSync(new URL('./start_budget.json', import.meta.url), 'utf8'));
+const DOC_BASELINE = { windowsFirstFrame: 1070, webMobileLcp: 680, webDesktopLcp: 112 };
+const median = (values) => stats(values).median;
+const core = [];
+const coreRow = (name, before, after, goal) => {
+  if (after === null || after === undefined) return;
+  const change = before ? `${after <= before ? '−' : '+'}${de(Math.abs((after / before - 1) * 100))} %` : '–';
+  const state = goal === null || goal === undefined ? '–' : after <= goal ? 'met' : 'not met';
+  core.push(`| ${name} | ${ms(before)} | ${ms(after)} | ${goal === null || goal === undefined ? '–' : `≤ ${ms(goal)}`} | ${change} | ${state} |`);
+};
+if (win) {
+  coreRow('Windows: process start to first frame', DOC_BASELINE.windowsFirstFrame,
+    median((win.results ?? []).filter((r) => !r.warmup).map((r) => r.windowVisibleMs)), budget.windows_first_frame_ms);
+}
+if (web) {
+  coreRow('Web mobile: LCP, first visit', DOC_BASELINE.webMobileLcp, web.stats?.['mobile.cold']?.lcp?.median, budget.web_mobile_lcp_ms);
+  coreRow('Web desktop: LCP, first visit', DOC_BASELINE.webDesktopLcp, web.stats?.['desktop.cold']?.lcp?.median, budget.web_desktop_lcp_ms);
+}
+const firstFrames = (d) => median((d?.results ?? []).filter((r) => !r.warmup).map((r) => r.marksMs?.['first-frame']));
+if (androidStart.current) {
+  coreRow('Android: cold start to first Flutter frame', firstFrames(androidStart.baseline), firstFrames(androidStart.current), budget.android_first_frame_ms);
+}
+for (const [phase, label] of [['scroll', 'scroll'], ['pageChange', 'page change']]) {
+  const p90 = (d) => median((d?.results ?? []).map((r) => r[phase]?.p90Ms));
+  if (androidFrames.current) coreRow(`Android: ${label}, 90th percentile frame`, p90(androidFrames.baseline), p90(androidFrames.current), null);
+}
+if (core.length) {
+  lines.push('', '### Core times: before and after', '');
+  lines.push('Before = state before the performance work (Windows and web: documented baseline; Android: baseline build in this run). Goal = tool/perf/start_budget.json.');
+  lines.push('', '| Metric | Before | After | Goal | Change | Goal state |', '|---|---|---|---|---|---|', ...core);
 }
 if (lh) {
   for (const profile of ['mobile', 'desktop']) {

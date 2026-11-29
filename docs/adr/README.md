@@ -14,3 +14,4 @@ Neue Entscheidung: nächste Nummer, Dateiname `NNNN-kurztitel.md`, dieselben Abs
 | 0006 | [Telemetrie austauschbar und nur mit Einwilligung](0006-telemetrie-austauschbar-mit-einwilligung.md) |
 | 0007 | [Audio mit just_audio und audio_service, media_kit auf dem Desktop](0007-audio-just-audio-audio-service-media-kit.md) |
 | 0008 | [Senderliste als Konfigurationsdatei mit Nachladen](0008-senderliste-als-konfigurationsdatei.md) (ersetzt 0003) |
+| 0009 | [Updater nicht in Store-Builds](0009-updater-nicht-in-store-builds.md) |

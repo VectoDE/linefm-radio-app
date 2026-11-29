@@ -939,4 +939,130 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preloadStreamsLink => 'Streams vorladen…';
+
+  @override
+  String get updateTitle => 'Updates';
+
+  @override
+  String get updateBody =>
+      'Die App fragt bei GitHub nach neuen Versionen. Laden und installieren passiert erst, wenn du zustimmst, und nur mit passender Prüfsumme.';
+
+  @override
+  String get updateChannelLabel => 'Kanal';
+
+  @override
+  String get updateChannelStable => 'Stabil';
+
+  @override
+  String get updateChannelRc => 'Release Candidate';
+
+  @override
+  String get updateChannelBeta => 'Beta';
+
+  @override
+  String get updateCheckNow => 'Jetzt suchen';
+
+  @override
+  String get updateDownload => 'Herunterladen';
+
+  @override
+  String get updateSkip => 'Diese Version überspringen';
+
+  @override
+  String get updateInstall => 'Installieren';
+
+  @override
+  String get updateStatusIdle => 'Noch nicht gesucht.';
+
+  @override
+  String get updateStatusChecking => 'Suche nach neuen Versionen …';
+
+  @override
+  String get updateStatusUpToDate => 'Du hast die neueste Version.';
+
+  @override
+  String updateStatusAvailable(String version) {
+    return 'Version $version ist verfügbar.';
+  }
+
+  @override
+  String updateStatusDownloading(String version, int percent) {
+    return 'Version $version wird geladen ($percent %).';
+  }
+
+  @override
+  String updateStatusReady(String version) {
+    return 'Version $version ist geladen und geprüft.';
+  }
+
+  @override
+  String updateStatusInstalling(String version) {
+    return 'Der Installer für Version $version läuft.';
+  }
+
+  @override
+  String get updateFailedNetwork =>
+      'GitHub ist gerade nicht erreichbar. Die App versucht es später noch einmal.';
+
+  @override
+  String get updateFailedWrongHost =>
+      'Abgebrochen: Der Download kam von einer unerwarteten Adresse.';
+
+  @override
+  String get updateFailedTooLarge =>
+      'Abgebrochen: Die Datei ist größer als erlaubt.';
+
+  @override
+  String get updateFailedBadResponse =>
+      'Die Antwort von GitHub war nicht lesbar.';
+
+  @override
+  String get updateFailedNoAsset =>
+      'Die neue Version hat keinen Installer für dieses System.';
+
+  @override
+  String get updateFailedChecksumMissing =>
+      'Für den Installer fehlt die Prüfsumme. Es wurde nichts installiert.';
+
+  @override
+  String get updateFailedChecksumMismatch =>
+      'Die Prüfsumme stimmt nicht. Die Datei ist gelöscht, es wurde nichts installiert.';
+
+  @override
+  String get updateFailedLaunch => 'Der Installer ließ sich nicht starten.';
+
+  @override
+  String updateConfirmTitle(String version) {
+    return 'Version $version installieren?';
+  }
+
+  @override
+  String get updateConfirmBody =>
+      'Der Installer startet und schließt dafür LINEFM Radio. Einstellungen und Favoriten bleiben erhalten. Bricht die Installation ab, bleibt die bisherige Version installiert.';
+
+  @override
+  String get updateConfirmLater => 'Später';
+
+  @override
+  String updateAvailableNotice(String version) {
+    return 'LINEFM Radio $version ist verfügbar.';
+  }
+
+  @override
+  String updateReadyNotice(String version) {
+    return 'Version $version ist bereit zur Installation.';
+  }
+
+  @override
+  String get webUpdateNotice => 'Eine neue Version der App ist da.';
+
+  @override
+  String get webUpdateReload => 'Neu laden';
+
+  @override
+  String get updateManualBody =>
+      'Automatische Updates sind in dieser Version aus. Neue Versionen findest du auf der Release-Seite bei GitHub. Lade dort den Installer für dein System und starte ihn.';
+
+  @override
+  String get updateOpenReleases => 'Releases auf GitHub öffnen';
 }

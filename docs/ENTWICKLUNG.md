@@ -27,6 +27,10 @@ flutter run -d chrome        # oder windows, android, ...
 
 Die Version steht in `.fvmrc` (`3.50.0`). FVM liest die Datei, wenn du es nutzt (`fvm use`, optional, nicht nötig). Dieselbe Version steht an vier weiteren Stellen: im Standardwert von `.github/actions/setup-flutter/action.yml` (CI), in `.devcontainer/Dockerfile`, als Untergrenze in `pubspec.yaml` und in der Tabelle oben. Der Test `test/tool/flutter_version_test.dart` schlägt fehl, sobald eine Stelle abweicht, und prüft auch, dass kein Workflow eine eigene Version setzt. Ein Flutter-Update ändert alle Stellen in einem Änderungsvorschlag. Bei dem neuen Dockerfile zusätzlich die Prüfsumme aus `https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json` übernehmen (Feld `sha256` der Version).
 
+### Copyright-Jahre: eine Quelle
+
+Das erste Jahr steht nur in `cmake/copyright-first-year.txt`. Windows (`cmake/copyright.cmake`), Web (`tool/web_postbuild.dart`) und macOS lesen es und hängen das Baujahr an (`2026` oder `2026-2027`). macOS bekommt die Jahre aus `Copyright.xcconfig`, die `dart tool/copyright_xcconfig.dart` vor jedem `flutter build macos` schreibt (nicht eingecheckt, `AppInfo.xcconfig` hat die Rückfallzeile mit dem ersten Jahr). `LICENSE` bleibt bewusst statisch beim ersten Jahr. `python3 tool/check_copyright.py` (CI, Job „Analyze“) schlägt fehl, wenn eine Stelle ein eigenes Jahr trägt oder ein macOS-Build den Generator auslässt. Neues Startjahr: nur die Textdatei und `LICENSE` ändern.
+
 ### Aufgaben-Starter: `tool/task.dart`
 
 Ein Einstieg für alle Systeme (Windows, Linux, macOS), ohne zusätzliche Programme:
@@ -133,6 +137,7 @@ flutter analyze --fatal-infos
 flutter test
 ```
 
+- Python-Werkzeuge in `tool/` und ihre Tests in `test/tool/` prüft die CI zusätzlich mit Pyright (Modus `standard`, `pyrightconfig.json`, Version fest über `tool/pyright/package-lock.json`). Lokal: `cd tool/pyright && npm ci --ignore-scripts && npx --no-install pyright --project ../../pyrightconfig.json`. Typfehler werden im Code behoben, nicht mit Ignore-Kommentaren übergangen.
 - `test/` spiegelt die Struktur von `lib/`: `domain`, `data`, `services`, `features`, `platform`, `ui`, `app`, `tool`. Netzwerk-Fixtures liegen in `test/fixtures/`.
 - Getestet wird, was absichert: Logik, Parser, Regeln, Wecker-Berechnung, Sleeptimer, Deep Links, Persistenz, Verdrahtung. Reine Optik nur über Goldens.
 - Dienste werden über Provider mit Fakes ersetzt (siehe `test/app/app_host.dart` und `test/features/feature_host.dart`). Echtes Netzwerk gibt es in Tests nicht.
@@ -167,6 +172,16 @@ Der Job „Tests“ der CI misst Zeilen- und Zweigabdeckung (`flutter test --cov
 
 - Schwere Builds (APK, Windows, Web) laufen nicht parallel zu `flutter test`, das braucht viel Arbeitsspeicher.
 - Eine Live-Probe der laut.fm-Schnittstelle liegt in `tool/dev/now_playing_probe.dart`.
+
+## CI bei gestapelten Änderungsvorschlägen (Stacks)
+
+Ein Stack aus `gh stack` besteht aus Branches `stack/…`, die aufeinander aufbauen. Der oberste Änderungsvorschlag enthält alle Änderungen der darunterliegenden. Damit nicht jeder Änderungsvorschlag des Stacks die komplette CI mit rund 60 Jobs startet, gilt:
+
+- Jeder Änderungsvorschlag führt die neun Pflichtprüfungen des Rulesets `main-schutz` vollständig aus: Analyze (format + analyzer), Tests, Golden tests (Windows), Check translations, Web build (smoke), axe (WCAG 2.2, Web), CodeQL actions, OSV (pubspec.lock, a11y tool), Secret scan (gitleaks). Sie haben keine Stack-Bedingung und werden nie übersprungen.
+- Schwere Jobs ohne Pflichtstatus (Plattform-Builds, macOS, iOS, Emulator, Performance, Lighthouse, Proben, DAST, Last, Flatpak, Snap, Widget-Nachweise, Release-Prüfung) laufen bei einem Änderungsvorschlag aus einem Branch `stack/…` nur, wenn er das Label `full-ci` trägt. Das Label gehört auf den obersten Änderungsvorschlag des Stacks.
+- Push auf `main`, Zeitpläne und manuelle Starts sind nicht betroffen.
+- Die Log-Gates bleiben grün: übersprungene Jobs haben kein Protokoll und werden nicht gescannt.
+- Das Label vor dem nächsten Push setzen. Ein nachträglich gesetztes Label startet nur den Build-Workflow neu; die übrigen Workflows sehen es erst beim nächsten Push.
 
 ## Architektur im Überblick
 
@@ -281,3 +296,11 @@ Entscheidung: kein eigener Fork des Plugins. Die Datenschutzerklärung (Abschnit
 - Telemetrie und Selbsthosting von Umami und GlitchTip: [telemetry.md](telemetry.md)
 - Verpackung und Signierung: [packaging/README.md](../packaging/README.md)
 - Release-Gate: [FREIGABE-CHECKLISTE.md](FREIGABE-CHECKLISTE.md)
+
+## Web-Manifest (PWA)
+
+`web/manifest.webmanifest` enthält neben den Symbolen `screenshots` und `shortcuts`.
+
+- **Screenshots** (`web/screenshots/`): Kopien der Golden-Bilder `shell_stations_390_dark.png` (390x844, `form_factor: narrow`) und `shell_rail_1280_de_dark.png` (1280x800, `form_factor: wide`). Chrome zeigt sie in der erweiterten Installationsabfrage. Vorgaben nach web.dev ("Richer install UI") und MDN (`screenshots`): PNG/JPEG/WebP, Kantenlänge 320 bis 3840 px, längere Seite höchstens 2,3-mal die kürzere, je `form_factor` gleiches Seitenverhältnis. Sie liegen als WebP (Qualität 60) vor, weil das Bildbudget in `tool/perf/bundle_budget.json` für PNG nicht reicht. Ändert sich die Oberfläche, die Golden-Bilder neu erzeugen und die Kopien ersetzen: `magick <golden>.png -strip -quality 60 -define webp:method=6 web/screenshots/<name>.webp`.
+- **Shortcuts**: vier Einträge (+MAIN, +RAP, +GAMING, +LOFI) mit `url: ./?station=<kürzel>`. Das ist der Web-Deep-Link, den `DeepLinks` beim Start auswertet (`lib/platform/deep_links.dart`). Die Symbole `web/icons/shortcut-<kürzel>.webp` (96x96, die Mindestgröße für Shortcut-Symbole) sind verkleinerte Senderlogos aus `assets/images/stations/`. Android zeigt höchstens vier Shortcuts, Radio3FM und FobFM bleiben deshalb draußen.
+- **`related_applications`**: bewusst weggelassen, `prefer_related_applications` bleibt `false`. Solange die Apps in keinem Store live sind, gäbe es nichts zu verlinken, und ein gesetztes `prefer_related_applications: true` würde die Installation der PWA unterdrücken. Erst nach der Store-Veröffentlichung neu entscheiden (Eintrag mit `platform: play` und Package-ID); dieser Punkt bleibt bis dahin offen.

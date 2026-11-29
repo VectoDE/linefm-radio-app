@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:linefm_radio/app/app.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
@@ -10,6 +11,7 @@ import 'package:linefm_radio/data/artwork/cover_disk_cache.dart';
 import 'package:linefm_radio/data/config/stations_source.dart';
 import 'package:linefm_radio/data/storage/prefs_store.dart';
 import 'package:linefm_radio/data/storage/webapp_migration.dart';
+import 'package:linefm_radio/features/update/update_controller.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 import 'package:linefm_radio/platform/carplay_bridge.dart';
 import 'package:linefm_radio/platform/deep_links.dart';
@@ -93,12 +95,17 @@ Future<void> main(List<String> args) async {
   }
   runApp(
     ProviderScope(
-      overrides: productionOverrides(
-        config: appConfig,
-        prefs: prefs,
-        playback: playback,
-        telemetry: telemetry,
-      ),
+      overrides: <Override>[
+        ...productionOverrides(
+          config: appConfig,
+          prefs: prefs,
+          playback: playback,
+          telemetry: telemetry,
+        ),
+        // Desktop updater (GitHub releases of this repository only). The
+        // constant keeps the updater code out of builds without the flag.
+        if (kUpdaterEnabled) ...updaterOverrides(appConfig),
+      ],
       child: const LinefmApp(),
     ),
   );

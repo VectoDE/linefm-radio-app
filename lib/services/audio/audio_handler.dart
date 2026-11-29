@@ -386,5 +386,6 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   static PlaybackState playbackStateFor(
     PlayerStatus status, {
     String? errorMessage,
-  }) => _playbackStateFor(status, errorMessage: errorMessage);
+    bool? android,
+  }) => _playbackStateFor(status, errorMessage: errorMessage, android: android);
 }

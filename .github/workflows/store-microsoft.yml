@@ -212,7 +212,7 @@ jobs:
         env:
           BUILD_NAME: ${{ steps.version.outputs.build_name }}
           BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
-        run: flutter build windows --release --dart-define-from-file=config/app.json --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: flutter build windows --release --dart-define-from-file=config/app.json --dart-define=UPDATER_ENABLED=false --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Create Store MSIX (no own signature, the Store signs)
         id: msix
@@ -232,6 +232,15 @@ jobs:
           $file = Join-Path (Resolve-Path dist).Path "$name.msix"
           if (-not (Test-Path $file)) { throw "MSIX not found: $file" }
           "file=$file" >> $env:GITHUB_OUTPUT
+
+      - name: Check store build has no updater (MSIX)
+        shell: pwsh
+        env:
+          MSIX_FILE: ${{ steps.msix.outputs.file }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I tool/check_store_updater.py $env:MSIX_FILE
+          if ($LASTEXITCODE -ne 0) { throw 'updater found in the store package' }
 
       - name: Install msstore CLI
         uses: microsoft/setup-msstore-cli@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4

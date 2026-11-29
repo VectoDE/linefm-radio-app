@@ -32,8 +32,8 @@ flowchart LR
 | Nutzer | Funktionen, Barrierefreiheit | [README](../../README.md), [ACCESSIBILITY.md](../../.github/ACCESSIBILITY.md), [Barrierefreiheit](../BARRIEREFREIHEIT.md) |
 | Betreiber | Konten, Konfiguration, Bauen, Stores, Freigabe | [Einrichtung](../EINRICHTUNG.md), [Konfiguration](../KONFIGURATION.md), [Sender verwalten](../SENDER-VERWALTEN.md), [Bauen und Starten](../BAUEN-UND-STARTEN.md), [Store-Pipelines](../stores-pipelines.md), [Secrets](../secrets.md) |
 | Entwicklung | Aufbau, Tests, Plattformen | [Entwicklung](../ENTWICKLUNG.md), [Architektur](architektur.md), [Performance](../PERFORMANCE.md), [Gerätetests](../GERAETETESTS.md) |
-| Betrieb | Hosting, Überwachung, Notfall | [Hosting](../hosting-uebersicht.md), [Telemetrie](../telemetry.md) |
-| Sicherheit | Prüfung von Releases | [Release prüfen](../RELEASE-VERIFIZIEREN.md), [SECURITY.md](../../SECURITY.md) |
+| Betrieb | Hosting, Überwachung, Notfall | [Hosting](../hosting-uebersicht.md), [CI und Releases](../CI.md), [Telemetrie](../telemetry.md) |
+| Sicherheit | Prüfung von Releases | [Release prüfen](../RELEASE-VERIFIZIEREN.md), [Desktop-Updater](desktop-updater.md), [SECURITY.md](../../SECURITY.md) |
 | Recht | Datenschutz, Lizenzen, Store-Angaben | [Verarbeitungsverzeichnis](../VERARBEITUNGSVERZEICHNIS.md), [Store-Datenschutzangaben](../STORE-DATENSCHUTZANGABEN.md), [Lizenzen Dritter](../LIZENZEN-DRITTE.md), [Unterlagen für den Anwalt](../ANWALT-UNTERLAGEN.md) |
 | Referenz | Store-Richtlinien, Wettbewerb | [Store-Richtlinien](../STORE-RICHTLINIEN.md), [Store-Texte](../STORE-TEXTE.md), [Wettbewerb](../WETTBEWERB.md) |
 | Entscheidungen | ADRs | [Übersicht](../adr/README.md) |

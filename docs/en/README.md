@@ -32,8 +32,8 @@ flowchart LR
 | Users | Features, accessibility | [README](../../README.en.md), [ACCESSIBILITY.md](../../.github/ACCESSIBILITY.md), [Accessibility statement](../BARRIEREFREIHEIT.md) (German) |
 | Operators | Accounts, configuration, build, stores, approval | [Setup](../EINRICHTUNG.md), [Configuration](../KONFIGURATION.md), [Manage stations](../SENDER-VERWALTEN.md), [Build and run](../BAUEN-UND-STARTEN.md), [Store pipelines](../stores-pipelines.md), [Secrets](../secrets.md) (all German) |
 | Development | Structure, tests, platforms | [Development](../ENTWICKLUNG.md), [Architecture](architecture.md), [Performance](../PERFORMANCE.md), [Device tests](../GERAETETESTS.md) |
-| Operations | Hosting, monitoring, emergencies | [Hosting](../hosting-uebersicht.md), [Telemetry](../telemetry.md) (German) |
-| Security | Verifying releases | [Verify a release](../RELEASE-VERIFIZIEREN.md) (German), [SECURITY.md](../../SECURITY.md) |
+| Operations | Hosting, monitoring, emergencies | [Hosting](../hosting-uebersicht.md), [CI and releases](../CI.md#english), [Telemetry](../telemetry.md) (German) |
+| Security | Verifying releases | [Verify a release](../RELEASE-VERIFIZIEREN.md) (German), [Desktop updater](desktop-updater.md), [SECURITY.md](../../SECURITY.md) |
 | Legal | Privacy, licenses, store disclosures | [Record of processing](../VERARBEITUNGSVERZEICHNIS.md), [Store privacy disclosures](../STORE-DATENSCHUTZANGABEN.md), [Third-party licenses](../LIZENZEN-DRITTE.md), [Material for the lawyer](../ANWALT-UNTERLAGEN.md) (all German) |
 | Reference | Store policies, competition | [Store policies](../STORE-POLICIES.md) (English), [Store texts](../STORE-TEXTE.md), [Competition](../WETTBEWERB.md) (German) |
 | Decisions | ADRs | [Index](../adr/README.md) (German) |

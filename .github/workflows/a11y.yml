@@ -219,6 +219,8 @@ jobs:
   # file and the list in the running app.
   stations-variant:
     name: Stations variant (Web)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -303,6 +305,8 @@ jobs:
   # captured (TalkBack has no supported speech log); that stays a device check.
   android-tree:
     name: Android accessibility tree and TalkBack (emulator)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -453,6 +457,8 @@ jobs:
   # elements); it is not spoken VoiceOver output.
   ios-audit:
     name: iOS accessibility audit (simulator)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:

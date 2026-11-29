@@ -227,6 +227,9 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
     'privacy': 'Datenschutz',
     'switchLabel': 'English',
     'switchLang': 'en',
+    'license': 'Lizenz',
+    'support': 'Support',
+    'a11y': 'Barrierefreiheit',
     'siteName': 'LINEFM Radio',
     'descImprint': 'Impressum der LINEFM Radio App.',
     'descPrivacy': 'Datenschutzerklärung der LINEFM Radio App.',
@@ -239,6 +242,9 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
     'privacy': 'Privacy',
     'switchLabel': 'Deutsch',
     'switchLang': 'de',
+    'license': 'License',
+    'support': 'Support',
+    'a11y': 'Accessibility',
     'siteName': 'LINEFM Radio',
     'descImprint': 'Imprint of the LINEFM Radio app.',
     'descPrivacy': 'Privacy policy of the LINEFM Radio app.',
@@ -246,6 +252,65 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
     'nav': 'Legal',
   },
 };
+
+/// Legal texts (assets/legal, placeholders, draft marker, noindex while open).
+const List<String> legalKinds = <String>['impressum', 'datenschutz'];
+
+/// Information pages without placeholders (tool/pages), indexable.
+const List<String> infoKinds = <String>[
+  'lizenz',
+  'support',
+  'barrierefreiheit',
+];
+
+/// Information pages that still need a legal review: draft marker in the
+/// page, placeholders from the operator data, noindex while any is open.
+const List<String> draftInfoKinds = <String>['barrierefreiheit'];
+
+/// Sitemap with the draft info pages: entries of [draftInfoKinds] are listed
+/// only when [indexable] (no open placeholder, same rule as noindex).
+String sitemapWithDraftPages(
+  String xml,
+  String baseUrl,
+  String lastmod, {
+  required bool indexable,
+}) {
+  final String base = baseUrl.endsWith('/')
+      ? baseUrl.substring(0, baseUrl.length - 1)
+      : baseUrl;
+  String out = xml;
+  final StringBuffer add = StringBuffer();
+  for (final String kind in draftInfoKinds) {
+    out = out.replaceAll(
+      RegExp(
+        r'  <url>\s*<loc>[^<]*/' + kind + r'/[^<]*</loc>.*?</url>\n',
+        dotAll: true,
+      ),
+      '',
+    );
+    if (!indexable) continue;
+    final String de = '$base${pagePath(kind, 'de')}';
+    final String en = '$base${pagePath(kind, 'en')}';
+    for (final String loc in <String>[de, en]) {
+      add.write(
+        '  <url>\n    <loc>$loc</loc>\n    <lastmod>$lastmod</lastmod>\n'
+        '    <changefreq>monthly</changefreq>\n    <priority>0.3</priority>\n'
+        '    <xhtml:link rel="alternate" hreflang="de" href="$de"/>\n'
+        '    <xhtml:link rel="alternate" hreflang="en" href="$en"/>\n'
+        '    <xhtml:link rel="alternate" hreflang="x-default" href="$de"/>\n'
+        '  </url>\n',
+      );
+    }
+  }
+  final int comment = out.indexOf('  <!--');
+  final int at = comment >= 0 ? comment : out.lastIndexOf('</urlset>');
+  return out.substring(0, at) + add.toString() + out.substring(at);
+}
+
+/// Source JSON of a page.
+String docPath(String kind, String lang) => legalKinds.contains(kind)
+    ? 'assets/legal/$lang/$kind.json'
+    : 'tool/pages/$lang/$kind.json';
 
 /// Path of the page: de under /KIND/, en under /KIND/en/.
 String pagePath(String kind, String lang) =>
@@ -324,6 +389,30 @@ Set<String> parseProviders(String raw) {
   return providers;
 }
 
+/// JSON-LD (schema.org) of an information page. `<` is escaped so the text
+/// cannot close the script element.
+String jsonLdFor(
+  String type,
+  String name,
+  String description,
+  String url,
+  String lang,
+  String base,
+  String siteName,
+) => jsonEncode(<String, Object?>{
+  '@context': 'https://schema.org',
+  '@type': type,
+  'name': name,
+  'description': description,
+  'url': url,
+  'inLanguage': lang,
+  'isPartOf': <String, Object?>{
+    '@type': 'WebSite',
+    'name': siteName,
+    'url': '$base/',
+  },
+}).replaceAll('<', r'\u003c');
+
 /// Renders a complete HTML page.
 String renderPage(
   Map<String, Object?> doc, {
@@ -345,7 +434,16 @@ String renderPage(
   final String css = lang == 'de' ? 'legal.css' : '../legal.css';
   final bool isDraft = openPlaceholders(doc, providers, values).isNotEmpty;
   final String title = '${doc['title']}';
-  final String desc = ui[kind == 'impressum' ? 'descImprint' : 'descPrivacy']!;
+  final String desc =
+      doc['description'] as String? ??
+      ui[kind == 'impressum' ? 'descImprint' : 'descPrivacy']!;
+  final bool isLegal = legalKinds.contains(kind);
+  final Object? schemaType = doc['schemaType'];
+  final String jsonLd = schemaType is String
+      ? '<script type="application/ld+json">'
+            '${jsonLdFor(schemaType, title, desc, selfUrl, lang, base, ui['siteName']!)}'
+            '</script>\n'
+      : '';
   final String body = visibleBlocks(
     doc,
     providers,
@@ -367,14 +465,16 @@ String renderPage(
 <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}">
 <link rel="alternate" hreflang="x-default" href="${escapeHtml(deUrl)}">
 <link rel="stylesheet" href="$css">
-</head>
+$jsonLd</head>
 <body>
-<!-- ENTWURF: Rechtstext muss vor Veroeffentlichung anwaltlich geprueft werden. -->
-<header class="site-header">
+${isLegal || draftInfoKinds.contains(kind) ? '<!-- ENTWURF: Rechtstext muss vor Veroeffentlichung anwaltlich geprueft werden. -->\n' : ''}<header class="site-header">
 <a class="brand" href="${escapeHtml(base)}/">${ui['siteName']}</a>
 <nav aria-label="${ui['nav']}">
 <a href="${pagePath('impressum', lang)}"${kind == 'impressum' ? ' aria-current="page"' : ''}>${ui['imprint']}</a>
 <a href="${pagePath('datenschutz', lang)}"${kind == 'datenschutz' ? ' aria-current="page"' : ''}>${ui['privacy']}</a>
+<a href="${pagePath('lizenz', lang)}"${kind == 'lizenz' ? ' aria-current="page"' : ''}>${ui['license']}</a>
+<a href="${pagePath('support', lang)}"${kind == 'support' ? ' aria-current="page"' : ''}>${ui['support']}</a>
+<a href="${pagePath('barrierefreiheit', lang)}"${kind == 'barrierefreiheit' ? ' aria-current="page"' : ''}>${ui['a11y']}</a>
 <a href="${escapeHtml(switchUrl)}" hreflang="$other" lang="$other">${ui['switchLabel']}</a>
 </nav>
 </header>
@@ -491,11 +591,9 @@ Future<void> main(List<String> args) async {
           as Map<String, Object?>);
 
   final Set<String> allOpen = <String>{};
-  for (final String kind in <String>['impressum', 'datenschutz']) {
+  for (final String kind in <String>[...legalKinds, ...infoKinds]) {
     for (final String lang in <String>['de', 'en']) {
-      final Map<String, Object?> doc = _readDoc(
-        'assets/legal/$lang/$kind.json',
-      );
+      final Map<String, Object?> doc = _readDoc(docPath(kind, lang));
       allOpen.addAll(openPlaceholders(doc, providers, values));
       final String dir = lang == 'de' ? '$out/$kind' : '$out/$kind/en';
       _write(
@@ -520,6 +618,23 @@ Future<void> main(List<String> args) async {
         f.writeAsStringSync(substituteJsonText(f.readAsStringSync(), values));
       }
     }
+  }
+
+  final File sitemap = File('$out/sitemap.xml');
+  if (sitemap.existsSync()) {
+    final bool indexable = <String>[
+      for (final String k in draftInfoKinds)
+        for (final String l in <String>['de', 'en'])
+          ...openPlaceholders(_readDoc(docPath(k, l)), providers, values),
+    ].isEmpty;
+    final String xml = sitemap.readAsStringSync();
+    final String updated = sitemapWithDraftPages(
+      xml,
+      baseUrl,
+      DateTime.now().toIso8601String().substring(0, 10),
+      indexable: indexable,
+    );
+    if (updated != xml) sitemap.writeAsStringSync(updated);
   }
 
   final List<String> openRequired = requiredOpen(allOpen, required, providers);

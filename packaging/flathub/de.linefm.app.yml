@@ -23,6 +23,7 @@ command: linefm_radio
 finish-args:
   # Streams und Metadaten (laut.fm, iTunes-Cover) laden.
   - --share=network
+  # IPC: X11-Shared-Memory (MIT-SHM) fuer den X11-Fallback, sonst Darstellungsfehler.
   - --share=ipc
   - --socket=pulseaudio
   - --socket=wayland

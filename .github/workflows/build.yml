@@ -109,6 +109,8 @@ jobs:
           EVENT_ACTION: ${{ github.event.action }}
           LABEL_NAME: ${{ github.event.label.name }}
           HAS_APPLE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:apple') }}
+          HEAD_REF: ${{ github.head_ref }}
+          HAS_FULL_CI_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -116,8 +118,13 @@ jobs:
         run: |
           set -euo pipefail
           run=true
-          # A new label only triggers the run if it is ci:apple.
-          if [ "$EVENT_NAME" = "pull_request" ] && [ "$EVENT_ACTION" = "labeled" ] && [ "$LABEL_NAME" != "ci:apple" ]; then
+          # A new label only triggers the run if it is ci:apple or full-ci.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$EVENT_ACTION" = "labeled" ] && [ "$LABEL_NAME" != "ci:apple" ] && [ "$LABEL_NAME" != "full-ci" ]; then
+            run=false
+          fi
+          # Stacks: only the top change proposal (label full-ci) builds the platforms;
+          # it contains every change of the branches below it.
+          if [ "$EVENT_NAME" = "pull_request" ] && [[ "$HEAD_REF" == stack/* ]] && [ "$HAS_FULL_CI_LABEL" != "true" ]; then
             run=false
           fi
 
@@ -326,6 +333,23 @@ jobs:
       - name: Build AAB
         run: flutter build appbundle $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
+      # Android developers, "Support 16 KB page sizes":
+      # https://developer.android.com/guide/practices/page-sizes
+      # ELF LOAD alignment of every 64-bit native library in APK and AAB, then
+      # the official zipalign check on the APK (Build-Tools 35 or newer).
+      - name: Check 16 KB page alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(ls build/app/outputs/flutter-apk/app-release*.apk | head -n1)"
+          aab=build/app/outputs/bundle/release/app-release.aab
+          python3 -I tool/check_android_page_alignment.py "$apk" "$aab"
+          zipalign="$(ls "${ANDROID_HOME:?}"/build-tools/*/zipalign | sort -V | tail -n1)"
+          "$zipalign" -v -c -P 16 4 "$apk" | tail -n 3
+
+      - name: Check Android build has no updater
+        run: python3 -I tool/check_store_updater.py build/app/outputs/bundle/release/app-release.aab
+
       - name: Remove keystore
         if: always()
         run: rm -f android/app/upload-keystore.jks android/key.properties
@@ -519,8 +543,10 @@ jobs:
           trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
-      - name: Build Linux
-        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+      # tar.gz, deb, rpm and the app AppImage never carry the desktop updater
+      # (UPDATER_ENABLED=false); only the setup AppImage may (rebuilt below).
+      - name: Build Linux (without updater)
+        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
 
       - name: Create tar.gz
         run: |
@@ -530,8 +556,8 @@ jobs:
           tar -C build/linux/x64/release/bundle -czf "dist/linefm-radio-${LABEL}-linux-x64.tar.gz" .
           ls -la dist
 
-      # Installer: the shared setup UI (installer/ui) as an AppImage with
-      # the POSIX engine (installer/posix) and the app bundle as payload.
+      # Tools for the app packages and the setup AppImage: rpm, xvfb and the
+      # pinned, checksum-verified appimagetool used by both AppImages.
       - name: Installer tools (xvfb, pinned appimagetool)
         run: |
           set -euo pipefail
@@ -541,6 +567,26 @@ jobs:
       - name: Check the installer engine (shellcheck)
         run: shellcheck -s sh installer/posix/engine.sh installer/posix/root-helper.sh && shellcheck installer/posix/test-installer.sh installer/linux/*.sh installer/macos/*.sh packaging/linux/build-packages.sh packaging/linux/test-packages.sh && shellcheck -s sh packaging/linux/test-in-container.sh
 
+      # App packages: .deb, .rpm and AppImage of the app itself (separate
+      # from the setup AppImage below).
+      - name: Build the Linux packages (deb, rpm, AppImage)
+        run: |
+          bash packaging/linux/build-packages.sh --version "$LABEL"             --app build/linux/x64/release/bundle --out dist
+
+      - name: Test the Linux packages (install, start, update, downgrade, uninstall)
+        run: bash packaging/linux/test-packages.sh --version "$LABEL" --app build/linux/x64/release/bundle --dist dist --artifacts build/packages-test
+
+      - name: Updater switch from the build configuration
+        id: updater
+        run: echo "enabled=$(jq -r '.UPDATER_ENABLED // false' config/app.json)" >> "$GITHUB_OUTPUT"
+
+      # Setup AppImage only: rebuild with the value from config/updater.yaml.
+      - name: Build Linux for the setup (updater from config)
+        if: steps.updater.outputs.enabled == 'true'
+        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+
+      # Installer: the shared setup UI (installer/ui) as an AppImage with
+      # the POSIX engine (installer/posix) and the app bundle as payload.
       - name: Build the Linux installer (AppImage)
         run: |
           bash installer/linux/build.sh --version "$LABEL" --app build/linux/x64/release/bundle \
@@ -557,15 +603,6 @@ jobs:
           xvfb-run -a -s '-screen 0 1280x900x24' bash installer/posix/test-installer.sh --os linux \
             --setup "$setup" --setup-dir build/installer/extract/squashfs-root/usr/lib/linefm-setup/setup \
             --artifacts build/installer-test
-
-      # App packages: .deb, .rpm and AppImage of the app itself (separate
-      # from the setup AppImage above).
-      - name: Build the Linux packages (deb, rpm, AppImage)
-        run: |
-          bash packaging/linux/build-packages.sh --version "$LABEL"             --app build/linux/x64/release/bundle --out dist
-
-      - name: Test the Linux packages (install, start, update, downgrade, uninstall)
-        run: bash packaging/linux/test-packages.sh --version "$LABEL" --app build/linux/x64/release/bundle --dist dist --artifacts build/packages-test
 
       - name: Upload package test logs
         if: always()
@@ -673,9 +710,11 @@ jobs:
           trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
-      - name: Build Windows
+      # ZIP and MSIX never carry the desktop updater (UPDATER_ENABLED=false);
+      # only the setup may (rebuilt before "Pack installer").
+      - name: Build Windows (without updater)
         shell: bash
-        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
 
       - name: Provide code signing certificate
         id: cert
@@ -742,6 +781,32 @@ jobs:
         shell: bash
         run: |
           echo "- Windows: MSIX skipped, assets/branding/icon_1024.png still missing" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Updater switch from the build configuration
+        id: updater
+        shell: bash
+        run: echo "enabled=$(jq -r '.UPDATER_ENABLED // false' config/app.json)" >> "$GITHUB_OUTPUT"
+
+      # Setup only: rebuild with the value from config/updater.yaml and sign
+      # the rebuilt app again.
+      - name: Build Windows for the setup (updater from config)
+        if: steps.updater.outputs.enabled == 'true'
+        shell: bash
+        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+
+      - name: Sign EXE of the setup build
+        if: steps.updater.outputs.enabled == 'true' && needs.meta.outputs.sign_windows == 'true'
+        shell: pwsh
+        env:
+          PFX_PATH: ${{ steps.cert.outputs.path }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          foreach ($f in Get-ChildItem 'build/windows/x64/runner/Release' -Recurse -Include *.exe) {
+            & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $env:PFX_PATH /p $env:PFX_PASSWORD $f.FullName
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed for $($f.Name)" }
+          }
 
       - name: Pack installer (own UI)
         shell: pwsh
@@ -868,6 +933,7 @@ jobs:
           set -euo pipefail
           numeric=${LABEL%%[-+]*}
           flutter pub get
+          dart "$GITHUB_WORKSPACE/tool/copyright_xcconfig.dart"
           flutter build macos --release --build-name "$numeric"
           # tar keeps the framework symlinks that upload-artifact would flatten.
           tar -C build/macos/Build/Products/Release -czf "$RUNNER_TEMP/setup-ui.tar.gz" "LINEFM Radio Setup.app"
@@ -953,7 +1019,9 @@ jobs:
           key: spm-macos-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock', 'macos/Runner.xcodeproj/project.pbxproj') }}
 
       - name: Build macOS
-        run: flutter build macos $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          dart tool/copyright_xcconfig.dart
+          flutter build macos $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Import Developer ID certificate
         if: needs.meta.outputs.sign_macos == 'true'

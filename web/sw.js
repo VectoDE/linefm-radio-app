@@ -3,6 +3,8 @@
 // Minimaler Service Worker: Offline-Huelle fuer die PWA-Installierbarkeit.
 // Netz zuerst; nur same-origin GET. Audio-Streams und API-Aufrufe laufen
 // cross-origin und werden nie abgefangen. __BUILD_ID__ setzt tool/web_postbuild.dart.
+// Neuer Build: skipWaiting + clients.claim loesen "controllerchange" aus; die
+// App (lib/core/update/web_update_web.dart) bietet dann "Neu laden" an.
 const BUILD_ID = '__BUILD_ID__';
 const SHELL_CACHE = 'linefm-shell-' + BUILD_ID;
 // Beide Caches tragen die Build-ID. Beim Aktivieren eines neuen Service Workers werden alle

@@ -5,6 +5,11 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 
+/// Build value UPDATER_ENABLED as a compile-time constant. Every reference
+/// to updater code sits behind `if (kUpdaterEnabled)`, so builds without it
+/// (all store builds) drop the updater libraries in tree shaking.
+const bool kUpdaterEnabled = bool.fromEnvironment('UPDATER_ENABLED');
+
 /// Build-Konfiguration (Spec 2.4). Werte kommen per
 /// --dart-define-from-file=config/app.json; fehlende Werte bleiben leer.
 class AppConfig {
@@ -26,6 +31,8 @@ class AppConfig {
     this.trustTrustpilotUrl = '',
     this.stationsUrl = '',
     this.showListenerCount = false,
+    this.updaterEnabled = false,
+    this.updaterChannel = 'auto',
   });
 
   /// Liest die per --dart-define gesetzten Werte.
@@ -50,6 +57,11 @@ class AppConfig {
     trustTrustpilotUrl: String.fromEnvironment('TRUST_TRUSTPILOT_URL'),
     stationsUrl: String.fromEnvironment('STATIONS_URL'),
     showListenerCount: bool.fromEnvironment('showListenerCount'),
+    updaterEnabled: kUpdaterEnabled,
+    updaterChannel: String.fromEnvironment(
+      'UPDATER_CHANNEL',
+      defaultValue: 'auto',
+    ),
   );
 
   final String appEnv;
@@ -95,6 +107,14 @@ class AppConfig {
   /// Hoererzahl im Player anzeigen (config/features.yaml,
   /// `showListenerCount`). Standard aus; ohne Datei wird sie nicht abgefragt.
   final bool showListenerCount;
+
+  /// Desktop updater on/off (config/updater.yaml `enabled`). Off by
+  /// default until the checksum file carries an independent signature.
+  final bool updaterEnabled;
+
+  /// Default update channel (config/updater.yaml `channel`): auto, stable,
+  /// rc, beta or alpha. The choice in the settings wins.
+  final String updaterChannel;
 
   bool get umamiConfigured => umamiUrl.isNotEmpty && umamiWebsiteId.isNotEmpty;
   bool get sentryConfigured => sentryDsn.isNotEmpty;

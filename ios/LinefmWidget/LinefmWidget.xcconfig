@@ -5,3 +5,4 @@
 // haengt Flutter ggf. die CocoaPods-Einstellungen der App an, die in der
 // Erweiterung zu Linkfehlern fuehren.
 #include? "../Flutter/Generated.xcconfig"
+#include? "../Flutter/Warnings.xcconfig"

@@ -8,7 +8,43 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/"/>
   </url>
+  <url>
+    <loc>https://app.linefm.de/lizenz/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/lizenz/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/lizenz/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/lizenz/"/>
+  </url>
+  <url>
+    <loc>https://app.linefm.de/lizenz/en/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/lizenz/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/lizenz/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/lizenz/"/>
+  </url>
+  <url>
+    <loc>https://app.linefm.de/support/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/support/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/support/"/>
+  </url>
+  <url>
+    <loc>https://app.linefm.de/support/en/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/support/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/support/"/>
+  </url>
   <!-- lastmod setzt tool/web_postbuild.dart auf das Build-Datum. -->
   <!-- Englisch hat kein eigenes HTML (nur ?lang=en in der App), deshalb kein englischer Alternate-Eintrag. -->
-  <!-- /impressum/ und /datenschutz/ (de/en) tragen noindex und stehen deshalb bewusst nicht in der Sitemap. -->
+  <!-- /impressum/ und /datenschutz/ (de/en) tragen noindex und stehen deshalb bewusst nicht in der Sitemap. /lizenz/ und /support/ (de/en) stehen drin, ihre Seiten erzeugt tool/gen_legal_html.dart. /barrierefreiheit/ (de/en) nimmt der Generator erst auf, wenn alle Platzhalter gefuellt sind (gleiche Regel wie noindex). -->
 </urlset>

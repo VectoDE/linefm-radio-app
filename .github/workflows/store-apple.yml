@@ -250,11 +250,14 @@ jobs:
           BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
           set -euo pipefail
-          flutter build ios --release --no-codesign --dart-define-from-file=config/app.json \
+          flutter build ios --release --no-codesign --dart-define-from-file=config/app.json --dart-define=UPDATER_ENABLED=false \
             --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
           xcodebuild archive -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+      - name: Check store build has no updater (iOS)
+        run: python3 -I tool/check_store_updater.py build/ios/iphoneos/Runner.app
 
       - name: Export IPA
         env:
@@ -388,8 +391,12 @@ jobs:
           BUILD_NAME: ${{ steps.version.outputs.build_name }}
           BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
-          flutter build macos --release --dart-define-from-file=config/app.json \
+          dart tool/copyright_xcconfig.dart
+          flutter build macos --release --dart-define-from-file=config/app.json --dart-define=UPDATER_ENABLED=false \
             --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+
+      - name: Check store build has no updater (macOS)
+        run: python3 -I tool/check_store_updater.py build/macos/Build/Products/Release
 
       # Mac App Store: sandbox entitlements plus team/app identifier from the profile, embed the
       # profile in the app, then build a signed .pkg with the installer certificate.

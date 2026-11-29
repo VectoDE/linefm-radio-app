@@ -49,9 +49,22 @@ jobs:
       - name: File length limit
         run: python3 tool/check_file_lines.py
 
+      # Privacy manifests exist, are bundled per target and declare the
+      # required-reason APIs the native sources use.
+      - name: Privacy manifests
+        run: python3 tool/check_privacy_manifests.py
+
       # GitHub Actions files are English only.
       - name: English GitHub Actions
         run: python3 tool/check_english_ci.py
+
+      # One copyright year source for web, Windows, macOS; LICENSE keeps the first year.
+      - name: Copyright years
+        run: python3 tool/check_copyright.py
+
+      # docs/CI.md holds Mermaid diagrams generated from the workflows; fail when stale or unparsable.
+      - name: CI diagrams are current
+        run: python3 tool/ci_diagrams.py --check
 
       # dependency_overrides only with a documented reason.
       - name: Dependency overrides documented
@@ -69,6 +82,9 @@ jobs:
       - name: Check config folder (config/)
         run: dart run tool/check_config.dart
 
+      - name: Store builds exclude the updater
+        run: python3 -I tool/check_store_updater.py --config
+
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
@@ -77,6 +93,23 @@ jobs:
 
       - name: Python tool tests
         run: python3 -m unittest discover -s test/tool -p "test_*.py"
+
+      # Type check of the Python tooling and its tests (pyrightconfig.json),
+      # Pyright pinned exactly through tool/pyright/package-lock.json.
+      - name: Set up Node.js (Pyright)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tool/pyright/package-lock.json
+
+      - name: Install Pyright
+        working-directory: tool/pyright
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Pyright (Python tool type check)
+        working-directory: tool/pyright
+        run: npx --no-install pyright --project ../../pyrightconfig.json
 
       - name: Performance tool tests (Node)
         run: node --test "tool/perf/test/*.test.mjs"
@@ -211,6 +244,8 @@ jobs:
 
   integration:
     name: Integration test (playback flow)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -475,6 +510,8 @@ jobs:
   # Apache with the Plesk .htaccess. Images are built here, never on the developer machine.
   hosting-smoke:
     name: Hosting smoke (${{ matrix.variant }})
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     needs: web-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -557,12 +594,49 @@ jobs:
             echo "::endgroup::"
           done
 
+  # AppStream metainfo and Flatpak lint with the official Flathub image, pinned
+  # by digest. The structural check runs offline; the Flathub rules (which also
+  # fetch screenshot URLs) apply as soon as the placeholder screenshots are
+  # replaced by real ones.
+  flathub-metadata:
+    name: Flathub metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      LINT_IMAGE: ghcr.io/flathub-infra/flatpak-builder-lint@sha256:35a844690cdea219aff39df92c5493cabc892be4a71359cc2a8ed48d8bcc72b4
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate metainfo (appstreamcli, offline)
+        run: |
+          set -euo pipefail
+          docker run --rm --network none -v "$PWD/linux:/data:ro" --entrypoint appstreamcli             "$LINT_IMAGE" validate --pedantic --no-net /data/de.linefm.app.metainfo.xml
+
+      - name: Flathub appstream lint
+        run: |
+          set -euo pipefail
+          if grep -q 'placeholder-' linux/de.linefm.app.metainfo.xml; then
+            echo "::notice::Flathub appstream lint skipped: metainfo still has placeholder-* screenshot URLs"
+            exit 0
+          fi
+          docker run --rm -v "$PWD/linux:/data:ro" "$LINT_IMAGE" appstream /data/de.linefm.app.metainfo.xml
+
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Build log gate
-    needs: [analyze, test, integration, goldens, l10n-check, web-smoke, hosting-config, hosting-smoke]
+    needs: [analyze, test, integration, goldens, l10n-check, web-smoke, hosting-config, hosting-smoke, flathub-metadata]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

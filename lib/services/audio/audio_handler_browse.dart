@@ -29,9 +29,24 @@ extension _AudioHandlerBrowse on LinefmAudioHandler {
   }
 }
 
+/// PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN (-1 ms).
+const Duration kUnknownPlaybackPosition = Duration(milliseconds: -1);
+
 /// Mapping onto the audio_service state (notification, lock screen,
 /// Android Auto, media session, MPRIS).
-PlaybackState _playbackStateFor(PlayerStatus status, {String? errorMessage}) {
+///
+/// Live radio has no duration and no progress. The speed is 0 everywhere, so
+/// no platform extrapolates an elapsed time. On Android the position is
+/// reported as unknown ([kUnknownPlaybackPosition]), which hides the time bar
+/// in the notification, the lock screen and Android Auto. Other platforms get
+/// a zero position, because a negative one is not valid there.
+PlaybackState _playbackStateFor(
+  PlayerStatus status, {
+  String? errorMessage,
+  bool? android,
+}) {
+  final onAndroid =
+      android ?? (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
   final active =
       status == PlayerStatus.playing ||
       status == PlayerStatus.connecting ||
@@ -60,6 +75,8 @@ PlaybackState _playbackStateFor(PlayerStatus status, {String? errorMessage}) {
     androidCompactActionIndices: const <int>[0, 1, 2],
     processingState: processing,
     playing: active,
+    updatePosition: onAndroid ? kUnknownPlaybackPosition : Duration.zero,
+    speed: 0,
     errorMessage: status == PlayerStatus.error ? errorMessage : null,
   );
 }

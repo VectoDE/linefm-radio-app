@@ -31,3 +31,21 @@ The four Gatekeeper images above live in `docs/assets/macos/`. They come from a 
 gh workflow run widget-evidence.yml --ref main
 gh run download <run-id> -n gatekeeper-screenshots -D docs/assets/macos
 ```
+
+## CI on stacked change proposals
+
+A `gh stack` stack is a chain of `stack/…` branches, each built on the one below. The top change proposal contains every change of the stack. So that not every change proposal in the stack starts the full CI of about 60 jobs:
+
+- Every change proposal runs the nine required checks of the `main-schutz` ruleset in full: Analyze (format + analyzer), Tests, Golden tests (Windows), Check translations, Web build (smoke), axe (WCAG 2.2, Web), CodeQL actions, OSV (pubspec.lock, a11y tool), Secret scan (gitleaks). They carry no stack condition and are never skipped.
+- Heavy jobs that are not required (platform builds, macOS, iOS, emulator, performance, Lighthouse, probes, DAST, load, Flatpak, Snap, widget evidence, release verification) run on a change proposal from a `stack/…` branch only when it carries the label `full-ci`. Put that label on the top change proposal of the stack.
+- Pushes to `main`, schedules and manual runs are unchanged.
+- The log gates stay green: skipped jobs have no log and are not scanned.
+- Add the label before the next push. A label added later only restarts the Build workflow; the other workflows see it on the next push.
+
+## Type check of the Python tooling
+
+The Python scripts in `tool/` and their tests in `test/tool/` are also checked with Pyright in the CI (mode `standard`, `pyrightconfig.json`, version pinned exactly through `tool/pyright/package-lock.json`). Locally: `cd tool/pyright && npm ci --ignore-scripts && npx --no-install pyright --project ../../pyrightconfig.json`. Type errors are fixed in the code, not silenced with ignore comments.
+
+## Copyright years: one source
+
+The first year lives only in `cmake/copyright-first-year.txt`. Windows (`cmake/copyright.cmake`), web (`tool/web_postbuild.dart`) and macOS read it and append the build year (`2026` or `2026-2027`). macOS gets the years from `Copyright.xcconfig`, which `dart tool/copyright_xcconfig.dart` writes before every `flutter build macos` (not committed; `AppInfo.xcconfig` holds the fallback line with the first year). `LICENSE` deliberately stays static with the first year. `python3 tool/check_copyright.py` (CI, job "Analyze") fails when a place carries its own year or a macOS build skips the generator. To change the start year, edit only the text file and `LICENSE`.

@@ -2,6 +2,10 @@
 
 Diese Seite wird aus `.github/workflows/` erzeugt: `python3 tool/ci_diagrams.py`. Die CI prüft mit `--check`, dass sie aktuell ist. Bitte nur außerhalb der Markierungen von Hand ändern.
 
+## Stacks: schwere Jobs nur oben
+
+Bei Änderungsvorschlägen aus Branches `stack/…` laufen die neun Pflichtprüfungen des Rulesets `main-schutz` immer. Schwere Jobs ohne Pflichtstatus (Plattform-Builds, macOS, iOS, Emulator, Performance, Lighthouse, Proben, DAST, Last, Flatpak, Snap, Widget-Nachweise, Release-Prüfung) laufen nur mit dem Label `full-ci`, das auf dem obersten Änderungsvorschlag des Stacks sitzt. Push auf `main`, Zeitpläne und manuelle Starts sind nicht betroffen; die Log-Gates überspringen Jobs ohne Protokoll. Details: [ENTWICKLUNG.md](ENTWICKLUNG.md#ci-bei-gestapelten-änderungsvorschlägen-stacks).
+
 <!-- ci-diagrams:de:start -->
 ### Auslöser und Workflows
 
@@ -33,6 +37,22 @@ flowchart LR
   t_pr -.-> wf_zap["ZAP baseline / zap.yml"]
   t_label_ci_apple(["Label ci:apple"])
   t_label_ci_apple --> wf_build["Build / build.yml"]
+  t_label_full_ci(["Label full-ci"])
+  t_label_full_ci --> wf_a11y["Accessibility / a11y.yml"]
+  t_label_full_ci --> wf_build_scripts["Build scripts / build-scripts.yml"]
+  t_label_full_ci --> wf_build["Build / build.yml"]
+  t_label_full_ci --> wf_ci["CI / ci.yml"]
+  t_label_full_ci --> wf_dast["DAST / dast.yml"]
+  t_label_full_ci --> wf_flatpak_check["Flatpak check / flatpak-check.yml"]
+  t_label_full_ci --> wf_itest_linux["Linux integration test / itest-linux.yml"]
+  t_label_full_ci --> wf_itest_windows["Windows integration test / itest-windows.yml"]
+  t_label_full_ci --> wf_load["Load test / load.yml"]
+  t_label_full_ci --> wf_pages["Pages / pages.yml"]
+  t_label_full_ci --> wf_performance["Performance / performance.yml"]
+  t_label_full_ci --> wf_store_snap["Store Snap / store-snap.yml"]
+  t_label_full_ci --> wf_verify_release["Verify release signatures / verify-release.yml"]
+  t_label_full_ci --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
+  t_label_full_ci --> wf_zap["ZAP baseline / zap.yml"]
   t_push_main(["Push auf main"])
   t_push_main --> wf_a11y["Accessibility / a11y.yml"]
   t_push_main -.-> wf_build_scripts["Build scripts / build-scripts.yml"]
@@ -709,6 +729,10 @@ flowchart LR
 
 This page is generated from `.github/workflows/` by `python3 tool/ci_diagrams.py`; CI runs it with `--check`. Edit only outside the markers.
 
+### Stacks: heavy jobs only at the top
+
+Change proposals from `stack/…` branches always run the nine required checks of the `main-schutz` ruleset. Heavy jobs that are not required (platform builds, macOS, iOS, emulator, performance, Lighthouse, probes, DAST, load, Flatpak, Snap, widget evidence, release verification) run only with the label `full-ci`, which sits on the top change proposal of the stack. Pushes to `main`, schedules and manual runs are unchanged; the log gates skip jobs without a log. Details: [build-and-run.md](en/build-and-run.md#ci-on-stacked-change-proposals).
+
 <!-- ci-diagrams:en:start -->
 ### Triggers and workflows
 
@@ -740,6 +764,22 @@ flowchart LR
   t_pr -.-> wf_zap["ZAP baseline / zap.yml"]
   t_label_ci_apple(["Label ci:apple"])
   t_label_ci_apple --> wf_build["Build / build.yml"]
+  t_label_full_ci(["Label full-ci"])
+  t_label_full_ci --> wf_a11y["Accessibility / a11y.yml"]
+  t_label_full_ci --> wf_build_scripts["Build scripts / build-scripts.yml"]
+  t_label_full_ci --> wf_build["Build / build.yml"]
+  t_label_full_ci --> wf_ci["CI / ci.yml"]
+  t_label_full_ci --> wf_dast["DAST / dast.yml"]
+  t_label_full_ci --> wf_flatpak_check["Flatpak check / flatpak-check.yml"]
+  t_label_full_ci --> wf_itest_linux["Linux integration test / itest-linux.yml"]
+  t_label_full_ci --> wf_itest_windows["Windows integration test / itest-windows.yml"]
+  t_label_full_ci --> wf_load["Load test / load.yml"]
+  t_label_full_ci --> wf_pages["Pages / pages.yml"]
+  t_label_full_ci --> wf_performance["Performance / performance.yml"]
+  t_label_full_ci --> wf_store_snap["Store Snap / store-snap.yml"]
+  t_label_full_ci --> wf_verify_release["Verify release signatures / verify-release.yml"]
+  t_label_full_ci --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
+  t_label_full_ci --> wf_zap["ZAP baseline / zap.yml"]
   t_push_main(["Push to main"])
   t_push_main --> wf_a11y["Accessibility / a11y.yml"]
   t_push_main -.-> wf_build_scripts["Build scripts / build-scripts.yml"]

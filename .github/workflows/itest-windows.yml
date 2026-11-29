@@ -225,6 +225,7 @@ jobs:
 
       - name: Integration test against the changed list
         shell: bash
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           out="$(cygpath -m "$GITHUB_WORKSPACE")/itest-stations"

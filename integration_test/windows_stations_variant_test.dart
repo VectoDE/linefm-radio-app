@@ -127,11 +127,6 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final errors = <FlutterErrorDetails>[];
-    final previous = FlutterError.onError;
-    FlutterError.onError = errors.add;
-    addTearDown(() => FlutterError.onError = previous);
-
     loaderShownThisProcess = true;
     await tester.pumpWidget(
       RepaintBoundary(
@@ -186,12 +181,9 @@ void main() {
     await _pumpFor(tester, const Duration(milliseconds: 300));
     await c.cancel();
     expect(accepted, hasLength(1));
-
-    expect(
-      errors.map((e) => e.exceptionAsString()).toList(),
-      isEmpty,
-      reason: 'no framework error with stored data of the removed station',
-    );
+    // A framework error while building the list with stored data of the
+    // removed station would fail this test by itself.
+    expect(tester.takeException(), isNull);
   });
 }
 

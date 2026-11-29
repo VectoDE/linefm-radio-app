@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/data/artwork/cover_disk_cache.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -14,7 +14,7 @@ Future<CoverDiskCache?> openCoverDiskCache() async {
       Directory('${base.path}${Platform.pathSeparator}covers'),
     );
   } on Object catch (e) {
-    debugPrint('Cover cache unavailable: $e');
+    logInfo('Cover cache unavailable: $e');
     return null;
   }
 }
@@ -50,7 +50,7 @@ class FileCoverDiskCache implements CoverDiskCache {
       try {
         await evict();
       } on FileSystemException catch (e) {
-        debugPrint('Cover cache not trimmed: $e');
+        logInfo('Cover cache not trimmed: $e');
       }
     }
   }
@@ -100,7 +100,7 @@ class FileCoverDiskCache implements CoverDiskCache {
       await tmp.rename(file.path);
       await evict();
     } on FileSystemException catch (e) {
-      debugPrint('Cover not cached: $e');
+      logInfo('Cover not cached: $e');
     }
   }
 
@@ -133,7 +133,7 @@ class FileCoverDiskCache implements CoverDiskCache {
     try {
       if (directory.existsSync()) await directory.delete(recursive: true);
     } on FileSystemException catch (e) {
-      debugPrint('Cover cache not cleared: $e');
+      logInfo('Cover cache not cleared: $e');
     }
   }
 }

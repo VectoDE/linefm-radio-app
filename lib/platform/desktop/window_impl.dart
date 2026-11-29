@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/data/storage/shared_prefs_store.dart';
 import 'package:linefm_radio/platform/desktop/saved_bounds.dart';
 import 'package:linefm_radio/platform/desktop/window.dart';
@@ -112,7 +112,7 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
       await _applyHiddenTitleBar();
       _customTitleBar = true;
     } on Object catch (e) {
-      debugPrint('Eigene Titelleiste nicht moeglich: $e');
+      logInfo('Eigene Titelleiste nicht moeglich: $e');
       _customTitleBar = false;
     }
   }
@@ -254,7 +254,7 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
       _normalBounds = bounds;
       await _saveNormal(bounds);
     } on Object catch (e) {
-      debugPrint('Fensterposition nicht gespeichert: $e');
+      logInfo('Fensterposition nicht gespeichert: $e');
     }
   }
 

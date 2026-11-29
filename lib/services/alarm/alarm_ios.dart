@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
@@ -63,7 +63,7 @@ class IosAlarmPlatform implements AlarmPlatform {
         'url': 'linefm://play?station=${station.slug}',
       });
     } on MissingPluginException {
-      debugPrint('Wecker iOS: nativer Kanal $channelName fehlt.');
+      logInfo('Wecker iOS: nativer Kanal $channelName fehlt.');
     }
   }
 
@@ -74,7 +74,7 @@ class IosAlarmPlatform implements AlarmPlatform {
         'id': ruleId,
       });
     } on MissingPluginException {
-      debugPrint('Wecker iOS: nativer Kanal $channelName fehlt.');
+      logInfo('Wecker iOS: nativer Kanal $channelName fehlt.');
     }
   }
 
@@ -92,7 +92,7 @@ class IosAlarmPlatform implements AlarmPlatform {
         'ids': knownRuleIds.toList(),
       });
     } on MissingPluginException {
-      debugPrint('Wecker iOS: nativer Kanal $channelName fehlt.');
+      logInfo('Wecker iOS: nativer Kanal $channelName fehlt.');
     }
   }
 

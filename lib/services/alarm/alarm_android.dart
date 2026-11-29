@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:alarm/alarm.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:linefm_radio/core/clock.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/domain/alarm/alarm_schedule.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
@@ -194,7 +194,7 @@ class AndroidAlarmPlatform implements AlarmPlatform {
           payload: rule.id,
         ),
       );
-      if (!ok) debugPrint('Wecker ${rule.id}: Termin $at nicht geplant');
+      if (!ok) logInfo('Wecker ${rule.id}: Termin $at nicht geplant');
       planned++;
       if (!rule.repeats) break;
     }

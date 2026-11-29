@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/features/alarm/alarm_hooks.dart';
 
 /// Systemfreigaben des Android-Weckers.
@@ -46,7 +47,7 @@ class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
     } on MissingPluginException {
       return true;
     } on PlatformException catch (e) {
-      debugPrint('Wecker-Freigabe $method: $e');
+      logInfo('Wecker-Freigabe $method: $e');
       return true;
     }
   }
@@ -57,7 +58,7 @@ class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
     } on MissingPluginException {
       // Keine native Seite (Test, Desktop).
     } on PlatformException catch (e) {
-      debugPrint('Wecker-Freigabe $method: $e');
+      logInfo('Wecker-Freigabe $method: $e');
     }
   }
 
@@ -85,7 +86,7 @@ class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
     } on MissingPluginException {
       return false;
     } on PlatformException catch (e) {
-      debugPrint('Wecker-Merkzeichen: $e');
+      logInfo('Wecker-Merkzeichen: $e');
       return false;
     }
   }

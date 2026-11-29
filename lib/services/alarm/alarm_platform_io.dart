@@ -1,7 +1,8 @@
 import 'package:alarm/alarm.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, debugPrint, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:linefm_radio/core/clock.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/services/alarm/alarm_android.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/alarm/alarm_inapp.dart';
@@ -22,6 +23,6 @@ Future<void> initAlarmPlatform() async {
   try {
     await Alarm.init();
   } on Object catch (e) {
-    debugPrint('Wecker: Alarm.init fehlgeschlagen: $e');
+    logInfo('Wecker: Alarm.init fehlgeschlagen: $e');
   }
 }

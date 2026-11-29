@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/services/telemetry/telemetry.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -91,7 +91,7 @@ class SentrySink implements CrashSink {
     bool fatal = false,
   }) async {
     if (!_enabled || !_sdkReady) {
-      debugPrint('Fehler (lokal, keine Einwilligung): $error');
+      logInfo('Fehler (lokal, keine Einwilligung): $error');
       return;
     }
     await _capture(error, stack);

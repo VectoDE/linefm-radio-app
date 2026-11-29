@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 import 'package:linefm_radio/services/audio/audio_handler.dart';
 import 'package:linefm_radio/services/audio/browse_tree.dart';
@@ -55,14 +56,14 @@ Future<PlaybackService> initAudio() async {
     );
   } on Object catch (e) {
     // Ohne Systemintegration weiter abspielen statt gar nicht.
-    debugPrint('AudioService.init fehlgeschlagen: $e');
+    logInfo('AudioService.init fehlgeschlagen: $e');
     handler = LinefmAudioHandler();
   }
 
   try {
     await handler.initSession();
   } on Object catch (e) {
-    debugPrint('Audio-Sitzung nicht konfiguriert: $e');
+    logInfo('Audio-Sitzung nicht konfiguriert: $e');
   }
 
   _desktopMediaControls ??= await attachDesktopMediaControls(handler);

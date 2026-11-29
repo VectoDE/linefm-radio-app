@@ -49,6 +49,11 @@ jobs:
       - name: File length limit
         run: python3 tool/check_file_lines.py
 
+      # Privacy manifests exist, are bundled per target and declare the
+      # required-reason APIs the native sources use.
+      - name: Privacy manifests
+        run: python3 tool/check_privacy_manifests.py
+
       # GitHub Actions files are English only.
       - name: English GitHub Actions
         run: python3 tool/check_english_ci.py

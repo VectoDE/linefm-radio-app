@@ -1,20 +1,21 @@
-/// Versionsrechnung für Releases und Updater.
+/// Version arithmetic for releases and the updater.
 ///
-/// Reines Dart ohne Flutter, damit `tool/release/next_version.dart` es in der
-/// CI ohne Flutter-Engine nutzen kann. Die Version steht nirgends fest im
-/// Repository; der Release-Workflow berechnet sie bei jedem Merge auf main aus
-/// dem letzten Release und dem Stand der offenen Tickets.
+/// Pure Dart without Flutter, so `tool/release/next_version.dart` can use it
+/// in CI without a Flutter engine. The version is not hard-coded anywhere in
+/// the repository; the release workflow computes it on every merge to main
+/// from the last release, closed milestones and the open tickets.
 library;
 
-/// Release-Stufen in aufsteigender Reife. Ein Release fällt nie auf eine
-/// niedrigere Stufe zurück.
+/// Release stages in ascending maturity. alpha and beta only occur in old
+/// tags (up to 0.1.0-alpha.45); new releases are 0.x, 1.0.0-rc.N or stable.
 enum ReleaseStage {
   alpha,
   beta,
   rc,
   stable;
 
-  /// Stufe aus der Vorabkennung (`alpha`, `beta`, `rc`); ohne Kennung stabil.
+  /// Stage from the pre-release identifier (`alpha`, `beta`, `rc`); none
+  /// means stable.
   static ReleaseStage? fromPreRelease(String? pre) {
     if (pre == null || pre.isEmpty) return stable;
     final head = pre.split('.').first;
@@ -23,12 +24,9 @@ enum ReleaseStage {
     }
     return null;
   }
-
-  ReleaseStage atLeast(ReleaseStage other) =>
-      index >= other.index ? this : other;
 }
 
-/// SemVer 2.0.0 (ohne Build-Metadaten im Vergleich).
+/// SemVer 2.0.0 (build metadata is ignored when comparing).
 class SemVer implements Comparable<SemVer> {
   const SemVer(this.major, this.minor, this.patch, [this.preRelease = '']);
 
@@ -38,7 +36,7 @@ class SemVer implements Comparable<SemVer> {
     r'(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$',
   );
 
-  /// Liest `1.2.3`, `v1.2.3-rc.4` oder `1.2.3+5`; sonst null.
+  /// Reads `1.2.3`, `v1.2.3-rc.4` or `1.2.3+5`; otherwise null.
   static SemVer? tryParse(String input) {
     final m = _re.firstMatch(input.trim());
     if (m == null) return null;
@@ -57,10 +55,15 @@ class SemVer implements Comparable<SemVer> {
 
   bool get isPreRelease => preRelease.isNotEmpty;
 
-  /// Stufe der Version; null bei unbekannter Vorabkennung (z. B. `dev`).
+  /// Published as a GitHub pre-release: every 0.x version and every version
+  /// with a pre-release identifier. Only 1.0.0 and later stable versions
+  /// become "latest" and reach the stores.
+  bool get isPublishedAsPreRelease => isPreRelease || major == 0;
+
+  /// Stage of the version; null for an unknown identifier (e.g. `dev`).
   ReleaseStage? get stage => ReleaseStage.fromPreRelease(preRelease);
 
-  /// Laufende Nummer der Vorabstufe (`alpha.7` -> 7), sonst 0.
+  /// Running number of the pre-release (`rc.7` -> 7), otherwise 0.
   int get preNumber {
     final parts = preRelease.split('.');
     return parts.length == 2 ? int.tryParse(parts[1]) ?? 0 : 0;
@@ -113,7 +116,7 @@ class SemVer implements Comparable<SemVer> {
   int get hashCode => Object.hash(major, minor, patch, preRelease);
 }
 
-/// Ein offenes Ticket, reduziert auf seine Labels.
+/// An open ticket, reduced to its labels.
 class OpenItem {
   const OpenItem(this.labels);
   final Set<String> labels;
@@ -122,11 +125,12 @@ class OpenItem {
 const String featureLabel = 'typ:feature';
 const String ownerOnlyLabel = 'nur-noch:linefm-studios';
 
-/// Stufe, die der Stand der offenen Tickets erlaubt:
-/// - offene Feature-Tickets -> alpha,
-/// - keine Feature-Tickets mehr, aber andere offen -> beta,
-/// - nur noch Tickets mit `nur-noch:linefm-studios` offen -> rc,
-/// - nichts mehr offen -> stabil (1.0.0).
+/// Stage the open tickets allow. Only rc and stable change the version
+/// (1.0.0-rc.N, then 1.0.0); alpha and beta both mean "still 0.x":
+/// - open feature tickets -> alpha,
+/// - no feature tickets, others open -> beta,
+/// - only tickets labelled `nur-noch:linefm-studios` open -> rc,
+/// - nothing open -> stable.
 ReleaseStage stageFromItems(Iterable<OpenItem> open) {
   final list = open.toList();
   if (list.isEmpty) return ReleaseStage.stable;
@@ -139,10 +143,10 @@ ReleaseStage stageFromItems(Iterable<OpenItem> open) {
   return ReleaseStage.beta;
 }
 
-/// Art der Änderung nach Conventional Commits, nur für Releases nach 1.0.0.
+/// Kind of change after Conventional Commits, used only from 1.0.0 on.
 enum ChangeKind { patch, minor, major }
 
-/// Liest die Änderungsart aus Commit- bzw. Titeln der Änderungen.
+/// Reads the kind of change from commit subjects.
 ChangeKind changeKindOf(Iterable<String> subjects) {
   var kind = ChangeKind.patch;
   final breaking = RegExp(r'^[a-z]+(\([^)]*\))?!:');
@@ -156,8 +160,25 @@ ChangeKind changeKindOf(Iterable<String> subjects) {
   return kind;
 }
 
-/// Hoechste Release-Version unter [tags] (Vorabstufen alpha/beta/rc oder
-/// stabil); andere Tags werden ignoriert. Null, wenn es keine gibt.
+/// Highest minor version 0.x reaches through milestones.
+const int maxZeroMinor = 9;
+
+/// Minor numbers of closed milestones titled `0.N`, `v0.N` or `0.N.0`, with
+/// N from 1 to [maxZeroMinor]. Other titles are ignored.
+Set<int> milestoneMinors(Iterable<String> closedTitles) {
+  final re = RegExp(r'^v?0\.([1-9]\d*)(?:\.0)?$');
+  final out = <int>{};
+  for (final t in closedTitles) {
+    final m = re.firstMatch(t.trim());
+    if (m == null) continue;
+    final minor = int.parse(m.group(1)!);
+    if (minor <= maxZeroMinor) out.add(minor);
+  }
+  return out;
+}
+
+/// Highest release version among [tags] (pre-releases alpha/beta/rc or
+/// stable); other tags are ignored. Null if there is none.
 SemVer? latestRelease(Iterable<String> tags) {
   SemVer? best;
   for (final t in tags) {
@@ -168,25 +189,43 @@ SemVer? latestRelease(Iterable<String> tags) {
   return best;
 }
 
-/// Erste Version, wenn es noch kein Release gibt.
-const SemVer firstVersion = SemVer(0, 1, 0, 'alpha.1');
+/// First version when there is no release yet.
+const SemVer firstVersion = SemVer(0, 1, 0);
 
-/// Nächste Release-Version.
+/// Next release version.
 ///
-/// - Ohne bisheriges Release: 0.1.0-alpha.1 (bzw. die erlaubte höhere Stufe).
-/// - Gleiche Stufe: Vorabnummer + 1 (0.1.0-alpha.3 -> 0.1.0-alpha.4).
-/// - Höhere Stufe: Nummer beginnt bei 1. alpha und beta laufen auf 0.1.0,
-///   rc und stabil auf 1.0.0 (0.1.0-beta.9 -> 1.0.0-rc.1 -> 1.0.0).
-/// - Nach einem stabilen Release: SemVer-Erhöhung nach [change].
+/// - No release yet, or the last one is an old alpha/beta tag of 0.x: its
+///   stable core (0.1.0-alpha.45 -> 0.1.0).
+/// - Stable 0.x:
+///   - only owner-only tickets open ([allowed] rc) -> 1.0.0-rc.1,
+///     nothing open ([allowed] stable) -> 1.0.0;
+///   - a closed milestone `0.N` above the current minor -> 0.N.0 (the
+///     highest such N, capped at 0.[maxZeroMinor]);
+///   - otherwise a patch bump (0.1.0 -> 0.1.1).
+/// - 1.0.0-rc.N: rc.N+1 until nothing is open, then 1.0.0. A ticket that
+///   opens again never moves the version back.
+/// - From 1.0.0: SemVer bump after [change].
 SemVer nextVersion({
   required SemVer? last,
   required ReleaseStage allowed,
   ChangeKind change = ChangeKind.patch,
+  Set<int> milestones = const <int>{},
 }) {
-  if (last == null) {
-    return _enter(const SemVer(0, 1, 0), allowed);
-  }
+  if (last == null) return firstVersion;
   final current = last.stage ?? ReleaseStage.alpha;
+  if (last.major == 0) {
+    if (current != ReleaseStage.stable) {
+      return SemVer(0, last.minor, last.patch);
+    }
+    if (allowed == ReleaseStage.stable) return const SemVer(1, 0, 0);
+    if (allowed == ReleaseStage.rc) return const SemVer(1, 0, 0, 'rc.1');
+    var target = last.minor;
+    for (final m in milestones) {
+      if (m > target && m <= maxZeroMinor) target = m;
+    }
+    if (target > last.minor) return SemVer(0, target, 0);
+    return SemVer(0, last.minor, last.patch + 1);
+  }
   if (current == ReleaseStage.stable) {
     return switch (change) {
       ChangeKind.major => SemVer(last.major + 1, 0, 0),
@@ -194,32 +233,30 @@ SemVer nextVersion({
       ChangeKind.patch => SemVer(last.major, last.minor, last.patch + 1),
     };
   }
-  final target = allowed.atLeast(current);
-  if (target == current) {
-    return SemVer(
-      last.major,
-      last.minor,
-      last.patch,
-      '${current.name}.${last.preNumber + 1}',
-    );
+  if (allowed == ReleaseStage.stable) {
+    return SemVer(last.major, last.minor, last.patch);
   }
-  return _enter(SemVer(last.major, last.minor, last.patch), target);
+  return SemVer(
+    last.major,
+    last.minor,
+    last.patch,
+    '${current.name}.${last.preNumber + 1}',
+  );
 }
 
-SemVer _enter(SemVer base, ReleaseStage stage) {
-  final b = (stage.index >= ReleaseStage.rc.index && base.major == 0)
-      ? const SemVer(1, 0, 0)
-      : base;
-  if (stage == ReleaseStage.stable) return SemVer(b.major, b.minor, b.patch);
-  return SemVer(b.major, b.minor, b.patch, '${stage.name}.1');
+/// Update channel = lowest stage an installation accepts. By default the
+/// stage of the running version; a stable 0.x installation follows rc, so
+/// it also receives 1.0.0-rc.N. Old alpha/beta installations accept
+/// everything newer, including 0.1.0.
+ReleaseStage defaultChannelFor(SemVer running) {
+  final stage = running.stage ?? ReleaseStage.alpha;
+  if (stage == ReleaseStage.stable && running.major == 0) {
+    return ReleaseStage.rc;
+  }
+  return stage;
 }
 
-/// Update-Kanal = niedrigste Stufe, die eine Installation annimmt.
-/// Standard ist die eigene Stufe der laufenden Version.
-ReleaseStage defaultChannelFor(SemVer running) =>
-    running.stage ?? ReleaseStage.alpha;
-
-/// Ein Release aus der GitHub-Releases-API.
+/// A release from the GitHub Releases API.
 class ReleaseInfo {
   const ReleaseInfo({required this.tag, this.draft = false});
   final String tag;
@@ -228,8 +265,8 @@ class ReleaseInfo {
   SemVer? get version => SemVer.tryParse(tag);
 }
 
-/// Neuestes Release, das zum [channel] passt und neuer als [running] ist.
-/// Entwürfe und unlesbare Tags werden ignoriert.
+/// Newest release that matches [channel] and is newer than [running].
+/// Drafts and unreadable tags are ignored.
 ReleaseInfo? pickUpdate(
   Iterable<ReleaseInfo> releases, {
   required ReleaseStage channel,

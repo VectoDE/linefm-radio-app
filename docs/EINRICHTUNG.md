@@ -38,7 +38,7 @@ Menüpfade schreiben wir so: Jeder Menüpunkt steht in Anführungszeichen, die P
 
 Wir nennen den englischen Namen der Oberfläche, weil GitHub, Cloudflare, Microsoft und Google ihre Menüs oft auf Englisch zeigen, auch wenn du Deutsch eingestellt hast, und ihre Dokumentation nur diese Namen kennt. Den deutschen Namen setzen wir beim ersten Auftreten in einem Schritt in Klammern dahinter, wo wir ihn kennen. Findest du einen Menüpunkt nicht, stell die Oberfläche des Dienstes auf Englisch (meist im Profilmenü unter der Spracheinstellung) und such dann nach dem englischen Namen.
 
-Hinweis zu Prüfschritten vor Version 1.0.0: Die Store-Abläufe und das Ausrollen der Webseite laufen erst ab Version 1.0.0 von selbst. Bis dahin gilt ein solcher Schritt als eingetragen, sobald alle Secrets und Variablen gesetzt sind, die der Schritt nennt (gesammelt in Anhang A). Welche Version gerade aktuell ist, siehst du ganz oben auf <https://github.com/VectoDE/linefm-radio-app/releases>. Steht dort ein Zusatz wie `-alpha`, bist du noch vor 1.0.0. Den Haken setzt du erst, wenn die Prüfung wirklich gelaufen ist.
+Hinweis zu Prüfschritten vor Version 1.0.0: Die Store-Abläufe und das Ausrollen der Webseite laufen erst ab Version 1.0.0 von selbst. Bis dahin gilt ein solcher Schritt als eingetragen, sobald alle Secrets und Variablen gesetzt sind, die der Schritt nennt (gesammelt in Anhang A). Welche Version gerade aktuell ist, siehst du ganz oben auf <https://github.com/VectoDE/linefm-radio-app/releases>. Beginnt die Nummer mit `0.` oder trägt sie einen Zusatz wie `-rc`, bist du noch vor 1.0.0. Den Haken setzt du erst, wenn die Prüfung wirklich gelaufen ist.
 
 Es gibt zwei Stände:
 
@@ -47,11 +47,11 @@ Es gibt zwei Stände:
 
 Steht ein Schritt nicht in deinem Umfang (zum Beispiel ein optionaler Dienst, den du bewusst nicht nutzt), schreibst du "entfällt" oder "übersprungen" daneben und hakst ihn ab. Für die Versionsnummer 1.0.0 zählen nur offene Aufgaben für dich. Nicht mitgezählt werden Apple-Schritte, "entfällt"-Schritte und Prüfungen, die erst nach 1.0.0 möglich sind.
 
-Wann laufen die automatischen Abläufe? Jede Änderung auf dem Hauptzweig `main` (der Haupt-Entwicklungslinie des Codes) erzeugt automatisch eine neue Version auf GitHub (Ablauf "Release"). Trägt die Version einen Zusatz wie `-alpha`, `-beta` oder `-rc`, ist sie nur eine Vorabversion auf GitHub. Die Stores und das Ausrollen der Webseite starten automatisch erst ab Version 1.0.0.
+Wann laufen die automatischen Abläufe? Jede Änderung auf dem Hauptzweig `main` (der Haupt-Entwicklungslinie des Codes) erzeugt automatisch eine neue Version auf GitHub (Ablauf "Release"). Beginnt die Version mit `0.` oder trägt sie den Zusatz `-rc`, ist sie nur eine Vorabversion auf GitHub. Die Stores und das Ausrollen der Webseite starten automatisch erst ab Version 1.0.0.
 
 Die Versionsnummer zählt der Ablauf bei jeder Änderung selbst hoch:
 
-- `-beta`: Es sind keine Funktionswünsche mehr offen.
+- `0.1.1`, `0.1.2` …: jede weitere Änderung. Ist ein Meilenstein wie `0.2` abgeschlossen, springt sie auf `0.2.0`.
 - `-rc`: Es sind nur noch Aufgaben für LineFM Studios offen.
 - `1.0.0`: Es ist nichts mehr offen, wobei die Ausnahmen aus dem Absatz davor gelten (Apple, "entfällt" und Prüfungen, die erst nach 1.0.0 möglich sind).
 
@@ -2833,7 +2833,7 @@ Alphabetisch sortiert. Findest du einen Begriff nicht, frag den Entwickler.
 | Verifizierung (`.well-known` oder DNS-TXT) | Kleiner Nachweis in einem festen Ordner der Domain oder als DNS-Eintrag, mit dem du gegenüber Flathub, Google oder Apple beweist, dass die Domain dir gehört. Flathub nutzen wir über den DNS-Eintrag |
 | versionCode, Manifest, Postbuild | Laufende Nummer jeder Android-Version, Steckbrief-Datei der App, Arbeitsschritt nach dem Bauen der Web-App. Entwicklerthemen |
 | Verwertungsgesellschaft | Organisation, die Rechte von Urhebern einsammelt und Gebühren verteilt (hier GEMA und GVL) |
-| Vorabversion (Prerelease) | eine Version, die nur zum Testen gedacht ist (erkennbar an `-alpha`, `-beta`, `-rc`), sie erscheint nicht in den Stores |
+| Vorabversion (Prerelease) | eine Version, die nur zum Testen gedacht ist (erkennbar an `0.` vorn oder an `-rc`, bei alten Versionen auch an `-alpha`), sie erscheint nicht in den Stores |
 | W-8BEN-E | US-Steuerformular für ausländische Firmen, das manche Stores abfragen. Mit dem Steuerberater ausfüllen |
 | Weg A, Weg B | Die zwei Betriebsweisen, zwischen denen du in Schritt 1.6 wählst. Weg A: Der Entwickler betreut, Zugangsdaten gehen auf dem gesicherten Weg an ihn, er trägt die Secrets ein und führt die Befehle aus. Weg B: Du betreibst selbst, trägst die Secrets in deiner Kopie des Repositorys ein und führst die Befehle aus Anhang G aus. Die Gegenüberstellung steht in der Einleitung unter "Weg A oder Weg B" |
 | Werte-Datei (`legal_values.json`) | Datei, in der deine Firmenangaben für die Rechtstexte stehen. Du lieferst die Werte, der Entwickler trägt sie ein |

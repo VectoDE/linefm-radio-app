@@ -91,39 +91,87 @@ void main() {
     });
   });
 
-  group('Nächste Version', () {
-    test('erstes Release ist 0.1.0-alpha.1', () {
+  group('Milestones', () {
+    test('reads 0.N, v0.N and 0.N.0 up to 0.9, ignores the rest', () {
+      expect(
+        milestoneMinors(['0.2', 'v0.3', '0.4.0', '0.10', '1.0', 'Launch']),
+        {2, 3, 4},
+      );
+    });
+  });
+
+  group('Next version', () {
+    test('first release is 0.1.0', () {
       expect(
         nextVersion(last: null, allowed: ReleaseStage.alpha).toString(),
-        '0.1.0-alpha.1',
+        '0.1.0',
       );
-      expect(firstVersion.toString(), '0.1.0-alpha.1');
+      expect(firstVersion.toString(), '0.1.0');
+      expect(firstVersion.isPublishedAsPreRelease, isTrue);
     });
 
-    test('jeder Merge zählt die Vorabnummer hoch', () {
-      expect(
-        nextVersion(
-          last: v('v0.1.0-alpha.3'),
-          allowed: ReleaseStage.alpha,
-        ).toString(),
-        '0.1.0-alpha.4',
-      );
+    test('old alpha and beta tags lead to 0.1.0', () {
+      for (final last in ['0.1.0-alpha.45', '0.1.0-beta.3']) {
+        expect(
+          nextVersion(last: v(last), allowed: ReleaseStage.alpha).toString(),
+          '0.1.0',
+        );
+      }
     });
 
-    test('Wechsel alpha -> beta -> rc -> 1.0.0', () {
+    test('every further merge is a patch release in 0.x', () {
       expect(
         nextVersion(
-          last: v('0.1.0-alpha.9'),
+          last: v('v0.1.0'),
           allowed: ReleaseStage.beta,
+          change: ChangeKind.major,
         ).toString(),
-        '0.1.0-beta.1',
+        '0.1.1',
+      );
+      expect(
+        nextVersion(last: v('0.1.7'), allowed: ReleaseStage.alpha).toString(),
+        '0.1.8',
+      );
+    });
+
+    test('a closed milestone above the current minor raises it', () {
+      expect(
+        nextVersion(
+          last: v('0.1.4'),
+          allowed: ReleaseStage.alpha,
+          milestones: {1, 2, 3},
+        ).toString(),
+        '0.3.0',
       );
       expect(
         nextVersion(
-          last: v('0.1.0-beta.5'),
-          allowed: ReleaseStage.rc,
+          last: v('0.3.0'),
+          allowed: ReleaseStage.alpha,
+          milestones: {2, 3},
         ).toString(),
+        '0.3.1',
+      );
+    });
+
+    test('0.x stops at 0.9.x', () {
+      expect(
+        nextVersion(
+          last: v('0.9.2'),
+          allowed: ReleaseStage.alpha,
+          milestones: {9, 10},
+        ).toString(),
+        '0.9.3',
+      );
+    });
+
+    test('0.x -> 1.0.0-rc.N -> 1.0.0', () {
+      expect(
+        nextVersion(last: v('0.4.2'), allowed: ReleaseStage.rc).toString(),
         '1.0.0-rc.1',
+      );
+      expect(
+        nextVersion(last: v('1.0.0-rc.1'), allowed: ReleaseStage.rc).toString(),
+        '1.0.0-rc.2',
       );
       expect(
         nextVersion(
@@ -133,15 +181,12 @@ void main() {
         '1.0.0',
       );
       expect(
-        nextVersion(
-          last: v('0.1.0-alpha.2'),
-          allowed: ReleaseStage.stable,
-        ).toString(),
+        nextVersion(last: v('0.4.2'), allowed: ReleaseStage.stable).toString(),
         '1.0.0',
       );
     });
 
-    test('keine Rückstufe, wenn ein Ticket wieder aufgeht', () {
+    test('no step back when a ticket opens again', () {
       expect(
         nextVersion(
           last: v('1.0.0-rc.1'),
@@ -151,7 +196,7 @@ void main() {
       );
     });
 
-    test('nach 1.0.0 nach Conventional Commits', () {
+    test('from 1.0.0 after Conventional Commits', () {
       final last = v('1.0.0');
       expect(
         nextVersion(last: last, allowed: ReleaseStage.alpha).toString(),
@@ -169,10 +214,16 @@ void main() {
         nextVersion(
           last: last,
           allowed: ReleaseStage.stable,
-          change: changeKindOf(['feat!: neu']),
+          change: changeKindOf(['feat!: new']),
         ).toString(),
         '2.0.0',
       );
+    });
+
+    test('GitHub pre-release for 0.x and rc, not from 1.0.0', () {
+      expect(v('0.3.1').isPublishedAsPreRelease, isTrue);
+      expect(v('1.0.0-rc.1').isPublishedAsPreRelease, isTrue);
+      expect(v('1.0.0').isPublishedAsPreRelease, isFalse);
     });
   });
 
@@ -188,6 +239,33 @@ void main() {
     test('Standardkanal ist die eigene Stufe', () {
       expect(defaultChannelFor(v('0.1.0-alpha.2')), ReleaseStage.alpha);
       expect(defaultChannelFor(v('1.0.0')), ReleaseStage.stable);
+    });
+
+    test('stable 0.x follows rc', () {
+      expect(defaultChannelFor(v('0.1.0')), ReleaseStage.rc);
+      expect(
+        pickUpdate(
+          const [ReleaseInfo(tag: 'v0.1.1'), ReleaseInfo(tag: 'v1.0.0-rc.1')],
+          channel: defaultChannelFor(v('0.1.0')),
+          running: v('0.1.0'),
+        )?.tag,
+        'v1.0.0-rc.1',
+      );
+    });
+
+    test('old alpha installation receives 0.1.0', () {
+      expect(v('0.1.0') > v('0.1.0-alpha.45'), isTrue);
+      expect(
+        pickUpdate(
+          const [
+            ReleaseInfo(tag: 'v0.1.0'),
+            ReleaseInfo(tag: 'v0.1.0-alpha.45'),
+          ],
+          channel: defaultChannelFor(v('0.1.0-alpha.45')),
+          running: v('0.1.0-alpha.45'),
+        )?.tag,
+        'v0.1.0',
+      );
     });
 
     test('alpha bekommt alles Neuere, ohne Entwürfe', () {

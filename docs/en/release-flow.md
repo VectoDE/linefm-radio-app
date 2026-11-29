@@ -17,7 +17,8 @@ flowchart LR
     GR -.-> AP[Apple, postponed]
 ```
 
-- Every merge to `main` produces a signed pre-release (`0.1.0-alpha.N`).
+- Every merge to `main` produces a signed pre-release: `0.1.0`, then `0.1.1`, `0.1.2` and so on; a closed milestone `0.N` raises it to `0.N.0`, and once only operator tasks are open it becomes `1.0.0-rc.N`.
+- Without the Android upload key the release fails; an unsigned APK is never published.
 - Pre-releases go to no store and not to the web. That starts with `1.0.0`, after the operator's approval.
 - Each store pipeline runs only when its secrets are set and skips cleanly otherwise ([Secrets](../secrets.md), German).
 - Every release file has a checksum, a GitHub attestation and a cosign signature.

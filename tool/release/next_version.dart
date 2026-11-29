@@ -1,12 +1,14 @@
 // Computes the next release version. Called from release.yml:
 //
 //   cd tool/release && dart pub get && dart run next_version.dart \
-//     --tags tags.txt --items items.json --subjects subjects.txt
+//     --tags tags.txt --items items.json --subjects subjects.txt //     --milestones milestones.json
 //
 // --tags      previous release tags, one per line (empty: no release yet);
 //             the highest by SemVer counts as the last release
 // --items     output of `gh issue list --state open --json labels`
 // --subjects  commit subject lines since the last release, one per line
+// --milestones output of `gh api repos/{owner}/{repo}/milestones?state=closed`
+//             (closed milestones titled 0.N / v0.N raise 0.x to 0.N.0)
 //
 // Output (for $GITHUB_OUTPUT): version=…, tag=…, stage=…, prerelease=…
 import 'dart:convert';
@@ -45,16 +47,25 @@ void main(List<String> args) {
       ? const <String>[]
       : File(subjectsPath).readAsLinesSync();
 
+  final milestonesPath = opts['milestones'];
+  final milestones = milestonesPath == null
+      ? const <int>{}
+      : milestoneMinors(
+          (jsonDecode(File(milestonesPath).readAsStringSync()) as List<dynamic>)
+              .map((m) => (m as Map<String, dynamic>)['title'] as String),
+        );
+
   final allowed = stageFromItems(open);
   final next = nextVersion(
     last: last,
     allowed: allowed,
     change: changeKindOf(subjects),
+    milestones: milestones,
   );
   stdout
     ..writeln('last=${last == null ? '' : 'v$last'}')
     ..writeln('version=$next')
     ..writeln('tag=v$next')
     ..writeln('stage=${next.stage!.name}')
-    ..writeln('prerelease=${next.isPreRelease}');
+    ..writeln('prerelease=${next.isPublishedAsPreRelease}');
 }

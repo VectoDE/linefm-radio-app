@@ -1,11 +1,12 @@
 name: Release
 
 # Every merge to main creates a release. The "version" job computes the version
-# from the highest existing release tag and the open tickets
+# from the highest existing release tag, the closed milestones and the open tickets
 # (tool/release/next_version.dart, logic in lib/core/update/app_version.dart):
-# starts at 0.1.0-alpha.1, every merge increments the prerelease number; beta once no
-# ticket with typ:feature is open any more; rc (1.0.0-rc.N) once only tickets with
-# nur-noch:linefm-studios are open; 1.0.0 when nothing is open. The version is not # english-ci: allow
+# after the old 0.1.0-alpha.N tags comes 0.1.0; every further merge is a patch
+# release (0.1.1, 0.1.2, ...); a closed milestone titled 0.N raises it to 0.N.0
+# (up to 0.9); 1.0.0-rc.N once only tickets with nur-noch:linefm-studios are # english-ci: allow
+# open; 1.0.0 when nothing is open; after that Conventional Commits. The version is not
 # hard-coded anywhere; pubspec.yaml carries only the placeholder 0.0.0-dev.
 # Builds all platforms via build.yml. The "sign" job creates SHA256SUMS.txt and
 # an SBOM (SPDX and CycloneDX, syft), creates GitHub attestations (build provenance,
@@ -13,11 +14,12 @@ name: Release
 # (Sigstore, bundles *.sigstore.json). "publish" optionally signs SHA256SUMS.txt with
 # GPG (secrets GPG_PRIVATE_KEY, GPG_PASSPHRASE; skipped without them), writes the
 # release notes from the commit titles of the changes and creates the GitHub release
-# with its tag on the merged commit. Android (APK/AAB), Windows (EXE) and macOS (DMG)
-# carry their platform signature only when the signing secrets are set.
+# with its tag on the merged commit. Android (APK/AAB) must be signed: without the
+# upload key the release fails. Windows (EXE) and macOS (DMG) carry their platform
+# signature only when the signing secrets are set.
 # Verify: docs/RELEASE-VERIFIZIEREN.md.
 # After that the store workflows and the web deploy start, all only from 1.0.0 (no
-# prerelease). alpha, beta and rc go out only as a GitHub prerelease.
+# prerelease). Every 0.x version and every rc goes out only as a GitHub prerelease.
 
 on:
   push:
@@ -90,14 +92,15 @@ jobs:
           fi
           git tag --list 'v*' > "$dir/tags.txt"
           gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000             --json labels > "$dir/items.json"
-          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json") > "$dir/pre.txt"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/milestones?state=closed&per_page=100"             | jq -s 'add // []' > "$dir/milestones.json"
+          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --milestones "$dir/milestones.json") > "$dir/pre.txt"
           last="$(sed -n 's/^last=//p' "$dir/pre.txt")"
           if [ -n "$last" ]; then
             git log --format=%s "$last..HEAD" > "$dir/subjects.txt"
           else
             git log -1 --format=%s > "$dir/subjects.txt"
           fi
-          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --subjects "$dir/subjects.txt") > "$dir/out.txt"
+          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --subjects "$dir/subjects.txt" --milestones "$dir/milestones.json") > "$dir/out.txt"
           cat "$dir/out.txt"
           { echo "skip=false"; cat "$dir/out.txt"; } >> "$GITHUB_OUTPUT"
           cp "$dir/subjects.txt" subjects.txt
@@ -424,6 +427,7 @@ jobs:
           set -euo pipefail
           notes="$RUNNER_TEMP/notes.md"
           case "$STAGE" in
+            stable) if [[ "$LABEL" == 0.* ]]; then stufe="Pre-1.0 version: published as a GitHub prerelease, not yet in the stores."; else stufe="Stable version."; fi ;;
             alpha) stufe="Alpha prerelease: early state, features are still missing." ;;
             beta) stufe="Beta prerelease: all features are in, testing is still ongoing." ;;
             rc) stufe="Release candidate: only the operator's approval is still open." ;;

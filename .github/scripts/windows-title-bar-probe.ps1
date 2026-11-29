@@ -163,12 +163,12 @@ $moved = (($f2.Left - $f.Left) -ge 100) -and (($f2.Top - $f.Top) -ge 60)
 Check 'Drag to move' $moved "frame $(Format-Rect $f) -> $(Format-Rect $f2)"
 Shot 'probe-03-after-drag'
 
-# Resize at the right edge.
+# Resize at the left edge (the right edge can lie beyond the screen after the drag).
 $w0 = $f2.Right - $f2.Left
-Drag ($f2.Right + 2) ([int](($f2.Top + $f2.Bottom) / 2)) 100 0
+Drag ($f2.Left - 3) ([int](($f2.Top + $f2.Bottom) / 2)) -100 0
 $f3 = Get-Frame $h
 $w1 = $f3.Right - $f3.Left
-Check 'Resize at the right edge' (($w1 - $w0) -ge 80) "width $w0 -> $w1"
+Check 'Resize at the left edge' (($w1 - $w0) -ge 80) "width $w0 -> $w1"
 Shot 'probe-04-after-resize'
 
 # Double-click maximizes, a second double-click restores.

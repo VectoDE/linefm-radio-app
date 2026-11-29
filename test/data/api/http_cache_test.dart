@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:linefm_radio/core/net/capped_get.dart';
 import 'package:linefm_radio/data/api/http_cache.dart';
 import 'package:linefm_radio/data/api/laut_api.dart';
 
@@ -31,6 +32,16 @@ void main() {
     clock: clock,
     conditionalHeaders: conditional,
   );
+
+  test('rejects responses above the JSON size cap', () async {
+    final cache = cacheWith(
+      (_) => http.Response.bytes(List<int>.filled(jsonMaxBytes + 1, 32), 200),
+    );
+    await expectLater(
+      cache.get(_uri),
+      throwsA(isA<ResponseTooLargeException>()),
+    );
+  });
 
   test('max-age minus Age wird respektiert', () async {
     final cache = cacheWith(

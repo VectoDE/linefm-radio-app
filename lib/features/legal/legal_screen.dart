@@ -7,6 +7,7 @@ import 'package:linefm_radio/features/legal/legal_document.dart';
 import 'package:linefm_radio/features/settings/platform_info.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/breakpoints.dart';
+import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/section_heading.dart';
@@ -113,25 +114,30 @@ class LegalBody extends ConsumerWidget {
     final c = context.linefm;
     final width = MediaQuery.sizeOf(context).width;
     final compact = WindowClass.fromWidth(width) == WindowClass.compact;
-    final side = width > 760 ? (width - 720) / 2 : 20.0;
     final blocks = document.visibleFor(providers);
 
     return SelectionArea(
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(side, LinefmSpace.sm, side, 48),
-        children: <Widget>[
-          for (final b in blocks) _block(context, ref, b, compact: compact),
-          if (document.updated.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: LinefmSpace.xl),
-              child: Text(
-                l10n.legalUpdated(
-                  formatLegalDate(document.updated, l10n.localeName),
+      child: LayoutBuilder(
+        builder: (context, box) => ListView(
+          padding: PageInsets.horizontal(
+            context,
+            box.maxWidth,
+            maxWidth: PageInsets.readingWidth,
+          ).copyWith(top: LinefmSpace.sm, bottom: 48),
+          children: <Widget>[
+            for (final b in blocks) _block(context, ref, b, compact: compact),
+            if (document.updated.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: LinefmSpace.xl),
+                child: Text(
+                  l10n.legalUpdated(
+                    formatLegalDate(document.updated, l10n.localeName),
+                  ),
+                  style: LinefmText.listMeta.copyWith(color: c.muted),
                 ),
-                style: LinefmText.listMeta.copyWith(color: c.muted),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

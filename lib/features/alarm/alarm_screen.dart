@@ -106,8 +106,6 @@ class AlarmScreen extends ConsumerWidget {
     final platform = ref.watch(platformInfoProvider);
     final now = ref.watch(clockProvider).now();
     final next = AlarmSchedule.nextOf(rules, now);
-    final width = MediaQuery.sizeOf(context).width;
-    final side = PageInsets.side(context, width);
 
     final note = platform.isWeb
         ? l10n.alarmNoteWeb
@@ -124,69 +122,77 @@ class AlarmScreen extends ConsumerWidget {
       role: SemanticsRole.main,
       child: Scaffold(
         appBar: AppBar(),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(side, LinefmSpace.sm, side, 48),
-          children: <Widget>[
-            SectionHeading(
-              l10n.alarmTitle,
-              style: TextStyle(
-                fontSize: width < 600 ? LinefmType.title : LinefmType.heading,
-              ),
-            ),
-            Text(
-              next == null
-                  ? l10n.alarmNone
-                  : l10n.alarmNext(formatAlarmTime(context, l10n, next, now)),
-              style: LinefmText.listTitle.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: LinefmSpace.lg),
-            _Note(text: note),
-            if (!permission.exactOk) ...<Widget>[
-              const SizedBox(height: LinefmSpace.md),
-              _PermissionNote(
-                text: l10n.alarmExactMissingNote,
-                action: l10n.alarmOpenSettings,
-                onAction: () => ref.read(alarmOpenSystemSettingsProvider)(),
-              ),
-            ],
-            if (!permission.fullScreenOk) ...<Widget>[
-              const SizedBox(height: LinefmSpace.md),
-              _PermissionNote(
-                text: l10n.alarmFullScreenMissingNote,
-                action: l10n.alarmOpenFullScreenSettings,
-                onAction: () => ref.read(alarmOpenFullScreenSettingsProvider)(),
-              ),
-            ],
-            const SizedBox(height: LinefmSpace.gutter),
-            for (final rule in rules)
-              Padding(
-                padding: const EdgeInsets.only(bottom: LinefmSpace.lg),
-                child: _AlarmCard(
-                  key: ValueKey<String>(rule.id),
-                  rule: rule,
-                  onChanged: (changed) async {
-                    final list = <AlarmRule>[
-                      for (final r in ref.read(alarmProvider))
-                        r.id == rule.id ? changed : r,
-                    ];
-                    await ref.read(alarmProvider.notifier).setRules(list);
-                    if (changed.enabled && !rule.enabled && context.mounted) {
-                      await _ensurePermission(context, ref);
-                    }
-                  },
-                  onDelete: () =>
-                      ref.read(alarmProvider.notifier).setRules(<AlarmRule>[
-                        for (final r in ref.read(alarmProvider))
-                          if (r.id != rule.id) r,
-                      ]),
+        body: LayoutBuilder(
+          builder: (context, box) => ListView(
+            padding: PageInsets.horizontal(
+              context,
+              box.maxWidth,
+            ).copyWith(top: LinefmSpace.sm, bottom: 48),
+            children: <Widget>[
+              SectionHeading(
+                l10n.alarmTitle,
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).width < 600
+                      ? LinefmType.title
+                      : LinefmType.heading,
                 ),
               ),
-            FilledButton.icon(
-              onPressed: () => _add(context, ref),
-              icon: const Icon(Icons.add, size: 20),
-              label: Text(l10n.alarmAdd),
-            ),
-          ],
+              Text(
+                next == null
+                    ? l10n.alarmNone
+                    : l10n.alarmNext(formatAlarmTime(context, l10n, next, now)),
+                style: LinefmText.listTitle.copyWith(color: c.muted),
+              ),
+              const SizedBox(height: LinefmSpace.lg),
+              _Note(text: note),
+              if (!permission.exactOk) ...<Widget>[
+                const SizedBox(height: LinefmSpace.md),
+                _PermissionNote(
+                  text: l10n.alarmExactMissingNote,
+                  action: l10n.alarmOpenSettings,
+                  onAction: () => ref.read(alarmOpenSystemSettingsProvider)(),
+                ),
+              ],
+              if (!permission.fullScreenOk) ...<Widget>[
+                const SizedBox(height: LinefmSpace.md),
+                _PermissionNote(
+                  text: l10n.alarmFullScreenMissingNote,
+                  action: l10n.alarmOpenFullScreenSettings,
+                  onAction: () =>
+                      ref.read(alarmOpenFullScreenSettingsProvider)(),
+                ),
+              ],
+              const SizedBox(height: LinefmSpace.gutter),
+              for (final rule in rules)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: LinefmSpace.lg),
+                  child: _AlarmCard(
+                    key: ValueKey<String>(rule.id),
+                    rule: rule,
+                    onChanged: (changed) async {
+                      final list = <AlarmRule>[
+                        for (final r in ref.read(alarmProvider))
+                          r.id == rule.id ? changed : r,
+                      ];
+                      await ref.read(alarmProvider.notifier).setRules(list);
+                      if (changed.enabled && !rule.enabled && context.mounted) {
+                        await _ensurePermission(context, ref);
+                      }
+                    },
+                    onDelete: () =>
+                        ref.read(alarmProvider.notifier).setRules(<AlarmRule>[
+                          for (final r in ref.read(alarmProvider))
+                            if (r.id != rule.id) r,
+                        ]),
+                  ),
+                ),
+              FilledButton.icon(
+                onPressed: () => _add(context, ref),
+                icon: const Icon(Icons.add, size: 20),
+                label: Text(l10n.alarmAdd),
+              ),
+            ],
+          ),
         ),
       ),
     );

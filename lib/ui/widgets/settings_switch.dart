@@ -1,5 +1,6 @@
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
+import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,15 +37,10 @@ class SettingsSwitch extends StatefulWidget {
 }
 
 class _SettingsSwitchState extends State<SettingsSwitch> {
-  bool _focusRing = false;
-
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<LinefmColors>()!;
     final enabled = widget.onChanged != null;
-    final ring =
-        _focusRing &&
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
 
     return SemanticFocus(
       builder: (_, focused, onFocus, child) => Semantics(
@@ -68,51 +64,47 @@ class _SettingsSwitchState extends State<SettingsSwitch> {
                 ? Border(bottom: BorderSide(color: c.line))
                 : null,
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: enabled ? () => widget.onChanged!(!widget.value) : null,
-              onFocusChange: (v) => setState(() => _focusRing = v),
-              borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
-              focusColor: Colors.transparent,
-              child: AnimatedContainer(
-                duration: LinefmMetrics.fast,
-                constraints: const BoxConstraints(
-                  minHeight: LinefmMetrics.minTarget,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: LinefmSpace.lg),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
-                  border: Border.all(
-                    color: ring ? c.accent : Colors.transparent,
-                    width: 2,
+          // Shared ring, drawn outside the row: a 2 dp border inside the row
+          // pushed title and text 2 dp to the right of the section labels.
+          child: FocusRing(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: enabled ? () => widget.onChanged!(!widget.value) : null,
+                borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
+                focusColor: Colors.transparent,
+                child: Container(
+                  key: const ValueKey<String>('settings-switch-row'),
+                  constraints: const BoxConstraints(
+                    minHeight: LinefmMetrics.minTarget,
                   ),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            widget.title,
-                            style: LinefmText.settingTitle.copyWith(
-                              color: c.text,
+                  padding: const EdgeInsets.symmetric(vertical: LinefmSpace.lg),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              widget.title,
+                              style: LinefmText.settingTitle.copyWith(
+                                color: c.text,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: LinefmSpace.xs),
-                          Text(
-                            widget.subtitle,
-                            style: LinefmText.settingCopy.copyWith(
-                              color: c.muted,
+                            const SizedBox(height: LinefmSpace.xs),
+                            Text(
+                              widget.subtitle,
+                              style: LinefmText.settingCopy.copyWith(
+                                color: c.muted,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: LinefmSpace.xl),
-                    _Track(value: widget.value, colors: c),
-                  ],
+                      const SizedBox(width: LinefmSpace.xl),
+                      _Track(value: widget.value, colors: c),
+                    ],
+                  ),
                 ),
               ),
             ),

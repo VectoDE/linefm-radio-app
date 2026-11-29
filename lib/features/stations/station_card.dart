@@ -95,7 +95,9 @@ class _StationCardState extends State<StationCard> {
 
     final name = Text(
       station.displayName.toUpperCase(),
-      maxLines: grid ? 2 : 1,
+      // Two lines in both modes: at large text the four LineFM names
+      // differ only after "LINEFM +", and one line cut them to the same text.
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       textAlign: grid ? TextAlign.center : TextAlign.start,
       style: LinefmText.stationName(grid: grid).copyWith(color: colors.text),

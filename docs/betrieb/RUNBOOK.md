@@ -67,7 +67,7 @@ Es gibt keine Betreiberdaten, die verloren gehen können. Nutzerdaten (Favoriten
 | Apple-, Microsoft- und Play-Konten | Wiederherstellung über den jeweiligen Anbieter. Nicht Teil des Repositories. |
 | Telemetrie-Server (Umami, GlitchTip) | Nur nötig, wenn selbst gehostet. Dann Volumes laut `deploy/telemetry/` sichern. Ein Verlust ist nur Statistik, kein Funktionsverlust. |
 
-**Nicht getestet:** Ein Wiederherstellungstest auf einem frischen Server ist noch nicht gelaufen, weil bisher kein Zielserver eingerichtet ist (Stand 21.11.2026). Nach der ersten Einrichtung einmal den kompletten Weg üben: leerer Server, Deploy Web, Prüfbefehle, Rollback. Das Ergebnis hier eintragen.
+Ein Wiederherstellungstest auf einem frischen Server ist noch nicht gelaufen, weil bisher kein Zielserver eingerichtet ist (Stand 21.11.2026). Nach der ersten Einrichtung einmal den kompletten Weg üben: leerer Server, Deploy Web, Prüfbefehle, Rollback. Das Ergebnis hier eintragen.
 
 ## Zertifikate und Domain
 

@@ -4,9 +4,9 @@ Vollständige Liste aller GitHub-Secrets und -Variablen, die die automatischen A
 
 ## So trägst du etwas ein
 
-- **Secret** (geheim, danach nicht mehr lesbar): Repository > Settings > Secrets and variables > Actions > Tab "Secrets" > "New repository secret". Name exakt übernehmen.
-- **Variable** (nicht geheim, lesbar): derselbe Ort, Tab "Variables" > "New repository variable".
-- **Umgebung `production`**: Repository > Settings > Environments > "New environment" > `production`. Dort "Required reviewers" eintragen, dann wartet jeder Web-Deploy auf deine Freigabe. Secrets für den Web-Deploy dürfen wahlweise im Repository oder in dieser Umgebung stehen.
+- Ein Secret (geheim, danach nicht mehr lesbar): Repository > Settings > Secrets and variables > Actions > Tab "Secrets" > "New repository secret". Name exakt übernehmen.
+- Eine Variable (nicht geheim, lesbar): derselbe Ort, Tab "Variables" > "New repository variable".
+- Die Umgebung `production`: Repository > Settings > Environments > "New environment" > `production`. Dort "Required reviewers" eintragen, dann wartet jeder Web-Deploy auf deine Freigabe. Secrets für den Web-Deploy dürfen wahlweise im Repository oder in dieser Umgebung stehen.
 - Werte, die aus Dateien stammen (Schlüssel, Zertifikate), als Base64 eintragen: `base64 -w0 datei` (Linux, macOS) oder `[Convert]::ToBase64String([IO.File]::ReadAllBytes("datei"))` (PowerShell).
 - Wer legt an: In der Spalte "Wer" steht **LineFM Studios** (Konto-Inhaber, besorgt den Wert) oder **Entwickler** (kann es aus Repo-Angaben selbst setzen). Eingetragen wird immer von einer Person mit Schreibrecht auf die Repo-Einstellungen. Passwörter und Schlüssel gehören nie in Chat, E-Mail oder Tickets.
 

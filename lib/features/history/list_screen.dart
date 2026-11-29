@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Shared frame for history and favorites: scrollable list with the
 /// heading as first entry, side margin like the web app
-/// (`clamp(22px, 6vw, 88px)`) and, on wide windows, centered content width
-/// limited to [maxContentWidth]. The list itself uses the full width so
+/// and, on wide windows, content aligned with the header and limited to
+/// [maxContentWidth]. The list itself uses the full width so
 /// that mouse wheel and swipe work everywhere.
 ///
 /// [bottomInset] keeps space free for mini player and navigation (web: 170).
@@ -44,7 +44,11 @@ class ListScreen extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final side = PageInsets.side(context, width, maxWidth: maxContentWidth);
+        final inset = PageInsets.horizontal(
+          context,
+          width,
+          maxWidth: maxContentWidth,
+        );
         final empty = itemCount == 0 && emptyState != null;
         final extra = header == null ? 0 : 1;
         final count = 1 + extra + (empty ? 1 : itemCount);
@@ -52,12 +56,7 @@ class ListScreen extends StatelessWidget {
         final list = ListView.builder(
           // Always scrollable so that pull-to-refresh also works with a short list.
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            side,
-            LinefmSpace.gutter,
-            side,
-            bottomInset,
-          ),
+          padding: inset.copyWith(top: LinefmSpace.gutter, bottom: bottomInset),
           itemCount: count,
           itemBuilder: (context, index) {
             if (index == 0) {

@@ -1,0 +1,33 @@
+title: "FAQ: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Frage zur App, zum Hören oder zur Einrichtung? Stell sie hier. / A question about the app, listening or setup? Ask it here.
+        Fehler bitte als Ticket melden, nicht hier. / Please report bugs as a ticket, not here.
+  - type: textarea
+    id: question
+    attributes:
+      label: Deine Frage / Your question
+      description: Was möchtest du wissen? / What do you want to know?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: Was hast du schon versucht? / What have you tried?
+      description: README, Dokumentation und andere Beiträge gelesen? / Did you read the README, the docs and other posts?
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Plattform / Platform
+      multiple: true
+      options:
+        - Web
+        - Android
+        - Android Auto
+        - iOS
+        - macOS
+        - Windows
+        - Linux

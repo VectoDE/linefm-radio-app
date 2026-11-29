@@ -1,0 +1,37 @@
+title: "Decision: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Eine Entscheidung festhalten, die das Projekt betrifft (Format wie ein ADR). / Record a decision that affects the project (ADR style).
+  - type: textarea
+    id: context
+    attributes:
+      label: Ausgangslage / Context
+      description: Welches Problem oder welche Frage stand an? / Which problem or question had to be settled?
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Optionen / Options
+      description: Was stand zur Wahl, mit Vor- und Nachteilen? / What was on the table, with pros and cons?
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Entscheidung / Decision
+      description: Was wurde entschieden und warum? / What was decided and why?
+    validations:
+      required: true
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Folgen / Consequences
+      description: Was ändert sich dadurch, was bleibt offen? / What changes, what stays open?
+  - type: input
+    id: date
+    attributes:
+      label: Datum / Date
+      description: JJJJ-MM-TT / YYYY-MM-DD

@@ -54,6 +54,10 @@ jobs:
       - name: Privacy manifests
         run: python3 tool/check_privacy_manifests.py
 
+      # Every docs page is mapped to a wiki page or excluded with a reason.
+      - name: Wiki mapping
+        run: python3 tool/wiki_sync.py check
+
       # GitHub Actions files are English only.
       - name: English GitHub Actions
         run: python3 tool/check_english_ci.py
@@ -626,7 +630,7 @@ jobs:
         run: |
           set -euo pipefail
           if grep -q 'placeholder-' linux/de.linefm.app.metainfo.xml; then
-            echo "::notice::Flathub appstream lint skipped: metainfo still has placeholder-* screenshot URLs"
+            echo "Flathub appstream lint skipped: metainfo still has placeholder-* screenshot URLs" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           docker run --rm -v "$PWD/linux:/data:ro" "$LINT_IMAGE" appstream /data/de.linefm.app.metainfo.xml

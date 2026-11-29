@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you refer to this software, please cite it as below. All rights are reserved, see LICENSE."
+title: "LINEFM Radio"
+type: software
+abstract: "Live radio app for the LINEFM stations (LineFM +MAIN, +RAP, +GAMING, +LOFI, Radio3FM, FobFM) for Android, iOS, macOS, Windows, Linux and the web."
+authors:
+  - family-names: Hauke
+    given-names: Tim
+    alias: VectoDE
+    website: "https://github.com/VectoDE"
+contact:
+  - name: "LineFM Studios"
+repository-code: "https://github.com/VectoDE/linefm-radio-app"
+url: "https://app.linefm.de"
+license-url: "https://github.com/VectoDE/linefm-radio-app/blob/main/LICENSE"
+keywords:
+  - radio
+  - streaming
+  - flutter
+  - accessibility

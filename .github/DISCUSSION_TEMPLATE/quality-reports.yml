@@ -1,0 +1,40 @@
+title: "Quality report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ergebnis einer Qualitätsrunde (Sicherheit, Barrierefreiheit, Performance, Tests). / Result of a quality round (security, accessibility, performance, tests).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bereich / Area
+      multiple: true
+      options:
+        - Sicherheit / Security
+        - Barrierefreiheit / Accessibility
+        - Performance
+        - Tests
+        - Code-Qualität / Code quality
+        - Datenschutz / Privacy
+        - Sonstiges / Other
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Umfang und Stand / Scope and version
+      description: Was wurde geprüft, mit welcher Version oder welchem Commit? / What was checked, in which version or commit?
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Ergebnis vorher und nachher / Result before and after
+      description: Messwerte, Befunde, Links zu Berichten. / Measurements, findings, links to reports.
+    validations:
+      required: true
+  - type: textarea
+    id: open
+    attributes:
+      label: Offene Punkte / Open items
+      description: Was ist noch zu tun, mit Ticket-Links? / What is left, with ticket links?

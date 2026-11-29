@@ -1,0 +1,51 @@
+name: Stale
+
+# Conservative housekeeping: tickets and change proposals with no activity for a
+# long time get the label "stale" and a short comment. Nothing is closed
+# automatically (days-before-close: -1). Any new activity removes the label.
+# Exempt: priority, severity, security, pinned and collection tickets, and
+# everything that has an assignee.
+
+on:
+  schedule:
+    - cron: "41 3 * * 2"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stale
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    name: Mark inactive items
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write # label and comment
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Mark stale items
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-stale: 180
+          days-before-close: -1
+          stale-issue-label: stale
+          stale-pr-label: stale
+          stale-issue-message: >
+            No activity for 180 days. The ticket stays open and is only labelled.
+            Any comment or label change removes the "stale" label.
+          stale-pr-message: >
+            No activity for 180 days. The change proposal stays open and is only
+            labelled. Any new commit or comment removes the "stale" label.
+          exempt-issue-labels: prio:hoch,prio:mittel,typ:sicherheit,schweregrad:kritisch,schweregrad:hoch,security,pinned,collection,nur-noch:linefm-studios # english-ci: allow (label name)
+          exempt-pr-labels: prio:hoch,typ:sicherheit,security,pinned,full-ci
+          exempt-all-assignees: true
+          operations-per-run: 100

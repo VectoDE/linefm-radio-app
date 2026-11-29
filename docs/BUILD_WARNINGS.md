@@ -81,3 +81,18 @@ gate until someone re-checks it. Current entries:
 Keep the list short. A new entry needs a reason that names the upstream owner
 and an expiry date at most three months out, except for notices that are part
 of a deliberate build setup.
+
+## Compiler settings for the iOS Runner
+
+`ios/Flutter/Warnings.xcconfig` sets `GCC_TREAT_WARNINGS_AS_ERRORS` and
+`SWIFT_TREAT_WARNINGS_AS_ERRORS` for the Runner target. `Debug.xcconfig` and
+`Release.xcconfig` include it; the Profile configuration uses
+`Release.xcconfig`. The macOS Runner does the same through
+`macos/Runner/Configs/Warnings.xcconfig`, and the macOS installer UI through
+`installer/ui/macos/Runner/Configs/Warnings.xcconfig`. The `LinefmWidget`
+extension includes the iOS file from its own xcconfig. CocoaPods builds the
+plugin targets with their own settings, so third-party warnings do not fail the
+build, and the `RunnerTests` and `RunnerUITests` targets keep their own
+settings. This setting was added without a local build: the iOS compile check,
+the iOS accessibility audit and the macOS build decide. If one fails on a
+warning from our own code, fix the code; do not weaken the setting.

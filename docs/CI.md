@@ -67,6 +67,7 @@ flowchart LR
   t_push_main --> wf_snyk["Snyk / snyk.yml"]
   t_push_main --> wf_sonar["SonarCloud / sonar.yml"]
   t_push_main --> wf_supply_chain["Supply Chain / supply-chain.yml"]
+  t_push_main -.-> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
   t_schedule(["Zeitplan (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
@@ -118,6 +119,7 @@ flowchart LR
   t_dispatch --> wf_uptime["Uptime / uptime.yml"]
   t_dispatch --> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_dispatch --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
+  t_dispatch --> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
   t_dispatch --> wf_zap["ZAP baseline / zap.yml"]
   t_call(["Aufruf durch anderen Workflow"])
   t_call --> wf_build["Build / build.yml"]
@@ -676,6 +678,17 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### Wiki sync (`wiki-sync.yml`)
+
+```mermaid
+flowchart LR
+  j_sync["Generate and push wiki"]
+  j_log_gate{{"Log gate"}}
+  j_sync -.-> j_log_gate
+  classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
+  class j_log_gate gate
+```
+
 #### ZAP baseline (`zap.yml`)
 
 ```mermaid
@@ -692,7 +705,7 @@ flowchart TD
   pr(["Änderungsvorschlag (pull_request)"])
   pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge in main"}}
-  merge --> main["Läufe auf main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml"]
+  merge --> main["Läufe auf main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml"]
   merge --> r_start(["Release: release.yml"])
   r_version["Compute version"]
   r_build["Build (build.yml)"]
@@ -815,6 +828,7 @@ flowchart LR
   t_push_main --> wf_snyk["Snyk / snyk.yml"]
   t_push_main --> wf_sonar["SonarCloud / sonar.yml"]
   t_push_main --> wf_supply_chain["Supply Chain / supply-chain.yml"]
+  t_push_main -.-> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
   t_schedule(["Schedule (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
@@ -866,6 +880,7 @@ flowchart LR
   t_dispatch --> wf_uptime["Uptime / uptime.yml"]
   t_dispatch --> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_dispatch --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
+  t_dispatch --> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
   t_dispatch --> wf_zap["ZAP baseline / zap.yml"]
   t_call(["Called by another workflow"])
   t_call --> wf_build["Build / build.yml"]
@@ -1424,6 +1439,17 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### Wiki sync (`wiki-sync.yml`)
+
+```mermaid
+flowchart LR
+  j_sync["Generate and push wiki"]
+  j_log_gate{{"Log gate"}}
+  j_sync -.-> j_log_gate
+  classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
+  class j_log_gate gate
+```
+
 #### ZAP baseline (`zap.yml`)
 
 ```mermaid
@@ -1440,7 +1466,7 @@ flowchart TD
   pr(["Proposed change (pull_request)"])
   pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge into main"}}
-  merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml"]
+  merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml"]
   merge --> r_start(["Release: release.yml"])
   r_version["Compute version"]
   r_build["Build (build.yml)"]

@@ -54,6 +54,10 @@ jobs:
       - name: Privacy manifests
         run: python3 tool/check_privacy_manifests.py
 
+      # Every docs page is mapped to a wiki page or excluded with a reason.
+      - name: Wiki mapping
+        run: python3 tool/wiki_sync.py check
+
       # GitHub Actions files are English only.
       - name: English GitHub Actions
         run: python3 tool/check_english_ci.py

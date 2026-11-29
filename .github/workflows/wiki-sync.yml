@@ -1,0 +1,98 @@
+name: Wiki sync
+
+# docs/ is the single source of the wiki. After every merge to main that touches
+# the docs or the generator, tool/wiki_sync.py renders all pages (German and
+# English, mapping in tool/wiki_map.json) and replaces the content of the wiki
+# repository. Edits made in the wiki itself are overwritten.
+# The default token with contents: write may push to the .wiki.git repository of
+# this repository; the wiki must have been initialised once (first page).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - tool/wiki_sync.py
+      - tool/wiki_map.json
+      - .github/workflows/wiki-sync.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Generate and push wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push to the wiki repository
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate wiki pages
+        run: python3 tool/wiki_sync.py generate "$RUNNER_TEMP/wiki-out"
+
+      - name: Push to the wiki repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git_wiki() { git -c "http.extraheader=Authorization: Basic $auth" "$@"; }
+          git_wiki clone --quiet "https://github.com/${REPO}.wiki.git" "$RUNNER_TEMP/wiki"
+          cd "$RUNNER_TEMP/wiki"
+          find . -path ./.git -prune -o -type f -name '*.md' -print -delete > /dev/null
+          cp "$RUNNER_TEMP"/wiki-out/*.md .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Wiki already up to date."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Sync wiki from docs at ${SHA}"
+          git_wiki push --quiet origin HEAD
+          echo "Wiki updated from ${SHA}." >> "$GITHUB_STEP_SUMMARY"
+
+  # Zero-warning rule: any warning or error in a job log or a check-run
+  # annotation of this run fails it.
+  log-gate:
+    name: Log gate
+    needs: [sync]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan job logs and annotations
+        uses: ./.github/actions/log-gate
+        with:
+          job-name: Log gate
+          token: ${{ github.token }}

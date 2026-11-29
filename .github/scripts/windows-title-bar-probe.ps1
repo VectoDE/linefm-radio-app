@@ -165,14 +165,15 @@ $moved = (($f2.Left - $f.Left) -ge 100) -and (($f2.Top - $f.Top) -ge 60)
 Check 'Drag to move' $moved "frame $(Format-Rect $f) -> $(Format-Rect $f2)"
 Shot 'probe-03-after-drag'
 
-# Resize at the left edge (the right edge can lie beyond the screen after the drag).
+# Resize at the left edge, inwards: the runner screen is 1024 px wide and the
+# window already as wide, so the default maximum track size stops it growing.
 $w0 = $f2.Right - $f2.Left
 $edgeY = [int](($f2.Top + $f2.Bottom) / 2)
 Write-Log "hit test at the resize start ($($f2.Left - 3),$edgeY): $(Hit $h ($f2.Left - 3) $edgeY)"
-Drag ($f2.Left - 3) ([int](($f2.Top + $f2.Bottom) / 2)) -100 0
+Drag ($f2.Left - 3) $edgeY 100 0
 $f3 = Get-Frame $h
 $w1 = $f3.Right - $f3.Left
-Check 'Resize at the left edge' (($w1 - $w0) -ge 80) "width $w0 -> $w1"
+Check 'Resize at the left edge' (($w0 - $w1) -ge 80) "width $w0 -> $w1"
 Shot 'probe-04-after-resize'
 
 # Double-click maximizes, a second double-click restores.

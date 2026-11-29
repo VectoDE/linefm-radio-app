@@ -67,15 +67,28 @@ final class AccessibilityAuditTests: XCTestCase {
         swipes += 1
       }
       XCTAssertTrue(entry.waitForExistence(timeout: 10), "settings row \(row) not found")
+      // A tap on a list that is still scrolling only stops the scroll and
+      // never reaches the row, so wait until the row has come to rest.
+      var last = entry.frame
+      var still = 0
+      for _ in 0..<40 where still < 3 {
+        Thread.sleep(forTimeInterval: 0.25)
+        let now = entry.frame
+        still = now == last ? still + 1 : 0
+        last = now
+      }
       entry.tap()
       // Audit only once the pushed screen has replaced Settings: during the
       // push the list behind it is still in the tree, with rows half
-      // scrolled under the header.
+      // scrolled under the header. The header swaps its "SETTINGS" title
+      // before the transition ends, so also wait until the tapped row, which
+      // lives in that list, has left the tree.
       let heading = app.descendants(matching: .any)["SETTINGS"].firstMatch
       let gone = NSPredicate(format: "exists == false")
       let left = XCTNSPredicateExpectation(predicate: gone, object: heading)
+      let listLeft = XCTNSPredicateExpectation(predicate: gone, object: entry)
       XCTAssertEqual(
-        XCTWaiter().wait(for: [left], timeout: 10), .completed,
+        XCTWaiter().wait(for: [left, listLeft], timeout: 10), .completed,
         "\(row) screen did not open")
       try audit(app, screen: row)
       goBack(app)

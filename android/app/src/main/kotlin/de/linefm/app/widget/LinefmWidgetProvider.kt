@@ -100,6 +100,9 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
      * wiederholt, bis der Wiedergabestatus nicht mehr leer/gestoppt ist. Die
      * Frist bleibt unter dem goAsync-Limit des Systems (rund 10 s).
      */
+    // androidx.media 1.8.0 deprecates the compat classes, but audio_service still
+    // serves a MediaBrowserServiceCompat session, so this is the only way to reach it.
+    @Suppress("DEPRECATION")
     private fun startPlayback(
         context: Context,
         slug: String?,

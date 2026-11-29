@@ -630,7 +630,7 @@ jobs:
         run: |
           set -euo pipefail
           if grep -q 'placeholder-' linux/de.linefm.app.metainfo.xml; then
-            echo "::notice::Flathub appstream lint skipped: metainfo still has placeholder-* screenshot URLs"
+            echo "Flathub appstream lint skipped: metainfo still has placeholder-* screenshot URLs" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           docker run --rm -v "$PWD/linux:/data:ro" "$LINT_IMAGE" appstream /data/de.linefm.app.metainfo.xml

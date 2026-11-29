@@ -59,7 +59,9 @@ jobs:
           }
           git_wiki clone --quiet "https://github.com/${REPO}.wiki.git" "$RUNNER_TEMP/wiki"
           cd "$RUNNER_TEMP/wiki"
-          find . -path ./.git -prune -o -type f -name '*.md' -print -delete > /dev/null
+          # Remove every tracked file and directory except .git (no -prune/-delete mix:
+          # find rejects that combination because -delete implies -depth).
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp "$RUNNER_TEMP"/wiki-out/*.md .
           git add -A
           if git diff --cached --quiet; then

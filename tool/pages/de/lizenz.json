@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "lang": "de",
+  "title": "Lizenz",
+  "description": "Lizenz der LINEFM Radio App: Alle Rechte vorbehalten, Hinweise zu Drittkomponenten wie Flutter, Schriften, libmpv und FFmpeg.",
+  "schemaType": "WebPage",
+  "updated": "2026-11-27",
+  "blocks": [
+    {"type": "h1", "text": "Lizenz"},
+    {"type": "p", "text": "Diese Seite fasst die Lizenz der LINEFM Radio App und die Lizenzen der mitgelieferten Bausteine Dritter zusammen. Maßgeblich ist der Text der Datei LICENSE im Repository."},
+    {"type": "h2", "text": "Die App"},
+    {"type": "p", "text": "Copyright (c) 2026-present LineFM Studios. Alle Rechte vorbehalten. Entwicklung: Tim Hauke (VectoDE)."},
+    {"type": "p", "text": "Es wird keine Lizenz erteilt, weder ausdrücklich noch stillschweigend. Die App ist keine Open-Source-Software. Dass der Quellcode einsehbar ist, berechtigt nicht dazu, ihn zu nutzen, zu kopieren, zu verändern, zu veröffentlichen, weiterzugeben, unterzulizenzieren oder zu verkaufen, auch nicht in Teilen. Dafür braucht es die vorherige schriftliche Erlaubnis von LineFM Studios."},
+    {"type": "p", "text": "Wer die App über einen offiziellen Vertriebsweg bezieht (App-Store, app.linefm.de, Release-Seite des Repositorys), darf sie für den persönlichen Gebrauch installieren und nutzen."},
+    {"type": "h2", "text": "Marken und Sender"},
+    {"type": "p", "text": "LINEFM, die Senderlogos, das App-Icon und die Sendernamen sind Marken oder Eigentum des Betreibers oder der jeweiligen Inhaber, darunter LINEFM, Radio3FM, FobFM, RadioGruppe Deutschland und laut.fm. Aus der Lizenz der App ergeben sich dafür keine Rechte."},
+    {"type": "h2", "text": "Bausteine Dritter"},
+    {"type": "p", "text": "Mitgelieferte Komponenten stehen unter ihren eigenen Lizenzen:"},
+    {"type": "ul", "items": [
+      "Flutter und die Dart-Pakete: überwiegend BSD, MIT und Apache 2.0. Die App zeigt die Texte unter Über LINEFM Radio > Open-Source-Lizenzen, die Web-Version liefert sie in der Datei assets/NOTICES.",
+      "Schriften Poppins (SIL Open Font License) und Syncopate (Apache 2.0).",
+      "Ersatzschriften der Web-Version (Noto-Familien und Roboto): SIL Open Font License 1.1. Sie liegen auf unserem eigenen Server und werden nur geladen, wenn ein Text Zeichen enthält, die Poppins und Syncopate nicht haben.",
+      "Google Cast SDK (Android): gehört zu den Google Play-Diensten und hat eigene Nutzungsbedingungen von Google."
+    ]},
+    {"type": "h2", "text": "libmpv und FFmpeg (Windows und Linux)"},
+    {"type": "p", "text": "Auf Windows und Linux spielt die App Audio über media_kit. Das nutzt die Bibliothek libmpv, und libmpv nutzt FFmpeg zum Dekodieren. Beide sind freie Software. FFmpeg im Standard-Build steht unter der GNU Lesser General Public License (LGPL) Version 2.1 oder neuer, mpv standardmäßig unter der GPL Version 2 oder neuer, je nach Build auch unter der LGPL."},
+    {"type": "ul", "items": [
+      "Die Bibliotheken liegen als eigene Dateien (.so, .dll) bei und sind nicht in die ausführbare Datei gelinkt. Du kannst sie durch eine eigene Version ersetzen.",
+      "Quellcode von mpv: https://github.com/mpv-player/mpv",
+      "Quellcode von FFmpeg: https://ffmpeg.org",
+      "Die Lizenztexte liegen den Paketen bei. Welche Lizenz im jeweiligen Paket gilt, hängt vom Build ab. Für das Flatpak ist ein LGPL-Build von mpv vorgesehen, die Prüfung der übrigen Pakete ist noch offen."
+    ]},
+    {"type": "p", "text": "Android, iOS, macOS und die Web-Version nutzen die Player der Plattform und sind davon nicht betroffen."},
+    {"type": "link", "text": "Vollständige Liste mit Quellen und offenen Punkten (LIZENZEN-DRITTE.md)", "url": "https://github.com/VectoDE/linefm-radio-app/blob/main/docs/LIZENZEN-DRITTE.md"},
+    {"type": "link", "text": "Lizenztext der App im Repository (LICENSE)", "url": "https://github.com/VectoDE/linefm-radio-app/blob/main/LICENSE"},
+    {"type": "h2", "text": "Gewährleistung"},
+    {"type": "p", "text": "Die Software wird ohne Gewähr bereitgestellt, soweit gesetzlich zulässig."},
+    {"type": "p", "text": "Diese Seite ersetzt keine Rechtsberatung. Bei Fragen zur Nutzung wende dich über die Support-Seite an uns."}
+  ]
+}

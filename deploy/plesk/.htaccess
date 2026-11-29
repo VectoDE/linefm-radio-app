@@ -86,6 +86,6 @@ FileETag MTime Size
     RewriteRule ^ - [L]
     RewriteRule \.[a-zA-Z0-9]{2,6}$ - [R=404,L]
     # Rechtstexte sind eigene statische Seiten, kein SPA-Fallback.
-    RewriteRule ^(impressum|datenschutz)(/|$) - [R=404,L]
+    RewriteRule ^(impressum|datenschutz|lizenz|support)(/|$) - [R=404,L]
     RewriteRule ^ index.html [L]
 </IfModule>

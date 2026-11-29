@@ -101,7 +101,10 @@ void main() {
     test('eingecheckte Sitemap: lastmod, kein hreflang en', () {
       final xml = File('web/sitemap.xml').readAsStringSync();
       expect(xml, contains('<lastmod>'));
-      expect(xml, isNot(contains('hreflang="en"')));
+      // Startseite: kein englisches HTML (nur ?lang=en); die Infoseiten
+      // /lizenz/ und /support/ haben eigene englische Seiten.
+      final root = xml.substring(0, xml.indexOf('</url>'));
+      expect(root, isNot(contains('hreflang="en"')));
       expect(
         File('web/index.html').readAsStringSync(),
         isNot(contains('hreflang="en"')),

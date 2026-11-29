@@ -413,11 +413,23 @@ jobs:
             echo "::error::PLESK_DOCROOT contains disallowed characters or '..'"
             exit 1
           fi
-          # .well-known (assetlinks.json, AASA) and cgi-bin are left untouched.
+          # The mirror run never deletes inside .well-known (Plesk keeps its own
+          # ACME challenge files there) or cgi-bin.
           rsync -a --delete --exclude '.well-known/' --exclude 'cgi-bin/' \
             -e "$SSH_COMMAND" build/web/ "$TARGET:${DOCROOT%/}/"
+          # The app's own .well-known files are then updated explicitly and
+          # without --delete, so security.txt (with its Expires date),
+          # assetlinks.json and the AASA stay current.
+          for f in security.txt assetlinks.json apple-app-site-association; do
+            if [ ! -s "build/web/.well-known/$f" ]; then
+              echo "::error::build/web/.well-known/$f is missing"
+              exit 1
+            fi
+          done
+          rsync -a -e "$SSH_COMMAND" \
+            build/web/.well-known/ "$TARGET:${DOCROOT%/}/.well-known/"
           {
-            echo "- Plesk: $TAG synced to \`${DOCROOT%/}/\` (\`.well-known/\` and \`cgi-bin/\` excluded)."
+            echo "- Plesk: $TAG synced to \`${DOCROOT%/}/\` (\`cgi-bin/\` excluded; \`.well-known/\` updated without deletions)."
             echo "- Headers come from the \`.htaccess\` in the upload or from the nginx extra directives (docs/hosting-plesk.md)."
           } >> "$GITHUB_STEP_SUMMARY"
 

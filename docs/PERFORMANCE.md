@@ -34,7 +34,7 @@ Lauf [44950025363](https://github.com/VectoDE/linefm-radio-app/actions/runs/4495
 | Windows: `runApp` bis erstes Bild gerastert | ca. 0,93 s | aus den Marken abgeleitet | 310 ms |
 | Windows: Speicher nach 30 s Leerlauf (Working Set / Private Bytes) | 211 / 179 MB | 211 – 213 MB | kein Zeitziel |
 | Windows: CPU im Leerlauf (% eines Kerns) | 350 % | 343 – 351 % | kein Zeitziel, siehe Engpass 2 (lokal nach Behebung: 115–119 % → 15–19 %, minimiert 0,5 %) |
-| Android: Kaltstart | nicht gemessen | – | – |
+| Android: Kaltstart (Emulator, Start bis erstes Flutter-Bild) | 4,62 s | 3,68 – 5,66 s | 2,31 s (halbiert) |
 
 ### Laden im Browser
 
@@ -99,7 +99,7 @@ Entscheidung des Inhabers vom 27.11.2026: Mit „200 %“ ist gemeint, dass die 
 | Web mobil (Slow-4G, CPU 4x): LCP | 680 ms | 664 ms | −2 % | ≤ 340 ms | nicht erreichbar, siehe unten |
 | Web Desktop: LCP | 112 ms | 92 ms | −18 % | ≤ 56 ms | nicht erreichbar, siehe unten |
 | Lighthouse mobil: LCP (simuliert) | 658 ms | 1,17 s | +78 % | ≤ 329 ms | Rückschritt, Ursache behoben (siehe unten), Nachmessung steht aus |
-| Android: Kaltstart bis erstes Flutter-Bild | nicht gemessen | Messung im Job „Android (cold start, emulator)“ | – | halber Wert des Stands davor | Messung eingerichtet, Werte folgen im ersten Lauf |
+| Android: Kaltstart bis erstes Flutter-Bild (Emulator) | 4,62 s (3,68 – 5,66 s) | 2,20 s (2,07 – 3,04 s) | −52 % | ≤ 2,31 s | erreicht, Lauf [46189552844](https://github.com/VectoDE/linefm-radio-app/actions/runs/46189552844) |
 
 Zwischenwert Windows: Lauf [45985625088](https://github.com/VectoDE/linefm-radio-app/actions/runs/45985625088) (Stand vor dem Optimierungs-Commit) lag bei 623 ms. Die Spanne zwischen Läufen auf verschiedenen Runnern beträgt also rund 20 %; die Grenze von 535 ms hat deshalb nur rund 20 % Luft.
 
@@ -118,6 +118,10 @@ Mobil stieg „Dart `main()` startet“ von 13,3 s auf 21,1 s und „erstes Flut
 
 Der Job „Android (cold start, emulator)“ baut den Stand vor der Arbeit (`7fe8bc8`, Eingabe `baseline-ref`) und den Stand unter Test mit denselben Optionen (Release, x86_64, `LINEFM_PERF_MARKS`), bootet einen Emulator (API 34, `google_apis`) und misst beide nacheinander: Gerätezeit vor dem Start, `am start -W`, Messpunkte `main`, `run-app` und `first-frame` aus logcat, jeweils nach Beenden des Prozesses und `drop_caches` (kalt). Der Messpunkt `first-frame` ist die Kaltstartzeit; sie enthält die Latenz des einen `adb`-Aufrufs, die bei beiden Ständen gleich ist. `am start -W` (TotalTime) zeigt nur, wann das Aktivitätsfenster erscheint (Startbild), nicht das erste Flutter-Bild; der Wert steht als Zusatz im Bericht. Beide Stände bekommen dieselbe `perf_marks_io.dart`, damit die Messpunkte ohne weitere Änderung am alten Stand auftauchen. Emulator-Werte sind Vergleichswerte zwischen Ständen, keine Telefonwerte.
 
+Erster ausgewerteter Lauf [46189552844](https://github.com/VectoDE/linefm-radio-app/actions/runs/46189552844) (Artefakt `perf-android-start-*`, Median aus 5 kalten Starts nach einem Aufwärmlauf): Stand davor 4,62 s (3,68 – 5,66 s), Stand unter Test 2,20 s (2,07 – 3,04 s), −52 %. Der Emulator schwankt zwischen Runnern stark: In vier weiteren Läufen derselben Woche lag der Stand davor bei 2,99 – 3,81 s und der aktuelle Stand bei 1,51 – 2,11 s; das Verhältnis aktuell/davor reichte von 0,41 bis 0,59 (Median 0,50). Deshalb gilt als feste Grenze die Hälfte des dokumentierten Ausgangswerts (2.312 ms) und zusätzlich der Vergleich im selben Lauf (höchstens 1,1x).
+
+English summary: first evaluated run 46189552844 (median of 5 cold starts): baseline 4.62 s, current 2.20 s, −52 %. The fixed limit is half the documented baseline, 2,312 ms, plus the same-run comparison (at most 1.1x).
+
 ### Startzeit-Budget
 
 `tool/perf/start_budget.json`, geprüft von `tool/perf/start_budget.py` im Job „Start-time budget“ (schlägt bei Überschreitung fehl):
@@ -128,7 +132,7 @@ Der Job „Android (cold start, emulator)“ baut den Stand vor der Arbeit (`7fe
 | Web mobil: LCP | 750 ms | Ausgangswert 680 ms plus rund 10 % |
 | Web Desktop: LCP | 150 ms | Spanne des Ausgangswerts bis 136 ms plus Reserve |
 | Android: erstes Bild gegenüber dem Stand davor | höchstens 1,1x | kein Rückschritt, gleiche Läufe, gleicher Emulator |
-| Android: halbiert (Ziel) | 0,5x | steht im Bericht als „goal reached“ oder „goal not reached“ und bricht den Lauf nicht ab, bis der erste Messwert vorliegt; danach wird die Grenze fest eingetragen |
+| Android: Start bis erstes Flutter-Bild (Median) | 2.312 ms | Hälfte des Ausgangswerts 4,62 s (Lauf 46189552844), feste Grenze |
 
 Grenzen heben nur mit Begründung in der Commit-Nachricht.
 
@@ -152,7 +156,7 @@ Nach erwarteter Wirkung sortiert. Belegt heißt: Messwert aus dem Lauf oben und 
 
 ## Messlücken
 
-- Android Bildrate beim Scrollen und Seitenwechsel im Emulator fehlt. Der Kaltstart ist seit dem Job „Android (cold start, emulator)“ erfasst; der erste Lauf mit Werten steht aus (siehe unten).
+- Android Bildrate beim Scrollen und Seitenwechsel: erfasst im Job „Android (cold start, emulator)“ über `dumpsys gfxinfo` (siehe Abschnitt Android-Kaltstart); Emulator ohne GPU, daher nur Vergleichswert.
 - Seitenwechsel im ersten Lauf nicht gemessen (behoben, siehe oben).
 - Übertragene Bytes für `main.dart.wasm` zeigt CDP mit 0 (Streaming-Kompilierung); Größe stammt aus dem Build.
 - Kein INP aus Feldern, nur Event-Timing im Labor.

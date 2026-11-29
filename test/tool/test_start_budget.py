@@ -27,8 +27,7 @@ BUDGET = {
     "web_mobile_lcp_ms": 750,
     "web_desktop_lcp_ms": 150,
     "android_first_frame_regression_factor": 1.1,
-    "android_first_frame_goal_factor": 0.5,
-    "android_first_frame_ms": None,
+    "android_first_frame_ms": 2312,
 }
 
 
@@ -82,19 +81,17 @@ class StartBudgetTest(unittest.TestCase):
         write(self.dir, "web-perf.json", {"stats": stats})
         self.assertEqual(run(self.dir)[0], 1)
 
-    def test_android_goal_is_reported_not_gated(self) -> None:
-        write(self.dir, "android-start-baseline.json", android([2000, 2100, 1900]))
-        write(self.dir, "android-start-current.json", android([1500, 1600, 1400]))
+    def test_android_halved_passes(self) -> None:
+        write(self.dir, "android-start-baseline.json", android([4600, 4700, 4500]))
+        write(self.dir, "android-start-current.json", android([2200, 2100, 2300]))
         code, out = run(self.dir)
         self.assertEqual(code, 0)
-        self.assertIn("goal not reached", out)
+        self.assertIn("absolute", out)
 
-    def test_android_halved_reaches_goal(self) -> None:
-        write(self.dir, "android-start-baseline.json", android([2000, 2100, 1900]))
-        write(self.dir, "android-start-current.json", android([900, 950, 1000]))
-        code, out = run(self.dir)
-        self.assertEqual(code, 0)
-        self.assertIn("| goal reached", out)
+    def test_android_over_fixed_limit_fails(self) -> None:
+        write(self.dir, "android-start-baseline.json", android([4600, 4700, 4500]))
+        write(self.dir, "android-start-current.json", android([2400, 2500, 2450]))
+        self.assertEqual(run(self.dir)[0], 1)
 
     def test_android_regression_fails(self) -> None:
         write(self.dir, "android-start-baseline.json", android([1000, 1000, 1000]))

@@ -50,9 +50,9 @@
       "url": "./?station=linefm",
       "icons": [
         {
-          "src": "icons/shortcut-linefm.png",
-          "sizes": "192x192",
-          "type": "image/png"
+          "src": "icons/shortcut-linefm.webp",
+          "sizes": "96x96",
+          "type": "image/webp"
         }
       ]
     },
@@ -63,9 +63,9 @@
       "url": "./?station=linefmrap",
       "icons": [
         {
-          "src": "icons/shortcut-linefmrap.png",
-          "sizes": "192x192",
-          "type": "image/png"
+          "src": "icons/shortcut-linefmrap.webp",
+          "sizes": "96x96",
+          "type": "image/webp"
         }
       ]
     },
@@ -76,9 +76,9 @@
       "url": "./?station=linefmgaming",
       "icons": [
         {
-          "src": "icons/shortcut-linefmgaming.png",
-          "sizes": "192x192",
-          "type": "image/png"
+          "src": "icons/shortcut-linefmgaming.webp",
+          "sizes": "96x96",
+          "type": "image/webp"
         }
       ]
     },
@@ -89,25 +89,25 @@
       "url": "./?station=linefmlofi",
       "icons": [
         {
-          "src": "icons/shortcut-linefmlofi.png",
-          "sizes": "192x192",
-          "type": "image/png"
+          "src": "icons/shortcut-linefmlofi.webp",
+          "sizes": "96x96",
+          "type": "image/webp"
         }
       ]
     }
   ],
   "screenshots": [
     {
-      "src": "screenshots/narrow-stations.png",
+      "src": "screenshots/narrow-stations.webp",
       "sizes": "390x844",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "narrow",
       "label": "Senderliste mit Mini-Player auf dem Smartphone"
     },
     {
-      "src": "screenshots/wide-stations-player.png",
+      "src": "screenshots/wide-stations-player.webp",
       "sizes": "1280x800",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "wide",
       "label": "Senderliste und Player auf dem Desktop"
     }

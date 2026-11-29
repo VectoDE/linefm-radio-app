@@ -591,12 +591,49 @@ jobs:
             echo "::endgroup::"
           done
 
+  # AppStream metainfo and Flatpak lint with the official Flathub image, pinned
+  # by digest. The structural check runs offline; the Flathub rules (which also
+  # fetch screenshot URLs) apply as soon as the placeholder screenshots are
+  # replaced by real ones.
+  flathub-metadata:
+    name: Flathub metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      LINT_IMAGE: ghcr.io/flathub-infra/flatpak-builder-lint@sha256:35a844690cdea219aff39df92c5493cabc892be4a71359cc2a8ed48d8bcc72b4
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate metainfo (appstreamcli, offline)
+        run: |
+          set -euo pipefail
+          docker run --rm --network none -v "$PWD/linux:/data:ro" --entrypoint appstreamcli             "$LINT_IMAGE" validate --pedantic --no-net /data/de.linefm.app.metainfo.xml
+
+      - name: Flathub appstream lint
+        run: |
+          set -euo pipefail
+          if grep -q 'placeholder-' linux/de.linefm.app.metainfo.xml; then
+            echo "::notice::Flathub appstream lint skipped: metainfo still has placeholder-* screenshot URLs"
+            exit 0
+          fi
+          docker run --rm -v "$PWD/linux:/data:ro" "$LINT_IMAGE" appstream /data/de.linefm.app.metainfo.xml
+
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Build log gate
-    needs: [analyze, test, integration, goldens, l10n-check, web-smoke, hosting-config, hosting-smoke]
+    needs: [analyze, test, integration, goldens, l10n-check, web-smoke, hosting-config, hosting-smoke, flathub-metadata]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

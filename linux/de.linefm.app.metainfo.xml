@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- AppStream-Metainfo für Flathub, GNOME Software und KDE Discover.
-     Prüfen mit: appstreamcli validate (Option pedantic) linux/de.linefm.app.metainfo.xml
+     Prüfen mit: appstreamcli validate (Optionen pedantic und no-net) linux/de.linefm.app.metainfo.xml
      Offen bis zum Store-Release:
      - Screenshots: Platzhalter-URLs unten, LineFM Studios liefert die Bilder (TODO).
      - Release-Datum: je Release anpassen (Store-Pipeline).
@@ -69,12 +69,12 @@
     <screenshot type="default">
       <caption>Player with the current song and cover</caption>
       <caption xml:lang="de">Player mit aktuellem Song und Cover</caption>
-      <image type="source">https://app.linefm.de/screenshots/linux-player.png</image>
+      <image type="source">https://app.linefm.de/screenshots/placeholder-linux-player.png</image>
     </screenshot>
     <screenshot>
       <caption>Station list</caption>
       <caption xml:lang="de">Senderliste</caption>
-      <image type="source">https://app.linefm.de/screenshots/linux-stations.png</image>
+      <image type="source">https://app.linefm.de/screenshots/placeholder-linux-stations.png</image>
     </screenshot>
   </screenshots>
   <releases>

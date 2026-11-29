@@ -213,6 +213,82 @@ jobs:
         timeout-minutes: 5
         run: node analytics_net.mjs --web ../../build/web_ga --mode ids
 
+  # Station list from the config file: the variant (fobfm removed, a test
+  # station added) is copied over config/stations.yaml in this workspace only,
+  # the web app is built and tool/a11y/stations_variant.mjs checks the bundled
+  # file and the list in the running app.
+  stations-variant:
+    name: Stations variant (Web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Write config
+        uses: ./.github/actions/write-config
+        with:
+          app-env: dev
+
+      - name: Apply the station variant (fobfm removed, test station added)
+        run: bash tool/ci/apply_station_variant.sh
+
+      - name: Build web
+        run: |
+          set -euo pipefail
+          mapfile -t web_defines < <(bash tool/web_define_passthrough.sh)
+          flutter build web --release --wasm --no-web-resources-cdn --dart-define-from-file=config/app.json --base-href / "${web_defines[@]}"
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tool/a11y/package-lock.json
+
+      - name: Install check tooling
+        working-directory: tool/a11y
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Check the station list of the build
+        working-directory: tool/a11y
+        timeout-minutes: 5
+        run: node stations_variant.mjs --web ../../build/web --out out-stations
+
+      - name: Summary
+        if: ${{ always() }}
+        working-directory: tool/a11y
+        run: |
+          {
+            echo "### Stations variant (Web)"
+            echo '```'
+            cat out-stations/stations-variant-web.txt 2>/dev/null || echo "No station list captured."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-stations-variant-${{ github.sha }}
+          path: tool/a11y/out-stations/
+          retention-days: 14
+          if-no-files-found: warn
+
   # Android accessibility tree in the emulator: the same tree TalkBack reads.
   # Walks the five areas plus Alarm and About and fails on an unlabelled
   # interactive node or a touch target under 48 x 48 dp
@@ -450,7 +526,7 @@ jobs:
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Log gate
-    needs: [axe, analytics, android-tree, ios-audit]
+    needs: [axe, analytics, stations-variant, android-tree, ios-audit]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

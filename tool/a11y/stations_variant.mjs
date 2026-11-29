@@ -115,6 +115,15 @@ try {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     locale: 'de-DE',
+    reducedMotion: 'reduce',
+  });
+  // Behave like a returning visitor: the app starts on load (as in run.mjs).
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem('linefm.started', '1');
+    } catch {
+      /* no storage */
+    }
   });
   const page = await context.newPage();
   const problems = [];

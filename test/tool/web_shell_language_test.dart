@@ -24,16 +24,31 @@ void main() {
       }
     });
 
-    test('the switch is CSS plus the external bootstrap, no inline script', () {
-      // An inline script would need its own CSP hash; script-src stays 'self'.
-      // JSON-LD is data, not executed.
+    test('the switch runs before the first paint and is hashed', () {
+      // One inline script in the head, allowed by its sha256 (no
+      // 'unsafe-inline'). JSON-LD is data, not executed.
       final inline = RegExp(r'<script(?![^>]*\ssrc=)([^>]*)>')
           .allMatches(html)
-          .where((m) => !m.group(1)!.contains('application/ld+json'));
-      expect(inline, isEmpty);
+          .where((m) => !m.group(1)!.contains('application/ld+json'))
+          .toList();
+      expect(inline, hasLength(1));
+      expect(
+        html.indexOf(inline.single.group(0)!),
+        lessThan(html.indexOf('<body')),
+      );
+      expect(inlineScriptHashes(html), hasLength(1));
       expect(html, contains('html.lang-en #static-shell [data-l="de"]'));
+      expect(html, contains("classList.add('lang-en')"));
       expect(bootstrap, contains("classList.add('lang-en')"));
       expect(bootstrap, contains(r'/^de(-|$)/i'));
+    });
+
+    test('inlineScriptHashes skips src scripts and JSON-LD', () {
+      const page =
+          '<script src="a.js"></script>'
+          '<script type="application/ld+json">{}</script>'
+          '<script>x()</script>';
+      expect(inlineScriptHashes(page), <String>[cspSha256('x()')]);
     });
 
     test('the language rule is covered by the style hashes', () {

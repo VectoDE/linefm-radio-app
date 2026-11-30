@@ -105,7 +105,7 @@ void main() {
   });
 
   test(
-    'Mini-Fenster schaltet Vordergrund an und stellt ihn danach zurueck',
+    'mini window switches foreground on and restores it afterwards',
     () async {
       await desktop.enterMini();
       expect(desktop.miniMode.value, isTrue);
@@ -120,19 +120,16 @@ void main() {
     },
   );
 
-  test(
-    'Vordergrund im Mini-Fenster wird fuer das naechste Mal gemerkt',
-    () async {
-      await desktop.enterMini();
-      await desktop.setAlwaysOnTop(value: false);
-      await desktop.exitMini();
-      await desktop.enterMini();
-      expect(window.calls.last, 'enterMini:false');
-      await desktop.exitMini();
-    },
-  );
+  test('foreground in the mini window is remembered for next time', () async {
+    await desktop.enterMini();
+    await desktop.setAlwaysOnTop(value: false);
+    await desktop.exitMini();
+    await desktop.enterMini();
+    expect(window.calls.last, 'enterMini:false');
+    await desktop.exitMini();
+  });
 
-  test('Mini-Fenster doppelt betreten wirkt nur einmal', () async {
+  test('entering the mini window twice takes effect only once', () async {
     await desktop.enterMini();
     await desktop.enterMini();
     expect(window.calls.where((c) => c.startsWith('enterMini')), hasLength(1));
@@ -141,7 +138,7 @@ void main() {
     expect(window.calls.where((c) => c.startsWith('exitMini')), hasLength(1));
   });
 
-  test('Aktionen gehen an die gebundenen App-Aktionen', () async {
+  test('actions go to the bound app actions', () async {
     final actions = _FakeActions();
     desktop.bindActions(actions);
     await desktop.togglePlayback();
@@ -159,13 +156,13 @@ void main() {
     expect(actions.calls, hasLength(4));
   });
 
-  test('Beenden baut Tray ab und zerstoert das Fenster', () async {
+  test('quit tears down the tray and destroys the window', () async {
     await desktop.quit();
     expect(tray.disposed, isTrue);
     expect(window.calls, contains('quit'));
   });
 
-  test('Zweiter Programmstart reicht die Argumente weiter', () async {
+  test('second program start passes the arguments on', () async {
     final received = desktop.secondInstanceArgs.first;
     desktop.notifySecondInstance(<String>['linefm://play?station=rap']);
     expect(await received, <String>['linefm://play?station=rap']);

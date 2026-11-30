@@ -25,7 +25,7 @@ void main() {
         ),
         stationBySlug('linefmrap'),
       );
-      // Benannte Route plus Sender.
+      // Named route plus station.
       expect(
         DeepLinks.stationFromUri(
           Uri.parse('https://app.linefm.de/history?station=linefm&lang=en'),
@@ -34,7 +34,7 @@ void main() {
       );
     });
 
-    test('Web: eigener Host der Seite zaehlt (Vorschau)', () {
+    test('web: the site\'s own host counts (preview)', () {
       expect(
         DeepLinks.stationFromUri(
           Uri.parse('http://localhost:8080/?station=linefmrap'),
@@ -53,7 +53,7 @@ void main() {
         'javascript:alert(1)?station=linefm',
         'file:///x?station=linefm',
         'https://app.linefm.de/',
-        // S6: fremde Hosts oeffnen keinen Sender.
+        // S6: foreign hosts open no station.
         'https://boese.example/?station=linefm',
         'http://app.linefm.de.boese.example/?station=linefm',
       ]) {
@@ -64,7 +64,7 @@ void main() {
 
   group('dispatch', () {
     test(
-      'Kaltstart: Link vor dem ersten Zuhoerer wird nachgeliefert',
+      'cold start: link before the first listener is delivered later',
       () async {
         DeepLinks.dispatch(Uri.parse('linefm://play?station=linefmlofi'));
         final received = <Uri>[];
@@ -77,7 +77,7 @@ void main() {
       },
     );
 
-    test('warm: Link kommt direkt an', () async {
+    test('warm: link arrives directly', () async {
       final received = <Uri>[];
       final sub = DeepLinks.stream.listen(received.add);
       DeepLinks.dispatch(Uri.parse('linefm://play?station=linefmrap'));
@@ -86,7 +86,7 @@ void main() {
       await sub.cancel();
     });
 
-    test('ungueltige Links werden verworfen', () async {
+    test('invalid links are discarded', () async {
       final received = <Uri>[];
       final sub = DeepLinks.stream.listen(received.add);
       DeepLinks.dispatch(Uri.parse('linefm://play?station=nix'));
@@ -96,7 +96,7 @@ void main() {
       await sub.cancel();
     });
 
-    test('derselbe Link kurz hintereinander zaehlt einmal', () async {
+    test('the same link twice in quick succession counts once', () async {
       final received = <Uri>[];
       final sub = DeepLinks.stream.listen(received.add);
       final uri = Uri.parse('linefm://play?station=linefm');
@@ -109,7 +109,7 @@ void main() {
       await sub.cancel();
     });
 
-    test('Startargumente (Windows/Linux)', () async {
+    test('start arguments (Windows/Linux)', () async {
       final received = <Uri>[];
       final sub = DeepLinks.stream.listen(received.add);
       DeepLinks.dispatchFromArguments(<String>[
@@ -122,7 +122,7 @@ void main() {
     });
   });
 
-  test('Routeninformation des Systems wird zum Deep Link', () async {
+  test('route information from the system becomes a deep link', () async {
     final observer = DeepLinkObserver();
     final received = <Uri>[];
     final sub = DeepLinks.stream.listen(received.add);

@@ -44,7 +44,7 @@ void main() {
   late _FakeHost host;
   late MethodChannelCarPlayBridge bridge;
 
-  /// Simuliert einen Aufruf der nativen Seite (Swift) an Dart.
+  /// Simulates a call from the native side (Swift) to Dart.
   Future<Object?> callFromNative(String method, [Object? args]) async {
     final completer = Completer<Object?>();
     await messenger.handlePlatformMessage(
@@ -76,8 +76,8 @@ void main() {
     messenger.setMockMethodCallHandler(channel, null);
   });
 
-  group('setMenu (Dart -> nativ)', () {
-    test('init schickt die drei Ordner in fester Reihenfolge', () async {
+  group('setMenu (Dart -> native)', () {
+    test('init sends the three folders in a fixed order', () async {
       host
         ..favorites = <Station>[stationBySlug('linefmrap')!]
         ..recent = stationBySlug('fobfm');
@@ -102,7 +102,7 @@ void main() {
       expect(recent.single['slug'], 'fobfm');
     });
 
-    test('Aenderung von Favoriten/Verlauf schickt neues Menue', () async {
+    test('change of favorites/history sends a new menu', () async {
       await bridge.init();
       sent.clear();
       host.favorites = <Station>[stationsCatalog.first];
@@ -111,7 +111,7 @@ void main() {
       expect(sent.single.method, 'setMenu');
     });
 
-    test('Payload entspricht AutoMenuFolder.toJson', () {
+    test('payload matches AutoMenuFolder.toJson', () {
       final folders = BrowseTree.menu();
       expect(MethodChannelCarPlayBridge.menuPayload(folders), <String, Object>{
         'folders': <Map<String, Object>>[for (final f in folders) f.toJson()],
@@ -119,35 +119,32 @@ void main() {
     });
   });
 
-  group('nowPlaying (Dart -> nativ)', () {
-    test(
-      'sendet Station, Titel, Kuenstler und Status; Duplikate nicht',
-      () async {
-        await bridge.init();
-        sent.clear();
-        const value = CarPlayNowPlaying(
-          slug: 'linefm',
-          station: 'LineFM +MAIN',
-          title: 'Song',
-          artist: 'Band',
-          playing: true,
-        );
-        host.now
-          ..add(value)
-          ..add(value);
-        await pumpEventQueue();
-        expect(sent.single.method, 'nowPlaying');
-        expect(sent.single.arguments, <String, Object?>{
-          'slug': 'linefm',
-          'station': 'LineFM +MAIN',
-          'title': 'Song',
-          'artist': 'Band',
-          'playing': true,
-        });
-      },
-    );
+  group('nowPlaying (Dart -> native)', () {
+    test('sends station, title, artist and status; duplicates not', () async {
+      await bridge.init();
+      sent.clear();
+      const value = CarPlayNowPlaying(
+        slug: 'linefm',
+        station: 'LineFM +MAIN',
+        title: 'Song',
+        artist: 'Band',
+        playing: true,
+      );
+      host.now
+        ..add(value)
+        ..add(value);
+      await pumpEventQueue();
+      expect(sent.single.method, 'nowPlaying');
+      expect(sent.single.arguments, <String, Object?>{
+        'slug': 'linefm',
+        'station': 'LineFM +MAIN',
+        'title': 'Song',
+        'artist': 'Band',
+        'playing': true,
+      });
+    });
 
-    test('updateNowPlaying behaelt den Wiedergabestatus der Station', () async {
+    test('updateNowPlaying keeps the playback state of the station', () async {
       await bridge.init();
       final station = stationBySlug('linefm')!;
       host.now.add(
@@ -170,15 +167,15 @@ void main() {
     });
   });
 
-  group('nativ -> Dart', () {
+  group('native -> Dart', () {
     setUp(() => bridge.init());
 
-    test('getMenu liefert dasselbe Menue wie setMenu', () async {
+    test('getMenu returns the same menu as setMenu', () async {
       final reply = await callFromNative('getMenu');
       expect(reply, MethodChannelCarPlayBridge.menuPayload(host.menu()));
     });
 
-    test('play startet den Sender und meldet true', () async {
+    test('play starts the station and reports true', () async {
       final reply = await callFromNative('play', <String, Object?>{
         'slug': 'linefmlofi',
       });
@@ -187,7 +184,7 @@ void main() {
       expect(host.played.single.slug, 'linefmlofi');
     });
 
-    test('play mit unbekanntem oder fehlendem Slug meldet false', () async {
+    test('play with an unknown or missing slug reports false', () async {
       expect(
         await callFromNative('play', <String, Object?>{'slug': 'gibtsnicht'}),
         false,
@@ -196,12 +193,12 @@ void main() {
       expect(host.played, isEmpty);
     });
 
-    test('unbekannte Methode = nicht implementiert', () async {
+    test('unknown method = not implemented', () async {
       expect(await callFromNative('foo'), #notImplemented);
     });
   });
 
-  test('ohne native Seite (MissingPluginException) kein Fehler', () async {
+  test('without the native side (MissingPluginException) no error', () async {
     messenger.setMockMethodCallHandler(channel, null);
     await bridge.init();
     await bridge.updateNowPlaying(stationsCatalog.first, null);
@@ -210,7 +207,7 @@ void main() {
   group('AudioHandlerCarPlayHost.nowPlayingFrom', () {
     final station = stationBySlug('linefmrap')!;
 
-    test('mit Titel', () {
+    test('with title', () {
       final item = BrowseTree.stationItem(
         station,
         track: const Track(artist: 'Band', title: 'Song'),
@@ -227,7 +224,7 @@ void main() {
       );
     });
 
-    test('ohne Titel nur Station', () {
+    test('without title only station', () {
       final item = BrowseTree.stationItem(station);
       final value = AudioHandlerCarPlayHost.nowPlayingFrom(
         item,
@@ -238,7 +235,7 @@ void main() {
       expect(value.artist, isNull);
     });
 
-    test('kein oder fremdes MediaItem = leer', () {
+    test('no or foreign MediaItem = empty', () {
       expect(
         AudioHandlerCarPlayHost.nowPlayingFrom(null, playing: false),
         const CarPlayNowPlaying(),
@@ -253,7 +250,7 @@ void main() {
     });
   });
 
-  test('initCarPlay ausserhalb von iOS ist ein No-Op', () async {
+  test('initCarPlay outside iOS is a no-op', () async {
     final noop = await initCarPlay(NoopPlaybackService());
     expect(noop, isA<NoopCarPlayBridge>());
   });

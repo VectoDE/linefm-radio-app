@@ -10,9 +10,7 @@ import 'title_bar_helpers.dart';
 
 void main() {
   group('DesktopTitleBar Windows/Linux', () {
-    testWidgets('Logo, Name, drei Schaltflaechen in Systemreihenfolge', (
-      tester,
-    ) async {
+    testWidgets('logo, name, three buttons in system order', (tester) async {
       final caption = FakeCaption(CaptionStyle.buttons);
       await tester.pumpWidget(buildBar(caption));
 
@@ -34,12 +32,12 @@ void main() {
         tester.getSize(button(CaptionButtonKind.close)),
         const Size(46, 40),
       );
-      // Schliessen schliesst buendig rechts ab.
+      // Close ends flush right.
       expect(
         tester.getTopRight(button(CaptionButtonKind.close)).dx,
         tester.getTopRight(bar).dx,
       );
-      // Snap-Layouts: nur der Maximieren-Knopf liegt in der Systemflaeche.
+      // Snap layouts: only the maximize button lies in the system area.
       expect(
         find.descendant(
           of: find.byKey(const ValueKey<String>('maxArea')),
@@ -47,7 +45,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Logo und Name ziehen das Fenster, die Knoepfe nicht.
+      // Logo and name drag the window, the buttons do not.
       expect(
         find.descendant(
           of: find.byKey(const ValueKey<String>('drag')),
@@ -57,7 +55,7 @@ void main() {
       );
     });
 
-    testWidgets('Klicks rufen die Fenster-Aktionen', (tester) async {
+    testWidgets('clicks call the window actions', (tester) async {
       final caption = FakeCaption(CaptionStyle.buttons);
       await tester.pumpWidget(buildBar(caption));
 
@@ -67,7 +65,7 @@ void main() {
       expect(caption.calls, <String>['minimize', 'toggleMaximize', 'close']);
     });
 
-    testWidgets('Maximiert: Wiederherstellen statt Maximieren', (tester) async {
+    testWidgets('maximized: restore instead of maximize', (tester) async {
       final caption = FakeCaption(CaptionStyle.buttons);
       await tester.pumpWidget(buildBar(caption));
       expect(find.bySemanticsLabel('Maximieren'), findsOneWidget);
@@ -81,7 +79,7 @@ void main() {
       expect(caption.calls, <String>['toggleMaximize']);
     });
 
-    testWidgets('Namen fuer Screenreader folgen der App-Sprache', (
+    testWidgets('names for screen readers follow the app language', (
       tester,
     ) async {
       final caption = FakeCaption(CaptionStyle.buttons);
@@ -98,7 +96,7 @@ void main() {
       expect(find.bySemanticsLabel('Minimieren'), findsNothing);
     });
 
-    testWidgets('Hover, gedrueckt und rotes Schliessen', (tester) async {
+    testWidgets('hover, pressed and red close', (tester) async {
       final caption = FakeCaption(CaptionStyle.buttons);
       await tester.pumpWidget(buildBar(caption));
       const c = LinefmColors.dark;
@@ -148,7 +146,7 @@ void main() {
       expect(caption.calls, <String>['minimize', 'close']);
     });
 
-    testWidgets('Inaktives Fenster: gedaempfte Symbole', (tester) async {
+    testWidgets('inactive window: muted icons', (tester) async {
       final caption = FakeCaption(CaptionStyle.buttons);
       await tester.pumpWidget(buildBar(caption, brightness: Brightness.light));
       const c = LinefmColors.light;
@@ -165,7 +163,7 @@ void main() {
       }
     });
 
-    testWidgets('Tastatur: Fokus und Enter loesen aus', (tester) async {
+    testWidgets('keyboard: focus and Enter trigger', (tester) async {
       final caption = FakeCaption(CaptionStyle.buttons);
       await tester.pumpWidget(buildBar(caption));
 
@@ -182,7 +180,7 @@ void main() {
       expect(caption.calls, <String>['minimize', 'close']);
     });
 
-    testWidgets('Vollbild: keine Leiste', (tester) async {
+    testWidgets('fullscreen: no bar', (tester) async {
       final caption = FakeCaption(
         CaptionStyle.buttons,
         const WindowFrameState(fullScreen: true),

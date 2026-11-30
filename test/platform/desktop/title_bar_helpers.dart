@@ -8,7 +8,7 @@ import 'package:linefm_radio/platform/desktop/window_caption.dart';
 import 'package:linefm_radio/ui/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Fenster-Aktionen der Leiste ohne window_manager.
+/// Window actions of the bar without window_manager.
 class FakeCaption implements WindowCaptionControls {
   FakeCaption(this.style, [WindowFrameState state = const WindowFrameState()])
     : state = ValueNotifier<WindowFrameState>(state);

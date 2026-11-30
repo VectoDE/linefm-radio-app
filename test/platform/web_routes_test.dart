@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('WebRoutes', () {
-    test('jeder Bereich hat einen eigenen Pfad und findet zurueck', () {
+    test('every area has its own path and finds its way back', () {
       expect(WebRoutes.paths.keys, containsAll(AppScreen.values));
       expect(
         WebRoutes.paths.values.toSet(),
@@ -18,13 +18,13 @@ void main() {
       }
     });
 
-    test('Schreibweise: Gross/Klein und Schraegstrich am Ende', () {
+    test('spelling: upper/lower case and trailing slash', () {
       expect(WebRoutes.screenFor('/History/'), AppScreen.history);
       expect(WebRoutes.screenFor(''), AppScreen.stations);
       expect(WebRoutes.screenFor('/'), AppScreen.stations);
     });
 
-    test('unbekannter Pfad', () {
+    test('unknown path', () {
       expect(WebRoutes.screenFor('/gibtsnicht'), isNull);
       expect(WebRoutes.screenFor('/assets/x.png'), isNull);
     });
@@ -55,7 +55,7 @@ void main() {
       return container;
     }
 
-    testWidgets('Start auf /favorites oeffnet die Favoriten', (tester) async {
+    testWidgets('start on /favorites opens the favorites', (tester) async {
       final c = await pump(
         tester,
         Uri.parse('https://app.linefm.de/favorites'),
@@ -63,7 +63,7 @@ void main() {
       expect(c.read(navigationProvider), AppScreen.favorites);
     });
 
-    testWidgets('Start auf / bleibt bei den Stationen', (tester) async {
+    testWidgets('start on / stays on the stations', (tester) async {
       final c = await pump(
         tester,
         Uri.parse('https://app.linefm.de/?station=linefm'),
@@ -71,12 +71,12 @@ void main() {
       expect(c.read(navigationProvider), AppScreen.stations);
     });
 
-    testWidgets('unbekannter Pfad bleibt bei den Stationen', (tester) async {
+    testWidgets('unknown path stays on the stations', (tester) async {
       final c = await pump(tester, Uri.parse('https://app.linefm.de/x'));
       expect(c.read(navigationProvider), AppScreen.stations);
     });
 
-    testWidgets('ausserhalb des Web: wirkungslos', (tester) async {
+    testWidgets('outside the web: no effect', (tester) async {
       final c = await pump(
         tester,
         Uri.parse('https://app.linefm.de/history'),

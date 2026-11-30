@@ -88,6 +88,9 @@ WORD_ALLOW = [
         r"^\s*(?:stale|exempt)-issue-[\w-]+:",
     )
 ]
+# The "issues:" permission key with an optional value; a trailing comment that
+# explains the permission is still checked on its own.
+PERMISSION_KEY = re.compile(r"^\s*issues:\s*(?:read|write|none)?\s*(?=#|$)")
 # Quoted GitHub UI labels, e.g. the tab "Issues" or the button "New issue".
 QUOTED_UI_LABEL = re.compile(
     r'[„"“](?:Issues|Pull requests|New issue)[“"”]'
@@ -135,6 +138,7 @@ def audit_ids(line, local_ids=frozenset()):
 
 def forbidden_word(line):
     """True if [line] uses the concept words outside the allowed forms."""
+    line = PERMISSION_KEY.sub("", line)
     if any(a.search(line) for a in WORD_ALLOW):
         return False
     scrubbed = QUOTED_UI_LABEL.sub("", line)

@@ -84,6 +84,24 @@ class ActionInputNameTest(unittest.TestCase):
         self.assertTrue(cr.forbidden_word(_j("# stale iss~ue handling")))
 
 
+class PermissionKeyTest(unittest.TestCase):
+    def test_permission_key_with_an_explaining_comment_is_allowed(self) -> None:
+        for line in (
+            "      iss~ues: write",
+            "      iss~ues: read # open items and milestones for the next version",
+            "      iss~ues: write # reopen and comment on the ticket",
+        ):
+            self.assertFalse(cr.forbidden_word(_j(line)), line)
+
+    def test_the_comment_is_still_checked(self) -> None:
+        self.assertTrue(
+            cr.forbidden_word(_j("      iss~ues: write # comment on the iss~ue"))
+        )
+
+    def test_prose_starting_with_the_word_stays_forbidden(self) -> None:
+        self.assertTrue(cr.forbidden_word(_j("iss~ues: none of them were fixed")))
+
+
 class QuotedTabNameTest(unittest.TestCase):
     def test_quoted_tab_names_are_allowed(self) -> None:
         for line in (

@@ -1,14 +1,14 @@
 import CarPlay
 import UIKit
 
-/// CarPlay-Audio-App (Spec 2.2, Entscheidung 49): drei Tabs
-/// Favoriten-Sender, Stationen, Zuletzt gehoert. Antippen startet den Sender
-/// in Dart und zeigt den Now-Playing-Bildschirm (Steuerung ueber
+/// CarPlay audio app (spec 2.2, decision 49): three tabs
+/// favorite stations, stations, recently played. Tapping starts the station
+/// in Dart and shows the Now Playing screen (controlled through
 /// audio_service/MPRemoteCommandCenter).
 ///
-/// Laeuft erst mit dem Entitlement `com.apple.developer.carplay-audio`
-/// (Build-Schalter `CARPLAY_ENABLED`, siehe `ios/README.md`). Ohne
-/// Entitlement verbindet iOS diese Szene nie; der Code ist dann inaktiv.
+/// Only works with the entitlement `com.apple.developer.carplay-audio`
+/// (build switch `CARPLAY_ENABLED`, see `ios/README.md`). Without the
+/// entitlement iOS never connects this scene; the code is then inactive.
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   private var interfaceController: CPInterfaceController?
   private var tabBar: CPTabBarTemplate?
@@ -29,8 +29,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     self.tabBar = tabBar
     interfaceController.setRootTemplate(tabBar, animated: false, completion: nil)
 
-    // Lief Dart schon (Telefon-App offen), sofort aktuelles Menue holen;
-    // sonst kommt es mit dem ersten setMenu.
+    // If Dart is already running (phone app open), fetch the current menu
+    // right away; otherwise it arrives with the first setMenu.
     channel.requestMenu()
   }
 
@@ -46,7 +46,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     lists = []
   }
 
-  // MARK: - Listen
+  // MARK: - Lists
 
   private func makeLists() -> [CPListTemplate] {
     let folders = CarPlayChannel.shared.folders
@@ -89,8 +89,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
   private func reloadLists() {
     let folders = CarPlayChannel.shared.folders
     guard !folders.isEmpty, let interfaceController else { return }
-    // Gleiche Ordner wie bisher: nur Inhalte tauschen (Tab bleibt gewaehlt,
-    // ein geoeffnetes Now Playing bleibt stehen).
+    // Same folders as before: only swap the contents (tab stays selected,
+    // an open Now Playing stays in place).
     if folders.count == lists.count {
       for (template, folder) in zip(lists, folders) {
         template.tabTitle = folder.title
@@ -105,9 +105,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     interfaceController.setRootTemplate(tabBar, animated: false, completion: nil)
   }
 
-  /// Titelwechsel: nur Detailtext und Wiedergabe-Markierung der vorhandenen
-  /// Eintraege setzen statt die Listen neu aufzubauen (CarPlay drosselt
-  /// haeufige Template-Updates).
+  /// Track change: only set the detail text and playback marker of the
+  /// existing items instead of rebuilding the lists (CarPlay throttles
+  /// frequent template updates).
   private func updateNowPlayingItems() {
     let now = CarPlayChannel.shared.nowPlaying
     for template in lists {
@@ -128,13 +128,13 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     interfaceController.pushTemplate(nowPlaying, animated: true, completion: nil)
   }
 
-  // MARK: - Texte und Symbole
+  // MARK: - Texts and symbols
 
   private static var german: Bool {
     Locale.preferredLanguages.first?.lowercased().hasPrefix("de") ?? false
   }
 
-  /// Bis Dart das Menue liefert (Titel wie in lib/l10n: browse*).
+  /// Until Dart delivers the menu (titles as in lib/l10n: browse*).
   private static var placeholderFolders: [CarPlayFolder] {
     [
       CarPlayFolder(

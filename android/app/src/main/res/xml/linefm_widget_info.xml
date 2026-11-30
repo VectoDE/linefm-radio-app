@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Homescreen-Widget: 2x1 bis 4x2 (Spec 2.2). Aktualisiert wird nur, wenn
-     die App neue Daten schreibt (updatePeriodMillis 0, kein Akku-Raubbau). -->
+<!-- Home screen widget: 2x1 to 4x2 (spec 2.2). It only updates when
+     the app writes new data (updatePeriodMillis 0, no battery drain). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/linefm_widget"

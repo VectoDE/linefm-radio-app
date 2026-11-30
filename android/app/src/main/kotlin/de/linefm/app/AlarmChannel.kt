@@ -14,20 +14,20 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Freigaben des Radioweckers (Dart-Seite: services/alarm/alarm_permissions.dart).
+ * Permissions of the radio alarm (Dart side: services/alarm/alarm_permissions.dart).
  *
- * - SCHEDULE_EXACT_ALARM (Android 12+): genaue Alarme.
- * - USE_FULL_SCREEN_INTENT (Android 14+): Vollbild-Wecken.
- * - POST_NOTIFICATIONS (Android 13+): Weck-Benachrichtigung.
- * - Merkzeichen von [TimeChangeReceiver]: Zeitzone/Uhrzeit hat sich geaendert.
+ * - SCHEDULE_EXACT_ALARM (Android 12+): exact alarms.
+ * - USE_FULL_SCREEN_INTENT (Android 14+): full-screen wake-up.
+ * - POST_NOTIFICATIONS (Android 13+): alarm notification.
+ * - Marker of [TimeChangeReceiver]: time zone/clock has changed.
  */
 object AlarmChannel {
     const val NAME = "de.linefm.app/alarm_android"
     private const val NOTIFICATION_REQUEST = 4711
 
-    /** Der Aufrufer loest den Handler in cleanUpFlutterEngine wieder. */
+    /** The caller removes the handler again in cleanUpFlutterEngine. */
     fun register(engine: FlutterEngine, activity: Activity): MethodChannel {
-        // Reine Abfragen laufen ueber den Anwendungskontext, nicht ueber die Activity.
+        // Plain queries go through the application context, not the activity.
         val app = activity.applicationContext
         return MethodChannel(engine.dartExecutor.binaryMessenger, NAME).apply {
             setMethodCallHandler { call, result ->
@@ -79,7 +79,7 @@ object AlarmChannel {
         }
     }
 
-    /** Oeffnet die App-spezifische Systemeinstellung, sonst die App-Details. */
+    /** Opens the app-specific system setting, otherwise the app details. */
     private fun open(activity: Activity, action: String) {
         val uri = Uri.parse("package:" + activity.packageName)
         try {

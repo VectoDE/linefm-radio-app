@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hintergrund des Homescreen-Widgets. Ab Android 12 rundet das System
-     zusaetzlich auf den Launcher-Radius (clipToOutline). -->
+<!-- Background of the home screen widget. From Android 12 the system
+     additionally rounds to the launcher radius (clipToOutline). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/widget_background" />

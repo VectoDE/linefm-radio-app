@@ -416,12 +416,9 @@ jobs:
           echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
 
-      # With shellcheck (preinstalled on the runner) for the run blocks. Gate from
-      # severity "warning"; style and info hints (e.g. SC2086 for intentionally
-      # split build flags, SC2012) do not fail the job.
+      # With shellcheck (preinstalled on the runner) for the run blocks. Every
+      # severity fails the job, including style and info hints.
       - name: actionlint
-        env:
-          SHELLCHECK_OPTS: --severity=warning
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/actionlint" -version

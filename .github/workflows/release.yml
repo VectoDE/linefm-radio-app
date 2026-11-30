@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      issues: read
+      issues: read # open items and milestones for the next version
     outputs:
       skip: ${{ steps.calc.outputs.skip }}
       tag: ${{ steps.calc.outputs.tag }}
@@ -152,8 +152,8 @@ jobs:
     permissions:
       contents: read
       # The build log gate in build.yml reads the job logs and annotations of this run.
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
 
   # Signing: only this job gets id-token: write (OIDC for Sigstore).
   # It creates the SBOM and SHA256SUMS.txt, attests the provenance (GitHub attestation,
@@ -167,8 +167,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      id-token: write
-      attestations: write
+      id-token: write # OIDC token for Sigstore signing and attestation
+      attestations: write # write the build provenance attestation
     env:
       TAG: ${{ needs.version.outputs.tag }}
     steps:
@@ -354,7 +354,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: write # create the release and upload its files
       pull-requests: read # merged change proposals for the German release notes
     env:
       TAG: ${{ needs.version.outputs.tag }}
@@ -515,10 +515,10 @@ jobs:
     permissions:
       contents: read
       # The log gate of the called workflow reads job logs and annotations.
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
       # fetch-release verifies the build provenance attestation.
-      attestations: read
+      attestations: read # verify the build provenance attestation
 
   snap-store:
     name: Snap Store
@@ -532,8 +532,8 @@ jobs:
     permissions:
       contents: read
       # The log gate of the called workflow reads job logs and annotations.
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
 
   microsoft-store:
     name: Microsoft Store
@@ -551,8 +551,8 @@ jobs:
     permissions:
       contents: read
       # The log gate of the called workflow reads job logs and annotations.
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
 
   flathub-prep:
     name: Flathub preparation
@@ -564,10 +564,10 @@ jobs:
     permissions:
       contents: read
       # The log gate of the called workflow reads job logs and annotations.
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
       # fetch-release verifies the build provenance attestation.
-      attestations: read
+      attestations: read # verify the build provenance attestation
 
   apple-stores:
     name: Apple (TestFlight, Mac App Store)
@@ -591,8 +591,8 @@ jobs:
     permissions:
       contents: read
       # The log gate of the called workflow reads job logs and annotations.
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
 
   deploy-web:
     name: Web deploy
@@ -615,10 +615,10 @@ jobs:
     permissions:
       contents: read
       # The log gate of the called workflow reads job logs and annotations.
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
       # fetch-release verifies the build provenance attestation.
-      attestations: read
+      attestations: read # verify the build provenance attestation
 
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json
@@ -631,8 +631,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

@@ -4,15 +4,15 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/platform/deep_links.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Zeigt einen Hinweis, wenn ein Link (geteilter Link, Widget, Wecker-
-/// Mitteilung) einen Sender oeffnen will, der nicht mehr in der Senderliste
-/// steht. Gehoert unterhalb von `MaterialApp` (im `builder`).
+/// Shows a notice when a link (shared link, widget, alarm
+/// notification) wants to open a station that is no longer in the station list.
+/// Belongs below `MaterialApp` (in the `builder`).
 class StationUnavailableNotice extends StatefulWidget {
   const StationUnavailableNotice({super.key, required this.child, this.links});
 
   final Widget child;
 
-  /// Nur fuer Tests; Standard ist [DeepLinks.unavailable].
+  /// Only for tests; default is [DeepLinks.unavailable].
   @visibleForTesting
   final Stream<String>? links;
 

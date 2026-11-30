@@ -5,14 +5,14 @@ import 'package:linefm_radio/domain/favorites/favorite_stations_logic.dart';
 import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/services/audio/audio_handler.dart';
 
-/// Favoriten-Sender: per Stern auf der Stationskarte gemerkte
-/// Sender, getrennt von den Song-Favoriten ([favoritesProvider]).
+/// Favorite stations: stations remembered via the star on the station card,
+/// separate from the song favorites ([favoritesProvider]).
 ///
-/// - Gespeichert wird ueber den [PrefsStore] unter eigenem Schluessel und
-///   damit nach der Speicher-Hinweis-Regel: ohne Bestaetigung bleibt die
-///   Auswahl nur bis zum Beenden der App, "Speicher loeschen" leert sie.
-/// - Jede Aenderung geht an den Audio-Dienst, damit Android Auto den Ordner
-///   "Favoriten-Sender" aktuell zeigt.
+/// - Saved via the [PrefsStore] under its own key and
+///   thus under the storage notice rule: without confirmation the
+///   selection stays only until the app is closed, "Clear storage" empties it.
+/// - Every change goes to the audio service so that Android Auto always shows
+///   the "Favorite stations" folder up to date.
 class FavoriteStationsNotifier extends Notifier<Set<String>> {
   @override
   Set<String> build() {
@@ -24,7 +24,7 @@ class FavoriteStationsNotifier extends Notifier<Set<String>> {
   bool isFavorite(Station station) =>
       FavoriteStationsLogic.contains(state, station);
 
-  /// Merkt [station] oder entfernt sie wieder.
+  /// Remembers [station] or removes it again.
   void toggle(Station station) {
     state = FavoriteStationsLogic.toggle(state, station);
     _publish(state);
@@ -42,7 +42,7 @@ final favoriteStationsProvider =
       FavoriteStationsNotifier.new,
     );
 
-/// Gemerkte Sender in der Reihenfolge der Senderliste.
+/// Remembered stations in the order of the station list.
 final favoriteStationListProvider = Provider<List<Station>>(
   (ref) => FavoriteStationsLogic.stations(
     ref.watch(favoriteStationsProvider),

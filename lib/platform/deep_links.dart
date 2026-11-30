@@ -10,25 +10,25 @@ import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/domain/stations_config.dart';
 
-/// Deep Links `linefm://play?station=slug` (App) und
-/// `https://app.linefm.de/?station=slug` (Web, Spec 2.2). Besitzer: P21.
+/// Deep links `linefm://play?station=slug` (app) and
+/// `https://app.linefm.de/?station=slug` (web).
 ///
-/// Wege in die App:
-/// - Web: Start-Adresse (`Uri.base`) wertet der PlayerController beim Start
-///   aus.
-/// - Android: eigener Kanal `de.linefm.app/deep_links` der MainActivity
-///   (`getInitialLink` beim Start, `onLink` bei laufender App). Flutters
-///   Routen-Deep-Linking ist dort aus (`shouldHandleDeeplinking`), damit ein
-///   Link nicht doppelt bzw. als unbekannte Route ankommt. Quelle u. a. das
-///   Homescreen-Widget.
-/// - iOS: das Framework meldet URL-Schemata als Routeninformation. Beim
-///   Kaltstart steht der Link in `PlatformDispatcher.defaultRouteName`,
-///   laufend kommt er ueber `didPushRouteInformation` ([initDeepLinks]).
-/// - Windows/Linux: Link als Startargument bzw. von der zweiten Instanz
-///   ([DeepLinks.dispatchFromArguments]; P18 ruft es auf).
+/// Ways into the app:
+/// - Web: the PlayerController reads the start address (`Uri.base`) on
+///   startup.
+/// - Android: the MainActivity's own channel `de.linefm.app/deep_links`
+///   (`getInitialLink` on start, `onLink` while the app runs). Flutter's
+///   route deep linking is off there (`shouldHandleDeeplinking`), so a link
+///   does not arrive twice or as an unknown route. Sources include the home
+///   screen widget.
+/// - iOS: the framework reports URL schemes as route information. On a cold
+///   start the link sits in `PlatformDispatcher.defaultRouteName`; while
+///   running it arrives via `didPushRouteInformation` ([initDeepLinks]).
+/// - Windows/Linux: link as a start argument or from the second instance
+///   ([DeepLinks.dispatchFromArguments]; the desktop host calls it).
 ///
-/// Links kommen ueber [stream] an. Treffen sie ein, bevor jemand zuhoert
-/// (Kaltstart), werden sie gemerkt und beim ersten Zuhoerer zugestellt.
+/// Links arrive via [stream]. If they arrive before anyone listens (cold
+/// start), they are remembered and delivered to the first listener.
 class DeepLinks {
   DeepLinks._();
 
@@ -40,12 +40,12 @@ class DeepLinks {
   static Uri? _last;
   static DateTime? _lastAt;
 
-  /// Zeitfenster, in dem derselbe Link nur einmal zaehlt (Kaltstart meldet
-  /// ihn teils ueber zwei Wege).
+  /// Time window in which the same link counts only once (a cold start
+  /// sometimes reports it through two paths).
   static const Duration duplicateWindow = Duration(seconds: 2);
 
-  /// Eingehende Links (Kaltstart-Link zuerst, danach laufende). Nur Links
-  /// mit bekanntem Sender.
+  /// Incoming links (cold-start link first, then running ones). Only links
+  /// with a known station.
   static Stream<Uri> get stream => _controller.stream;
 
   static final StreamController<String> _unavailable =
@@ -54,14 +54,13 @@ class DeepLinks {
       );
   static String? _pendingUnavailable;
 
-  /// Eigene Links auf einen Sender, der nicht (mehr) in der Senderliste
-  /// steht (entfernt oder ausgeblendet). Die App zeigt dazu einen
-  /// Hinweis, spielt aber nichts.
+  /// Own links to a station that is no longer in the station list (removed
+  /// or hidden). The app shows a notice for it but plays nothing.
   static Stream<String> get unavailable => _unavailable.stream;
 
-  /// Fuer Plattformcode und Tests. Links ohne bekannten Sender werden
-  /// verworfen; ist es ein eigener Link mit gueltigem Kuerzel, geht das
-  /// Kuerzel an [unavailable].
+  /// For platform code and tests. Links without a known station are
+  /// discarded; if it is an own link with a valid slug, the slug goes to
+  /// [unavailable].
   static void dispatch(Uri uri, {DateTime? now}) {
     if (stationFromUri(uri) == null) {
       final slug = slugFromUri(uri);
@@ -91,7 +90,7 @@ class DeepLinks {
     }
   }
 
-  /// Startargumente der Desktop-App bzw. Argumente der zweiten Instanz.
+  /// Start arguments of the desktop app or arguments of the second instance.
   static void dispatchFromArguments(Iterable<String> arguments) {
     for (final arg in arguments) {
       final uri = Uri.tryParse(arg);
@@ -99,7 +98,7 @@ class DeepLinks {
     }
   }
 
-  /// Nur fuer Tests: Zustand zuruecksetzen.
+  /// Tests only: reset the state.
   static void resetForTest() {
     _pending.clear();
     _pendingUnavailable = null;
@@ -121,30 +120,28 @@ class DeepLinks {
     items.forEach(_controller.add);
   }
 
-  /// Host der Web-App; nur dessen Links oeffnen einen Sender.
+  /// Host of the web app; only its links open a station.
   static const String webHost = 'app.linefm.de';
 
-  /// Liest den Sender aus einem Link, null wenn unbekannt oder kein
-  /// LINEFM-Link.
+  /// Reads the station from a link; null if unknown or not a LINEFM link.
   ///
-  /// Gueltig: `linefm://play?station=slug` und
-  /// `https://app.linefm.de/...?station=slug` (beliebiger Pfad, damit
-  /// benannte Web-Routen wie `/history?station=slug` funktionieren). Fremde
-  /// Hosts und Schemata (z. B. `javascript:`) werden abgelehnt.
-  /// Im Browser zaehlt zusaetzlich der eigene Host der Seite ([ownHost],
-  /// Standard `Uri.base.host`), damit Vorschau- und Testumgebungen gehen.
+  /// Valid: `linefm://play?station=slug` and
+  /// `https://app.linefm.de/...?station=slug` (any path, so named web routes
+  /// such as `/history?station=slug` work). Foreign hosts and schemes (e.g.
+  /// `javascript:`) are rejected.
+  /// In the browser the page's own host also counts ([ownHost], default
+  /// `Uri.base.host`), so preview and test environments work.
   static Station? stationFromUri(Uri uri, {String? ownHost}) {
     final slug = slugFromUri(uri, ownHost: ownHost);
     return slug == null ? null : stationBySlug(slug);
   }
 
-  /// Kuerzel aus einem eigenen Link (Schema/Host wie [stationFromUri]),
-  /// nur wenn es das laut.fm-Format hat; ob der Sender in der aktuellen
-  /// Liste steht, prueft [stationFromUri]. Diese Pruefung gilt auf allen
-  /// Plattformen: Android (MainActivity.kt) reicht nur Schema und Host
-  /// gefiltert durch, iOS/macOS und Desktop gar nicht vorgefiltert, die
-  /// verbindliche Entscheidung faellt immer hier gegen die aktuell gueltige
-  /// Senderliste.
+  /// Slug from an own link (scheme/host as in [stationFromUri]), only if it
+  /// has the laut.fm format; whether the station is in the current list is
+  /// checked by [stationFromUri]. This check applies on all platforms:
+  /// Android (MainActivity.kt) passes through only scheme- and host-filtered
+  /// links, iOS/macOS and desktop do no pre-filtering at all; the binding
+  /// decision is always made here against the currently valid station list.
   static String? slugFromUri(Uri uri, {String? ownHost}) {
     final scheme = uri.scheme.toLowerCase();
     if (scheme == 'linefm') {
@@ -170,16 +167,16 @@ class DeepLinks {
   }
 }
 
-/// Meldet Routeninformationen des Systems (Link-Intents, URL-Schemata) an
-/// [DeepLinks], solange sie ein LINEFM-Senderkuerzel enthalten; alles andere
-/// bleibt unberuehrt.
+/// Forwards route information from the system (link intents, URL schemes) to
+/// [DeepLinks] as long as it contains a LINEFM station slug; everything else
+/// is left untouched.
 class DeepLinkObserver with WidgetsBindingObserver {
   @override
   Future<bool> didPushRouteInformation(
     RouteInformation routeInformation,
   ) async {
-    // Eigener Link mit gueltigem Kuerzel: annehmen, auch wenn der Sender
-    // nicht mehr in der Liste steht (dann Hinweis statt Navigation).
+    // Own link with a valid slug: accept it even if the station is no longer
+    // in the list (then a notice instead of navigation).
     if (DeepLinks.slugFromUri(routeInformation.uri) == null) return false;
     DeepLinks.dispatch(routeInformation.uri);
     return true;
@@ -188,16 +185,16 @@ class DeepLinkObserver with WidgetsBindingObserver {
 
 DeepLinkObserver? _observer;
 
-/// Kanal der Android-MainActivity (siehe MainActivity.kt).
+/// Channel of the Android MainActivity (see MainActivity.kt).
 const MethodChannel androidDeepLinkChannel = MethodChannel(
   'de.linefm.app/deep_links',
 );
 
 MethodChannel? _boundChannel;
 
-/// Bindet den Android-Kanal: Start-Link holen und laufende Links annehmen.
-/// Beide gehen ueber [DeepLinks.dispatch] (Kaltstart-Puffer,
-/// Duplikatfilter).
+/// Binds the Android channel: fetch the start link and accept running links.
+/// Both go through [DeepLinks.dispatch] (cold-start buffer, duplicate
+/// filter).
 @visibleForTesting
 Future<void> bindAndroidDeepLinks([
   MethodChannel channel = androidDeepLinkChannel,
@@ -211,11 +208,11 @@ Future<void> bindAndroidDeepLinks([
   try {
     _dispatchString(await channel.invokeMethod<String>('getInitialLink'));
   } on Object catch (e) {
-    logError('Start-Link nicht gelesen', e);
+    logError('Start link not read', e);
   }
 }
 
-/// Nur fuer Tests: Kanalbindung loesen.
+/// Tests only: release the channel binding.
 @visibleForTesting
 void unbindAndroidDeepLinksForTest() {
   _boundChannel?.setMethodCallHandler(null);
@@ -228,8 +225,8 @@ void _dispatchString(Object? value) {
   if (uri != null) DeepLinks.dispatch(uri);
 }
 
-/// Initialisiert die Deep-Link-Auswertung. Web: nichts zu tun (die
-/// Start-Adresse liest der PlayerController).
+/// Initialises deep link handling. Web: nothing to do (the PlayerController
+/// reads the start address).
 Future<void> initDeepLinks() async {
   if (kIsWeb || _observer != null) return;
   final binding = WidgetsBinding.instance;

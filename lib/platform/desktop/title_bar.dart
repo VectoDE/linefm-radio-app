@@ -9,35 +9,35 @@ import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:linefm_radio/ui/widgets/quiet_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Masse der eigenen Titelleiste.
+/// Dimensions of the custom title bar.
 abstract final class TitleBarMetrics {
-  /// Windows und Linux: 40 dp. Liegt im 8-dp-Raster (5 x 8), ist genau die
-  /// Haelfte des App-Headers (80) und so hoch wie die Leisten von Windows-11-
-  /// Apps mit eigener Leiste (Terminal, Edge: 40 bei 100 %). Die
-  /// Systemleiste mit 32 wuerde Logo und Wortmarke zu eng setzen.
+  /// Windows and Linux: 40 dp. Fits the 8 dp grid (5 x 8), is exactly half
+  /// the app header (80) and as tall as the bars of Windows 11 apps with a
+  /// custom bar (Terminal, Edge: 40 at 100 %). The system bar at 32 would
+  /// squeeze the logo and wordmark too tightly.
   static const double height = 40;
 
-  /// macOS: 28 pt, die Hoehe der Systemleiste. Nur so stehen die nativen
-  /// Ampeln (vom System platziert) senkrecht mittig in der Leiste.
+  /// macOS: 28 pt, the height of the system bar. Only then are the native
+  /// traffic lights (placed by the system) vertically centred in the bar.
   static const double heightMacos = 28;
 
-  /// Breite der Schaltflaechen wie unter Windows 11 (46 x Hoehe).
+  /// Button width as on Windows 11 (46 x height).
   static const double buttonWidth = 46;
 
-  /// macOS: Platz fuer die Ampeln links (3 x 12 + 2 x 8 Abstand + 20 Rand
-  /// + 6 Luft), danach Logo und Name.
+  /// macOS: space for the traffic lights on the left (3 x 12 + 2 x 8 gap +
+  /// 20 margin + 6 spare), followed by the logo and name.
   static const double macosTrafficLightInset = 78;
 
-  /// Logo: 20 dp, Radius wie die Senderlogos der App.
+  /// Logo: 20 dp, radius like the app's station logos.
   static const double logoSize = 20;
 
-  /// Windows 11: Schliessen-Hover.
+  /// Windows 11: close hover.
   static const Color closeHover = Color(0xFFC42B1C);
 
-  /// Windows 11: Schliessen gedrueckt (90 % Deckkraft).
+  /// Windows 11: close pressed (90 % opacity).
   static const Color closePressed = Color(0xE6C42B1C);
 
-  /// Vordergrund auf [closeHover] (5,66:1).
+  /// Foreground on [closeHover] (5.66:1).
   static const Color onClose = Color(0xFFFFFFFF);
 
   static double heightFor(CaptionStyle style) => switch (style) {
@@ -47,20 +47,20 @@ abstract final class TitleBarMetrics {
   };
 }
 
-/// Marken-Asset fuer das Logo: dasselbe Motiv wie das App-Symbol in
-/// Taskleiste und Dock (`tool/generate_icons.sh` erzeugt es aus derselben
-/// Quelle), daher kein neues Motiv.
+/// Brand asset for the logo: the same motif as the app icon in the taskbar
+/// and dock (`tool/generate_icons.sh` generates it from the same source), so
+/// no new motif.
 const String titleBarLogoAsset = 'assets/images/stations/main.png';
 
-/// Eigene Fenster-Titelleiste der Desktop-App: Logo, Name in der
-/// Markenschrift, Farben aus den Tokens (Dunkel und Hell), dieselbe Flaeche
-/// wie der Header darunter (`background`, keine Linie dazwischen).
+/// Custom window title bar of the desktop app: logo, name in the brand
+/// typeface, colours from the tokens (dark and light), the same surface as
+/// the header below (`background`, no line in between).
 ///
-/// Windows und Linux: Minimieren, Maximieren/Wiederherstellen, Schliessen
-/// rechts. macOS: nur Logo und Name rechts neben den nativen Ampeln.
+/// Windows and Linux: minimise, maximise/restore, close on the right. macOS:
+/// only logo and name, to the right of the native traffic lights.
 ///
-/// Die ganze Leiste ausser den Schaltflaechen zieht das Fenster; Doppelklick
-/// und Rechtsklick wie in der Systemleiste ([WindowCaptionControls.dragArea]).
+/// The whole bar except the buttons drags the window; double-click and
+/// right-click as in the system bar ([WindowCaptionControls.dragArea]).
 class DesktopTitleBar extends StatelessWidget {
   const DesktopTitleBar({
     super.key,
@@ -80,12 +80,12 @@ class DesktopTitleBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final c = context.linefm;
     final macos = style == CaptionStyle.macos;
-    // Inaktives Fenster: Name und Symbole gedaempft wie in der Systemleiste,
-    // `muted` haelt dabei AA (5,66:1 dunkel, 6,26:1 hell).
+    // Inactive window: name and icons dimmed as in the system bar; `muted`
+    // keeps AA (5.66:1 dark, 6.26:1 light).
     final primary = state.active ? c.text : c.muted;
 
     final Widget brand = ExcludeSemantics(
-      // Den Fenstertitel liest der Screenreader schon vom System vor.
+      // The screen reader already announces the window title from the system.
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -97,8 +97,8 @@ class DesktopTitleBar extends StatelessWidget {
                 titleBarLogoAsset,
                 width: TitleBarMetrics.logoSize,
                 height: TitleBarMetrics.logoSize,
-                // Vorab auf Zielgroesse dekodieren: scharf statt aus 600 px
-                // heruntergerechnet, und klein im Speicher.
+                // Decode to the target size up front: sharp instead of scaled
+                // down from 600 px, and small in memory.
                 cacheWidth:
                     (TitleBarMetrics.logoSize *
                             MediaQuery.devicePixelRatioOf(context))
@@ -141,8 +141,9 @@ class DesktopTitleBar extends StatelessWidget {
       ),
     );
 
-    // Die Leiste liegt ueber dem Navigator, also ohne Material darueber:
-    // ohne eigenes Material zeichnet Flutter Text mit gelber Warnunterlinie.
+    // The bar sits above the navigator, so there is no Material above it:
+    // without its own Material, Flutter draws text with a yellow warning
+    // underline.
     return Material(
       type: MaterialType.transparency,
       child: SizedBox(
@@ -189,10 +190,10 @@ class DesktopTitleBar extends StatelessWidget {
 
 enum CaptionButtonKind { minimize, maximize, restore, close }
 
-/// Schaltflaeche der Titelleiste (46 x 40 wie Windows 11). Zustaende:
-/// Normal, Hover (Vordergrund 8 %), Gedrueckt (12 %), Tastaturfokus
-/// (Fokusring innen), inaktives Fenster (Symbol `muted`). Schliessen wird
-/// bei Hover und Druck rot mit weissem Symbol wie unter Windows.
+/// Title bar button (46 x 40 as on Windows 11). States: normal, hover
+/// (foreground 8 %), pressed (12 %), keyboard focus (inner focus ring),
+/// inactive window (icon `muted`). Close turns red with a white icon on hover
+/// and press, as on Windows.
 class CaptionButton extends StatefulWidget {
   const CaptionButton({
     super.key,
@@ -204,7 +205,7 @@ class CaptionButton extends StatefulWidget {
 
   final CaptionButtonKind kind;
 
-  /// Name fuer Screenreader und Hinweisblase (ARB, folgt der App-Sprache).
+  /// Name for screen readers and the tooltip (ARB, follows the app language).
   final String label;
   final VoidCallback onPressed;
   final bool active;
@@ -250,8 +251,8 @@ class _CaptionButtonState extends State<CaptionButton> {
       child: QuietTooltip(
         message: widget.label,
         child: FocusRing(
-          // Innen gezeichnet: am oberen Fensterrand waere er sonst
-          // abgeschnitten.
+          // Drawn inside: at the top window edge it would otherwise be
+          // clipped.
           offset: -3,
           borderRadius: 5,
           child: FocusableActionDetector(
@@ -304,9 +305,8 @@ class _CaptionButtonState extends State<CaptionButton> {
   }
 }
 
-/// Zeichnet die Symbole wie Segoe Fluent (Windows 11): 10 x 10, 1 px Linie,
-/// auf Geraetepixel ausgerichtet, damit sie bei 100 % und 150 % scharf
-/// bleiben.
+/// Draws the icons like Segoe Fluent (Windows 11): 10 x 10, 1 px line,
+/// aligned to device pixels so they stay sharp at 100 % and 150 %.
 class CaptionGlyphPainter extends CustomPainter {
   CaptionGlyphPainter(this.kind, this.color, this.devicePixelRatio);
 
@@ -316,7 +316,7 @@ class CaptionGlyphPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Eine Linie von ganzen Geraetepixeln, mittig auf einem Pixel.
+    // A line of whole device pixels, centred on a pixel.
     final px = 1 / devicePixelRatio;
     final stroke = devicePixelRatio.round().clamp(1, 4) * px;
     final half = stroke / 2;
@@ -344,7 +344,7 @@ class CaptionGlyphPainter extends CustomPainter {
         );
       case CaptionButtonKind.restore:
         final o = (s * 0.2 / px).round() * px;
-        // Vorderes Fenster unten links.
+        // Front window at the bottom left.
         canvas.drawRRect(
           RRect.fromLTRBR(
             snap(0),
@@ -355,7 +355,7 @@ class CaptionGlyphPainter extends CustomPainter {
           ),
           paint,
         );
-        // Hinteres Fenster: nur obere und rechte Kante sichtbar.
+        // Back window: only the top and right edges are visible.
         final back = Path()
           ..moveTo(snap(o), snap(o) - stroke)
           ..lineTo(snap(o), snap(1.5))

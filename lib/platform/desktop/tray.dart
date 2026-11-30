@@ -1,15 +1,15 @@
-/// Tray-Symbol und -Menue (Spec 2.2). Die Umsetzung mit tray_manager liegt
-/// in `tray_impl.dart` (nur Desktop).
+/// Tray icon and menu. The implementation using tray_manager lives in
+/// `tray_impl.dart` (desktop only).
 abstract interface class TrayController {
-  /// Legt das Symbol an. Danach zeigt [isAvailable], ob das System eines
-  /// anzeigt (GNOME ohne AppIndicator: nein).
+  /// Creates the icon. Afterwards [isAvailable] shows whether the system
+  /// displays one (GNOME without AppIndicator: no).
   Future<void> init();
 
   bool get isAvailable;
 
   Future<void> setTooltip(String text);
 
-  /// Baut das Menue neu auf (Titel, Play/Stop, aktiver Sender, Haken).
+  /// Rebuilds the menu (title, play/stop, active station, checkmark).
   Future<void> refresh();
 
   Future<void> dispose();

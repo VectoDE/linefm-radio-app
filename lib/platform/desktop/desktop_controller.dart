@@ -8,32 +8,32 @@ import 'package:linefm_radio/platform/desktop/tray.dart';
 import 'package:linefm_radio/platform/desktop/window.dart';
 import 'package:linefm_radio/platform/desktop/window_caption.dart';
 
-/// Was Tray, Tastenkuerzel und Mini-Fenster von der App brauchen. Die
-/// Umsetzung auf Riverpod-Basis liegt in `desktop_host.dart`.
+/// What the tray, shortcuts and mini window need from the app. The
+/// Riverpod-based implementation lives in `desktop_host.dart`.
 abstract interface class DesktopActions {
-  /// Spielt oder verbindet gerade (Menue zeigt dann "Stoppen").
+  /// Playing or connecting right now (the menu then shows "Stop").
   bool get isPlaying;
 
   Station get activeStation;
 
   Track? get currentTrack;
 
-  /// Lautstaerke 0.1 bis 1.0.
+  /// Volume 0.1 to 1.0.
   double get volume;
 
   Future<void> togglePlayback();
 
   Future<void> startStation(Station station);
 
-  /// Naechster (+1) oder vorheriger (-1) Sender, mit Umlauf.
+  /// Next (+1) or previous (-1) station, wrapping around.
   Future<void> stepStation(int delta);
 
   Future<void> changeVolume(double delta);
 }
 
-/// Zentrale Schaltstelle der Desktop-Extras (Singleton). `initDesktop()` setzt
-/// die nativen Umsetzungen ein, `DesktopHost` bindet die App-Aktionen. Auf
-/// Web und Mobil bleiben die No-Op-Standardwerte stehen.
+/// Central hub of the desktop extras (singleton). `initDesktop()` installs
+/// the native implementations, `DesktopHost` binds the app actions. On web
+/// and mobile the no-op defaults stay in place.
 class DesktopController {
   DesktopController._();
 
@@ -43,24 +43,25 @@ class DesktopController {
   TrayController tray = const NoopTrayController();
   DesktopHotkeys hotkeys = const NoopDesktopHotkeys();
 
-  /// Eigene Titelleiste. Bleibt [CaptionStyle.none], solange die
-  /// Systemleiste steht (Web, Mobil, Fehler beim Ausblenden).
+  /// Custom title bar. Stays [CaptionStyle.none] as long as the system bar
+  /// is shown (web, mobile, failure while hiding it).
   WindowCaptionControls caption = NoopWindowCaptionControls();
 
-  /// Macht ein Widget zur Fenster-Zieh-Flaeche (Mini-Fenster ist rahmenlos).
+  /// Turns a widget into a window drag area (the mini window is frameless).
   Widget Function(Widget child) dragArea = (child) => child;
 
-  /// true, sobald die Desktop-Umsetzung laeuft.
+  /// true once the desktop implementation is running.
   bool active = false;
 
-  /// Mini-Fenster (360x120) aktiv.
+  /// Mini window (360x120) active.
   final ValueNotifier<bool> miniMode = ValueNotifier<bool>(false);
 
-  /// "Immer im Vordergrund" (im Mini-Fenster standardmaessig an).
+  /// "Always on top" (on by default in the mini window).
   final ValueNotifier<bool> alwaysOnTop = ValueNotifier<bool>(false);
 
-  /// Aufrufe eines zweiten Programmstarts (Windows): Argumente der
-  /// Kommandozeile, z. B. `linefm://play?station=rap`. P21 wertet sie aus.
+  /// Calls from a second program start (Windows): the command-line
+  /// arguments, e.g. `linefm://play?station=rap`. Deep link handling
+  /// evaluates them.
   final StreamController<List<String>> _secondInstance =
       StreamController<List<String>>.broadcast();
 
@@ -73,13 +74,13 @@ class DesktopController {
   bool _miniOnTop = true;
   bool _onTopBeforeMini = false;
 
-  /// Von `DesktopHost` gesetzt; null beim Abbau.
+  /// Set by `DesktopHost`; null on teardown.
   void bindActions(DesktopActions? actions) {
     _actions = actions;
     unawaited(tray.refresh());
   }
 
-  /// Vorbelegung der gemerkten Mini-Fenster-Einstellung (nur beim Start).
+  /// Presets the remembered mini window setting (at startup only).
   // ignore: use_setters_to_change_properties
   void restoreMiniOnTop({required bool value}) => _miniOnTop = value;
 
@@ -129,7 +130,7 @@ class DesktopController {
 
   Future<void> toggleMini() => miniMode.value ? exitMini() : enterMini();
 
-  /// Beendet die App: Kuerzel und Tray abbauen, dann Fenster zerstoeren.
+  /// Quits the app: tear down shortcuts and tray, then destroy the window.
   Future<void> quit() async {
     await hotkeys.unregisterAll();
     await tray.dispose();

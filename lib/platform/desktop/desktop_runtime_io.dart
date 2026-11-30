@@ -1,4 +1,4 @@
-// Teile von window_manager (DragToMoveArea) gibt es nur ueber `legacy.dart`.
+// Parts of window_manager (DragToMoveArea) are only available via `legacy.dart`.
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
@@ -16,13 +16,13 @@ import 'package:linefm_radio/platform/desktop/window_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/legacy.dart' show DragToMoveArea;
 
-/// Kanal des Windows-Runners: ein zweiter Programmstart reicht seine
-/// Kommandozeile hierher weiter (Single-Instance, `windows/runner/`).
+/// Channel of the Windows runner: a second program start forwards its command
+/// line here (single instance, `windows/runner/`).
 const MethodChannel singleInstanceChannel = MethodChannel(
   'de.linefm.app/single_instance',
 );
 
-/// Desktop-Umsetzung von `initDesktop()`: Windows, Linux, macOS.
+/// Desktop implementation of `initDesktop()`: Windows, Linux, macOS.
 Future<void> initDesktopRuntime() async {
   if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
   final desktop = DesktopController.instance;
@@ -31,21 +31,21 @@ Future<void> initDesktopRuntime() async {
     try {
       prefs = await SharedPreferences.getInstance();
     } on Object catch (e) {
-      logInfo('Speicher fuer Fensterwerte nicht lesbar: $e');
+      logInfo('Storage for window values not readable: $e');
     }
 
     final window = WindowManagerDesktopWindow(prefs);
     await window.init(
       closeToTray: WindowManagerDesktopWindow.readCloseToTray(prefs),
     );
-    // Systemleiste ist ausgeblendet: die eigene Leiste muss jetzt stehen,
-    // sonst liesse sich das Fenster weder ziehen noch schliessen.
+    // The system bar is hidden: the custom bar must be in place now,
+    // otherwise the window could be neither dragged nor closed.
     if (window.customTitleBar) {
       var maximized = false;
       try {
         maximized = await window.isMaximized();
       } on Object catch (e) {
-        logInfo('Fensterzustand nicht lesbar: $e');
+        logInfo('Window state not readable: $e');
       }
       desktop.caption = WindowManagerCaptionControls(
         style: WindowManagerCaptionControls.platformStyle(),
@@ -77,13 +77,13 @@ Future<void> initDesktopRuntime() async {
           .whereType<String>()
           .toList();
       desktop.notifySecondInstance(args);
-      // Das Fenster holt der Runner selbst nach vorn; hier nur sicherstellen,
-      // dass es nicht im Mini- oder Tray-Zustand haengt.
+      // The runner brings the window to the front itself; here we only make
+      // sure it is not stuck in the mini or tray state.
       await desktop.showWindow();
     });
   } on Object catch (e) {
-    // Desktop-Extras sind optional: die App muss auch ohne starten.
-    logInfo('Desktop-Extras nicht gestartet: $e');
+    // The desktop extras are optional: the app must start without them.
+    logInfo('Desktop extras not started: $e');
   }
 }
 
@@ -94,10 +94,10 @@ Future<void> _startTrayAndHotkeys(
 ) async {
   try {
     await tray.init();
-    // Ohne Tray-Symbol darf Schliessen das Fenster nicht verstecken.
+    // Without a tray icon, closing must not hide the window.
     window.trayAvailable = tray.isAvailable;
     await hotkeys.register();
   } on Object catch (e) {
-    logInfo('Desktop-Extras nicht gestartet: $e');
+    logInfo('Desktop extras not started: $e');
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-/// Gemerkte Fenstergeometrie: `x;y;breite;hoehe;maximiert`.
+/// Remembered window geometry: `x;y;width;height;maximized`.
 class SavedBounds {
   const SavedBounds(this.rect, {this.maximized = false});
 
@@ -11,8 +11,8 @@ class SavedBounds {
       '${rect.left.round()};${rect.top.round()};${rect.width.round()};'
       '${rect.height.round()};${maximized ? 1 : 0}';
 
-  /// Liest den Text und verwirft unsinnige Werte (zu klein, riesig, weit
-  /// ausserhalb jedes Bildschirms, z. B. nach einem abgesteckten Monitor).
+  /// Parses the text and discards implausible values (too small, huge, far
+  /// outside any screen, e.g. after a monitor was unplugged).
   static SavedBounds? decode(String? text, {Size? minimum}) {
     if (text == null) return null;
     final parts = text.split(';');
@@ -29,8 +29,7 @@ class SavedBounds {
     if (rect.width < minW || rect.height < minH) return null;
     if (rect.width > 10000 || rect.height > 10000) return null;
     if (rect.left.abs() > 20000 || rect.top.abs() > 20000) return null;
-    // Mindestens ein Stueck der Titelleiste muss auf dem (Haupt-)Bildschirm
-    // erreichbar sein.
+    // At least part of the title bar must be reachable on the (main) screen.
     final display = PlatformDispatcher.instance.displays.firstOrNull;
     if (display != null) {
       final w = display.size.width / display.devicePixelRatio;

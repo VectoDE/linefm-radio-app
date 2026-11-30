@@ -1,4 +1,4 @@
-/// Adressleiste des Browsers lesen/setzen (nur Web, sonst wirkungslos).
+/// Read/set the browser's address bar (web only, otherwise no effect).
 library;
 
 export 'web_history_stub.dart'

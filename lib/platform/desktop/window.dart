@@ -1,7 +1,7 @@
-/// Fensterverhalten (Spec 2.2): Titel, Groesse/Position merken, Mini-Fenster,
-/// immer im Vordergrund, Schliessen in den Tray. Die Umsetzung mit
-/// window_manager liegt in `window_impl.dart` (nur Desktop); dieses Interface
-/// ist plattformneutral, damit Web und Mobil es ohne native Pakete kennen.
+/// Window behaviour: title, remembering size/position, mini window, always on
+/// top, close to tray. The implementation using window_manager lives in
+/// `window_impl.dart` (desktop only); this interface is platform-neutral, so
+/// web and mobile know it without native packages.
 abstract interface class DesktopWindow {
   Future<void> show();
 
@@ -9,20 +9,20 @@ abstract interface class DesktopWindow {
 
   Future<void> setAlwaysOnTop({required bool value});
 
-  /// Wechselt in das Mini-Fenster (360x120, rahmenlos).
+  /// Switches to the mini window (360x120, frameless).
   Future<void> enterMini({required bool alwaysOnTop});
 
-  /// Zurueck zur gemerkten Groesse und Position des normalen Fensters.
+  /// Back to the remembered size and position of the normal window.
   Future<void> exitMini({required bool alwaysOnTop});
 
-  /// Ohne Tray-Symbol darf das Fenster nicht verschwinden; dann bleibt
-  /// Schliessen-in-Tray aus, egal was die Einstellung sagt.
+  /// Without a tray icon the window must not disappear; close-to-tray then
+  /// stays off, whatever the setting says.
   set trayAvailable(bool value);
 
-  /// true: Schliessen blendet das Fenster aus, die App laeuft im Tray weiter.
+  /// true: closing hides the window, the app keeps running in the tray.
   Future<void> setCloseToTray({required bool value});
 
-  /// Beendet die App endgueltig, auch bei aktivem Schliessen-in-Tray.
+  /// Quits the app for good, even with close-to-tray active.
   Future<void> quit();
 }
 

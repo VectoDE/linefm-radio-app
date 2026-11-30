@@ -1,11 +1,11 @@
-/// Globale Tastenkuerzel (Spec 2.2). Die Umsetzung mit hotkey_manager liegt
-/// in `hotkeys_impl.dart` (nur Desktop).
+/// Global keyboard shortcuts. The implementation using hotkey_manager lives
+/// in `hotkeys_impl.dart` (desktop only).
 ///
-/// Standard (Strg bzw. Cmd + Alt): P = Play/Stop, Pfeil rechts/links =
-/// naechster/vorheriger Sender, Pfeil hoch/runter = Lautstaerke, M =
-/// Mini-Player. Medientasten behandelt das System (SMTC unter Windows, MPRIS
-/// unter Linux, MediaRemote unter macOS); nur wenn die Windows-SMTC-Bruecke
-/// nicht laeuft, uebernehmen sie als globale Kuerzel.
+/// Default (Ctrl or Cmd + Alt): P = play/stop, arrow right/left =
+/// next/previous station, arrow up/down = volume, M = mini player. Media
+/// keys are handled by the system (SMTC on Windows, MPRIS on Linux,
+/// MediaRemote on macOS); only when the Windows SMTC bridge is not running
+/// do they take over as global shortcuts.
 abstract interface class DesktopHotkeys {
   Future<void> register();
 

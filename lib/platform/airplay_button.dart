@@ -10,11 +10,11 @@ import 'package:linefm_radio/ui/theme/station_style.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kanal zur nativen Seite (iOS/macOS). Antwortet `isAvailable` mit `true`,
-/// wenn die Platform View [airPlayViewType] registriert ist.
+/// Channel to the native side (iOS/macOS). Answers `isAvailable` with `true`
+/// when the platform view [airPlayViewType] is registered.
 const MethodChannel airPlayChannel = MethodChannel('de.linefm.app/airplay');
 
-/// Typ der Platform View mit `AVRoutePickerView`.
+/// Type of the platform view hosting `AVRoutePickerView`.
 const String airPlayViewType = 'de.linefm.app/airplay_route_picker';
 
 bool get _isApple =>
@@ -22,9 +22,9 @@ bool get _isApple =>
     (defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.macOS);
 
-/// Fragt die native Seite, ob der Picker bereitsteht. Fehlt die native
-/// Umsetzung (`MissingPluginException`), bleibt der Knopf ausgeblendet statt
-/// eine nicht registrierte Platform View anzulegen.
+/// Asks the native side whether the picker is ready. If the native
+/// implementation is missing (`MissingPluginException`), the button stays
+/// hidden instead of creating an unregistered platform view.
 Future<bool> airPlayAvailable([MethodChannel channel = airPlayChannel]) async {
   if (!_isApple) return false;
   try {
@@ -32,13 +32,13 @@ Future<bool> airPlayAvailable([MethodChannel channel = airPlayChannel]) async {
   } on MissingPluginException {
     return false;
   } on PlatformException catch (e) {
-    logError('AirPlay nicht verfügbar', e);
+    logError('AirPlay unavailable', e);
     return false;
   }
 }
 
-/// AirPlay-Knopf (AVRoutePickerView als Platform View, iOS/macOS). Auf allen
-/// anderen Plattformen und ohne native Umsetzung leer.
+/// AirPlay button (AVRoutePickerView as a platform view, iOS/macOS). Empty on
+/// all other platforms and without a native implementation.
 class AirPlayButton extends ConsumerStatefulWidget {
   const AirPlayButton({super.key});
 

@@ -431,6 +431,44 @@ Start-Sleep -Seconds 2
 Check 'UI engine path: entry removed' (-not (Test-Path $userKey))
 Remove-Item -Recurse -Force $uninstCopyDir -ErrorAction SilentlyContinue
 
+# --- 9c. Full install through the real setup UI -----------------------------
+# setup.exe without arguments starts the setup UI exactly as a user does.
+# LF_SETUP_AUTOPILOT makes the UI walk every page with the defaults (scope
+# "just me"), save a picture of each page and exit with the engine's result,
+# the same driver the macOS and Linux tests use. The progress page has its own
+# timeout in the autopilot (exit 124); this step adds a hard limit for the
+# whole run, so a hang fails the test instead of blocking the job.
+$uiShots = Join-Path $shots 'ui-install'
+New-Item -ItemType Directory -Force -Path $uiShots | Out-Null
+$env:LF_SETUP_AUTOPILOT = $uiShots
+$env:LF_SETUP_AUTOPILOT_SCOPE = 'user'
+try {
+  $ui = Start-Process -FilePath $Setup -PassThru
+  # Reading the handle now keeps ExitCode available after the process ended.
+  $null = $ui.Handle
+} finally {
+  Remove-Item Env:LF_SETUP_AUTOPILOT, Env:LF_SETUP_AUTOPILOT_SCOPE -ErrorAction SilentlyContinue
+}
+$uiDone = $ui.WaitForExit(420000)
+if (-not $uiDone) {
+  Shot 'ui-install-stalled'
+  Stop-Process -Id $ui.Id -Force -ErrorAction SilentlyContinue
+  Get-Process -Name 'linefm_setup' -ErrorAction SilentlyContinue | Stop-Process -Force
+}
+Check 'UI install: finishes within 7 minutes' $uiDone
+Check 'UI install: exit 0' ($uiDone -and $ui.ExitCode -eq 0) "Exit $(if ($uiDone) { $ui.ExitCode } else { 'none' })"
+Check 'UI install: app installed' (Test-Path (Join-Path $userDir $exeName))
+Check 'UI install: entry with the new version' ((RegValue $userKey 'DisplayVersion') -eq $Version)
+$pages = @(Get-ChildItem -Path $uiShots -Filter '*.png' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+foreach ($page in @('welcome', 'license', 'options', 'progress', 'done')) {
+  Check "UI install: picture of the $page page" (@($pages -match "-$page\.png$").Count -gt 0)
+}
+Check 'UI install: no progress timeout' (@($pages -match 'progress-timeout').Count -eq 0)
+Get-AppProcess | Stop-Process -Force -ErrorAction SilentlyContinue
+$code = Run (Join-Path $userDir 'uninstall.exe') @('/S', '/DELETEUSERDATA') 'uninstall-after-ui.log'
+Check 'UI install: silent uninstall afterwards -> exit 0' ($code -eq 0) "Exit $code"
+Start-Sleep -Seconds 2
+
 # --- 10. Alle Benutzer (Admin) ----------------------------------------------
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if ($admin) {

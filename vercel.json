@@ -139,7 +139,7 @@
       ]
     },
     {
-      "source": "/lizenz/(.*)",
+      "source": "/license/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -157,7 +157,7 @@
       ]
     },
     {
-      "source": "/barrierefreiheit/(.*)",
+      "source": "/accessibility/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -355,6 +355,16 @@
     {
       "source": "/datenschutz/:path*",
       "destination": "/privacy/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/lizenz/:path*",
+      "destination": "/license/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/barrierefreiheit/:path*",
+      "destination": "/accessibility/:path*",
       "statusCode": 301
     }
   ],

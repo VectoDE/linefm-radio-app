@@ -76,7 +76,7 @@
     Cache-Control = "no-cache"
 
 [[headers]]
-  for = "/lizenz/*"
+  for = "/license/*"
   [headers.values]
     Cache-Control = "no-cache"
 
@@ -86,7 +86,7 @@
     Cache-Control = "no-cache"
 
 [[headers]]
-  for = "/barrierefreiheit/*"
+  for = "/accessibility/*"
   [headers.values]
     Cache-Control = "no-cache"
 
@@ -212,6 +212,30 @@
 [[redirects]]
   from = "/datenschutz/*"
   to = "/privacy/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/lizenz"
+  to = "/license/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/lizenz/*"
+  to = "/license/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/barrierefreiheit"
+  to = "/accessibility/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/barrierefreiheit/*"
+  to = "/accessibility/:splat"
   status = 301
   force = true
 

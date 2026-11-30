@@ -68,9 +68,9 @@ PROBES: list[tuple[str, str]] = [
     ("/legal-notice/", NO_CACHE),
     ("/legal-notice/index.html", NO_CACHE),
     ("/privacy/", NO_CACHE),
-    ("/lizenz/", NO_CACHE),
+    ("/license/", NO_CACHE),
     ("/support/en/", NO_CACHE),
-    ("/barrierefreiheit/", NO_CACHE),
+    ("/accessibility/", NO_CACHE),
     ("/.well-known/assetlinks.json", HOUR),
     ("/.well-known/apple-app-site-association", HOUR),
 ]
@@ -187,8 +187,59 @@ def cloudflare_cache(caches, path: str) -> list[str]:
 # ------------------------------------------------------------ consistency
 
 
-def consistency(root: Path) -> list[str]:
+# Former German paths of the static pages and their English successors. Every hosting target must
+# redirect them permanently (301).
+LEGACY_REDIRECTS: list[tuple[str, str]] = [
+    ("impressum", "legal-notice"),
+    ("datenschutz", "privacy"),
+    ("lizenz", "license"),
+    ("barrierefreiheit", "accessibility"),
+]
+
+
+def redirect_errors(root: Path) -> list[str]:
+    """Static check: each hosting config carries a 301 rule for every legacy path."""
     errors: list[str] = []
+    dep = root / "deploy"
+    nginx_rule = lambda o, n: [f"location ~ ^/{o}(?:/(.*))?$ {{", f"return 301 /{n}/$1$is_args$args;"]
+    sources = {
+        "Cloudflare _redirects": (
+            read(dep / "cloudflare/_redirects"),
+            lambda o, n: [f"/{o} /{n}/ 301", f"/{o}/* /{n}/:splat 301"],
+        ),
+        "nginx locations": (read(dep / "nginx/snippets/linefm-locations.conf"), nginx_rule),
+        "Plesk nginx": (read(dep / "plesk/nginx-additional.conf"), nginx_rule),
+        ".htaccess": (
+            read(dep / "plesk/.htaccess"),
+            lambda o, n: [f"RewriteRule ^{o}(?:/(.*))?$ /{n}/$1 [R=301,L]"],
+        ),
+    }
+    if (root / "netlify.toml").is_file():
+        sources["netlify.toml"] = (
+            read(root / "netlify.toml"),
+            lambda o, n: [
+                f'from = "/{o}"\n  to = "/{n}/"\n  status = 301',
+                f'from = "/{o}/*"\n  to = "/{n}/:splat"\n  status = 301',
+            ],
+        )
+    if (root / "vercel.json").is_file():
+        sources["vercel.json"] = (
+            read(root / "vercel.json"),
+            lambda o, n: [
+                f'"source": "/{o}/:path*",\n      "destination": "/{n}/:path*",\n      "statusCode": 301'
+            ],
+        )
+    for label, (text, needles) in sources.items():
+        text = text.replace("\r\n", "\n")
+        for old, new in LEGACY_REDIRECTS:
+            for needle in needles(old, new):
+                if needle not in text:
+                    errors.append(f"{label}: missing 301 redirect /{old} -> /{new}/ ({needle!r})")
+    return errors
+
+
+def consistency(root: Path) -> list[str]:
+    errors: list[str] = redirect_errors(root)
     dep = root / "deploy"
     nginx_snippet = nginx_headers(read(dep / "nginx/snippets/linefm-headers.conf"))
     locations = read(dep / "nginx/snippets/linefm-locations.conf")
@@ -389,14 +440,18 @@ def smoke(args) -> list[str]:
         status, _, _ = client.get(path)
         check(status == 404, f"{path}: status {status}, expected 404")
     if (web / "legal-notice").is_dir():
-        for path in ("/legal-notice/", "/legal-notice/index.html", "/privacy/", "/lizenz/", "/support/", "/support/en/"):
+        for path in ("/legal-notice/", "/legal-notice/index.html", "/privacy/", "/license/", "/support/", "/support/en/"):
             status, _, _ = client.get(path)
             check(status == 200, f"{path}: status {status}, expected 200")
         status, _, _ = client.get("/legal-notice/gibtsnicht")
         check(status == 404, f"/legal-notice/gibtsnicht: status {status}, expected 404 (no SPA fallback for legal pages)")
         # Former German paths redirect permanently to the English ones.
         for old_path, new_path in (("/impressum/", "/legal-notice/"), ("/datenschutz/en/", "/privacy/en/"),
-                                   ("/impressum", "/legal-notice/")):
+                                   ("/impressum", "/legal-notice/"), ("/lizenz/", "/license/"),
+                                   ("/lizenz/en/", "/license/en/"), ("/lizenz", "/license/"),
+                                   ("/barrierefreiheit/", "/accessibility/"),
+                                   ("/barrierefreiheit/en/", "/accessibility/en/"),
+                                   ("/barrierefreiheit", "/accessibility/")):
             status, hdrs, _ = client.get(old_path)
             location = hget(hdrs, "Location") or ""
             check(status == 301 and location.endswith(new_path),

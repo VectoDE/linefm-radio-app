@@ -81,6 +81,8 @@ FileETag MTime Size
     # Former German paths of the legal pages: permanent redirect to the English paths.
     RewriteRule ^impressum(?:/(.*))?$ /legal-notice/$1 [R=301,L]
     RewriteRule ^datenschutz(?:/(.*))?$ /privacy/$1 [R=301,L]
+    RewriteRule ^lizenz(?:/(.*))?$ /license/$1 [R=301,L]
+    RewriteRule ^barrierefreiheit(?:/(.*))?$ /accessibility/$1 [R=301,L]
     RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
     # Cloudflare-only files are not served here either (404 like nginx, no authorization error in the log).
     RewriteRule ^(_headers|_redirects)$ - [R=404,L]
@@ -89,6 +91,6 @@ FileETag MTime Size
     RewriteRule ^ - [L]
     RewriteRule \.[a-zA-Z0-9]{2,6}$ - [R=404,L]
     # Legal texts are separate static pages, no SPA fallback.
-    RewriteRule ^(legal-notice|privacy|lizenz|support|barrierefreiheit)(/|$) - [R=404,L]
+    RewriteRule ^(legal-notice|privacy|license|support|accessibility)(/|$) - [R=404,L]
     RewriteRule ^ index.html [L]
 </IfModule>

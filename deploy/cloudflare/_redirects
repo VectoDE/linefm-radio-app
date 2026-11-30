@@ -6,3 +6,7 @@
 /impressum/* /legal-notice/:splat 301
 /datenschutz /privacy/ 301
 /datenschutz/* /privacy/:splat 301
+/lizenz /license/ 301
+/lizenz/* /license/:splat 301
+/barrierefreiheit /accessibility/ 301
+/barrierefreiheit/* /accessibility/:splat 301

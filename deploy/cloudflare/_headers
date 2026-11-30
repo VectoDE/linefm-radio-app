@@ -50,13 +50,13 @@
 /privacy/*
   Cache-Control: no-cache
 
-/lizenz/*
+/license/*
   Cache-Control: no-cache
 
 /support/*
   Cache-Control: no-cache
 
-/barrierefreiheit/*
+/accessibility/*
   Cache-Control: no-cache
 
 /main.*

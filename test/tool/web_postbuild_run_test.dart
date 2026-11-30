@@ -27,7 +27,10 @@ void main() {
       write('web/main.dart.js', 'js');
       write('web/canvaskit/canvaskit.wasm', 'ck');
       write('web/sw.js', "const BUILD_ID = '__BUILD_ID__';");
-      write('web/index.html', '<style>a{}</style>');
+      write(
+        'web/index.html',
+        '<style>a{}</style><!--copyright-years--><!--/copyright-years-->',
+      );
       const templates = <String>[
         'cloudflare/_headers',
         'plesk/.htaccess',
@@ -77,7 +80,8 @@ void main() {
       write('web/sw.js', "const BUILD_ID = '__BUILD_ID__';");
       write(
         'web/index.html',
-        '<meta name="google-site-verification" content="__GSC_VERIFICATION__">',
+        '<meta name="google-site-verification" content="__GSC_VERIFICATION__">'
+            '<!--copyright-years--><!--/copyright-years-->',
       );
       write('deploy/cloudflare/_headers', 'x https://a $cspPlaceholder;');
       write('deploy/cloudflare/_redirects', '/* /index.html 200');
@@ -145,7 +149,14 @@ void main() {
         File('${tmp.path}/web/sw.js').readAsStringSync(),
         isNot(contains(buildIdPlaceholder)),
       );
-      expect(File('${tmp.path}/web/index.html').readAsStringSync(), isEmpty);
+      expect(
+        File('${tmp.path}/web/index.html').readAsStringSync(),
+        matches(
+          RegExp(
+            r'^<!--copyright-years-->\d{4}(-\d{4})?<!--/copyright-years-->$',
+          ),
+        ),
+      );
       final manifest = File('${tmp.path}/web/asset-manifest.txt')
           .readAsStringSync();
       expect(manifest, contains('  sw.js'));

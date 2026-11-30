@@ -76,7 +76,7 @@ nav_points() {
 }
 
 # Name of the layer Flutter draws into: the SurfaceView of the activity,
-# not its background layer. The name comes from the device and goes back
+# not its background layer (the BLAST child where present). The name comes from the device and goes back
 # into the device shell, so only names of the expected form
 # "SurfaceView[<package>/<activity>]..." made of a strict character set
 # are accepted; anything else ends the measurement.
@@ -88,6 +88,9 @@ surface_layer() {
     grep -v 'Background' |
     grep -E "^SurfaceView\[${pkg_re}/${act_re}\]" |
     grep -E '^[][A-Za-z0-9_.$/()#@:, -]+$' |
+    # With BLAST (Android 12+) the buffers go to the "(BLAST)" child layer;
+    # the parent container shows no frames. Sort it first.
+    awk '{ print (index($0, "(BLAST)") ? 0 : 1) "	" $0 }' | sort -s -k1,1 | cut -f2- |
     head -n 1 || true
 }
 

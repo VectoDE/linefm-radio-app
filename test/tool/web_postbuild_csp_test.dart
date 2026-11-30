@@ -84,7 +84,7 @@ void main() {
   });
 
   group('sha256Hex', () {
-    test('bekannte Testvektoren', () {
+    test('known test vectors', () {
       expect(
         sha256Hex(<int>[]),
         'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
@@ -105,14 +105,14 @@ void main() {
   });
 
   group('deriveCspConnectExtra', () {
-    test('leer ohne Telemetrie', () {
+    test('empty without telemetry', () {
       expect(
         deriveCspConnectExtra(<String, dynamic>{'FIREBASE_ENABLED': false}),
         '',
       );
     });
 
-    test('Umami, Sentry und Firebase', () {
+    test('Umami, Sentry and Firebase', () {
       final extra = deriveCspConnectExtra(<String, dynamic>{
         'UMAMI_URL': 'https://stats.example.org/script.js',
         'SENTRY_DSN': 'https://key@o1.ingest.sentry.io/42',
@@ -125,8 +125,8 @@ void main() {
     });
   });
 
-  group('Platzhalter', () {
-    test('CSP-Platzhalter ohne Rest-Leerzeichen', () {
+  group('placeholders', () {
+    test('CSP placeholder without trailing whitespace', () {
       expect(
         renderCspPlaceholder('a https://x $cspPlaceholder; b', ''),
         'a https://x; b',
@@ -140,7 +140,7 @@ void main() {
       );
     });
 
-    test('Search-Console-Tag wird gesetzt oder entfernt', () {
+    test('Search Console tag is set or removed', () {
       const html =
           '<head>\n  <meta name="google-site-verification" content="__GSC_VERIFICATION__">\n</head>';
       expect(renderGscVerification(html, ''), '<head>\n</head>');
@@ -150,7 +150,7 @@ void main() {
       );
     });
 
-    test('Basis-URL wird nur bei Abweichung ersetzt', () {
+    test('base URL is replaced only on deviation', () {
       expect(
         rewriteBaseUrl('$defaultBaseUrl/x', defaultBaseUrl),
         '$defaultBaseUrl/x',
@@ -163,7 +163,7 @@ void main() {
   });
 
   group('rewriteBootstrap', () {
-    test('Pfade, Hash-Schluessel und CanvasKit-URL', () {
+    test('paths, hash keys and CanvasKit URL', () {
       final out = rewriteBootstrap(
         bootstrap(),
         renamedMain: <String, String>{
@@ -184,7 +184,7 @@ void main() {
       );
     });
 
-    test('fehlende Marke ist ein Fehler', () {
+    test('missing marker is an error', () {
       expect(
         () => rewriteBootstrap(
           bootstrap().replaceFirst('/*__CANVASKIT_BASE_URL__*/', ''),

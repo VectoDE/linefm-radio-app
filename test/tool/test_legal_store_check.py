@@ -1,9 +1,9 @@
-"""Einheitstests fuer tool/legal_store_check.py (nur Standardbibliothek).
+"""Unit tests for tool/legal_store_check.py (standard library only).
 
 Aufruf im Repo-Wurzelverzeichnis:
   python -m unittest discover -s test/tool -p "test_*.py"
 
-Den Ablauf als Prozess (Exit-Codes) prueft test/tool/legal_store_check_test.dart.
+The flow as a process (exit codes) is checked by test/tool/legal_store_check_test.dart.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ _spec.loader.exec_module(lsc)
 
 
 class PlaceholderPatternTest(unittest.TestCase):
-    """Lockere Erkennung."""
+    """Loose detection."""
 
     def test_varianten(self) -> None:
         cases = {
@@ -38,24 +38,24 @@ class PlaceholderPatternTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(lsc.names(f"vor {text} nach"), {name})
 
-    def test_keine_falschen_treffer(self) -> None:
+    def test_no_false_hits(self) -> None:
         for text in ("{einfach}", "{ {x}", "plural {count, plural, =1{1} other{{count} x}}", "{{\n}}"):
             with self.subTest(text=text):
                 self.assertNotIn("", lsc.names(text))
 
     def test_escape_im_json(self) -> None:
         raw = '{"blocks": [{"type": "p", "text": "\\u007b\\u007bVERSTECKT\\u007d\\u007d"}]}'
-        self.assertEqual(lsc.names(raw), set())  # roh nicht sichtbar ...
-        self.assertEqual(lsc.placeholders_in_json(raw), {"VERSTECKT"})  # ... dekodiert schon
+        self.assertEqual(lsc.names(raw), set())  # raw not visible ...
+        self.assertEqual(lsc.placeholders_in_json(raw), {"VERSTECKT"})  # ... decoded it is
 
-    def test_fill_mit_lockerer_schreibweise(self) -> None:
+    def test_fill_with_loose_spelling(self) -> None:
         self.assertEqual(lsc.fill('"{{ A }} {{B}}"', {"A": 'x"y'}), '"x\\"y {{B}}"')
 
 
 class ValuesTest(unittest.TestCase):
-    """Nur nicht-leere JSON-Strings zaehlen."""
+    """Only non-empty JSON strings count."""
 
-    def test_nur_strings(self) -> None:
+    def test_only_strings(self) -> None:
         values = {"A": "x", "B": None, "C": 0, "D": False, "E": ["x"], "F": {"x": 1}}
         self.assertEqual(lsc.non_blank(values), {"A": "x"})
 
@@ -67,9 +67,9 @@ class ValuesTest(unittest.TestCase):
 
 
 class RequirementTest(unittest.TestCase):
-    """Review finding: Listen in requires gelten als UND (ga4-Varianten)."""
+    """Review finding: lists in requires apply as AND (ga4 variants)."""
 
-    def test_listen_und_ga4(self) -> None:
+    def test_lists_and_ga4(self) -> None:
         self.assertTrue(lsc.requirement_met(["!telemetry", "ga4"], {"ga4"}))
         self.assertFalse(lsc.requirement_met(["!telemetry", "!ga4"], {"ga4"}))
         self.assertTrue(lsc.requirement_met(["!telemetry", "!ga4"], set()))
@@ -78,7 +78,7 @@ class RequirementTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
-    """Ganzer Lauf auf einer Kopie der Rechtstexte."""
+    """Whole run on a copy of the legal texts."""
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="lsc"))
@@ -101,22 +101,22 @@ class MainTest(unittest.TestCase):
             else:
                 os.environ["LEGAL_VALUES_JSON"] = old
 
-    def test_alle_werte_ok(self) -> None:
+    def test_all_values_ok(self) -> None:
         self.assertEqual(self.run_fill({k: "X" for k in self.registry}), 0)
 
-    def test_null_und_zahl_bleiben_offen(self) -> None:
+    def test_null_and_number_stay_open(self) -> None:
         values: dict[str, object] = {k: "X" for k in self.registry}
         values["BETREIBER_NAME"] = None
         self.assertEqual(self.run_fill(values), 1)
         values["BETREIBER_NAME"] = 0
         self.assertEqual(self.run_fill(values), 1)
 
-    def test_nur_zero_width_bleibt_offen(self) -> None:
+    def test_only_zero_width_stays_open(self) -> None:
         values: dict[str, object] = {k: "X" for k in self.registry}
         values["BETREIBER_NAME"] = "​ "
         self.assertEqual(self.run_fill(values), 1)
 
-    def test_escaped_platzhalter_faellt_auf(self) -> None:
+    def test_escaped_placeholder_is_found(self) -> None:
         path = self.tmp / "assets/legal/de/legal-notice.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
         doc["blocks"].append({"type": "p", "text": "{{GANZ_NEU}}"})

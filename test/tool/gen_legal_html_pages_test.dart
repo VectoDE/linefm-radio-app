@@ -8,20 +8,20 @@ import 'gen_legal_html_helpers.dart';
 
 void main() {
   group('requirementMet', () {
-    test('ohne requires immer sichtbar', () {
+    test('without requires always visible', () {
       expect(requirementMet(null, <String>{}), isTrue);
     });
-    test('einzelner Anbieter', () {
+    test('single provider', () {
       expect(requirementMet('umami', <String>{'umami'}), isTrue);
       expect(requirementMet('umami', <String>{'sentry'}), isFalse);
     });
-    test('telemetry = mindestens ein Anbieter', () {
+    test('telemetry = at least one provider', () {
       expect(requirementMet('telemetry', <String>{}), isFalse);
       expect(requirementMet('telemetry', <String>{'firebase'}), isTrue);
       expect(requirementMet('!telemetry', <String>{}), isTrue);
       expect(requirementMet('!telemetry', <String>{'sentry'}), isFalse);
     });
-    test('Liste = UND', () {
+    test('list = AND', () {
       expect(
         requirementMet(<String>['umami', 'sentry'], <String>{'umami'}),
         isFalse,
@@ -29,20 +29,20 @@ void main() {
     });
   });
 
-  group('Platzhalter', () {
-    test('substitute ersetzt bekannte, laesst unbekannte', () {
+  group('placeholders', () {
+    test('substitute replaces known ones, leaves unknown ones', () {
       expect(
         substitute('{{A}} und {{B}}', <String, String>{'A': 'x'}),
         'x und {{B}}',
       );
     });
-    test('substituteJsonText escaped Werte', () {
+    test('substituteJsonText escapes values', () {
       expect(
         substituteJsonText('"{{A}}"', <String, String>{'A': 'a"b\nc'}),
         r'"a\"b\nc"',
       );
     });
-    test('inlineHtml escaped, markiert offene Platzhalter, setzt br', () {
+    test('inlineHtml escapes, marks open placeholders, sets br', () {
       final String html = inlineHtml('<b>{{A}}\n{{B}}', <String, String>{
         'A': 'x&y',
       });
@@ -51,8 +51,8 @@ void main() {
     });
   });
 
-  group('Rechtstexte', () {
-    test('de und en haben gleiche Struktur und gueltige Blocktypen', () {
+  group('legal texts', () {
+    test('de and en have the same structure and valid block types', () {
       for (final String kind in <String>['legal-notice', 'privacy']) {
         final List<Object?> de =
             legalDoc('de', kind)['blocks']! as List<Object?>;
@@ -67,7 +67,7 @@ void main() {
           expect(
             findPlaceholders('${b['text']}${b['items']}'),
             findPlaceholders('${a['text']}${a['items']}'),
-            reason: '$kind #$i Platzhalter',
+            reason: '$kind #$i placeholder',
           );
           expect(<String>[
             'h1',
@@ -81,7 +81,7 @@ void main() {
       }
     });
 
-    test('alle Platzhalter sind in placeholders.json beschrieben', () {
+    test('all placeholders are described in placeholders.json', () {
       final Map<String, Object?> meta = jsonDecode(
         File('assets/legal/placeholders.json').readAsStringSync(),
       ) as Map<String, Object?>;
@@ -102,7 +102,7 @@ void main() {
       expect(known.difference(used), isEmpty);
     });
 
-    test('Datenschutz blendet Telemetrie je Anbieter ein und aus', () {
+    test('privacy shows telemetry per provider and hides it', () {
       final Map<String, Object?> doc = legalDoc('de', 'privacy');
       String render(Set<String> p) => renderPage(
         doc,
@@ -123,7 +123,7 @@ void main() {
       expect(render(<String>{'firebase'}), contains('Crashlytics'));
     });
 
-    test('Datenschutz mit ga4: eigene Varianten, auch ohne Telemetrie', () {
+    test('privacy with ga4: own variants, also without telemetry', () {
       for (final String lang in <String>['de', 'en']) {
         final Map<String, Object?> doc = legalDoc(lang, 'privacy');
         String render(Set<String> p) => renderPage(
@@ -151,7 +151,7 @@ void main() {
           expect(none, isNot(contains(s)), reason: '$lang: $s');
         }
       }
-      // Blocklisten werden als UND ausgewertet.
+      // Block lists are evaluated as AND.
       expect(
         requirementMet(<String>['!telemetry', 'ga4'], <String>{'ga4'}),
         isTrue,
@@ -162,7 +162,7 @@ void main() {
       );
     });
 
-    test('Seite: Grundgeruest, hreflang, noindex bei offenen Platzhaltern', () {
+    test('page: basic skeleton, hreflang, noindex with open placeholders', () {
       final String html = renderPage(
         legalDoc('en', 'legal-notice'),
         kind: 'legal-notice',
@@ -186,7 +186,7 @@ void main() {
       expect(html, endsWith('</html>\n'));
     });
 
-    test('vollstaendig befuellt: index, mailto, keine Platzhalter', () {
+    test('fully filled: index, mailto, no placeholders', () {
       final Map<String, Object?> meta = jsonDecode(
         File('assets/legal/placeholders.json').readAsStringSync(),
       ) as Map<String, Object?>;
@@ -208,7 +208,7 @@ void main() {
       expect(html, isNot(contains('{{')));
     });
 
-    test('Tags sind ausgewogen', () {
+    test('tags are balanced', () {
       for (final String kind in <String>['legal-notice', 'privacy']) {
         for (final String lang in <String>['de', 'en']) {
           final String html = renderPage(
@@ -236,14 +236,14 @@ void main() {
     });
   });
 
-  group('Eingecheckte Seiten', () {
-    // web/legal-notice und web/privacy liegen im Repo, damit lokale Builds
-    // und Plesk-Uploads Rechtstexte haben. Sie muessen dem Generator ohne
-    // Werte und ohne Telemetrie entsprechen; sonst liefern sie alten Text.
-    // Neu erzeugen: dart run tool/gen_legal_html.dart
+  group('checked-in pages', () {
+    // web/legal-notice and web/privacy live in the repo so that local builds
+    // and Plesk uploads have legal texts. They must match the generator without
+    // values and without telemetry; otherwise they deliver old text.
+    // Regenerate: dart run tool/gen_legal_html.dart
     for (final String kind in <String>['legal-notice', 'privacy']) {
       for (final String lang in <String>['de', 'en']) {
-        test('$kind/$lang entspricht der Generator-Ausgabe', () {
+        test('$kind/$lang matches the generator output', () {
           final String dir = lang == 'de' ? 'web/$kind' : 'web/$kind/en';
           final String expected = renderPage(
             legalDoc(lang, kind),
@@ -256,11 +256,11 @@ void main() {
           expect(
             File('$dir/index.html').readAsStringSync(),
             expected,
-            reason: 'dart run tool/gen_legal_html.dart ausfuehren',
+            reason: 'run dart run tool/gen_legal_html.dart',
           );
         });
       }
-      test('$kind/legal.css ist aktuell', () {
+      test('$kind/legal.css is up to date', () {
         expect(File('web/$kind/legal.css').readAsStringSync(), legalCss);
       });
     }

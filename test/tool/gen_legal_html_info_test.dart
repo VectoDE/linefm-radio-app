@@ -10,7 +10,7 @@ Map<String, Object?> _infoDoc(String lang, String kind) =>
         as Map<String, Object?>;
 
 void main() {
-  group('Infoseiten Lizenz und Support', () {
+  group('info pages license and support', () {
     String render(String kind, String lang) => renderPage(
       _infoDoc(lang, kind),
       kind: kind,
@@ -20,7 +20,7 @@ void main() {
       values: const <String, String>{},
     );
 
-    test('de und en haben gleiche Struktur', () {
+    test('de and en have the same structure', () {
       for (final String kind in infoKinds) {
         final List<Object?> de =
             _infoDoc('de', kind)['blocks']! as List<Object?>;
@@ -42,7 +42,7 @@ void main() {
       }
     });
 
-    test('indexierbar, ohne Platzhalter, ohne Entwurfskommentar', () {
+    test('indexable, without placeholders, without draft comment', () {
       for (final String kind in infoKinds.where(
         (String k) => !draftInfoKinds.contains(k),
       )) {
@@ -57,28 +57,25 @@ void main() {
       }
     });
 
-    test(
-      'Barrierefreiheit: Entwurf, Platzhalter offen, noindex, Navigation',
-      () {
-        for (final String lang in <String>['de', 'en']) {
-          final String html = render('barrierefreiheit', lang);
-          expect(html, contains('ENTWURF'), reason: lang);
-          expect(html, contains('noindex, nofollow'), reason: lang);
-          expect(html, contains('<mark class="ph">{{BETREIBER_EMAIL}}</mark>'));
-          expect(html, contains('hreflang="x-default"'));
-          expect(html, contains('mlbf-barrierefrei.de'));
-        }
-        expect(
-          render('barrierefreiheit', 'en'),
-          contains(
-            '<link rel="canonical" href="https://app.linefm.de/barrierefreiheit/en/">',
-          ),
-        );
-        expect(render('lizenz', 'de'), contains('href="/barrierefreiheit/"'));
-      },
-    );
+    test('accessibility: draft, placeholders open, noindex, navigation', () {
+      for (final String lang in <String>['de', 'en']) {
+        final String html = render('barrierefreiheit', lang);
+        expect(html, contains('ENTWURF'), reason: lang);
+        expect(html, contains('noindex, nofollow'), reason: lang);
+        expect(html, contains('<mark class="ph">{{BETREIBER_EMAIL}}</mark>'));
+        expect(html, contains('hreflang="x-default"'));
+        expect(html, contains('mlbf-barrierefrei.de'));
+      }
+      expect(
+        render('barrierefreiheit', 'en'),
+        contains(
+          '<link rel="canonical" href="https://app.linefm.de/barrierefreiheit/en/">',
+        ),
+      );
+      expect(render('lizenz', 'de'), contains('href="/barrierefreiheit/"'));
+    });
 
-    test('Sitemap fuehrt Entwurfsseiten nur wenn indexierbar', () {
+    test('sitemap lists draft pages only if indexable', () {
       const String base =
           '<urlset>\n  <url>\n    <loc>https://app.linefm.de/</loc>\n'
           '  </url>\n  <!-- c -->\n</urlset>\n';
@@ -101,7 +98,7 @@ void main() {
       );
     });
 
-    test('--strict: Betreiber-Platzhalter der Seite sind Pflicht', () {
+    test('--strict: operator placeholders of the page are mandatory', () {
       final Set<String> open = openPlaceholders(
         _infoDoc('de', 'barrierefreiheit'),
         <String>{},
@@ -119,7 +116,7 @@ void main() {
       );
     });
 
-    test('kanonische Adresse und JSON-LD stammen aus der Quelle', () {
+    test('canonical address and JSON-LD come from the source', () {
       final String html = render('support', 'en');
       expect(
         html,
@@ -137,7 +134,7 @@ void main() {
       expect(ld['url'], 'https://app.linefm.de/support/en/');
     });
 
-    test('JSON-LD kann das Script-Element nicht schliessen', () {
+    test('JSON-LD cannot close the script element', () {
       final String ld = jsonLdFor(
         'WebPage',
         '</script><b>',
@@ -151,7 +148,7 @@ void main() {
       expect((jsonDecode(ld) as Map<String, Object?>)['name'], '</script><b>');
     });
 
-    test('Rechtsseiten tragen kein JSON-LD, Navigation fuehrt zu allen', () {
+    test('legal pages carry no JSON-LD, navigation leads to all', () {
       final String imprint = renderPage(
         _infoDoc('de', 'legal-notice'),
         kind: 'legal-notice',
@@ -168,7 +165,7 @@ void main() {
       expect(render('lizenz', 'en'), contains('href="/support/en/"'));
     });
 
-    test('Support nennt die Kontaktadresse als mailto', () {
+    test('support names the contact address as mailto', () {
       for (final String lang in <String>['de', 'en']) {
         expect(
           render('support', lang),
@@ -177,7 +174,7 @@ void main() {
       }
     });
 
-    test('Lizenzseite nennt libmpv, FFmpeg und LGPL', () {
+    test('license page names libmpv, FFmpeg and LGPL', () {
       for (final String lang in <String>['de', 'en']) {
         final String html = render('lizenz', lang);
         expect(html, contains('libmpv'));
@@ -186,12 +183,12 @@ void main() {
       }
     });
 
-    test('Sitemap, Footer und llms.txt verweisen auf die Seiten', () {
+    test('sitemap, footer and llms.txt point to the pages', () {
       final String sitemap = File('web/sitemap.xml').readAsStringSync();
       final String index = File('web/index.html').readAsStringSync();
       final String llms = File('web/llms.txt').readAsStringSync();
       for (final String kind in infoKinds) {
-        // Entwurfsseiten stehen erst nach Befuellung der Platzhalter drin.
+        // Draft pages appear only once the placeholders are filled.
         final Matcher listed = draftInfoKinds.contains(kind)
             ? isNot(contains('<loc>https://app.linefm.de/$kind/'))
             : contains('<loc>https://app.linefm.de/$kind/</loc>');
@@ -208,10 +205,10 @@ void main() {
     });
   });
 
-  group('Eingecheckte Infoseiten', () {
+  group('checked-in info pages', () {
     for (final String kind in infoKinds) {
       for (final String lang in <String>['de', 'en']) {
-        test('$kind/$lang entspricht der Generator-Ausgabe', () {
+        test('$kind/$lang matches the generator output', () {
           final String dir = lang == 'de' ? 'web/$kind' : 'web/$kind/en';
           final String expected = renderPage(
             _infoDoc(lang, kind),
@@ -224,11 +221,11 @@ void main() {
           expect(
             File('$dir/index.html').readAsStringSync(),
             expected,
-            reason: 'dart run tool/gen_legal_html.dart ausfuehren',
+            reason: 'run dart run tool/gen_legal_html.dart',
           );
         });
       }
-      test('$kind/legal.css ist aktuell', () {
+      test('$kind/legal.css is up to date', () {
         expect(File('web/$kind/legal.css').readAsStringSync(), legalCss);
       });
     }

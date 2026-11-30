@@ -1,6 +1,6 @@
-// Prueft tool/legal_store_check.py als echten Prozess (Exit-Code), mit einer
-// Kopie von assets/legal in einem Temp-Verzeichnis. Ohne Python wird
-// uebersprungen (die CI-Runner haben python3).
+// Runs tool/legal_store_check.py as a real process (exit code), with a
+// copy of assets/legal in a temp directory. Without Python it is
+// skipped (the CI runners have python3).
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,7 +12,7 @@ String? _python() {
       final ProcessResult r = Process.runSync(exe, <String>['--version']);
       if (r.exitCode == 0) return exe;
     } on ProcessException {
-      // naechsten Namen versuchen
+      // try the next name
     }
   }
   return null;
@@ -63,12 +63,12 @@ void main() {
         stderrEncoding: utf8,
       );
 
-  test('alle Werte gesetzt: Exit 0', () {
+  test('all values set: exit 0', () {
     final ProcessResult r = run(allValues());
     expect(r.exitCode, 0, reason: '${r.stderr}');
   }, skip: python == null ? 'kein Python' : false);
 
-  test('leerer Pflichtwert: Exit 1', () {
+  test('empty mandatory value: exit 1', () {
     final ProcessResult r = run(
       allValues((String k) => k == 'BETREIBER_NAME' ? '' : 'X'),
     );
@@ -76,7 +76,7 @@ void main() {
     expect('${r.stderr}', contains('BETREIBER_NAME'));
   }, skip: python == null ? 'kein Python' : false);
 
-  test('Wert nur aus Leerzeichen: Exit 1', () {
+  test('value of only whitespace: exit 1', () {
     final ProcessResult r = run(
       allValues((String k) => k == 'HOSTING_ANBIETER' ? '   ' : 'X'),
     );
@@ -84,14 +84,14 @@ void main() {
     expect('${r.stderr}', contains('HOSTING_ANBIETER'));
   }, skip: python == null ? 'kein Python' : false);
 
-  test('optionale Anbieterangabe ohne Telemetrie offen: Exit 0', () {
+  test('optional provider detail open without telemetry: exit 0', () {
     final Map<String, String> v = allValues()
       ..remove('UMAMI_BETREIBER')
       ..remove('TELEMETRIE_AUFBEWAHRUNG');
     expect(run(v).exitCode, 0);
   }, skip: python == null ? 'kein Python' : false);
 
-  test('aktive Telemetrie macht Anbieterangaben zur Pflicht: Exit 1', () {
+  test('active telemetry makes provider details mandatory: exit 1', () {
     final Map<String, String> v = allValues()
       ..remove('UMAMI_BETREIBER')
       ..remove('TELEMETRIE_AUFBEWAHRUNG');
@@ -101,7 +101,7 @@ void main() {
     expect('${r.stderr}', contains('TELEMETRIE_AUFBEWAHRUNG'));
   }, skip: python == null ? 'kein Python' : false);
 
-  test('unregistrierter Platzhalter ist Pflicht: Exit 1', () {
+  test('unregistered placeholder is mandatory: exit 1', () {
     final File f = File('${root.path}/assets/legal/de/legal-notice.json');
     f.writeAsStringSync(
       f.readAsStringSync().replaceFirst('{{BETREIBER_NAME}}', '{{NEU_X}}'),
@@ -111,7 +111,7 @@ void main() {
     expect('${r.stderr}', contains('NEU_X'));
   }, skip: python == null ? 'kein Python' : false);
 
-  test('Strict-Dateien mit Platzhalter: Exit 1', () {
+  test('strict files with placeholder: exit 1', () {
     File('${root.path}/SECURITY.md').writeAsStringSync('{{SECURITY_KONTAKT}}');
     final ProcessResult r = run(allValues());
     expect(r.exitCode, 1);

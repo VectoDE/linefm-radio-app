@@ -7,8 +7,8 @@ import '../../tool/gen_legal_html.dart';
 import 'gen_legal_html_helpers.dart';
 
 void main() {
-  group('Strict-Dateien', () {
-    test('findet Platzhalter in Dateien, fehlende Dateien zaehlen nicht', () {
+  group('strict files', () {
+    test('finds placeholders in files, missing files do not count', () {
       final Directory tmp = Directory.systemTemp.createTempSync('legal');
       addTearDown(() => tmp.deleteSync(recursive: true));
       final File a = File('${tmp.path}/a.md')
@@ -23,7 +23,7 @@ void main() {
       expect(open[a.path], <String>{'SECURITY_KONTAKT'});
     });
 
-    test('Barrierefreiheit und Sicherheitskontakt sind erfasst', () {
+    test('accessibility and security contact are captured', () {
       expect(
         strictFiles,
         containsAll(<String>[
@@ -35,13 +35,13 @@ void main() {
     });
   });
 
-  group('Pflicht-Regeln', () {
+  group('mandatory rules', () {
     final Map<String, Object?> registry =
         (jsonDecode(File('assets/legal/placeholders.json').readAsStringSync())
                 as Map<String, Object?>)['placeholders']!
             as Map<String, Object?>;
 
-    test('leere und Leerzeichen-Werte zaehlen als offen', () {
+    test('empty and whitespace-only values count as open', () {
       expect(
         nonBlankValues(<String, String>{'A': '', 'B': '  ', 'C': 'x'}),
         <String, String>{'C': 'x'},
@@ -61,7 +61,7 @@ void main() {
       );
     });
 
-    test('leerer Pflichtwert ergibt offene Pflichtangabe (Exit 1)', () {
+    test('empty mandatory value yields an open mandatory field (exit 1)', () {
       final Map<String, String> values = nonBlankValues(<String, String>{
         for (final String k in registry.keys)
           k: k == 'BETREIBER_NAME' ? ' ' : 'X',
@@ -75,7 +75,7 @@ void main() {
       ]);
     });
 
-    test('nicht registrierte Platzhalter sind Pflicht', () {
+    test('unregistered placeholders are mandatory', () {
       expect(
         isRequiredPlaceholder('GIBT_ES_NICHT', registry, <String>{}),
         isTrue,
@@ -83,7 +83,7 @@ void main() {
       expect(isRequiredPlaceholder('USTID', registry, <String>{}), isFalse);
     });
 
-    test('required_if: Anbieterangaben bei aktiver Telemetrie Pflicht', () {
+    test('required_if: provider details mandatory with active telemetry', () {
       expect(
         isRequiredPlaceholder('UMAMI_BETREIBER', registry, <String>{}),
         isFalse,
@@ -108,7 +108,7 @@ void main() {
       );
     });
 
-    test('Datenschutz mit Umami ohne Betreiber: Pflicht offen', () {
+    test('privacy with Umami without operator: mandatory open', () {
       final Map<String, String> values = <String, String>{
         for (final String k in registry.keys)
           if (k != 'UMAMI_BETREIBER' && k != 'TELEMETRIE_AUFBEWAHRUNG') k: 'X',
@@ -127,8 +127,8 @@ void main() {
     });
   });
 
-  group('Platzhalter-Erkennung wie im Store-Check', () {
-    test('Muster ist identisch mit legal_store_check.py', () {
+  group('placeholder detection like in the store check', () {
+    test('pattern is identical to legal_store_check.py', () {
       final String py = File('tool/legal_store_check.py').readAsStringSync();
       final String block = RegExp(
         r'PLACEHOLDER_PATTERN = \(\n((?:    r"[^\n]*"\n)+)\)',
@@ -140,7 +140,7 @@ void main() {
       expect(pattern, placeholderPattern);
     });
 
-    test('lockere Schreibweisen werden erkannt', () {
+    test('loose spellings are detected', () {
       final Map<String, String> cases = <String, String>{
         '{{BETREIBER_NAME}}': 'BETREIBER_NAME',
         '{{ BETREIBER_NAME }}': 'BETREIBER_NAME',
@@ -154,7 +154,7 @@ void main() {
       expect(findPlaceholders('{einfach} {{\n}}'), isEmpty);
     });
 
-    test('Escapes im JSON fallen nach dem Dekodieren auf', () {
+    test('escapes in the JSON show up after decoding', () {
       const String raw =
           r'{"blocks":[{"type":"p","text":"\u007b\u007bVERSTECKT\u007d\u007d"}]}';
       expect(findPlaceholders(raw), isEmpty);
@@ -164,11 +164,11 @@ void main() {
       });
     });
 
-    test('ersetzt auch locker geschriebene Platzhalter', () {
+    test('also replaces loosely written placeholders', () {
       expect(substitute('{{ A }} {{A}}', <String, String>{'A': 'x'}), 'x x');
     });
 
-    test('nur nicht-leere Strings, ohne Cf/Zs', () {
+    test('only non-empty strings, without Cf/Zs', () {
       expect(
         nonBlankValues(<String, String>{
           'A': '\u200B',
@@ -190,7 +190,7 @@ void main() {
       );
     });
 
-    test('Link-Ziele nur http(s) und mailto', () {
+    test('link targets only http(s) and mailto', () {
       expect(isSafeLinkUrl('https://example.org/x'), isTrue);
       expect(isSafeLinkUrl('mailto:a@b.de'), isTrue);
       for (final String bad in <String>[
@@ -225,7 +225,7 @@ void main() {
       expect(html, contains('<p>Klick</p>'));
     });
 
-    test('Basis-URL wird geprueft und escaped', () {
+    test('base URL is checked and escaped', () {
       expect(checkedBaseUrl('https://app.linefm.de'), 'https://app.linefm.de');
       for (final String bad in <String>[
         'javascript:alert(1)',
@@ -247,12 +247,12 @@ void main() {
       expect(html, contains('a&quot;b'));
     });
 
-    test('--providers lehnt Unbekanntes ab', () {
+    test('--providers rejects unknown ones', () {
       expect(parseProviders(' umami, sentry ,'), <String>{'umami', 'sentry'});
       expect(() => parseProviders('umami,matomo'), throwsFormatException);
     });
 
-    test('ga4 ist bekannt, zaehlt aber nicht als telemetry', () {
+    test('ga4 is known but does not count as telemetry', () {
       expect(parseProviders('ga4,umami'), <String>{'ga4', 'umami'});
       expect(requirementMet('telemetry', <String>{'ga4'}), isFalse);
       expect(requirementMet('!telemetry', <String>{'ga4'}), isTrue);

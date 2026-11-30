@@ -1,6 +1,6 @@
 // Regressionstest zu genhtml "branchcov but no linecov": tool/coverage_report.sh
-// darf keine Zweige (BRDA) fuer Zeilen ohne Zeilendatensatz (DA) ausgeben und
-// muss LF/LH/BRF/BRH passend neu berechnen.
+// must not output branches (BRDA) for lines without a line record (DA) and
+// must recompute LF/LH/BRF/BRH accordingly.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -38,32 +38,29 @@ Future<bool> _hasBash() async {
 }
 
 void main() {
-  test(
-    'Zweige ohne Zeilendatensatz werden verworfen, Summen stimmen',
-    () async {
-      if (!await _hasBash()) {
-        markTestSkipped('bash nicht verfuegbar');
-        return;
-      }
-      final dir = Directory.systemTemp.createTempSync('cov_');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final input = File('${dir.path}/in.info')..writeAsStringSync(_lcov);
-      final out = '${dir.path}/out';
-      final r = await Process.run('bash', <String>[
-        'tool/coverage_report.sh',
-        input.path.replaceAll(r'\', '/'),
-        '',
-        out.replaceAll(r'\', '/'),
-      ]);
-      expect(r.exitCode, 0, reason: '${r.stderr}');
-      final filtered = File('$out/lcov.filtered.info').readAsStringSync();
-      expect(filtered, isNot(contains('BRDA:5,')));
-      expect(filtered, contains('BRDA:2,0,0,1'));
-      expect(filtered, contains('BRF:1'));
-      expect(filtered, contains('BRH:1'));
-      expect(filtered, isNot(contains('BRDA:7,')));
-      expect(filtered, contains('LF:3'));
-      expect(filtered, isNot(contains('l10n/gen')));
-    },
-  );
+  test('branches without a line record are discarded, sums match', () async {
+    if (!await _hasBash()) {
+      markTestSkipped('bash nicht verfuegbar');
+      return;
+    }
+    final dir = Directory.systemTemp.createTempSync('cov_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final input = File('${dir.path}/in.info')..writeAsStringSync(_lcov);
+    final out = '${dir.path}/out';
+    final r = await Process.run('bash', <String>[
+      'tool/coverage_report.sh',
+      input.path.replaceAll(r'\', '/'),
+      '',
+      out.replaceAll(r'\', '/'),
+    ]);
+    expect(r.exitCode, 0, reason: '${r.stderr}');
+    final filtered = File('$out/lcov.filtered.info').readAsStringSync();
+    expect(filtered, isNot(contains('BRDA:5,')));
+    expect(filtered, contains('BRDA:2,0,0,1'));
+    expect(filtered, contains('BRF:1'));
+    expect(filtered, contains('BRH:1'));
+    expect(filtered, isNot(contains('BRDA:7,')));
+    expect(filtered, contains('LF:3'));
+    expect(filtered, isNot(contains('l10n/gen')));
+  });
 }

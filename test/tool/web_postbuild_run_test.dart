@@ -67,7 +67,7 @@ void main() {
       expect(nonceAfterRun(), first);
     });
 
-    test('Ende-zu-Ende auf einer Mini-Ausgabe', () {
+    test('end-to-end on a mini output', () {
       write('web/flutter_bootstrap.js', bootstrap());
       write('web/main.dart.js', 'js');
       write('web/main.dart.wasm', 'wasm');
@@ -152,7 +152,7 @@ void main() {
       expect(manifest, contains('  canvaskit/$engineRev/canvaskit.wasm'));
       expect(written, isNotEmpty);
 
-      // Zweiter Lauf auf dieselbe Ausgabe aendert nichts mehr (idempotent).
+      // Second run on the same output changes nothing anymore (idempotent).
       Map<String, String> snapshot() => <String, String>{
         for (final f in Directory(
           '${tmp.path}/web',
@@ -178,61 +178,58 @@ void main() {
       );
     });
 
-    test(
-      'erneuter Build in dieselbe Ausgabe verschachtelt canvaskit nicht',
-      () {
-        void freshBuild(String js) {
-          write('web/flutter_bootstrap.js', bootstrap());
-          write('web/main.dart.js', js);
-          write('web/canvaskit/canvaskit.wasm', 'ck-$js');
-          write('web/canvaskit/chromium/canvaskit.wasm', 'ck2-$js');
-        }
+    test('rebuild into the same output does not nest canvaskit', () {
+      void freshBuild(String js) {
+        write('web/flutter_bootstrap.js', bootstrap());
+        write('web/main.dart.js', js);
+        write('web/canvaskit/canvaskit.wasm', 'ck-$js');
+        write('web/canvaskit/chromium/canvaskit.wasm', 'ck2-$js');
+      }
 
-        PostbuildOptions opts() => PostbuildOptions(
-          webDir: Directory('${tmp.path}/web'),
-          deployDir: '${tmp.path}/none',
-          targets: const <String>{},
-        );
+      PostbuildOptions opts() => PostbuildOptions(
+        webDir: Directory('${tmp.path}/web'),
+        deployDir: '${tmp.path}/none',
+        targets: const <String>{},
+      );
 
-        freshBuild('v1');
-        write('web/canvaskit/${'0' * 40}/alt.wasm', 'alte Revision');
-        runPostbuild(opts());
-        freshBuild('v2');
-        runPostbuild(opts());
-        runPostbuild(opts());
+      freshBuild('v1');
+      write('web/canvaskit/${'0' * 40}/alt.wasm', 'alte Revision');
+      runPostbuild(opts());
+      freshBuild('v2');
+      runPostbuild(opts());
+      runPostbuild(opts());
 
-        final ck = Directory('${tmp.path}/web/canvaskit');
-        expect(
-          ck.listSync().map((e) => e.path.split(RegExp(r'[\\/]')).last),
-          <String>[engineRev],
-        );
-        expect(
-          File('${ck.path}/$engineRev/canvaskit.wasm').readAsStringSync(),
-          'ck-v2',
-        );
-        expect(
-          File('${ck.path}/$engineRev/chromium/canvaskit.wasm')
-              .readAsStringSync(),
-          'ck2-v2',
-        );
-        expect(
-          Directory('${ck.path}/$engineRev/$engineRev').existsSync(),
-          isFalse,
-        );
-        final mains = Directory('${tmp.path}/web')
-            .listSync()
-            .map((e) => e.path.split(RegExp(r'[\\/]')).last)
-            .where((n) => n.startsWith('main.'))
-            .toList();
-        expect(mains, hasLength(1));
-        expect(
-          File('${tmp.path}/web/flutter_bootstrap.js').readAsStringSync(),
-          contains(mains.single),
-        );
-      },
-    );
+      final ck = Directory('${tmp.path}/web/canvaskit');
+      expect(
+        ck.listSync().map((e) => e.path.split(RegExp(r'[\\/]')).last),
+        <String>[engineRev],
+      );
+      expect(
+        File('${ck.path}/$engineRev/canvaskit.wasm').readAsStringSync(),
+        'ck-v2',
+      );
+      expect(
+        File('${ck.path}/$engineRev/chromium/canvaskit.wasm')
+            .readAsStringSync(),
+        'ck2-v2',
+      );
+      expect(
+        Directory('${ck.path}/$engineRev/$engineRev').existsSync(),
+        isFalse,
+      );
+      final mains = Directory('${tmp.path}/web')
+          .listSync()
+          .map((e) => e.path.split(RegExp(r'[\\/]')).last)
+          .where((n) => n.startsWith('main.'))
+          .toList();
+      expect(mains, hasLength(1));
+      expect(
+        File('${tmp.path}/web/flutter_bootstrap.js').readAsStringSync(),
+        contains(mains.single),
+      );
+    });
 
-    test('erneuter Lauf nach neuen Dateien setzt eine neue Build-ID', () {
+    test('rerun after new files sets a new build ID', () {
       write('web/flutter_bootstrap.js', bootstrap());
       write('web/main.dart.js', 'js');
       write('web/sw.js', "const BUILD_ID = '__BUILD_ID__';");
@@ -253,7 +250,7 @@ void main() {
       expect(second, isNot(first));
     });
 
-    test('neues main.dart.* bei bearbeitetem Bootstrap ist ein Fehler', () {
+    test('new main.dart.* after an edited bootstrap is a bug', () {
       write('web/flutter_bootstrap.js', bootstrap());
       write('web/main.dart.js', 'js');
       final opts = PostbuildOptions(

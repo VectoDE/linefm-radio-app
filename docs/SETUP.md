@@ -1773,7 +1773,7 @@ iOS, macOS, CarPlay (die App im Auto-Display von Apple) und AirPlay (Übertragun
 ### 16.2 Automatische Gegenprüfung dieser Liste
 
 - Wer: Entwickler (läuft automatisch).
-- Was: Das ist ein automatischer Test, du musst nichts tun. Der Test `test/tool/einrichtung_vollstaendig_test.dart` prüft bei jedem Lauf, dass jeder Platzhalter und jedes Secret und jede Variable aus dem Repo in dieser Datei in Backticks genannt ist. Fehlt ein Name, schlägt der Test fehl. Wer einen neuen Platzhalter oder ein neues Secret anlegt, ergänzt die Anhänge A und B in derselben Änderung.
+- Was: Das ist ein automatischer Test, du musst nichts tun. Der Test `test/tool/setup_complete_test.dart` prüft bei jedem Lauf, dass jeder Platzhalter und jedes Secret und jede Variable aus dem Repo in dieser Datei in Backticks genannt ist. Fehlt ein Name, schlägt der Test fehl. Wer einen neuen Platzhalter oder ein neues Secret anlegt, ergänzt die Anhänge A und B in derselben Änderung.
 - Wozu: Die Liste bleibt vollständig.
 - Wo eintragen: nichts.
 - Woher: entfällt.

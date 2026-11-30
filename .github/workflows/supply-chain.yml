@@ -454,6 +454,11 @@ jobs:
           fail-on-scopes: runtime
           comment-summary-in-pr: never
           deny-licenses: AGPL-3.0-only, AGPL-3.0-or-later, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, SSPL-1.0, EUPL-1.2, CC-BY-NC-4.0, CC-BY-NC-SA-4.0
+          # material_ui is BSD-3-Clause (pub.dev and its LICENSE file), but the
+          # dependency graph reports it in lowercase ("bsd-3-clause"), which the
+          # action rejects as not a valid SPDX identifier. Only this package is
+          # exempted from the license check; vulnerability checks still apply.
+          allow-dependencies-licenses: pkg:pub/material_ui
 
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json

@@ -132,7 +132,7 @@ for i in $(seq 1 "$runs"); do
   for _ in $(seq 1 200); do first_frame_seen && break; sleep 0.2; done
   sleep 5
 
-  adb shell dumpsys SurfaceFlinger --list | tr -d '' >"$raw/$label-run$i-layers.txt"
+  adb shell dumpsys SurfaceFlinger --list | tr -d '\r' >"$raw/$label-run$i-layers.txt"
   layer="$(surface_layer)"
   if [ -z "$layer" ]; then
     echo "no valid SurfaceFlinger layer SurfaceView[$package/$package$activity] found" >&2

@@ -225,7 +225,7 @@ jobs:
                && [ -f coverage/base/report/total.txt ]; then found="$id"; break; fi
           done
           if [ -z "$found" ]; then
-            echo "::notice::No coverage reference value found on main (only available after the first main run with this evaluation)."
+            echo "No coverage reference value found on main (only available after the first main run with this evaluation)."
             echo "**Coverage comparison:** no value on main, skipped. Current ${cur} %." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi

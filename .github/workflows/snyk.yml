@@ -45,7 +45,7 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Snyk skipped::SNYK_TOKEN is not available (secret not created yet, or a run from a fork). No scan."
+            echo "Snyk skipped: SNYK_TOKEN is not available (secret not created yet, or a run from a fork). No scan."
             echo "### Snyk" >> "$GITHUB_STEP_SUMMARY"
             echo "- Skipped: no SNYK_TOKEN in this run." >> "$GITHUB_STEP_SUMMARY"
           fi

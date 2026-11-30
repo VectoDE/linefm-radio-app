@@ -53,5 +53,5 @@ runs:
           echo "ready=false" >> "$GITHUB_OUTPUT"
           echo "missing=$joined" >> "$GITHUB_OUTPUT"
           echo "- $GATE_LABEL: skipped, missing: ${joined//,/, }" >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=$GATE_LABEL skipped::missing: ${joined//,/, }"
+          echo "$GATE_LABEL skipped, missing: ${joined//,/, }"
         fi

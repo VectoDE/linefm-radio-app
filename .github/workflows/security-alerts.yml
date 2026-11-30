@@ -82,7 +82,7 @@ jobs:
 
           # Regular operation: Code Scanning only. Dependabot and Secret Scanning
           # cannot be read with the Actions token and are not synced.
-          echo "::notice::Sync covers Code Scanning only. Dependabot and Secret Scanning alerts are reviewed in the repo's Security view (see SECURITY.md)."
+          echo "Sync covers Code Scanning only. Dependabot and Secret Scanning alerts are reviewed in the repo's Security view (see SECURITY.md)." | tee -a "$GITHUB_STEP_SUMMARY"
 
           # Existing tickets with the marker "<!-- sicherheitsfund:source:number -->".
           # The marker keeps its German key because existing tickets already carry it.

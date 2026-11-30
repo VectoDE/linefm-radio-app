@@ -43,7 +43,7 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=SonarCloud skipped::SONAR_TOKEN is not available (secret not created yet, or a run from a fork). No analysis."
+            echo "SonarCloud skipped: SONAR_TOKEN is not available (secret not created yet, or a run from a fork). No analysis."
             echo "### SonarCloud" >> "$GITHUB_STEP_SUMMARY"
             echo "- Skipped: no SONAR_TOKEN in this run." >> "$GITHUB_STEP_SUMMARY"
           fi

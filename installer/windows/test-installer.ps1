@@ -283,7 +283,7 @@ if ($window) {
     # empty, also for the unchanged app runner. The tree dump stays in the
     # artifact; the real screen reader check is tracked separately.
     if ($null -eq $next) {
-      Write-Host '::notice::UIA: button "Next" not reachable on this runner ; tree dump in artifact'
+      Write-Host 'UIA: button "Next" not reachable on this runner; tree dump in artifact'
     }
     if ($next) {
       Invoke-El $next

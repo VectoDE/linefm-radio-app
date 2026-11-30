@@ -1099,4 +1099,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updateOpenReleases => 'Releases auf GitHub öffnen';
+
+  @override
+  String get scheduleTitle => 'Sendeplan';
+
+  @override
+  String get scheduleHint =>
+      'Die Zeiten kommen von laut.fm in der Zeit Europe/Berlin und sind auf deine Ortszeit umgerechnet.';
+
+  @override
+  String get scheduleLoading => 'Sendeplan wird geladen';
+
+  @override
+  String get scheduleEmpty => 'Für diesen Sender gibt es keinen Sendeplan.';
+
+  @override
+  String get scheduleError => 'Der Sendeplan konnte nicht geladen werden.';
+
+  @override
+  String get scheduleRetry => 'Erneut laden';
+
+  @override
+  String get scheduleDayMon => 'Montag';
+
+  @override
+  String get scheduleDayTue => 'Dienstag';
+
+  @override
+  String get scheduleDayWed => 'Mittwoch';
+
+  @override
+  String get scheduleDayThu => 'Donnerstag';
+
+  @override
+  String get scheduleDayFri => 'Freitag';
+
+  @override
+  String get scheduleDaySat => 'Samstag';
+
+  @override
+  String get scheduleDaySun => 'Sonntag';
+
+  @override
+  String scheduleEntryFrom(String start, String end) {
+    return '$start bis $end';
+  }
+
+  @override
+  String scheduleEntryLabel(String day, String time, String name) {
+    return '$day, $time, $name';
+  }
 }

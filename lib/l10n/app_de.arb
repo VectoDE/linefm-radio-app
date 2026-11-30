@@ -697,5 +697,22 @@
   "webUpdateNotice": "Eine neue Version der App ist da.",
   "webUpdateReload": "Neu laden",
   "updateManualBody": "Automatische Updates sind in dieser Version aus. Neue Versionen findest du auf der Release-Seite bei GitHub. Lade dort den Installer für dein System und starte ihn.",
-  "updateOpenReleases": "Releases auf GitHub öffnen"
+  "updateOpenReleases": "Releases auf GitHub öffnen",
+  "scheduleTitle": "Sendeplan",
+  "scheduleHint": "Die Zeiten kommen von laut.fm in der Zeit Europe/Berlin und sind auf deine Ortszeit umgerechnet.",
+  "scheduleLoading": "Sendeplan wird geladen",
+  "scheduleEmpty": "Für diesen Sender gibt es keinen Sendeplan.",
+  "scheduleError": "Der Sendeplan konnte nicht geladen werden.",
+  "scheduleRetry": "Erneut laden",
+  "scheduleDayMon": "Montag",
+  "scheduleDayTue": "Dienstag",
+  "scheduleDayWed": "Mittwoch",
+  "scheduleDayThu": "Donnerstag",
+  "scheduleDayFri": "Freitag",
+  "scheduleDaySat": "Samstag",
+  "scheduleDaySun": "Sonntag",
+  "scheduleEntryFrom": "{start} bis {end}",
+  "@scheduleEntryFrom": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "scheduleEntryLabel": "{day}, {time}, {name}",
+  "@scheduleEntryLabel": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}, "name": {"type": "String"}}}
 }

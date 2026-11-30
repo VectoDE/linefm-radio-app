@@ -340,5 +340,22 @@
   "webUpdateNotice": "A new version of the app is available.",
   "webUpdateReload": "Reload",
   "updateManualBody": "Automatic updates are off in this version. New versions are on the GitHub release page. Download the installer for your system there and run it.",
-  "updateOpenReleases": "Open releases on GitHub"
+  "updateOpenReleases": "Open releases on GitHub",
+  "scheduleTitle": "Schedule",
+  "scheduleHint": "laut.fm publishes these times in Europe/Berlin. They are converted to your local time.",
+  "scheduleLoading": "Loading schedule",
+  "scheduleEmpty": "This station has no schedule.",
+  "scheduleError": "Couldn’t load the schedule.",
+  "scheduleRetry": "Reload",
+  "scheduleDayMon": "Monday",
+  "scheduleDayTue": "Tuesday",
+  "scheduleDayWed": "Wednesday",
+  "scheduleDayThu": "Thursday",
+  "scheduleDayFri": "Friday",
+  "scheduleDaySat": "Saturday",
+  "scheduleDaySun": "Sunday",
+  "scheduleEntryFrom": "{start} to {end}",
+  "@scheduleEntryFrom": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "scheduleEntryLabel": "{day}, {time}, {name}",
+  "@scheduleEntryLabel": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}, "name": {"type": "String"}}}
 }

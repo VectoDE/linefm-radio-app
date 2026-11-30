@@ -1095,4 +1095,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateOpenReleases => 'Open releases on GitHub';
+
+  @override
+  String get scheduleTitle => 'Schedule';
+
+  @override
+  String get scheduleHint =>
+      'laut.fm publishes these times in Europe/Berlin. They are converted to your local time.';
+
+  @override
+  String get scheduleLoading => 'Loading schedule';
+
+  @override
+  String get scheduleEmpty => 'This station has no schedule.';
+
+  @override
+  String get scheduleError => 'Couldn’t load the schedule.';
+
+  @override
+  String get scheduleRetry => 'Reload';
+
+  @override
+  String get scheduleDayMon => 'Monday';
+
+  @override
+  String get scheduleDayTue => 'Tuesday';
+
+  @override
+  String get scheduleDayWed => 'Wednesday';
+
+  @override
+  String get scheduleDayThu => 'Thursday';
+
+  @override
+  String get scheduleDayFri => 'Friday';
+
+  @override
+  String get scheduleDaySat => 'Saturday';
+
+  @override
+  String get scheduleDaySun => 'Sunday';
+
+  @override
+  String scheduleEntryFrom(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String scheduleEntryLabel(String day, String time, String name) {
+    return '$day, $time, $name';
+  }
 }

@@ -1915,6 +1915,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Releases auf GitHub öffnen'**
   String get updateOpenReleases;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Sendeplan'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zeiten kommen von laut.fm in der Zeit Europe/Berlin und sind auf deine Ortszeit umgerechnet.'**
+  String get scheduleHint;
+
+  /// No description provided for @scheduleLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Sendeplan wird geladen'**
+  String get scheduleLoading;
+
+  /// No description provided for @scheduleEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Sender gibt es keinen Sendeplan.'**
+  String get scheduleEmpty;
+
+  /// No description provided for @scheduleError.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Sendeplan konnte nicht geladen werden.'**
+  String get scheduleError;
+
+  /// No description provided for @scheduleRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut laden'**
+  String get scheduleRetry;
+
+  /// No description provided for @scheduleDayMon.
+  ///
+  /// In de, this message translates to:
+  /// **'Montag'**
+  String get scheduleDayMon;
+
+  /// No description provided for @scheduleDayTue.
+  ///
+  /// In de, this message translates to:
+  /// **'Dienstag'**
+  String get scheduleDayTue;
+
+  /// No description provided for @scheduleDayWed.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittwoch'**
+  String get scheduleDayWed;
+
+  /// No description provided for @scheduleDayThu.
+  ///
+  /// In de, this message translates to:
+  /// **'Donnerstag'**
+  String get scheduleDayThu;
+
+  /// No description provided for @scheduleDayFri.
+  ///
+  /// In de, this message translates to:
+  /// **'Freitag'**
+  String get scheduleDayFri;
+
+  /// No description provided for @scheduleDaySat.
+  ///
+  /// In de, this message translates to:
+  /// **'Samstag'**
+  String get scheduleDaySat;
+
+  /// No description provided for @scheduleDaySun.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonntag'**
+  String get scheduleDaySun;
+
+  /// No description provided for @scheduleEntryFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'{start} bis {end}'**
+  String scheduleEntryFrom(String start, String end);
+
+  /// No description provided for @scheduleEntryLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'{day}, {time}, {name}'**
+  String scheduleEntryLabel(String day, String time, String name);
 }
 
 class _AppLocalizationsDelegate

@@ -258,10 +258,7 @@ class _Validator {
       return null;
     }
     if (node.value is! String) {
-      _error(
-        '"$key" must be in quotation marks.${_example(key)}',
-        node.line,
-      );
+      _error('"$key" must be in quotation marks.${_example(key)}', node.line);
       return null;
     }
     return node;

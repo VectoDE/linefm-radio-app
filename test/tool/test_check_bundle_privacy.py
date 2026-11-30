@@ -191,7 +191,7 @@ class SignatureTest(unittest.TestCase):
     def test_unsigned_framework_is_reported_only(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             app, _ = bundle_with(tmp, "App")
-            r = cbp.build_report(app, None, lambda p: UNSIGNED)
+            r = cbp.build_report(app, None, lambda _p: UNSIGNED)
             self.assertEqual(cbp.findings(r), [])
             self.assertIn("| unsigned |", cbp.markdown(r, []))
 

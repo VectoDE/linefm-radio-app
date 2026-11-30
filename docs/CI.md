@@ -448,6 +448,7 @@ flowchart LR
   j_version["Compute version"]
   j_build[["Build -> build.yml"]]
   j_sign["Checksums, attestation and signature"]
+  j_updater_signature["Updater signature (Ed25519)"]
   j_publish["Publish release"]
   j_google_play[["Google Play -> store-google.yml"]]
   j_snap_store[["Snap Store -> store-snap.yml"]]
@@ -459,8 +460,11 @@ flowchart LR
   j_version --> j_build
   j_version --> j_sign
   j_build --> j_sign
+  j_version --> j_updater_signature
+  j_sign --> j_updater_signature
   j_version --> j_publish
   j_sign --> j_publish
+  j_updater_signature --> j_publish
   j_version --> j_google_play
   j_publish --> j_google_play
   j_version --> j_snap_store
@@ -725,8 +729,12 @@ flowchart TD
   r_sign --- r_sign_sbom[/"SBOM (SPDX, CycloneDX)"/]
   r_sign --- r_sign_prov[/"Build-Provenance attestiert"/]
   r_sign --- r_sign_cosign[/"cosign-Signatur (keyless)"/]
+  r_updater_signature["Updater signature (Ed25519)"]
+  r_sign --> r_updater_signature
+  r_updater_signature --- r_updater_signature_prov[/"Build-Provenance attestiert"/]
+  r_updater_signature --- r_updater_signature_cosign[/"cosign-Signatur (keyless)"/]
   r_publish["Publish release"]
-  r_sign --> r_publish
+  r_updater_signature --> r_publish
   r_publish --> gh_release[("GitHub-Release (Vorabversion oder stabil)")]
   r_google_play["Google Play (store-google.yml)<br/>nur stabile Version"]
   r_publish --> r_google_play
@@ -1218,6 +1226,7 @@ flowchart LR
   j_version["Compute version"]
   j_build[["Build -> build.yml"]]
   j_sign["Checksums, attestation and signature"]
+  j_updater_signature["Updater signature (Ed25519)"]
   j_publish["Publish release"]
   j_google_play[["Google Play -> store-google.yml"]]
   j_snap_store[["Snap Store -> store-snap.yml"]]
@@ -1229,8 +1238,11 @@ flowchart LR
   j_version --> j_build
   j_version --> j_sign
   j_build --> j_sign
+  j_version --> j_updater_signature
+  j_sign --> j_updater_signature
   j_version --> j_publish
   j_sign --> j_publish
+  j_updater_signature --> j_publish
   j_version --> j_google_play
   j_publish --> j_google_play
   j_version --> j_snap_store
@@ -1495,8 +1507,12 @@ flowchart TD
   r_sign --- r_sign_sbom[/"SBOM (SPDX, CycloneDX)"/]
   r_sign --- r_sign_prov[/"Build provenance attested"/]
   r_sign --- r_sign_cosign[/"cosign signature (keyless)"/]
+  r_updater_signature["Updater signature (Ed25519)"]
+  r_sign --> r_updater_signature
+  r_updater_signature --- r_updater_signature_prov[/"Build provenance attested"/]
+  r_updater_signature --- r_updater_signature_cosign[/"cosign signature (keyless)"/]
   r_publish["Publish release"]
-  r_sign --> r_publish
+  r_updater_signature --> r_publish
   r_publish --> gh_release[("GitHub release (pre-release or stable)")]
   r_google_play["Google Play (store-google.yml)<br/>stable version only"]
   r_publish --> r_google_play

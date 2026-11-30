@@ -93,7 +93,7 @@ final Map<String, TaskDef> tasks = <String, TaskDef>{
     ],
   ),
   'check': TaskDef(
-    'Everything that should run before a pull request: format, analyzer, tests',
+    'Everything that should run before a merge request: format, analyzer, tests',
     (_) => <Command>[
       ...tasks['format-check']!.build(const <String>[]),
       ...tasks['analyze']!.build(const <String>[]),

@@ -5,17 +5,17 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 
-/// Art des Rechtstexts. Die Dateinamen entsprechen `assets/legal/{de,en}/`.
+/// Kind of legal text. The file names correspond to `assets/legal/{de,en}/`.
 enum LegalKind {
   imprint('legal-notice'),
   privacy('privacy');
 
   const LegalKind(this.assetName);
 
-  /// Dateiname ohne Endung, zugleich Pfad der Web-Seite (`/legal-notice/`).
+  /// File name without extension, also the path of the web page (`/legal-notice/`).
   final String assetName;
 
-  /// Pfad der statischen Web-Seite, als Link-Ziel fuer die Semantik.
+  /// Path of the static web page, as link target for the semantics.
   Uri get webUri => Uri(path: '/$assetName/');
 }
 
@@ -32,8 +32,8 @@ String accessibilityStatementUrl(String webBaseUrl, String lang) {
 
 enum LegalBlockType { h1, h2, p, ul, link, mail }
 
-/// Ein Block der Rechtstext-JSON (Spec 4.7): `h1`, `h2`, `p`, `ul`, `link`,
-/// `mail`, optional mit `requires`.
+/// A block of the legal text JSON (spec 4.7): `h1`, `h2`, `p`, `ul`, `link`,
+/// `mail`, optionally with `requires`.
 class LegalBlock {
   const LegalBlock({
     required this.type,
@@ -44,7 +44,7 @@ class LegalBlock {
     this.requires = const <String>[],
   });
 
-  /// Tolerant: unbekannte Blocktypen ergeben `null` und werden uebersprungen.
+  /// Tolerant: unknown block types yield `null` and are skipped.
   static LegalBlock? tryFromJson(Object? json) {
     if (json is! Map) return null;
     final typeName = json['type'];
@@ -76,12 +76,12 @@ class LegalBlock {
   final String url;
   final String address;
 
-  /// Anbieter-Bedingungen: `umami`, `sentry`, `firebase`, `telemetry`
-  /// (mindestens einer), Praefix `!` negiert. Alle Eintraege muessen gelten.
+  /// Provider conditions: `umami`, `sentry`, `firebase`, `telemetry`
+  /// (at least one), prefix `!` negates. All entries must hold.
   final List<String> requires;
 }
 
-/// Geladener und geparster Rechtstext.
+/// Loaded and parsed legal text.
 class LegalDocument {
   const LegalDocument({
     required this.title,
@@ -89,14 +89,14 @@ class LegalDocument {
     required this.blocks,
   });
 
-  /// Wirft [FormatException] bei ungueltiger Struktur.
+  /// Throws [FormatException] on an invalid structure.
   factory LegalDocument.fromJson(Object? json) {
     if (json is! Map) {
-      throw const FormatException('Rechtstext: Objekt erwartet.');
+      throw const FormatException('Legal text: object expected.');
     }
     final blocks = json['blocks'];
     if (blocks is! List) {
-      throw const FormatException('Rechtstext: "blocks" fehlt.');
+      throw const FormatException('Legal text: "blocks" missing.');
     }
     return LegalDocument(
       title: '${json['title'] ?? ''}',
@@ -113,19 +113,19 @@ class LegalDocument {
 
   final String title;
 
-  /// Stand wie in der Datei (ISO-Datum).
+  /// Date as in the file (ISO date).
   final String updated;
   final List<LegalBlock> blocks;
 
-  /// Bloecke, deren `requires` fuer die aktiven Anbieter erfuellt ist.
+  /// Blocks whose `requires` is satisfied for the active providers.
   List<LegalBlock> visibleFor(Set<String> providers) => <LegalBlock>[
     for (final b in blocks)
       if (legalRequirementMet(b.requires, providers)) b,
   ];
 }
 
-/// Aktive Telemetrie-Anbieter aus der Build-Konfiguration, in den Schluesseln
-/// der `requires`-Angaben (identisch zu `tool/gen_legal_html.dart`).
+/// Active telemetry providers from the build configuration, in the keys
+/// of the `requires` entries (identical to `tool/gen_legal_html.dart`).
 Set<String> activeLegalProviders(AppConfig config) => <String>{
   if (config.umamiConfigured) 'umami',
   if (config.sentryConfigured) 'sentry',
@@ -133,17 +133,17 @@ Set<String> activeLegalProviders(AppConfig config) => <String>{
   if (config.googleAnalyticsConfigured) 'ga4',
 };
 
-/// Anbieter, die unter `telemetry` fallen (Dialog "Statistik und
-/// Fehlerberichte"). `ga4` hat eine eigene Einwilligung und zaehlt nicht dazu.
+/// Providers that fall under `telemetry` (dialog "Statistics and
+/// error reports"). `ga4` has its own consent and does not count here.
 const Set<String> legalTelemetryProviders = <String>{
   'umami',
   'sentry',
   'firebase',
 };
 
-/// Ist die `requires`-Liste fuer [providers] erfuellt? `telemetry` gilt, wenn
-/// mindestens ein Telemetrie-Anbieter aktiv ist (nicht `ga4`). Leere Liste =
-/// immer sichtbar.
+/// Is the `requires` list satisfied for [providers]? `telemetry` holds if
+/// at least one telemetry provider is active (not `ga4`). Empty list =
+/// always visible.
 bool legalRequirementMet(List<String> requires, Set<String> providers) {
   for (final raw in requires) {
     final negate = raw.startsWith('!');
@@ -156,19 +156,19 @@ bool legalRequirementMet(List<String> requires, Set<String> providers) {
   return true;
 }
 
-/// Deutsch bleibt Deutsch, alles andere faellt auf Englisch zurueck.
+/// German stays German, everything else falls back to English.
 String legalLanguageFor(Locale locale) =>
     locale.languageCode == 'de' ? 'de' : 'en';
 
-/// Liest Dateien aus den Assets. Tests ueberschreiben den Provider.
+/// Reads files from the assets. Tests override the provider.
 typedef LegalAssetLoader = Future<String> Function(String path);
 
 final legalAssetLoaderProvider = Provider<LegalAssetLoader>(
   (ref) => rootBundle.loadString,
 );
 
-/// Laedt `assets/legal/<lang>/<kind>.json`. Fehlt die Datei oder ist sie
-/// kaputt, wird die englische Fassung geladen (Fallback Englisch).
+/// Loads `assets/legal/<lang>/<kind>.json`. If the file is missing or
+/// broken, the English version is loaded (fallback English).
 Future<LegalDocument> loadLegalDocument(
   LegalAssetLoader load,
   LegalKind kind,

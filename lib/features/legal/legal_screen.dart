@@ -13,17 +13,17 @@ import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/section_heading.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Oeffnet Impressum oder Datenschutz als eigenen Screen (offline aus den
-/// Assets).
+/// Opens the legal notice or privacy policy as its own screen (offline from the
+/// assets).
 Future<void> openLegal(BuildContext context, LegalKind kind) => Navigator.of(
   context,
 ).push<void>(MaterialPageRoute<void>(builder: (_) => LegalScreen(kind: kind)));
 
-/// Zeigt Impressum oder Datenschutz aus `assets/legal/<sprache>/*.json`.
+/// Shows the legal notice or privacy policy from `assets/legal/<language>/*.json`.
 ///
-/// Bloecke mit `requires` erscheinen nur, wenn der Anbieter in der
-/// Build-Konfiguration aktiv ist. Offene Platzhalter (`{{BETREIBER_NAME}}`)
-/// werden farbig hervorgehoben, bis die Betreiberdaten eingesetzt sind.
+/// Blocks with `requires` appear only if the provider is active in the
+/// build configuration. Open placeholders (`{{BETREIBER_NAME}}`)
+/// are highlighted in colour until the operator data is filled in.
 class LegalScreen extends ConsumerWidget {
   const LegalScreen({super.key, required this.kind});
 
@@ -40,7 +40,7 @@ class LegalScreen extends ConsumerWidget {
         ? l10n.legalImprintTitle
         : l10n.legalPrivacyTitle;
 
-    // Eigene Seite: als Hauptinhalt kennzeichnen (Landmarke).
+    // Own page: mark as main content (landmark).
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -93,15 +93,15 @@ class LegalScreen extends ConsumerWidget {
     );
   }
 
-  /// Adresse der statischen Web-Seite (`tool/gen_legal_html.dart`): Deutsch
-  /// unter `/<kind>/`, Englisch unter `/<kind>/en/`.
+  /// Address of the static web page (`tool/gen_legal_html.dart`): German
+  /// under `/<kind>/`, English under `/<kind>/en/`.
   static String _webUrl(String base, LegalKind kind, String lang) {
     final root = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
     return '$root/${kind.assetName}/${lang == 'de' ? '' : 'en/'}';
   }
 }
 
-/// Rendert die sichtbaren Bloecke eines [LegalDocument].
+/// Renders the visible blocks of a [LegalDocument].
 class LegalBody extends ConsumerWidget {
   const LegalBody({super.key, required this.document, required this.providers});
 
@@ -233,7 +233,7 @@ class LegalBody extends ConsumerWidget {
 
 final RegExp _placeholder = RegExp(r'\{\{(\w+)\}\}');
 
-/// Text mit hervorgehobenen offenen Platzhaltern.
+/// Text with highlighted open placeholders.
 InlineSpan legalSpans(String text, TextStyle style, BuildContext context) {
   final c = context.linefm;
   final ph = style.copyWith(
@@ -270,7 +270,7 @@ class _LinkBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.linefm;
-    // Mit offenem Platzhalter kein Link, nur hervorgehobener Text.
+    // With an open placeholder no link, only highlighted text.
     if (_placeholder.hasMatch(target) || _placeholder.hasMatch(text)) {
       return Padding(
         padding: const EdgeInsets.only(bottom: LinefmSpace.lg),
@@ -311,9 +311,9 @@ class _LinkBlock extends ConsumerWidget {
   }
 }
 
-/// Stand-Datum der Rechtstexte (`2026-11-18` in der JSON) nach Sprache
-/// formatiert: Deutsch "18. November 2026", Englisch "November 18, 2026".
-/// Unlesbare Werte bleiben unveraendert.
+/// Date of the legal texts (`2026-11-18` in the JSON) formatted
+/// by language: German "18. November 2026", English "November 18, 2026".
+/// Unreadable values stay unchanged.
 String formatLegalDate(String raw, String localeName) {
   final date = DateTime.tryParse(raw);
   if (date == null) return raw;

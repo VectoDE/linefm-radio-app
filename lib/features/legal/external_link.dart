@@ -5,7 +5,7 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Oeffnet eine URL ausserhalb der App. Tests ueberschreiben den Provider.
+/// Opens a URL outside the app. Tests override the provider.
 typedef UrlOpener = Future<bool> Function(Uri uri);
 
 final urlOpenerProvider = Provider<UrlOpener>(
@@ -13,9 +13,9 @@ final urlOpenerProvider = Provider<UrlOpener>(
       (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
 
-/// Oeffnet [url] und zeigt bei Fehlschlag den Hinweis "Der Link konnte nicht
-/// geoeffnet werden." als SnackBar. Nur `https` zu erlaubten Hosts und
-/// `mailto:` werden geoeffnet ([isAllowedExternalUri]).
+/// Opens [url] and, on failure, shows the hint "The link could not be
+/// opened." as a SnackBar. Only `https` to allowed hosts and
+/// `mailto:` are opened ([isAllowedExternalUri]).
 Future<void> openExternalUrl(
   BuildContext context,
   WidgetRef ref,

@@ -25,7 +25,7 @@ const Track trackRap = Track(
   title: 'Erfolg ist kein Glück',
 );
 
-/// Sammelt Telemetrie-Ereignisse als Text (`play {station: linefm}`).
+/// Collects telemetry events as text (`play {station: linefm}`).
 class RecordingSink implements AnalyticsSink {
   final List<String> events = <String>[];
 
@@ -50,7 +50,7 @@ class RecordingSink implements AnalyticsSink {
   Future<void> setEnabled({required bool enabled}) async {}
 }
 
-/// Live-Daten ohne Netz mit steuerbarem Online-Zustand.
+/// Live data without network and with a controllable online state.
 class TestRepository extends FakeNowPlayingRepository {
   TestRepository({this.online = true})
     : super(
@@ -80,7 +80,7 @@ class TestRepository extends FakeNowPlayingRepository {
   void setPlaying({required bool value}) => calls.add('playing:$value');
 }
 
-/// Komplette App mit Stubs (kein Netz, kein Audio).
+/// Complete app with stubs (no network, no audio).
 class AppHost {
   AppHost({
     InMemoryPrefsStore? prefs,
@@ -91,7 +91,7 @@ class AppHost {
     bool storageConfirmed = true,
   }) : prefs = prefs ?? InMemoryPrefsStore() {
     if (settings != null) this.prefs.writeSettings(settings).ignore();
-    // Speicher-Hinweis bestaetigt: App und Desktop zeigen sonst ein Popup.
+    // Storage notice acknowledged: app and desktop would show a popup otherwise.
     if (storageConfirmed) this.prefs.setStorageConsent(value: true).ignore();
   }
 
@@ -122,7 +122,7 @@ class AppHost {
           consent: true,
         ),
       ),
-      // Einwilligung bereits erteilt: kein Dialog im Test.
+      // Consent already given: no dialog in the test.
       telemetryConsentProvider.overrideWith(_ConsentGiven.new),
       if (platform != null) platformInfoProvider.overrideWithValue(platform!),
       ...extra,
@@ -142,35 +142,35 @@ class _ConsentGiven extends TelemetryConsentNotifier {
   bool? build() => true;
 }
 
-/// Fenstergroesse in logischen Pixeln.
+/// Window size in logical pixels.
 void useSize(WidgetTester tester, double width, double height) {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
 
-/// Startet die App ohne Ladebildschirm und wartet die ersten Daten ab.
+/// Starts the app without a loading screen and waits for the first data.
 Future<void> pumpApp(WidgetTester tester, AppHost host, {Uri? uri}) async {
   loaderShownThisProcess = true;
-  // Ohne Angabe Deutsch (Testumgebung meldet en_US).
+  // German unless specified (the test environment reports en_US).
   await tester.pumpWidget(
     host.app(launchUri: uri ?? Uri.parse('https://app.linefm.de/?lang=de')),
   );
   await settleApp(tester);
 }
 
-/// Wie `pumpAndSettle`, ohne auf Endlos-Animationen (Lauftext) zu warten.
+/// Like `pumpAndSettle`, without waiting for endless animations (marquee).
 Future<void> settleApp(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-/// Baut die App ab, damit Timer und Abos enden.
+/// Tears the app down so timers and subscriptions end.
 Future<void> disposeApp(WidgetTester tester, AppHost host) async {
   await tester.pumpWidget(const SizedBox.shrink());
   host.container.dispose();
 }
 
-/// Erster Sender, der nicht [s] ist.
+/// First station that is not [s].
 Station otherThan(Station s) => stationsCatalog.firstWhere((x) => x != s);

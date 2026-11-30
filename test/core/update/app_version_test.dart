@@ -6,14 +6,14 @@ SemVer v(String s) => SemVer.tryParse(s)!;
 
 void main() {
   group('SemVer', () {
-    test('liest Tags mit und ohne v, Vorabstufe und Build', () {
+    test('reads tags with and without v, pre-release and build', () {
       expect(v('v0.1.0-alpha.3').toString(), '0.1.0-alpha.3');
       expect(v('1.2.3+7').toString(), '1.2.3');
       expect(SemVer.tryParse('1.0'), isNull);
       expect(SemVer.tryParse('01.0.0'), isNull);
     });
 
-    test('Rangfolge nach SemVer 2.0.0', () {
+    test('precedence per SemVer 2.0.0', () {
       final ordered = <String>[
         '0.1.0-alpha.1',
         '0.1.0-alpha.2',
@@ -31,7 +31,7 @@ void main() {
       }
     });
 
-    test('Stufe und Nummer', () {
+    test('stage and number', () {
       expect(v('0.1.0-beta.4').stage, ReleaseStage.beta);
       expect(v('0.1.0-beta.4').preNumber, 4);
       expect(v('1.0.0').stage, ReleaseStage.stable);
@@ -39,8 +39,8 @@ void main() {
     });
   });
 
-  group('Stufe aus offenen Tickets', () {
-    test('offenes Feature-Ticket -> alpha', () {
+  group('stage from open tickets', () {
+    test('open feature ticket -> alpha', () {
       expect(
         stageFromItems([
           item(['typ:feature']),
@@ -50,7 +50,7 @@ void main() {
       );
     });
 
-    test('alle Features zu, anderes offen -> beta', () {
+    test('all features closed, others open -> beta', () {
       expect(
         stageFromItems([
           item(['bug']),
@@ -60,7 +60,7 @@ void main() {
       );
     });
 
-    test('nur noch nur-noch:linefm-studios offen -> rc', () {
+    test('only the final-stretch label left open -> rc', () {
       expect(
         stageFromItems([
           item(['nur-noch:linefm-studios', 'typ:feature']),
@@ -70,13 +70,13 @@ void main() {
       );
     });
 
-    test('nichts offen -> stabil', () {
+    test('nothing open -> stable', () {
       expect(stageFromItems(const []), ReleaseStage.stable);
     });
   });
 
-  group('Letztes Release', () {
-    test('höchster Tag nach SemVer, fremde Tags ignoriert', () {
+  group('latest release', () {
+    test('highest tag per SemVer, foreign tags ignored', () {
       expect(
         latestRelease([
           'v0.1.0-alpha.9',
@@ -293,7 +293,7 @@ void main() {
     });
   });
 
-  group('Kanalfilter', () {
+  group('channel filter', () {
     final releases = <ReleaseInfo>[
       const ReleaseInfo(tag: 'v0.1.0-alpha.5'),
       const ReleaseInfo(tag: 'v0.1.0-beta.1'),
@@ -302,7 +302,7 @@ void main() {
       const ReleaseInfo(tag: 'kaputt'),
     ];
 
-    test('Standardkanal ist die eigene Stufe', () {
+    test('default channel is its own stage', () {
       expect(defaultChannelFor(v('0.1.0-alpha.2')), ReleaseStage.alpha);
       expect(defaultChannelFor(v('1.0.0')), ReleaseStage.stable);
     });
@@ -334,7 +334,7 @@ void main() {
       );
     });
 
-    test('alpha bekommt alles Neuere, ohne Entwürfe', () {
+    test('alpha gets everything newer, without drafts', () {
       expect(
         pickUpdate(
           releases,
@@ -345,7 +345,7 @@ void main() {
       );
     });
 
-    test('stabil ignoriert Vorabversionen', () {
+    test('stable ignores pre-releases', () {
       expect(
         pickUpdate(
           releases,
@@ -356,7 +356,7 @@ void main() {
       );
     });
 
-    test('nichts Neueres -> kein Update', () {
+    test('nothing newer -> no update', () {
       expect(
         pickUpdate(
           releases,

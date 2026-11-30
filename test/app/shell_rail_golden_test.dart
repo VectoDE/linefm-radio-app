@@ -1,9 +1,9 @@
 @Tags(<String>['golden'])
 library;
 
-// Bildvergleich der Navigation (Seitenleiste bei 1280 dp, untere Leiste bei
-// 390 dp) in Deutsch und Englisch, Dunkel und Hell. Die Groesse der Leisten
-// muss in beiden Sprachen gleich sein. Referenzbilder entstehen auf dem CI-Runner, siehe
+// Image comparison of the navigation (side rail at 1280 dp, bottom bar at
+// 390 dp) in German and English, dark and light. The size of the bars
+// must be the same in both languages. Reference images are created on the CI runner, see
 // docs/DEVELOPMENT.md ("Goldens aktualisieren").
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/providers.dart';
@@ -45,9 +45,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     group('Golden Navigation ${variant(brightness)}', () {
-      testWidgets('Seitenleiste 1280 dp: de und en gleich breit', (
-        tester,
-      ) async {
+      testWidgets('side rail 1280 dp: de and en equally wide', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(1280, 800));
         final widths = <String, double>{};
@@ -69,9 +67,7 @@ void main() {
         expect(widths['de'], LinefmMetrics.railWidth);
       });
 
-      testWidgets('Untere Leiste 390 dp: de und en gleich gross', (
-        tester,
-      ) async {
+      testWidgets('bottom bar 390 dp: de and en equally large', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(390, 844));
         final sizes = <String, Size>{};

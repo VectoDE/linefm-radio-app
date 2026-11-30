@@ -11,8 +11,8 @@ import 'app_host.dart';
 import 'shell_helpers.dart';
 
 void main() {
-  group('Tastatur-Reihenfolge', () {
-    testWidgets('Kompakt: Header, Inhalt, Hinweise, Mini-Player, Navigation', (
+  group('keyboard order', () {
+    testWidgets('compact: header, content, notices, mini player, navigation', (
       tester,
     ) async {
       useSize(tester, 412, 860);
@@ -20,14 +20,14 @@ void main() {
       await pumpApp(tester, host);
 
       final forward = await tabRegions(tester, LogicalKeyboardKey.tab, 60);
-      // Ein voller Durchlauf: jeder Bereich kommt vor, keiner kehrt nach
-      // einem spaeteren Bereich zurueck (keine Falle im unteren Stapel).
+      // One full pass: every area occurs, none returns after
+      // a later area (no trap in the lower stack).
       final firstPass = untilWrap(forward);
       expect(firstPass.toSet(), containsAll(<int>[1, 2, 4, 5]));
       expect(isAscending(firstPass), isTrue, reason: '$firstPass');
       expect(firstPass.last, 5);
-      // Danach verlaesst Tab die Bereiche (Shell selbst) oder beginnt
-      // wieder beim Header.
+      // After that, Tab leaves the areas (the shell itself) or begins
+      // at the header again.
       expect(forward[firstPass.length], anyOf(0, 1));
 
       final backward = await tabRegions(
@@ -45,7 +45,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Kompakt: Favoriten und Einstellungen per Tab erreichbar', (
+    testWidgets('compact: favorites and settings reachable by Tab', (
       tester,
     ) async {
       useSize(tester, 412, 860);
@@ -66,9 +66,7 @@ void main() {
   });
 
   group('Tablet/Desktop', () {
-    testWidgets('zweispaltig: Rail, Liste und eingebetteter Player', (
-      tester,
-    ) async {
+    testWidgets('two columns: rail, list and embedded player', (tester) async {
       useSize(tester, 1280, 800);
       final host = AppHost(settings: noAutoplay);
       await pumpApp(tester, host);
@@ -79,7 +77,7 @@ void main() {
       expect(find.byType(MiniPlayer), findsNothing);
       expect(find.text('PLAYER'), findsNothing);
 
-      // Sender antippen: kein Wechsel weg von der Liste.
+      // Tap a station: no switch away from the list.
       await tester.tap(find.text('LINEFM +GAMING'));
       await settleApp(tester);
       expect(host.container.read(navigationProvider), AppScreen.stations);
@@ -87,9 +85,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Wechsel der Fensterbreite wechselt das Layout', (
-      tester,
-    ) async {
+    testWidgets('changing the window width changes the layout', (tester) async {
       useSize(tester, 1280, 800);
       final host = AppHost(settings: noAutoplay);
       await pumpApp(tester, host);

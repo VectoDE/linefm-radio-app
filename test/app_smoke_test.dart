@@ -10,7 +10,7 @@ import 'support/in_memory_prefs_store.dart';
 import 'support/service_doubles.dart';
 
 void main() {
-  testWidgets('App startet mit Stub-Providern, Loader, Shell und 6 Sendern', (
+  testWidgets('app starts with stub providers, loader, shell and 6 stations', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -30,7 +30,7 @@ void main() {
     await tester.pump();
     expect(find.byType(AppLoader), findsOneWidget);
 
-    // Kaltstart: Loader steht mindestens 1,2 s und blendet dann aus.
+    // Cold start: loader stays at least 1.2 s and then fades out.
     await tester.pump();
     await tester.pump(LoaderGate.fadeDuration);
     await tester.pump(const Duration(milliseconds: 100));
@@ -38,7 +38,7 @@ void main() {
 
     expect(find.text('LINEFM'), findsOneWidget);
     expect(stationsCatalog, hasLength(6));
-    // Stationsnamen stehen in Syncopate-Grossbuchstaben auf den Karten.
+    // Station names appear in Syncopate capitals on the cards.
     for (final station in stationsCatalog) {
       expect(find.text(station.displayName.toUpperCase()), findsOneWidget);
     }

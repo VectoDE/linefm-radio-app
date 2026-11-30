@@ -18,7 +18,7 @@ import '../support/in_memory_prefs_store.dart';
 import '../support/service_doubles.dart';
 import 'app_host.dart';
 
-/// Wiedergabe mit steuerbarem Fehler.
+/// Playback with a controllable error.
 class Playback extends NoopPlaybackService {
   final List<String> calls = <String>[];
 
@@ -108,7 +108,7 @@ class Ctx {
         ),
       ],
     );
-    // Wie die Shell: dauerhaft abonniert, sonst pausiert Riverpod 3 die
+    // Like the shell: subscribed permanently, otherwise Riverpod 3 pauses the
     // Provider samt ihrer ref.listen-Abos.
     container
       ..listen(playerControllerProvider, (_, _) {})

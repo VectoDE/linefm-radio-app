@@ -12,7 +12,7 @@ import 'package:linefm_radio/services/audio/radio_player.dart';
 
 import '../support/in_memory_prefs_store.dart';
 
-/// Player ohne Ton.
+/// Player without sound.
 class _SilentPlayer implements RadioPlayer {
   final StreamController<RadioSignal> _signals =
       StreamController<RadioSignal>.broadcast(sync: true);
@@ -36,7 +36,7 @@ class _SilentPlayer implements RadioPlayer {
   Future<void> dispose() => _signals.close();
 }
 
-/// laut.fm-API mit fester Antwort fuer stream_url.
+/// laut.fm API with a fixed response for stream_url.
 class _Api implements LautApi {
   _Api(this.answer);
 
@@ -85,30 +85,30 @@ void main() {
     return (first, second, api);
   }
 
-  group('Stream-URL (PlayerController)', () {
-    test('https-URL aus der API wird genommen und gemerkt', () async {
+  group('stream URL (PlayerController)', () {
+    test('https URL from the API is taken and remembered', () async {
       final (a, b, api) = await resolveTwice(
         () async => 'https://linefmrap.stream.laut.fm/linefmrap',
       );
       expect(a, Uri.parse('https://linefmrap.stream.laut.fm/linefmrap'));
       expect(b, a);
-      expect(api.calls, 1, reason: 'zweiter Aufruf aus dem Zwischenspeicher');
+      expect(api.calls, 1, reason: 'second call from the memory cache');
     });
 
-    test('ohne Antwort: Rueckfall-URL, kein Merken', () async {
+    test('without a response: fallback URL, no remembering', () async {
       final (a, _, api) = await resolveTwice(() async => null);
       expect(a, Uri.parse(rap.fallbackStreamUrl));
       expect(api.calls, 2);
     });
 
-    test('http statt https: Rueckfall', () async {
+    test('http instead of https: fallback', () async {
       final (a, _, _) = await resolveTwice(
         () async => 'http://linefmrap.stream.laut.fm/linefmrap',
       );
       expect(a, Uri.parse(rap.fallbackStreamUrl));
     });
 
-    test('Fehler der API: Rueckfall', () async {
+    test('API error: fallback', () async {
       final (a, _, _) = await resolveTwice(() async => throw Exception('x'));
       expect(a, Uri.parse(rap.fallbackStreamUrl));
     });

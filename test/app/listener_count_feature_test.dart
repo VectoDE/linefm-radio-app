@@ -6,7 +6,7 @@ import 'package:linefm_radio/core/config/app_config.dart';
 import '../support/in_memory_prefs_store.dart';
 import '../support/test_doubles.dart';
 
-/// Hoererzahl nur mit `showListenerCount: true` (config/features.yaml).
+/// Listener count only with `showListenerCount: true` (config/features.yaml).
 void main() {
   Future<int?> listeners({required bool enabled}) async {
     final container = ProviderContainer(
@@ -26,16 +26,16 @@ void main() {
     return container.read(listenersProvider.future);
   }
 
-  test('Standard: aus', () {
+  test('default: off', () {
     expect(const AppConfig().showListenerCount, isFalse);
     expect(AppConfig.fromEnvironment().showListenerCount, isFalse);
   });
 
-  test('aus: keine Hoererzahl', () async {
+  test('off: no listener count', () async {
     expect(await listeners(enabled: false), isNull);
   });
 
-  test('an: Hoererzahl wird geliefert', () async {
+  test('on: listener count is delivered', () async {
     expect(await listeners(enabled: true), 42);
   });
 }

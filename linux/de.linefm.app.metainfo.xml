@@ -18,13 +18,14 @@
   </developer>
   <url type="homepage">https://app.linefm.de</url>
   <url type="help">https://app.linefm.de/support/en/</url>
+  <url type="contact">https://app.linefm.de/support/en/</url>
   <branding>
     <color type="primary" scheme_preference="light">#8a8ad0</color>
     <color type="primary" scheme_preference="dark">#474776</color>
   </branding>
   <description>
-    <p>Listen to the LINEFM stations live: LineFM +MAIN, +RAP, +GAMING, +LOFI, Radio3FM and FobFM.</p>
-    <p xml:lang="de">Höre die LINEFM-Sender live: LineFM +MAIN, +RAP, +GAMING, +LOFI, Radio3FM und FobFM.</p>
+    <p>Listen to the LINEFM stations live: LINEFM +MAIN, +RAP, +GAMING, +LOFI, Radio3FM and FobFM.</p>
+    <p xml:lang="de">Höre die LINEFM-Sender live: LINEFM +MAIN, +RAP, +GAMING, +LOFI, Radio3FM und FobFM.</p>
     <p>See the current song with cover, browse the recent history and save your favorites. The tray icon keeps the radio running in the background, a mini player stays on top of other windows, and media keys and global shortcuts control playback.</p>
     <p xml:lang="de">Die App zeigt den aktuellen Song mit Cover, den Verlauf und deine Favoriten. Das Tray-Symbol hält das Radio im Hintergrund am Laufen, ein Mini-Player bleibt über anderen Fenstern, und Medientasten sowie globale Tastenkürzel steuern die Wiedergabe.</p>
     <p>LINEFM is an offering of RadioGruppe Deutschland on behalf of the LINEFM Group. LineFM Studios is owned by Julian Gebauer. Developed by Tim Hauke (VectoDE).</p>

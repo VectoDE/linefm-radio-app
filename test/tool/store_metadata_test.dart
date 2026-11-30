@@ -132,4 +132,74 @@ void main() {
       );
     });
   });
+  group('brand spelling and support contact', () {
+    String read(String path) =>
+        File(path).readAsStringSync().replaceAll('\r\n', '\n');
+
+    test('descriptions write LINEFM, never LineFM, outside the owner name', () {
+      final bad = RegExp(r'LineFM(?! Studios)');
+      final files = <String>[
+        ...Directory('fastlane/metadata')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.txt'))
+            .map((f) => f.path),
+        'linux/de.linefm.app.metainfo.xml',
+        'packaging/snap/snapcraft.yaml',
+      ];
+      for (final path in files) {
+        final text = read(path);
+        // Station names in the lists keep their own spelling in the app only.
+        expect(bad.hasMatch(text), isFalse, reason: path);
+      }
+    });
+
+    test('store texts keep the Play limits for title, short and full text', () {
+      for (final lang in <String>['de-DE', 'en-US']) {
+        final dir = 'fastlane/metadata/android/$lang';
+        expect(read('$dir/title.txt').trim().length, lessThanOrEqualTo(30));
+        expect(
+          read('$dir/short_description.txt').trim().length,
+          lessThanOrEqualTo(80),
+        );
+        expect(
+          read('$dir/full_description.txt').trim().length,
+          lessThanOrEqualTo(4000),
+        );
+      }
+    });
+
+    test('every store points to the support page and the support address', () {
+      expect(
+        read('fastlane/metadata/de-DE/support_url.txt').trim(),
+        'https://app.linefm.de/support/',
+      );
+      expect(
+        read('fastlane/metadata/en-US/support_url.txt').trim(),
+        'https://app.linefm.de/support/en/',
+      );
+      final metainfo = read('linux/de.linefm.app.metainfo.xml');
+      expect(
+        metainfo,
+        contains('<url type="help">https://app.linefm.de/support/en/</url>'),
+      );
+      expect(
+        metainfo,
+        contains('<url type="contact">https://app.linefm.de/support/en/</url>'),
+      );
+      final snap = read('packaging/snap/snapcraft.yaml');
+      expect(snap, contains('contact: support@linefm.de'));
+      expect(snap, contains('website: https://app.linefm.de/support/en/'));
+    });
+
+    test('the Flathub rating is OARS language-profanity moderate', () {
+      expect(
+        read('linux/de.linefm.app.metainfo.xml'),
+        contains(
+          '<content_attribute id="language-profanity">moderate'
+          '</content_attribute>',
+        ),
+      );
+    });
+  });
 }

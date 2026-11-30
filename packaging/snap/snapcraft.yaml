@@ -11,7 +11,7 @@ base: core24
 adopt-info: linefm-radio
 summary: Live radio of the LINEFM stations
 description: |
-  Listen to the LINEFM stations live: LineFM +MAIN, +RAP, +GAMING, +LOFI,
+  Listen to the LINEFM stations live: LINEFM +MAIN, +RAP, +GAMING, +LOFI,
   Radio3FM and FobFM. Shows the current song with cover and keeps your
   favorites. Media keys control playback.
 
@@ -19,8 +19,8 @@ description: |
   Group. LineFM Studios is owned by Julian Gebauer. Developed by Tim Hauke
   (VectoDE).
 license: Proprietary
-website: https://app.linefm.de
-contact: https://app.linefm.de
+website: https://app.linefm.de/support/en/
+contact: support@linefm.de
 icon: linux/assets/icons/hicolor/512x512/apps/de.linefm.app.png
 grade: stable
 confinement: strict

@@ -48,13 +48,21 @@ STORE_FILES = (
     "packaging/windows/**/*",
     "packaging/android/**/*",
 )
-# Store workflows whose "flutter build" must carry the explicit off switch.
-BUILDING_STORE_WORKFLOWS = (
-    ".github/workflows/store-apple.yml",
-    ".github/workflows/store-microsoft.yml",
-)
+# Files whose "flutter build" commands must carry the explicit off switch,
+# with the build targets the rule covers (None = every target). build.yml also
+# builds the direct downloads (Windows setup, macOS DMG, Linux setup AppImage),
+# so only the targets that never ship an updater are listed there.
+BUILD_SWITCH_RULES: dict[str, tuple[str, ...] | None] = {
+    ".github/workflows/store-apple.yml": None,
+    ".github/workflows/store-microsoft.yml": None,
+    ".github/workflows/flatpak-check.yml": None,
+    "packaging/snap/snapcraft.yaml": None,
+    ".github/workflows/build.yml": ("apk", "appbundle", "aar", "web", "ios"),
+}
+BUILDING_STORE_WORKFLOWS = tuple(BUILD_SWITCH_RULES)
 
 ENABLES = re.compile(r"""UPDATER_ENABLED["']?\s*[=:]\s*["']?true\b""", re.IGNORECASE)
+BUILD_COMMAND = re.compile(r"flutter build (\w+)")
 OFF_SWITCH = "--dart-define=UPDATER_ENABLED=false"
 
 
@@ -73,16 +81,18 @@ def check_config(root: Path) -> list[str]:
         for line in example.read_text(encoding="utf-8").splitlines():
             if re.match(r"\s*enabled\s*:\s*true\b", line):
                 errors.append("config/updater.example.yaml: enabled must be false by default")
-    for rel in BUILDING_STORE_WORKFLOWS:
+    for rel, targets in BUILD_SWITCH_RULES.items():
         wf = root / rel
         if not wf.is_file():
             errors.append(f"{rel}: missing")
             continue
-        text = wf.read_text(encoding="utf-8")
         # Join shell line continuations so a multi-line command is one command.
-        joined = text.replace("\\\n", " ")
+        joined = wf.read_text(encoding="utf-8").replace("\\\n", " ")
         for line in joined.splitlines():
-            if "flutter build" in line and not line.lstrip().startswith("#") and OFF_SWITCH not in line:
+            match = BUILD_COMMAND.search(line)
+            if not match or line.lstrip().startswith("#") or OFF_SWITCH in line:
+                continue
+            if targets is None or match.group(1) in targets:
                 errors.append(f"{rel}: 'flutter build' without {OFF_SWITCH}: {line.strip()[:100]}")
     return errors
 

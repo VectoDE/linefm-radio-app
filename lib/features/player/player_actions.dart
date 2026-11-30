@@ -5,25 +5,25 @@ import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/domain/track.dart';
 
-// Hoerdauer-Klassen gehoeren zur Telemetrie im PlayerController.
+// Listening duration classes belong to the telemetry in the PlayerController.
 export 'package:linefm_radio/app/player_controller.dart' show secondsBucket;
 
-/// Der Sender vor oder nach [current] im Katalog, rundum (Wisch-Geste und
-/// Tastatur im Player).
+/// The station before or after [current] in the catalogue, wrapping around (swipe gesture and
+/// keyboard in the player).
 Station neighborStation(Station current, int delta) {
   final index = stationsCatalog.indexOf(current);
-  // Dart liefert bei positivem Teiler nie ein negatives Modulo.
+  // Dart never returns a negative modulo for a positive divisor.
   return stationsCatalog[((index < 0 ? 0 : index) + delta) %
       stationsCatalog.length];
 }
 
-/// Aktionen des Player-Screens: ruft den [PlayerController] und die Dienste
-/// auf und meldet die Telemetrie-Ereignisse aus Spec 2.3 (`shuffle`,
-/// `favorite_add`, `favorite_remove`, `share_song`). `play`, `stop` und
-/// `error_stream` meldet der PlayerController an einer Stelle.
+/// Actions of the player screen: calls the [PlayerController] and the services
+/// and reports the telemetry events from spec 2.3 (`shuffle`,
+/// `favorite_add`, `favorite_remove`, `share_song`). `play`, `stop` and
+/// `error_stream` are reported by the PlayerController in one place.
 ///
-/// Die Ereignisse tragen nur Sender-Kennung und grobe Klassen, nie Titel,
-/// Kuenstler oder Geraetedaten. Ohne Einwilligung verwirft der Hub sie.
+/// The events carry only the station id and coarse classes, never title,
+/// artist or device data. Without consent the hub discards them.
 class PlayerActions {
   PlayerActions(this._ref);
 
@@ -33,19 +33,19 @@ class PlayerActions {
     _ref.read(telemetryProvider).event(name, props).ignore();
   }
 
-  /// Play/Stop-Knopf.
+  /// Play/stop button.
   Future<void> togglePlayback() =>
       _ref.read(playerControllerProvider).togglePlayback();
 
-  /// Zufaellige andere Station abspielen (Web-App-Verhalten).
+  /// Play a random other station (web app behaviour).
   Future<void> shuffle() async {
     _event('shuffle');
     await _ref.read(playerControllerProvider).shuffleStation();
   }
 
-  /// Naechster (+1) oder vorheriger (-1) Sender. Laeuft die Wiedergabe oder
-  /// verbindet sie gerade, wird der neue Sender abgespielt, sonst nur
-  /// gewaehlt.
+  /// Next (+1) or previous (-1) station. If playback is running or
+  /// currently connecting, the new station is played, otherwise it is only
+  /// selected.
   Future<void> stepStation(int delta) async {
     final controller = _ref.read(playerControllerProvider);
     final next = neighborStation(_ref.read(activeStationProvider), delta);
@@ -57,12 +57,12 @@ class PlayerActions {
     }
   }
 
-  /// Wiederholt den Start nach einem Fehler.
+  /// Repeats the start after an error.
   Future<void> retry() => _ref
       .read(playerControllerProvider)
       .startStation(_ref.read(activeStationProvider));
 
-  /// Herz: Song merken oder wieder entfernen.
+  /// Heart: save the song or remove it again.
   void toggleFavorite(Station station, Track track) {
     final favorite = FavoritesLogic.fromTrack(
       stationSlug: station.slug,
@@ -85,7 +85,7 @@ class PlayerActions {
 
   Future<void> openUrl(Uri uri) => _ref.read(shareServiceProvider).openUrl(uri);
 
-  /// Apple-Music-Link des laufenden Titels (aus dem iTunes-Treffer), sonst
+  /// Apple Music link of the current title (from the iTunes hit), otherwise
   /// `null`.
   Future<Uri?> appleMusicUri(Track track) async {
     final result = await _ref

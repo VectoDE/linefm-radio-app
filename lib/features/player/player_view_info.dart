@@ -1,6 +1,6 @@
 part of 'player_view.dart';
 
-/// Zeile "LIVE - Sendername".
+/// Line "LIVE - station name".
 class _StationLine extends StatelessWidget {
   const _StationLine({
     required this.name,
@@ -57,8 +57,8 @@ class _StationLine extends StatelessWidget {
   }
 }
 
-/// Titel und Kuenstler als Live-Region: Screenreader sagen jeden Titelwechsel
-/// einmal an.
+/// Title and artist as a live region: screen readers announce every title change
+/// once.
 class _TrackInfo extends StatelessWidget {
   const _TrackInfo({
     required this.data,
@@ -94,7 +94,7 @@ class _TrackInfo extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: MarqueeText(
-                // Syncopate ohne Kapitaelchen: Grossbuchstaben.
+                // Syncopate without small caps: capital letters.
                 title.toUpperCase(),
                 enabled: data.marquee,
                 // Running band with an inset: it fades inside the panel, not
@@ -171,7 +171,7 @@ class _ListenerBadge extends StatelessWidget {
   }
 }
 
-/// Meldung unter den Knoepfen: Wiederverbinden und Fehler mit Retry.
+/// Message below the buttons: reconnecting and errors with retry.
 class _StatusLine extends StatelessWidget {
   const _StatusLine({
     required this.status,

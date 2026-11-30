@@ -1,6 +1,6 @@
 part of 'player_view.dart';
 
-/// Shuffle, Play/Stop, Herz wie in der Web-App.
+/// Shuffle, play/stop, heart like in the web app.
 class _Controls extends StatelessWidget {
   const _Controls({
     required this.data,
@@ -95,8 +95,8 @@ class _SecondaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasTrack = data.track != null;
     final border = color.withValues(alpha: 0.32);
-    // Abstand nur um sichtbare Elemente: Cast- und AirPlay-Slot sind ohne
-    // Geraet leer (SizedBox.shrink) und duerfen die Mitte nicht verschieben.
+    // Spacing only around visible elements: the cast and AirPlay slots are empty
+    // without a device (SizedBox.shrink) and must not shift the centre.
     Widget gap(Widget child) => SlotGap(child: child);
     final round = <bool>[
       hasTrack,
@@ -183,8 +183,8 @@ class _SecondaryRow extends StatelessWidget {
   }
 }
 
-/// Runder Symbolknopf mit mindestens 48 dp Tippflaeche, Tooltip (Desktop)
-/// und Fokusring. Optional mit feinem Rand.
+/// Round icon button with at least a 48 dp tap target, tooltip (desktop)
+/// and focus ring. Optionally with a fine border.
 class _IconAction extends StatelessWidget {
   const _IconAction({
     super.key,
@@ -241,7 +241,7 @@ class _IconAction extends StatelessWidget {
   }
 }
 
-/// Abgerundete Schaltflaeche mit Symbol und Text (48 dp hoch).
+/// Rounded button with icon and text (48 dp high).
 class _PillAction extends StatelessWidget {
   const _PillAction({
     required this.label,
@@ -276,11 +276,11 @@ class _PillAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Eigener, fokussierbarer Semantik-Knoten wie bei _IconAction.
-    // Ohne container/focusable gab es kein DOM-Element fuer den Knopf: Der
-    // Tastaturfokus landete in Flutter auf dem InkWell, der Browser blieb aber
-    // auf "Song merken" stehen (doppelter Tab-Stopp, Knopf fuer Screenreader
-    // nicht erreichbar).
+    // Own focusable semantics node like _IconAction.
+    // Without container/focusable there was no DOM element for the button: keyboard
+    // focus landed on the InkWell in Flutter, but the browser stayed
+    // on "Save song" (double tab stop, button unreachable for screen
+    // readers).
     return SemanticFocus(
       builder: (_, focused, onFocus, child) => Semantics(
         container: true,

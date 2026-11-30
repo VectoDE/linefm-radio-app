@@ -22,8 +22,8 @@ part 'player_view_info.dart';
 part 'player_view_actions.dart';
 part 'player_slot_gap.dart';
 
-/// Anzeigedaten des Players. Reine Werte, damit die Ansicht ohne Provider
-/// gebaut und getestet werden kann.
+/// Display data of the player. Plain values, so the view can be built
+/// and tested without providers.
 @immutable
 class PlayerViewData {
   const PlayerViewData({
@@ -38,29 +38,29 @@ class PlayerViewData {
 
   final Station station;
 
-  /// Laufender Titel, `null` solange er noch nicht geladen ist.
+  /// Current title, `null` as long as it is not loaded yet.
   final Track? track;
 
-  /// Cover (iTunes 600x600). `null`: Rueckfall Senderlogo, dann Kuerzel.
+  /// Cover (iTunes 600x600). `null`: fallback station logo, then initials.
   final String? coverUrl;
   final PlayerStatus status;
   final int? listeners;
   final bool isFavorite;
 
-  /// Einstellung "Lauftext fuer lange Titel".
+  /// Setting "Marquee for long titles".
   final bool marquee;
 }
 
-/// Player-Screen (Spec 4.1/4.2): Cover gross, Titel und Kuenstler, die drei
-/// Knoepfe der Web-App (Shuffle, Play/Stop, Herz), darunter Musikdienste,
-/// Teilen und die Slots fuer Cast und AirPlay. Hintergrund ist der Verlauf
-/// aus der Senderfarbe.
+/// Player screen (spec 4.1/4.2): large cover, title and artist, the three
+/// buttons of the web app (shuffle, play/stop, heart), below them music services,
+/// share and the slots for cast and AirPlay. The background is the gradient
+/// from the station colour.
 ///
-/// - Wischen links/rechts: naechster/vorheriger Sender. Wischen nach unten
-///   schliesst den Player (nicht bei [embedded]). Dasselbe bieten
-///   Screenreader-Aktionen, Pfeiltasten wechseln den Sender (Desktop).
-/// - [topInset]/[bottomInset] halten Platz fuer Header und Navigation frei,
-///   die der Shell darueber liegen (Web: Header + 30 oben, 110 unten).
+/// - Swipe left/right: next/previous station. Swiping down
+///   closes the player (not with [embedded]). Screen reader actions offer the
+///   same, arrow keys switch the station (desktop).
+/// - [topInset]/[bottomInset] keep space free for the header and navigation
+///   of the shell above (web: header + 30 at the top, 110 at the bottom).
 class PlayerView extends StatelessWidget {
   const PlayerView({
     super.key,
@@ -94,24 +94,24 @@ class PlayerView extends StatelessWidget {
   final VoidCallback onNextStation;
   final VoidCallback onPreviousStation;
 
-  /// Schliesst den Player (Handy). `null` schaltet die Wischgeste ab.
+  /// Closes the player (phone). `null` disables the swipe gesture.
   final VoidCallback? onClose;
   final VoidCallback? onRetry;
 
-  /// Slots aus P19 (Chromecast) und P17 (AirPlay). Leere Slots belegen
-  /// keinen Platz.
+  /// Slots from P19 (Chromecast) and P17 (AirPlay). Empty slots take
+  /// no space.
   final Widget? castSlot;
   final Widget? airPlaySlot;
 
-  /// Oeffnet die Sleeptimer-Auswahl. `null` blendet den Knopf aus.
+  /// Opens the sleep timer selection. `null` hides the button.
   final VoidCallback? onSleepTimer;
 
-  /// Sleeptimer laeuft: Knopf hervorgehoben.
+  /// Sleep timer running: button highlighted.
   final bool sleepTimerActive;
   final double topInset;
   final double bottomInset;
 
-  /// In der festen Player-Spalte der breiten Layouts: kein Schliessen.
+  /// In the fixed player column of wide layouts: no closing.
   final bool embedded;
 
   static const double _swipeVelocity = 300;
@@ -261,14 +261,14 @@ class PlayerView extends StatelessWidget {
       duration: reduce ? Duration.zero : LinefmMetrics.slow,
       curve: Curves.easeOut,
       decoration: BoxDecoration(gradient: gradient),
-      // Material hinter den Knoepfen, damit Ink-Effekte ueber dem Verlauf
-      // liegen.
+      // Material behind the buttons so that ink effects
+      // lie above the gradient.
       child: Material(
         type: MaterialType.transparency,
         child: IconTheme(
           data: IconThemeData(color: fg),
-          // Pfeiltasten: CallbackShortcuts muss OBERHALB des Focus liegen,
-          // Tastenereignisse laufen vom Fokus nach oben.
+          // Arrow keys: CallbackShortcuts must sit ABOVE the focus,
+          // key events travel from the focus upwards.
           child: CallbackShortcuts(
             bindings: <ShortcutActivator, VoidCallback>{
               const SingleActivator(LogicalKeyboardKey.arrowRight):

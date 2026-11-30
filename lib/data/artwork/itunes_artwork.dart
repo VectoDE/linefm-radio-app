@@ -11,21 +11,22 @@ import 'package:linefm_radio/domain/track.dart';
 
 part 'artwork_service.dart';
 
-/// Echte Implementierung gegen die iTunes Search API.
+/// Real implementation against the iTunes Search API.
 ///
-/// - URL wie Web-App plus `country=DE`, `artworkUrl100` -> `600x600bb`.
-/// - Cache-Schluessel `"artist title".trim().toLowerCase()` (Web-App).
-/// - In-Memory-LRU mit [maxEntries] Eintraegen; persistent ebenso viele,
-///   Treffer [positiveTtl], Fehltreffer [negativeTtl].
-/// - Drosselung: max. [maxParallel] parallel, mind. [minGap] zwischen zwei
-///   Anfragestarts, Prioritaet vor Verlauf; bei 403/429 [penalty] Pause.
-/// - Hat der Track schon ein Cover aus der laut.fm-API, wird es ohne
-///   Anfrage zurueckgegeben (Rueckfall-Kette Spec 3.3).
-/// - Treffer werden geprueft: Kuenstler und Titel muessen nach
-///   [normalize] zum laufenden Titel passen ([matchesTrack]). Sonst gilt die
-///   Suche als Fehltreffer und die App zeigt das Senderlogo. Die Web-App nahm
-///   den ersten Treffer ungeprueft (Biene-Maja-Cover zu "Zusammen").
-/// - Jede Anfrage bricht nach [timeout] ab.
+/// - URL like the web app plus `country=DE`, `artworkUrl100` -> `600x600bb`.
+/// - Cache key `"artist title".trim().toLowerCase()` (web app).
+/// - In-memory LRU with [maxEntries] entries; as many persisted, hits
+///   [positiveTtl], misses [negativeTtl].
+/// - Throttling: at most [maxParallel] in parallel, at least [minGap]
+///   between two request starts, priority before history; on 403/429 a
+///   pause of [penalty].
+/// - If the track already has a cover from the laut.fm API, it is returned
+///   without a request (fallback chain).
+/// - Hits are verified: artist and title must match the current track after
+///   [normalize] ([matchesTrack]). Otherwise the search counts as a miss and
+///   the app shows the station logo. The web app took the first hit
+///   unchecked (a Maya the Bee cover for "Zusammen").
+/// - Every request aborts after [timeout].
 class ItunesArtworkService implements ArtworkService {
   ItunesArtworkService({
     http.Client? client,
@@ -58,14 +59,14 @@ class ItunesArtworkService implements ArtworkService {
   final Duration persistDelay;
   final String country;
 
-  /// Hoechstdauer einer Anfrage; danach gilt sie als Netzwerkfehler.
+  /// Maximum duration of a request; afterwards it counts as a network error.
   final Duration timeout;
 
   final http.Client _client;
   final Clock _clock;
   final Future<void> Function(Duration) _sleep;
 
-  // LinkedHashMap: Einfuegereihenfolge = LRU-Reihenfolge.
+  // LinkedHashMap: insertion order = LRU order.
   final LinkedHashMap<String, _CacheItem> _cache =
       LinkedHashMap<String, _CacheItem>();
   final Map<String, Future<ArtworkResult?>> _inFlight =
@@ -78,14 +79,14 @@ class ItunesArtworkService implements ArtworkService {
   bool _pumping = false;
   Timer? _persistTimer;
 
-  /// Anzahl echter Anfragen (Tests/Diagnose).
+  /// Number of real requests (tests/diagnostics).
   int networkRequests = 0;
 
-  /// Version 2: Treffer sind geprueft; ungepruefte Eintraege der
-  /// Version 1 werden verworfen.
+  /// Version 2: hits are verified; unverified entries of version 1 are
+  /// discarded.
   static const int _cacheVersion = 2;
 
-  /// Groesster Betrag, den `DateTime.fromMillisecondsSinceEpoch` annimmt.
+  /// Largest magnitude that `DateTime.fromMillisecondsSinceEpoch` accepts.
   static const int _maxEpochMs = 8640000000000000;
 
   static String keyFor(Track track) =>
@@ -98,7 +99,7 @@ class ItunesArtworkService implements ArtworkService {
   Uri searchUri(Track track) => Uri.https('itunes.apple.com', '/search', {
     'term': '${track.artist} ${track.title}'.trim(),
     'entity': 'song',
-    // Mehrere Treffer, damit [matchesTrack] den passenden waehlen kann.
+    // Several hits so that [matchesTrack] can pick the matching one.
     'limit': '5',
     'country': country,
   });
@@ -131,8 +132,8 @@ class ItunesArtworkService implements ArtworkService {
 
     final job = _Job(key, track);
     (priority ? _priorityQueue : _normalQueue).add(job);
-    // Block-Rumpf: remove() liefert dieses Future; als Rueckgabewert von
-    // whenComplete wuerde es auf sich selbst warten (Deadlock).
+    // Block body: remove() returns this Future; as the return value of
+    // whenComplete it would wait for itself (deadlock).
     final future = job.completer.future.whenComplete(() {
       _inFlight.remove(key);
     });
@@ -141,7 +142,7 @@ class ItunesArtworkService implements ArtworkService {
     return future;
   }
 
-  /// Schreibt ausstehende Aenderungen sofort in den Speicher.
+  /// Writes pending changes to storage immediately.
   Future<void> flush() async {
     _persistTimer?.cancel();
     _persistTimer = null;
@@ -169,8 +170,8 @@ class ItunesArtworkService implements ArtworkService {
         final now = _clock.now();
         final blocked = _blockedUntil;
         if (blocked != null && now.isBefore(blocked)) {
-          // Waehrend der Strafpause: offene Anfragen ohne Cover beantworten,
-          // nichts negativ cachen.
+          // During the penalty pause: answer open requests without a cover,
+          // cache nothing negatively.
           for (final job in <_Job>[..._priorityQueue, ..._normalQueue]) {
             job.completer.complete(null);
           }
@@ -215,7 +216,7 @@ class ItunesArtworkService implements ArtworkService {
       if (response.statusCode == 403 || response.statusCode == 429) {
         _blockedUntil = _clock.now().add(penalty);
         logInfo(
-          'iTunes: ${response.statusCode}, Pause ${penalty.inMinutes} min',
+          'iTunes: ${response.statusCode}, pausing ${penalty.inMinutes} min',
         );
         job.completer.complete(null);
         return;
@@ -231,15 +232,15 @@ class ItunesArtworkService implements ArtworkService {
       _put(job.key, result);
       job.completer.complete(result);
     } on Object catch (e) {
-      // Netzwerkfehler: nicht cachen, spaeter erneut versuchen.
-      logError('iTunes-Lookup fehlgeschlagen', e);
+      // Network error: do not cache, try again later.
+      logError('iTunes lookup failed', e);
       if (!job.completer.isCompleted) job.completer.complete(null);
     }
   }
 
-  /// Wertet eine iTunes-Antwort aus; `null` = kein Treffer. Mit [track]
-  /// zaehlt nur ein Ergebnis, dessen Kuenstler und Titel passen
-  /// ([matchesTrack]); ohne [track] das erste.
+  /// Evaluates an iTunes response; `null` = no hit. With [track] only a
+  /// result whose artist and title match counts ([matchesTrack]); without
+  /// [track] the first one.
   static ArtworkResult? parseSearch(String body, {Track? track}) {
     final Object? json;
     try {
@@ -269,8 +270,8 @@ class ItunesArtworkService implements ArtworkService {
     return ArtworkResult(artworkUrl: artworkUrl, trackViewUrl: trackViewUrl);
   }
 
-  /// Kleinbuchstaben, Klammerzusaetze ("(feat. X)", "[Remix]") und Satz-
-  /// zeichen entfernt, "&"/"and"/"und" vereinheitlicht, Leerraum gestaucht.
+  /// Lowercased, bracketed additions ("(feat. X)", "[Remix]") and
+  /// punctuation removed, "&"/"and"/"und" unified, whitespace collapsed.
   static String normalize(String value) {
     var v = value.toLowerCase();
     v = v.replaceAll(RegExp(r'[\(\[][^\)\]]*[\)\]]'), ' ');
@@ -280,10 +281,10 @@ class ItunesArtworkService implements ArtworkService {
     return v.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
-  /// Passt ein iTunes-Ergebnis zum laufenden Titel? Titel: gleich oder einer
-  /// beginnt mit dem anderen (Zusaetze wie "Radio Edit"). Kuenstler: der
-  /// erste Name des laut.fm-Kuenstlers steckt im iTunes-Kuenstler oder
-  /// umgekehrt (Gemeinschaftstitel werden je Dienst anders geschrieben).
+  /// Does an iTunes result match the current track? Title: equal, or one
+  /// starts with the other (additions like "Radio Edit"). Artist: the first
+  /// name of the laut.fm artist is contained in the iTunes artist or the
+  /// other way round (collaborations are written differently per service).
   static bool matchesTrack(
     Track track, {
     required String artist,
@@ -304,7 +305,7 @@ class ItunesArtworkService implements ArtworkService {
         wantArtist.contains(normalize(_primaryArtist(artist)));
   }
 
-  /// Erster Name einer Kuenstlerangabe ("A & B", "A feat. B", "A, B").
+  /// First name of an artist credit ("A & B", "A feat. B", "A, B").
   static String _primaryArtist(String artist) => artist
       .split(
         RegExp(
@@ -351,7 +352,7 @@ class ItunesArtworkService implements ArtworkService {
     try {
       await s.write(jsonEncode(data));
     } on Object catch (e) {
-      logError('Cover-Cache konnte nicht gespeichert werden', e);
+      logError('Cover cache could not be saved', e);
     }
   }
 
@@ -368,9 +369,9 @@ class ItunesArtworkService implements ArtworkService {
       for (final MapEntry(:key, :value) in entries.entries) {
         if (key is! String || value is! Map) continue;
         final x = value['x'];
-        // Ausserhalb des DateTime-Bereichs (+-8.64e15 ms) wuerde der
-        // Konstruktor einen RangeError werfen: Eintrag verwerfen.
-        // (Kein abs(): beim kleinsten int laeuft es ueber.)
+        // Outside the DateTime range (+-8.64e15 ms) the constructor would
+        // throw a RangeError: discard the entry.
+        // (No abs(): it overflows for the smallest int.)
         if (x is! int || x > _maxEpochMs || x < -_maxEpochMs) continue;
         final expiresAt = DateTime.fromMillisecondsSinceEpoch(x);
         if (!now.isBefore(expiresAt)) continue;
@@ -385,7 +386,7 @@ class ItunesArtworkService implements ArtworkService {
         _cache[key] = item;
       }
     } on FormatException {
-      // Kaputter Cache: verwerfen.
+      // Broken cache: discard it.
     }
   }
 }

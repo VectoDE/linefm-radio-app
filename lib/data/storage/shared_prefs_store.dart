@@ -12,32 +12,31 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 export 'package:linefm_radio/data/storage/prefs_keys.dart';
 
-/// [PrefsStore] auf Basis von `shared_preferences` (Web: localStorage).
+/// [PrefsStore] on top of `shared_preferences` (web: localStorage).
 ///
-/// Verhalten wie die Web-App (`readStoredValue`/`storeValue`/
+/// Behaviour like the web app (`readStoredValue`/`storeValue`/
 /// `clearAppStorage`):
-/// * Ohne Speicher-Bestaetigung wird nichts geschrieben, Lesen liefert die
-///   Standardwerte. Beim Start ohne Bestaetigung werden Altdaten entfernt.
-/// * [clearAll] loescht alle Daten samt Bestaetigung, behaelt aber
-///   "Cover laden: aus", damit danach keine Anfrage an Apple startet.
-/// * Die Telemetrie-Einwilligung zaehlt ebenfalls als Speicherung und folgt
-///   derselben Regel; ohne Bestaetigung wird die Entscheidung nicht gemerkt.
-/// * Ausnahme: "Cover laden: aus" wird auch ohne Bestaetigung gemerkt
-///   ([PrefsKeys.privacyPreferences]) und uebersteht [clearAll]. Zurueck auf
-///   "an" geht es nur ueber den Schalter selbst.
-/// * Ausnahme: die gewaehlte App-Sprache wird sofort und auch ohne
-///   Bestaetigung gespeichert ([PrefsKeys.explicitChoices]), ist aber mit
-///   [clearAll] weg.
-/// * Die Lautstaerke wird nur gelesen und geschrieben, solange
-///   "Lautstaerke merken" aktiv ist.
+/// * Without storage consent nothing is written and reads return the
+///   defaults. At startup without consent, old data is removed.
+/// * [clearAll] deletes all data including the consent, but keeps
+///   "load covers: off" so no request to Apple starts afterwards.
+/// * The telemetry consent also counts as storage and follows the same rule;
+///   without consent the decision is not remembered.
+/// * Exception: "load covers: off" is remembered even without consent
+///   ([PrefsKeys.privacyPreferences]) and survives [clearAll]. Going back to
+///   "on" is only possible through the switch itself.
+/// * Exception: the chosen app language is saved immediately and even
+///   without consent ([PrefsKeys.explicitChoices]), but is gone after
+///   [clearAll].
+/// * The volume is only read and written while "remember volume" is on.
 ///
-/// Lesen ist synchron aus dem Cache von `SharedPreferences`; Schreibfehler
-/// werden wie in der Web-App verschluckt (nur Debug-Log).
+/// Reads are synchronous from the `SharedPreferences` cache; write errors
+/// are swallowed like in the web app (debug log only).
 class SharedPrefsStore implements PrefsStore {
   SharedPrefsStore(this._prefs)
     : _consent = _readBool(_prefs, PrefsKeys.storageConsent) ?? false;
 
-  /// Oeffnet den Speicher und raeumt ohne Bestaetigung Altdaten weg.
+  /// Opens the storage and, without consent, clears old data.
   static Future<SharedPrefsStore> open() async {
     final store = SharedPrefsStore(await SharedPreferences.getInstance());
     if (!store._consent) await store._removeData();
@@ -308,13 +307,13 @@ class SharedPrefsStore implements PrefsStore {
     try {
       await action();
     } on Object catch (error, stack) {
-      logError('Speichern fehlgeschlagen', error, stack);
+      logError('Saving failed', error, stack);
     }
   }
 }
 
-/// Liest einen Wahrheitswert tolerant: `bool` oder die Texte "true"/"false"
-/// (so schreibt die Web-App).
+/// Reads a boolean tolerantly: `bool` or the texts "true"/"false" (as the web
+/// app writes them).
 bool? _readBool(SharedPreferences prefs, String key) =>
     switch (prefs.get(key)) {
       final bool b => b,

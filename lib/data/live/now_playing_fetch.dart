@@ -7,8 +7,8 @@ extension _NowPlayingFetch on LiveNowPlayingRepository {
     final jobs = <Future<void>>[
       _fetchActive(includeHistory: _foreground, bypassGap: bypassGap),
     ];
-    // Auch bei verbundenem WebSocket: verpasste Nachrichten (z. B. vor dem
-    // Verbinden) werden so spaetestens nach einem Intervall korrigiert.
+    // Also with a connected WebSocket: missed messages (e.g. before
+    // connecting) are corrected after one interval at the latest.
     if (_foreground) {
       for (final s in _stations) {
         if (s != _active) {
@@ -30,9 +30,9 @@ extension _NowPlayingFetch on LiveNowPlayingRepository {
       if (includeHistory) _fetchHistory(slug, bypassGap: bypassGap),
       if (includeHistory) _fetchListeners(slug, bypassGap: bypassGap),
     ]);
-    // Verspaetete Antwort fuer eine inzwischen abgewaehlte Station: Die
-    // Daten bleiben beim eigenen Sender (Slug), den ends_at-Timer plant der
-    // Abruf der neuen Station.
+    // Late response for a station that has been deselected in the meantime:
+    // the data stays with its own station (slug); the fetch of the new
+    // station schedules the ends_at timer.
     if (generation != _activeGeneration) return;
     _scheduleEndsAt();
   }
@@ -111,10 +111,10 @@ extension _NowPlayingFetch on LiveNowPlayingRepository {
     _emit();
   }
 
-  /// `null` bei Fehler oder wenn der Abruf zusammengefasst wurde (gleiche
-  /// Adresse zuletzt vor weniger als [minRefetchGap]); sonst das Ergebnis in
-  /// einer Huelle (auch fuer `null`-Werte der API). Ein laufender Abruf
-  /// derselben Adresse wird mitbenutzt.
+  /// `null` on error or when the fetch was coalesced (same address fetched
+  /// less than [minRefetchGap] ago); otherwise the result in a wrapper (also
+  /// for `null` values from the API). A running fetch of the same address is
+  /// shared.
   Future<_Box<T>?> _guard<T>(
     String key,
     Future<T> Function() call, {
@@ -146,7 +146,7 @@ extension _NowPlayingFetch on LiveNowPlayingRepository {
       _setOnline(true);
       return null;
     } on Object catch (e) {
-      logError('laut.fm nicht erreichbar', e);
+      logError('laut.fm unreachable', e);
       _setOnline(false);
       return null;
     }
@@ -209,16 +209,16 @@ extension _NowPlayingTrackUpdates on LiveNowPlayingRepository {
       return;
     }
     if (old != null && _sameSong(old, track)) {
-      // Gleicher Song: nur fehlende Details nachtragen (z. B. korrigiertes
-      // Ende), Cover behalten.
+      // Same song: only fill in missing details (e.g. a corrected end),
+      // keep the cover.
       if (old.endsAt != track.endsAt && track.endsAt != null) {
         _current[slug] = old.copyWith(endsAt: track.endsAt);
         _emit();
       }
       return;
     }
-    // Startet der "neue" Titel vor dem bekannten, ist es eine veraltete
-    // Antwort (Cache); ignorieren.
+    // If the "new" track starts before the known one, it is a stale response
+    // (cache); ignore it.
     final oldStart = old?.startedAt;
     final newStart = track.startedAt;
     if (oldStart != null && newStart != null && newStart.isBefore(oldStart)) {

@@ -3,10 +3,10 @@ part of 'itunes_artwork.dart';
 class ArtworkResult {
   const ArtworkResult({this.artworkUrl, this.trackViewUrl});
 
-  /// 600x600-Cover.
+  /// 600x600 cover.
   final String? artworkUrl;
 
-  /// Apple-Music-Link des Treffers.
+  /// Apple Music link of the match.
   final String? trackViewUrl;
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -25,15 +25,15 @@ class ArtworkResult {
   }
 }
 
-/// iTunes-Cover-Lookup mit Drosselung und Cache (Spec 3.3).
+/// iTunes cover lookup with throttling and cache.
 abstract interface class ArtworkService {
-  /// `null` = kein Cover gefunden (Aufrufer faellt auf Senderlogo bzw.
-  /// Kuerzel-Kachel zurueck).
+  /// `null` = no cover found (the caller falls back to the station logo or
+  /// the slug tile).
   Future<ArtworkResult?> lookup(Track track, {bool priority = false});
 }
 
-/// Ohne iTunes-Suche: nur ein Cover, das die laut.fm-API schon mitliefert
-/// (Einstellung "Cover laden" aus).
+/// Without iTunes search: only a cover the laut.fm API already delivers
+/// (setting "load covers" off).
 class ApiCoverOnlyArtworkService implements ArtworkService {
   const ApiCoverOnlyArtworkService();
 
@@ -46,8 +46,8 @@ class ApiCoverOnlyArtworkService implements ArtworkService {
   }
 }
 
-/// Persistenter Speicher fuer den Cover-Cache (JSON-Text). Passt zu
-/// `PrefsStore.readCoverCache`/`writeCoverCache`, z. B.:
+/// Persistent storage for the cover cache (JSON text). Matches
+/// `PrefsStore.readCoverCache`/`writeCoverCache`, e.g.:
 /// `CoverCacheStore(read: prefs.readCoverCache, write: prefs.writeCoverCache)`.
 class CoverCacheStore {
   const CoverCacheStore({required this.read, required this.write});
@@ -59,7 +59,7 @@ class CoverCacheStore {
 class _CacheItem {
   const _CacheItem(this.result, this.expiresAt);
 
-  /// `null` = Fehltreffer (negativ gecacht).
+  /// `null` = miss (cached negatively).
   final ArtworkResult? result;
   final DateTime expiresAt;
 }

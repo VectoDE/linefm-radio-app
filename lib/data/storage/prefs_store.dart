@@ -3,9 +3,9 @@ import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/domain/favorite.dart';
 
-/// Lokale Persistenz mit Einwilligungslogik wie die Web-App (Spec 2.2):
-/// ohne Speicher-Bestaetigung wird nichts geschrieben. Implementierung auf
-/// Basis shared_preferences: [SharedPrefsStore].
+/// Local persistence with consent logic like the web app: nothing is written
+/// without storage consent. Implemented on top of shared_preferences:
+/// [SharedPrefsStore].
 abstract interface class PrefsStore {
   bool get storageConsent;
   Future<void> setStorageConsent({required bool value});
@@ -13,7 +13,7 @@ abstract interface class PrefsStore {
   List<Favorite> readFavorites();
   Future<void> writeFavorites(List<Favorite> favorites);
 
-  /// Favoriten-Sender (Slugs), getrennt von den Song-Favoriten.
+  /// Favorite stations (slugs), separate from the song favorites.
   Set<String> readFavoriteStations();
   Future<void> writeFavoriteStations(Set<String> slugs);
 
@@ -29,16 +29,16 @@ abstract interface class PrefsStore {
   List<AlarmRule> readAlarms();
   Future<void> writeAlarms(List<AlarmRule> alarms);
 
-  /// null = noch nicht entschieden.
+  /// null = not decided yet.
   bool? readTelemetryConsent();
   Future<void> writeTelemetryConsent({required bool? value});
 
-  /// Cover-Cache als JSON-Text.
+  /// Cover cache as JSON text.
   String? readCoverCache();
   Future<void> writeCoverCache(String json);
 
-  /// Zuletzt gueltig nachgeladene Senderliste samt ETag, als
-  /// JSON-Text. Gleiche Regel wie der Cover-Cache: nur mit Bestaetigung.
+  /// Last validly reloaded station list including its ETag, as JSON text.
+  /// Same rule as the cover cache: only with consent.
   String? readStationsCache();
   Future<void> writeStationsCache(String json);
 
@@ -47,10 +47,10 @@ abstract interface class PrefsStore {
   String? readLiveCache();
   Future<void> writeLiveCache(String json);
 
-  /// Speicher loeschen: setzt alles inklusive Bestaetigung zurueck, ausser
-  /// "Cover laden: aus" (Datenschutz-Praeferenz).
+  /// Clear storage: resets everything including the consent, except
+  /// "load covers: off" (privacy preference).
   Future<void> clearAll();
 }
 
-/// Fabrik fuer main(): shared_preferences-Speicher (Web: localStorage).
+/// Factory for main(): shared_preferences storage (web: localStorage).
 Future<PrefsStore> createPrefsStore() => SharedPrefsStore.open();

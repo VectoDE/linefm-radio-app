@@ -54,7 +54,7 @@ extension _NowPlayingSnapshot on LiveNowPlayingRepository {
     _lastSnapshot = json;
     unawaited(
       write(json).catchError((Object e, StackTrace s) {
-        logError('Speichern fehlgeschlagen', e, s);
+        logError('Saving failed', e, s);
       }),
     );
   }

@@ -818,7 +818,7 @@ Future<void> _setWindowSize(WidgetTester tester, Size size) async {
 // ---------------------------------------------------------------- Bilder
 
 /// Image of the Flutter view (`NN-name.png`) and, where possible, of the
-/// whole screen including the window frame (`NN-name-bildschirm.png`).
+/// whole screen including the window frame (`NN-name-screen.png`).
 Future<void> _shot(
   WidgetTester tester,
   String name, {
@@ -838,7 +838,7 @@ Future<void> _shot(
     image.dispose();
   }
   await _desktopShot(
-    '${_shotDir.path}${Platform.pathSeparator}$id-bildschirm.png',
+    '${_shotDir.path}${Platform.pathSeparator}$id-screen.png',
   );
 }
 

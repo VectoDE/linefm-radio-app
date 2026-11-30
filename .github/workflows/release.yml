@@ -99,13 +99,16 @@ jobs:
           last="$(sed -n 's/^last=//p' "$dir/pre.txt")"
           if [ -n "$last" ]; then
             git log --format=%s "$last..HEAD" > "$dir/subjects.txt"
+            git log --format=%H "$last..HEAD" > "$dir/shas.txt"
           else
             git log -1 --format=%s > "$dir/subjects.txt"
+            git log -1 --format=%H > "$dir/shas.txt"
           fi
           (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --subjects "$dir/subjects.txt" --milestones "$dir/milestones.json") > "$dir/out.txt"
           cat "$dir/out.txt"
           { echo "skip=false"; cat "$dir/out.txt"; } >> "$GITHUB_OUTPUT"
           cp "$dir/subjects.txt" subjects.txt
+          cp "$dir/shas.txt" shas.txt
           {
             echo "### Release $(sed -n 's/^tag=//p' "$dir/out.txt")"
             echo "- Stage: $(sed -n 's/^stage=//p' "$dir/out.txt"), previous: ${last:-none}"
@@ -125,7 +128,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-subjects
-          path: subjects.txt
+          path: |
+            subjects.txt
+            shas.txt
           retention-days: 7
           if-no-files-found: error
 
@@ -523,7 +528,8 @@ jobs:
           path: ${{ runner.temp }}/subjects
 
       # German user section: the "## Versionshinweis" texts of the change
-      # proposals merged since the last release (tool/release/release_notes_de.py).
+      # proposals whose merge commit lies in the release range (shas.txt; a time
+      # filter alone repeats the previous release's last proposal).
       - name: Write German release notes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -535,8 +541,8 @@ jobs:
             since="$(gh api "repos/$GITHUB_REPOSITORY/commits/$LAST" --jq .commit.committer.date)"
             search="$search merged:>$since"
           fi
-          gh pr list --repo "$GITHUB_REPOSITORY" --state merged --search "$search"             --limit 500 --json number,title,body > "$RUNNER_TEMP/prs.json"
-          python3 tool/release/release_notes_de.py "$RUNNER_TEMP/prs.json" > "$RUNNER_TEMP/notes-de.md"
+          gh pr list --repo "$GITHUB_REPOSITORY" --state merged --search "$search"             --limit 500 --json number,title,body,mergeCommit > "$RUNNER_TEMP/prs.json"
+          python3 tool/release/release_notes_de.py "$RUNNER_TEMP/prs.json" --shas "$RUNNER_TEMP/subjects/shas.txt" > "$RUNNER_TEMP/notes-de.md"
 
       # English release notes from the commit titles of the changes since the last
       # release. Appended numbers from squash merges and references to tickets
@@ -574,7 +580,7 @@ jobs:
             fi
             echo "### Install and update"
             echo ""
-            echo "- Android, Linux, macOS and web: files below. The Windows installer follows later."
+            echo "- Windows (setup.exe, msix, zip), Android, Linux, macOS and web: files below."
             echo "- Linux: .deb (Debian, Ubuntu, Mint), .rpm (Fedora, openSUSE, RHEL), AppImage, tar.gz and the setup AppImage."
             echo "- Prereleases are meant for testers and do not appear in the stores."
             echo ""

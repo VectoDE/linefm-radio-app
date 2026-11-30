@@ -10,8 +10,8 @@ import 'package:flutter/foundation.dart'
 /// (all store builds) drop the updater libraries in tree shaking.
 const bool kUpdaterEnabled = bool.fromEnvironment('UPDATER_ENABLED');
 
-/// Build-Konfiguration (Spec 2.4). Werte kommen per
-/// --dart-define-from-file=config/app.json; fehlende Werte bleiben leer.
+/// Build configuration. Values come via
+/// --dart-define-from-file=config/app.json; missing values stay empty.
 class AppConfig {
   const AppConfig({
     this.appEnv = 'dev',
@@ -35,7 +35,7 @@ class AppConfig {
     this.updaterChannel = 'auto',
   });
 
-  /// Liest die per --dart-define gesetzten Werte.
+  /// Reads the values set via --dart-define.
   factory AppConfig.fromEnvironment() => const AppConfig(
     appEnv: String.fromEnvironment('APP_ENV', defaultValue: 'dev'),
     appVersion: String.fromEnvironment('APP_VERSION'),
@@ -66,17 +66,17 @@ class AppConfig {
 
   final String appEnv;
 
-  /// Version aus dem Release; der Release-Workflow setzt APP_VERSION.
-  /// Leer bei lokalen Builds: die App zeigt dann "Entwicklungsversion".
+  /// Version from the release; the release workflow sets APP_VERSION.
+  /// Empty for local builds: the app then shows "Entwicklungsversion".
   final String appVersion;
 
-  /// Commit-Kurz-ID lokaler Builds (APP_COMMIT, von tool/bauen.*).
+  /// Short commit ID of local builds (APP_COMMIT, from tool/bauen.*).
   final String appCommit;
 
-  /// Kein Release-Build: keine Version gesetzt.
+  /// Not a release build: no version set.
   bool get isDevBuild => appVersion.isEmpty;
 
-  /// Version fuer Telemetrie und User-Agent; lokal `0.0.0-dev`.
+  /// Version for telemetry and user agent; `0.0.0-dev` locally.
   String get versionLabel => isDevBuild ? '0.0.0-dev' : appVersion;
   final String webBaseUrl;
   final String umamiUrl;
@@ -85,27 +85,28 @@ class AppConfig {
   final String sentryEnvironment;
   final bool firebaseEnabled;
 
-  /// laut.fm-WebSocket fuer Titelwechsel. Standard aus (Entscheidung 50:
-  /// gemessen rund 130 MB/h, fast nur fremde Sender); dann ends_at-Timer
-  /// plus Polling.
+  /// laut.fm WebSocket for track changes. Off by default (measured at about
+  /// 130 MB/h, mostly other stations' traffic); then ends_at timers plus
+  /// polling are used.
   final bool wsEnabled;
   final String gscVerification;
 
-  /// Google Tag Manager (`GTM-...`) bzw. GA4 (`G-...`), nur Web. Geladen
-  /// wird erst nach eigener Einwilligung "Reichweitenmessung mit Google"
-  /// (web/analytics.js, Consent Mode v2). Ohne gueltige ID ist alles aus.
+  /// Google Tag Manager (`GTM-...`) or GA4 (`G-...`), web only. Loaded only
+  /// after separate consent "Reichweitenmessung mit Google"
+  /// (web/analytics.js, Consent Mode v2). Without a valid ID everything is
+  /// off.
   final String gtmId;
   final String ga4MeasurementId;
   final String trustGridinsoftUrl;
   final String trustTrustpilotUrl;
 
-  /// Feste Adresse der nachladbaren Senderliste, z. B.
-  /// `https://app.linefm.de/stations.yaml`. Leer = nur die mitgelieferte
-  /// Liste, kein Netzabruf. Nur https (siehe StationsUpdater.parseUrl).
+  /// Fixed address of the reloadable station list, e.g.
+  /// `https://app.linefm.de/stations.yaml`. Empty = bundled list only, no
+  /// network fetch. https only (see StationsUpdater.parseUrl).
   final String stationsUrl;
 
-  /// Hoererzahl im Player anzeigen (config/features.yaml,
-  /// `showListenerCount`). Standard aus; ohne Datei wird sie nicht abgefragt.
+  /// Show the listener count in the player (config/features.yaml,
+  /// `showListenerCount`). Off by default; without the file it is not fetched.
   final bool showListenerCount;
 
   /// Desktop updater on/off (config/updater.yaml `enabled`). Off by
@@ -122,25 +123,25 @@ class AppConfig {
   static final RegExp _gtmPattern = RegExp(r'^GTM-[A-Z0-9]{4,12}$');
   static final RegExp _ga4Pattern = RegExp(r'^G-[A-Z0-9]{4,16}$');
 
-  /// Gueltige GTM-ID oder leer (gleiches Muster wie web/analytics.js und
+  /// Valid GTM ID or empty (same pattern as web/analytics.js and
   /// tool/web_postbuild.dart).
   String get validGtmId => _gtmPattern.hasMatch(gtmId) ? gtmId : '';
   String get validGa4Id =>
       _ga4Pattern.hasMatch(ga4MeasurementId) ? ga4MeasurementId : '';
 
-  /// Reichweitenmessung mit Google: nur im Web und nur mit gueltiger ID.
-  /// Unabhaengig von [telemetryConfigured] (eigene Einwilligung).
+  /// Reach measurement with Google: web only and only with a valid ID.
+  /// Independent of [telemetryConfigured] (separate consent).
   bool get googleAnalyticsConfigured => kIsWeb && googleAnalyticsIdsSet;
 
-  /// Mindestens eine gueltige ID gesetzt (ohne Plattformpruefung).
+  /// At least one valid ID set (without platform check).
   bool get googleAnalyticsIdsSet =>
       validGtmId.isNotEmpty || validGa4Id.isNotEmpty;
 
-  /// Firebase nur dort, wo `LinefmFirebase.supported` es zulaesst (Web,
-  /// Android, iOS, macOS). Auf Windows und Linux startet kein Firebase, also
-  /// duerfen Einwilligung und Datenschutzerklaerung dort auch keine Google-
-  /// bzw. USA-Angaben machen. Muss mit
-  /// `packages/linefm_firebase` gleich bleiben (Test in app_config_test).
+  /// Firebase only where `LinefmFirebase.supported` allows it (web, Android,
+  /// iOS, macOS). Firebase does not start on Windows and Linux, so consent
+  /// and privacy policy must not make Google or USA statements there either.
+  /// Must stay identical to `packages/linefm_firebase` (test in
+  /// app_config_test).
   static bool get firebasePlatformSupported =>
       kIsWeb ||
       defaultTargetPlatform == TargetPlatform.android ||
@@ -149,7 +150,7 @@ class AppConfig {
 
   bool get firebaseConfigured => firebaseEnabled && firebasePlatformSupported;
 
-  /// Ist false: kein Einwilligungsdialog, keine Sinks, NoOp-Hub.
+  /// If false: no consent dialog, no sinks, no-op hub.
   bool get telemetryConfigured =>
       umamiConfigured || sentryConfigured || firebaseConfigured;
 

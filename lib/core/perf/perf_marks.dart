@@ -1,29 +1,29 @@
-// Messpunkte fuer die Performance-Messung in der CI.
+// Measurement points for performance measurement in CI.
 //
-// Standardmaessig AUS: `kPerfMarks` ist eine Compile-Zeit-Konstante, ohne
-// `--dart-define=LINEFM_PERF_MARKS=true` entfernt der Compiler jeden Aufruf
-// samt Rumpf (Tree Shaking). Release-Builds fuer Nutzer enthalten also
-// keinen Messcode und schreiben nichts.
+// OFF by default: `kPerfMarks` is a compile-time constant; without
+// `--dart-define=LINEFM_PERF_MARKS=true` the compiler removes every call
+// including its body (tree shaking). Release builds for users therefore
+// contain no measurement code and write nothing.
 //
-// Mit Schalter:
-// - Web: `performance.mark('linefm:<name>')`, auslesbar per
+// With the switch:
+// - Web: `performance.mark('linefm:<name>')`, readable via
 //   `performance.getEntriesByType('mark')` (Playwright, Lighthouse
 //   "User Timing").
-// - Windows, Linux, macOS, Android, iOS: eine Zeile `<name>\t<Mikrosekunden
-//   seit 1970, UTC>` an die Datei aus der Umgebungsvariablen
-//   `LINEFM_PERF_FILE`. Ohne Variable passiert nichts.
+// - Windows, Linux, macOS, Android, iOS: one line `<name>\t<microseconds
+//   since 1970, UTC>` to the file named by the environment variable
+//   `LINEFM_PERF_FILE`. Without the variable nothing happens.
 //
-// Ausgewertet von tool/perf/ (Workflow .github/workflows/performance.yml).
+// Evaluated by tool/perf/ (workflow .github/workflows/performance.yml).
 import 'package:linefm_radio/core/perf/perf_marks_stub.dart'
     if (dart.library.js_interop) 'package:linefm_radio/core/perf/perf_marks_web.dart'
     if (dart.library.io) 'package:linefm_radio/core/perf/perf_marks_io.dart'
     as impl;
 
-/// Messpunkte eingeschaltet (nur Mess-Builds der CI).
+/// Measurement points enabled (CI measurement builds only).
 const bool kPerfMarks = bool.fromEnvironment('LINEFM_PERF_MARKS');
 
-/// Setzt den Messpunkt [name] (z. B. `first-frame`). Ohne Schalter ohne
-/// Wirkung und vom Compiler entfernt.
+/// Sets the measurement point [name] (e.g. `first-frame`). Without the
+/// switch it has no effect and is removed by the compiler.
 void perfMark(String name) {
   if (!kPerfMarks) return;
   impl.writeMark(name);

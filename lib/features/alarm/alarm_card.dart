@@ -32,8 +32,8 @@ class _AlarmCard extends StatelessWidget {
       TimeOfDay(hour: rule.hour, minute: rule.minute),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
-    // Ausgeschaltet: Uhrzeit in `muted` (mind. 4,5:1) statt per Deckkraft
-    // gedimmt; der Rest bleibt voll lesbar und bedienbar.
+    // Switched off: time in `muted` (at least 4.5:1) instead of dimming via
+    // opacity; the rest stays fully readable and operable.
     final timeColor = rule.enabled ? c.text : c.muted;
 
     return DecoratedBox(
@@ -155,7 +155,7 @@ class _AlarmCard extends StatelessWidget {
   }
 }
 
-/// Sieben Wochentags-Chips. Keine Auswahl = einmalig.
+/// Seven weekday chips. No selection = once.
 class _DayChips extends StatelessWidget {
   const _DayChips({required this.selected, required this.onChanged});
 
@@ -208,8 +208,8 @@ class _StationPicker extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final c = context.linefm;
     final stations = ref.watch(stationsCatalogProvider);
-    // Sender entfernt oder ausgeblendet: Auswahl zeigt den
-    // Ersatz, den der Wecker spielt, und ein Hinweis sagt es offen.
+    // Station removed or hidden: the selection shows the
+    // replacement the alarm plays, and a notice says so openly.
     final fallback = alarmStationFor(slug);
     final unavailable = fallback.slug != slug;
     final picker = _LabeledRow(
@@ -273,8 +273,8 @@ class _StationPicker extends ConsumerWidget {
   }
 }
 
-/// Beschriftung links, Bedienelement rechts; bricht bei wenig Platz oder
-/// grosser Schrift um, statt zu ueberlaufen.
+/// Label on the left, control on the right; wraps on little space or
+/// large text instead of overflowing.
 class _LabeledRow extends StatelessWidget {
   const _LabeledRow({required this.label, required this.child});
 

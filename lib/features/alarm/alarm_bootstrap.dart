@@ -9,15 +9,15 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Startet den Wecker mit der App und haelt ihn aktuell:
+/// Starts the alarm with the app and keeps it up to date:
 ///
-/// * liest den Koordinator beim Start einmal (plant alle Termine neu und
-///   haengt den Klingel-Listener ein, auch wenn der Wecker-Screen nie
-///   geoeffnet wird),
-/// * prueft die Systemfreigaben beim Start und bei jeder Rueckkehr in die App
-///   (nach den Systemeinstellungen, nach Zeitzonen-/Uhrzeitwechsel) und plant
-///   dann alle Termine neu,
-/// * zeigt beim Klingeln das Banner mit Schlummern und Aus.
+/// * reads the coordinator once at start (reschedules all alarms and
+///   attaches the ring listener, even if the alarm screen is never
+///   opened),
+/// * checks the system permissions at start and on every return to the app
+///   (after the system settings, after a time zone/clock change) and then
+///   reschedules all alarms,
+/// * shows the banner with snooze and off when ringing.
 class AlarmBootstrap extends ConsumerStatefulWidget {
   const AlarmBootstrap({super.key, required this.child});
 
@@ -54,8 +54,8 @@ class _AlarmBootstrapState extends ConsumerState<AlarmBootstrap>
 
   Future<void> _refresh({required bool reschedule}) async {
     await ref.read(alarmPermissionStatusProvider.notifier).refresh();
-    // Zeitzonen-/Uhrzeitwechsel im Hintergrund: der native Empfaenger hat nur
-    // ein Merkzeichen gesetzt, hier wird neu geplant.
+    // Time zone/clock change in the background: the native receiver only set
+    // a marker, rescheduling happens here.
     final timeChanged = await ref.read(alarmRescheduleFlagProvider)();
     if (!mounted || !(reschedule || timeChanged)) return;
     await _coordinator.rescheduleAll(ref.read(alarmProvider));

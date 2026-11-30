@@ -8,3 +8,16 @@ useDefault = true
 [[allowlists]]
 description = "SHA-256 page hashes of the store policy watch"
 paths = ['''^tool/store_policy_baseline\.json$''']
+
+# Two commits added a usage comment to tool/release/updater_signature.sh that
+# names the PEM header line of an Ed25519 private key as an accepted input
+# format. It is documentation text, not key material; the comment was reworded
+# later, but history scans still see these two commits.
+[[allowlists]]
+description = "PEM header named in a usage comment of the updater signature script"
+condition = "AND"
+commits = [
+  "9e822ff22c7a7b14664bb6beee08947f6eac711e",
+  "627d7804f2b9a182e75549fc43000c464eff11c8",
+]
+paths = ['''^tool/release/updater_signature\.sh$''']

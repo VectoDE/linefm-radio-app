@@ -13,18 +13,23 @@
 // frameReady" in ns. Rows with 0 or INT64_MAX are pending and skipped.
 //
 // Per dump the frame time is the gap between consecutive actual present
-// times. Gaps above IDLE_MS are idle time between gestures, not frames.
+// times. A dump covers one gesture window of a few seconds, so gaps are
+// never compared across dumps; gaps above IDLE_MS are still dropped as
+// idle time. The limit is high on purpose: the CI emulator renders with
+// SwiftShader on the CPU and presents a frame only every 300 to 600 ms,
+// so a limit near one vsync would discard every real frame.
 // A frame is janky when its gap exceeds 1.5 refresh periods (at least one
 // vsync missed).
 //
-// Fields: totalFrames, jankyFrames, jankyPct, p50Ms, p90Ms, p95Ms, p99Ms,
-// refreshMs. Without frames the time fields are null.
+// Fields: presentedFrames (buffers shown), totalFrames (frame times
+// measured), jankyFrames, jankyPct, p50Ms, p90Ms, p95Ms, p99Ms, refreshMs.
+// Without frame times the time fields are null.
 // Node standard library only.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const IDLE_MS = 250;
+export const IDLE_MS = 2000;
 const PENDING = 9223372036854775807n;
 
 /** @param {number[]} sorted @param {number} p */
@@ -51,8 +56,10 @@ export function parseSfLatency(text) {
   }
   const gaps = [];
   let jankyFrames = 0;
+  let presentedFrames = 0;
   for (const b of blocks) {
     const refreshMs = b.refreshNs / 1e6;
+    presentedFrames += b.present.length;
     for (let i = 1; i < b.present.length; i++) {
       const gap = b.present[i] - b.present[i - 1];
       if (gap <= 0 || gap > IDLE_MS) continue;
@@ -63,6 +70,7 @@ export function parseSfLatency(text) {
   gaps.sort((a, b) => a - b);
   const totalFrames = gaps.length;
   return {
+    presentedFrames,
     totalFrames,
     jankyFrames,
     jankyPct: totalFrames ? Math.round((jankyFrames / totalFrames) * 10000) / 100 : null,

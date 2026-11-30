@@ -1,11 +1,11 @@
-# Override fuer Betrieb hinter einem bestehenden Traefik (v3):
+# Override for running behind an existing Traefik (v3):
 #   docker compose -f compose.yml -f compose.traefik.yml up -d
-# Setzt voraus: externes Docker-Netz ${TRAEFIK_NETWORK} (Standard "traefik"),
-# Entrypoint ${TRAEFIK_ENTRYPOINT} (Standard "websecure") und Certresolver
-# ${TRAEFIK_CERT_RESOLVER}. Die lokalen Ports werden entfernt.
-# Je Dienst zwei Router: oeffentlich nur die Annahme-Endpunkte, die die App braucht;
-# die Admin-Oberflaeche nur aus ${TELEMETRY_ADMIN_SOURCES} (CIDR-Liste, Pflicht).
-# Vorher ohne Override starten und das Umami-Standardpasswort aendern.
+# Requires: external Docker network ${TRAEFIK_NETWORK} (default "traefik"),
+# entrypoint ${TRAEFIK_ENTRYPOINT} (default "websecure") and cert resolver
+# ${TRAEFIK_CERT_RESOLVER}. The local ports are removed.
+# Two routers per service: publicly only the ingest endpoints the app needs;
+# the admin UI only from ${TELEMETRY_ADMIN_SOURCES} (CIDR list, required).
+# Start without the override first and change the default Umami password.
 
 services:
   umami:
@@ -14,7 +14,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: ${TRAEFIK_NETWORK:-traefik}
-      traefik.http.routers.umami-ingest.rule: Host(`${UMAMI_HOST:?UMAMI_HOST in .env setzen}`) && Path(`/api/send`)
+      traefik.http.routers.umami-ingest.rule: Host(`${UMAMI_HOST:?Set UMAMI_HOST in .env}`) && Path(`/api/send`)
       traefik.http.routers.umami-ingest.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
       traefik.http.routers.umami-ingest.tls.certresolver: ${TRAEFIK_CERT_RESOLVER:-letsencrypt}
       traefik.http.routers.umami-ingest.service: umami
@@ -23,7 +23,7 @@ services:
       traefik.http.routers.umami.tls.certresolver: ${TRAEFIK_CERT_RESOLVER:-letsencrypt}
       traefik.http.routers.umami.middlewares: umami-admin-only
       traefik.http.routers.umami.service: umami
-      traefik.http.middlewares.umami-admin-only.ipallowlist.sourcerange: ${TELEMETRY_ADMIN_SOURCES:?TELEMETRY_ADMIN_SOURCES in .env setzen (z. B. 203.0.113.10/32)}
+      traefik.http.middlewares.umami-admin-only.ipallowlist.sourcerange: ${TELEMETRY_ADMIN_SOURCES:?Set TELEMETRY_ADMIN_SOURCES in .env (e.g. 203.0.113.10/32)}
       traefik.http.services.umami.loadbalancer.server.port: "3000"
 
   glitchtip:
@@ -32,7 +32,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: ${TRAEFIK_NETWORK:-traefik}
-      traefik.http.routers.glitchtip-ingest.rule: Host(`${GLITCHTIP_HOST:?GLITCHTIP_HOST in .env setzen}`) && PathRegexp(`^/api/[0-9]+/(envelope|store)/$`)
+      traefik.http.routers.glitchtip-ingest.rule: Host(`${GLITCHTIP_HOST:?Set GLITCHTIP_HOST in .env}`) && PathRegexp(`^/api/[0-9]+/(envelope|store)/$`)
       traefik.http.routers.glitchtip-ingest.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
       traefik.http.routers.glitchtip-ingest.tls.certresolver: ${TRAEFIK_CERT_RESOLVER:-letsencrypt}
       traefik.http.routers.glitchtip-ingest.service: glitchtip

@@ -1,8 +1,8 @@
-# Alternative: Traefik vor einem NATIVEN nginx (siehe deploy/nginx). Datei in das
-# Verzeichnis des Traefik-File-Providers legen (providers.file.directory).
-# Der native nginx lauscht dafuer zusaetzlich auf 127.0.0.1:8080 (Klartext) oder
-# man zeigt auf https://127.0.0.1:443 mit serversTransport (siehe Kommentar).
-# Header und Cache kommen weiterhin aus nginx; Traefik setzt keine eigenen Header.
+# Alternative: Traefik in front of a NATIVE nginx (see deploy/nginx). Put this file in the
+# directory of the Traefik file provider (providers.file.directory).
+# For this, native nginx additionally listens on 127.0.0.1:8080 (plain text), or
+# point to https://127.0.0.1:443 with serversTransport (see comment).
+# Headers and cache still come from nginx; Traefik sets no headers of its own.
 http:
   routers:
     linefm-app:
@@ -31,5 +31,5 @@ http:
       loadBalancer:
         passHostHeader: true
         servers:
-          # nginx-Server ohne TLS auf dem Host, z. B. listen 127.0.0.1:8080;
+          # nginx server without TLS on the host, e.g. listen 127.0.0.1:8080;
           - url: http://host.docker.internal:8080

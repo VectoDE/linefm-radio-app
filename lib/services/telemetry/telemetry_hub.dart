@@ -10,12 +10,12 @@ import 'package:linefm_radio/services/telemetry/sentry_sink.dart';
 import 'package:linefm_radio/services/telemetry/telemetry.dart';
 import 'package:linefm_radio/services/telemetry/umami_sink.dart';
 
-/// Verteilt Ereignisse an alle aktiven Sinks und prueft die Einwilligung.
-/// Ist nichts konfiguriert oder nicht eingewilligt, passiert nichts.
+/// Distributes events to all active sinks and checks the consent.
+/// If nothing is configured or no consent is given, nothing happens.
 ///
-/// Sinks werden erst bei der ersten Einwilligung initialisiert; vorher gibt
-/// es keinen Netzwerkaufruf an Telemetrie-Hosts. Fehler in Sinks werden
-/// geschluckt, Telemetrie darf die App nie stoeren.
+/// Sinks are initialized only on the first consent; before that there
+/// is no network call to telemetry hosts. Errors in sinks are
+/// swallowed, telemetry must never disturb the app.
 class TelemetryHub {
   TelemetryHub({
     required this.config,
@@ -25,7 +25,7 @@ class TelemetryHub {
     // ignore: prefer_initializing_formals
   }) : _consent = consent;
 
-  /// Hub ohne Wirkung (nichts konfiguriert).
+  /// Hub without effect (nothing configured).
   factory TelemetryHub.noop(AppConfig config) => TelemetryHub(config: config);
 
   final AppConfig config;
@@ -33,10 +33,10 @@ class TelemetryHub {
   final List<CrashSink> crash;
   bool _consent;
 
-  /// Sendet nur, wenn etwas konfiguriert ist UND eingewilligt wurde.
+  /// Sends only if something is configured AND consent was given.
   bool get active => config.telemetryConfigured && _consent;
 
-  /// Nur wenn true, darf der Einwilligungsdialog erscheinen.
+  /// Only if true may the consent dialog appear.
   bool get consentRequired => config.telemetryConfigured;
 
   Future<void> setConsent({required bool value}) async {
@@ -79,8 +79,8 @@ class TelemetryHub {
     bool fatal = false,
   }) async {
     if (!active) {
-      // Ohne Einwilligung nur lokal loggen (Spec 2.3).
-      logInfo('Fehler (lokal): $error\n$stack');
+      // Without consent only log locally (spec 2.3).
+      logInfo('Error (local): $error\n$stack');
       return;
     }
     for (final s in crash) {
@@ -88,8 +88,8 @@ class TelemetryHub {
     }
   }
 
-  /// Bindet Flutter- und Plattform-Fehler an [record]. Aufruf in main.dart
-  /// (Integration P28), nachdem der Hub existiert.
+  /// Binds Flutter and platform errors to [record]. Called in main.dart
+  /// (integration P28) after the hub exists.
   void installCrashHandlers() {
     final previousFlutter = FlutterError.onError;
     FlutterError.onError = (details) {
@@ -107,14 +107,14 @@ class TelemetryHub {
     try {
       await action();
     } on Object catch (e) {
-      logInfo('Telemetrie-Sink-Fehler: $e');
+      logInfo('Telemetry sink error: $e');
     }
   }
 }
 
-/// Baut den Hub aus der Konfiguration. Es werden nur Sinks erzeugt, deren
-/// Anbieter konfiguriert ist. Ohne Konfiguration: NoOp-Hub. Die gespeicherte
-/// Einwilligung wird uebernommen; ohne Einwilligung bleibt alles inaktiv.
+/// Builds the hub from the configuration. Only sinks whose provider
+/// is configured are created. Without configuration: no-op hub. The saved
+/// consent is adopted; without consent everything stays inactive.
 Future<TelemetryHub> initTelemetry({
   required AppConfig config,
   required PrefsStore prefs,

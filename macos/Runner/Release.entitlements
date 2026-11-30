@@ -4,10 +4,10 @@
 <dict>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
-	<!-- Export-Rueckfall in ~/Downloads, falls Teilen nicht geht. -->
+	<!-- Export fallback to ~/Downloads if sharing does not work. -->
 	<key>com.apple.security.files.downloads.read-write</key>
 	<true/>
-	<!-- Favoriten-Import: vom Nutzer gewaehlte Datei lesen. -->
+	<!-- Favorites import: read the file chosen by the user. -->
 	<key>com.apple.security.files.user-selected.read-only</key>
 	<true/>
 	<key>com.apple.security.network.client</key>

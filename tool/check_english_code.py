@@ -2,8 +2,12 @@
 """Fail on German file names and German code text.
 
 The code base is English: file and folder names, identifiers, comments, test
-descriptions and log messages. User-facing texts live in the ARB files and in
-the legal and page sources, which are not scanned. This check reports
+descriptions and log messages. User-facing texts live in the ARB files, in the
+legal and page sources and in the native resource files (strings.xml, de.lproj,
+metainfo), which are not scanned. Besides Dart, Python, shell and JavaScript the
+native platform code (Kotlin, Gradle, Swift, C/C++, Objective-C and CMake files
+under android/, ios/, macos/, linux/ and windows/) is scanned; generated and
+third-party files there are excluded. This check reports
 
   name     a tracked path whose folder or file name contains an umlaut or a
            German word (list below plus the word list of check_english_ci)
@@ -52,6 +56,18 @@ CODE_PREFIXES = ("lib/", "test/", "integration_test/", "tool/")
 CODE_SUFFIXES = (".dart", ".py", ".sh", ".ps1", ".mjs", ".js")
 CODE_EXCLUDE = re.compile(r"^lib/l10n/")
 
+# Native platform code: comments (// # /* */) and identifiers are checked, the
+# double-quoted string literals are skipped like everywhere else.
+NATIVE_PREFIXES = ("android/", "ios/", "macos/", "linux/", "windows/")
+NATIVE_SUFFIXES = (".kt", ".kts", ".swift", ".cc", ".cpp", ".h", ".m", ".mm")
+NATIVE_NAMES = ("CMakeLists.txt",)
+# Generated or third-party files (Flutter tool output, CocoaPods, plugin registrants).
+NATIVE_EXCLUDE = re.compile(
+    r"(?:^|/)(?:Flutter/ephemeral|Pods|\.build|\.gradle|build)/"
+    r"|(?:^|/)GeneratedPluginRegistrant\.[^/]+$"
+    r"|^(?:windows|linux)/flutter/"
+)
+
 # German words that typically show up in file and folder names.
 NAME_WORDS = GERMAN_WORDS | {
     "anleitung", "barrierefreiheit", "bauen", "betrieb", "datenschutz",
@@ -74,6 +90,9 @@ TEST_CALL = re.compile(
     r"\b(?:test|testWidgets|group|goldenTest|testGoldens|patrolTest|testUsingContext)\s*\(\s*(['\"])(.*?)(?<!\\)\1"
 )
 STRING = re.compile(r"r?'''.*?'''|r?\"\"\".*?\"\"\"|r?'(?:\\.|[^'\\])*'|r?\"(?:\\.|[^\"\\])*\"")
+# Native code only has double-quoted strings; a lone apostrophe in a comment
+# ("Flutter's") must not open one.
+NATIVE_STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 # Multi-line strings are data (templates, page texts).
 TRIPLE = re.compile(r"(?s)r?'''.*?'''|r?\"\"\".*?\"\"\"")
 # JavaScript regular expression literals match German UI labels verbatim.
@@ -108,6 +127,13 @@ def check_name(path: str) -> list[str]:
     return [f"{path}: [name {','.join(found)}]"] if found else []
 
 
+def is_native(path: str) -> bool:
+    """True for native platform sources that are scanned (not generated code)."""
+    if not path.startswith(NATIVE_PREFIXES) or NATIVE_EXCLUDE.search(path):
+        return False
+    return path.endswith(NATIVE_SUFFIXES) or path.rsplit("/", 1)[-1] in NATIVE_NAMES
+
+
 def check_code(path: str, text: str) -> list[str]:
     """Findings for comments, identifiers and test descriptions in one file."""
     found = []
@@ -121,7 +147,7 @@ def check_code(path: str, text: str) -> list[str]:
             words = german_words(desc, GERMAN_WORDS)
             if UMLAUT.search(desc) or words:
                 found.append(f"{path}:{number}: [test] {line.strip()[:120]}")
-        code = STRING.sub("''", line)
+        code = (NATIVE_STRING if is_native(path) else STRING).sub("''", line)
         if path.endswith((".mjs", ".js")):
             code = JS_REGEX.sub(lambda m: m.group(1) + "/x/", code)
         code = ALLOWED.sub(" ", CODE_SPAN.sub(" ", TECH_TERMS.sub(" ", code)))
@@ -142,9 +168,8 @@ def main() -> int:
     for path in tracked_files():
         if path not in stubs:
             findings.extend(check_name(path))
-        if not path.startswith(CODE_PREFIXES) or not path.endswith(CODE_SUFFIXES):
-            continue
-        if CODE_EXCLUDE.match(path):
+        scanned = path.startswith(CODE_PREFIXES) and path.endswith(CODE_SUFFIXES)
+        if not (scanned and not CODE_EXCLUDE.match(path)) and not is_native(path):
             continue
         try:
             text = (ROOT / path).read_text(encoding="utf-8")

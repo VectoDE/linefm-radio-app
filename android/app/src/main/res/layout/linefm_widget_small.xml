@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Homescreen-Widget 2x1: Logo, Sender und Play/Stop. -->
+<!-- Home screen widget 2x1: logo, station and play/stop. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"

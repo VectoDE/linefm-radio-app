@@ -50,6 +50,41 @@ class CodeTest(unittest.TestCase):
         self.assertEqual(cc.check_code("lib/a.dart", "// Grüße english-code: allow\n"), [])
 
 
+class NativeCodeTest(unittest.TestCase):
+    def test_native_scope(self) -> None:
+        for path in ("android/app/src/main/kotlin/de/x/Main.kt", "android/app/build.gradle.kts",
+                     "ios/Runner/AppDelegate.swift", "macos/Runner/Win.swift", "linux/runner/app.cc",
+                     "windows/runner/main.cpp", "windows/runner/win.h", "linux/CMakeLists.txt",
+                     "ios/Runner/Bridge.m", "ios/Runner/Bridge.mm"):
+            self.assertTrue(cc.is_native(path), path)
+        for path in ("android/app/src/main/res/values/strings.xml", "ios/Runner/Info.plist",
+                     "windows/flutter/CMakeLists.txt", "linux/flutter/CMakeLists.txt",
+                     "linux/flutter/generated_plugin_registrant.cc",
+                     "macos/Flutter/GeneratedPluginRegistrant.swift", "ios/Pods/Foo/Foo.swift",
+                     "ios/Flutter/ephemeral/App.swift", "lib/main.dart"):
+            self.assertFalse(cc.is_native(path), path)
+
+    def test_german_kotlin_and_swift_comments_are_found(self) -> None:
+        kotlin = "/** Oeffnet die App, wenn der Nutzer tippt. */\nfun open() {}\n"  # english-code: allow
+        swift = "// Die App startet den Sender ueber das Widget\nlet x = 1\n"  # english-code: allow
+        cmake = "# Starter landen im Bundle und werden uebernommen\n"  # english-code: allow
+        self.assertEqual(len(cc.check_code("android/A.kt", kotlin)), 1)
+        self.assertEqual(len(cc.check_code("ios/A.swift", swift)), 1)
+        self.assertEqual(len(cc.check_code("linux/CMakeLists.txt", cmake)), 1)
+
+    def test_native_strings_and_english_comments_pass(self) -> None:
+        text = (
+            "/// Station and the current track (it's not German).\n"
+            'let title = german ? "Zuletzt gehört und nicht gespielt" : "Recently played"\n'
+            "val label = \"Sender und Favoriten\" // Flutter's label\n"
+        )
+        self.assertEqual(cc.check_code("ios/A.swift", text), [])
+        self.assertEqual(cc.check_code("android/A.kt", text), [])
+
+    def test_native_line_marker_allows_german(self) -> None:
+        self.assertEqual(cc.check_code("android/A.kt", "// Grüße english-code: allow\n"), [])
+
+
 class RepositoryTest(unittest.TestCase):
     def test_moved_stubs_exist_in_map(self) -> None:
         self.assertIn("docs/EINRICHTUNG.md", cc.moved_stubs())

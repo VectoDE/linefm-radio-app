@@ -22,3 +22,4 @@ flowchart LR
 - Vorabversionen gehen in keinen Store und nicht ins Web. Das passiert erst ab `1.0.0`, nach Freigabe des Betreibers.
 - Jede Store-Pipeline läuft nur, wenn ihre Secrets gesetzt sind, und überspringt sonst sauber ([Secrets](../secrets.md)).
 - Jede Release-Datei hat eine Prüfsumme, eine GitHub-Attestierung und eine cosign-Signatur.
+- Titel jedes Änderungsvorschlags folgen Conventional Commits (`typ(bereich): beschreibung`), `feat` und `fix` brauchen zusätzlich einen Abschnitt `## Versionshinweis` mit einem deutschen Satz für Nutzer. Der Workflow `pr-meta.yml` prüft beides. Die Release Notes beginnen mit diesen Hinweisen, gruppiert nach Neu, Verbessert, Behoben und Sicherheit; ohne Hinweis steht die Beschreibung aus dem Titel dort.

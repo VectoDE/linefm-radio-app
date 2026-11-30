@@ -10,17 +10,17 @@ import 'package:linefm_radio/features/storage_notice/storage_notice_dialog.dart'
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Soll der Einwilligungsdialog erscheinen? Nur wenn Telemetrie konfiguriert
-/// ist (`telemetry.consentRequired`) und noch nichts entschieden wurde.
+/// Should the consent dialog appear? Only if telemetry is configured
+/// (`telemetry.consentRequired`) and nothing has been decided yet.
 bool shouldAskTelemetryConsent({
   required bool consentRequired,
   required bool? decision,
 }) => consentRequired && decision == null;
 
-/// Einwilligungstext aus den aktiven Anbietern: nennt nur die
-/// Dienste, die in [config] wirklich konfiguriert sind; bei Firebase zusaetzlich
-/// Google als Empfaenger und die USA-Uebermittlung (EU-US Data Privacy
-/// Framework). Absaetze durch Leerzeile getrennt.
+/// Consent text from the active providers: names only the
+/// services that are actually configured in [config]; for Firebase additionally
+/// Google as recipient and the US transfer (EU-US Data Privacy
+/// Framework). Paragraphs separated by a blank line.
 String telemetryConsentText(AppLocalizations l10n, AppConfig config) {
   final services = <String>[
     if (config.umamiConfigured) l10n.consentServiceUmami,
@@ -35,24 +35,24 @@ String telemetryConsentText(AppLocalizations l10n, AppConfig config) {
   ].join('\n\n');
 }
 
-/// Rahmen um die App: steuert die Dialoge beim Start der Reihe nach, nie zwei
-/// zugleich. Sobald der erste Frame steht (der Ladebildschirm liegt noch
-/// darueber und blendet sich danach aus):
+/// Frame around the app: controls the dialogs at start one after the other, never two
+/// at once. As soon as the first frame is up (the loading screen still lies
+/// above it and fades out afterwards):
 ///
-/// 1. App und Desktop: Speicher-Hinweis als Popup ([showStorageNoticeDialog]),
-///    bis er bestaetigt ist. Im Browser entfaellt der Schritt, dort steht der
-///    Banner der Shell.
-/// 2. Einwilligungsdialog "Statistik und Fehlerberichte".
-/// 3. Getrennt davon "Reichweitenmessung mit Google" (nur Web mit
+/// 1. App and desktop: storage notice as a popup ([showStorageNoticeDialog]),
+///    until confirmed. In the browser this step is skipped, the shell's
+///    banner is shown there.
+/// 2. Consent dialog "Statistics and error reports".
+/// 3. Separately: "Reach measurement with Google" (web only with
 ///    GTM_ID/GA4_MEASUREMENT_ID).
 ///
-/// Setzt "Speicher loeschen" die Bestaetigung zurueck, erscheint das Popup
-/// (App und Desktop) sofort wieder.
+/// If "Clear storage" resets the confirmation, the popup appears
+/// again immediately (app and desktop).
 ///
-/// Ohne konfigurierte Telemetrie passiert nichts (kein Dialog, kein Aufruf).
-/// Schliesst der Nutzer den Dialog ohne Wahl (Zurueck/Esc), gilt das als
-/// "nicht entschieden": es wird nichts gesendet, beim naechsten Start wird
-/// erneut gefragt. Die Shell setzt das Widget als Eltern von [child] ein.
+/// Without configured telemetry nothing happens (no dialog, no call).
+/// If the user closes the dialog without a choice (back/Esc), it counts as
+/// "not decided": nothing is sent, the next start asks
+/// again. The shell inserts the widget as parent of [child].
 class TelemetryConsentGate extends ConsumerStatefulWidget {
   const TelemetryConsentGate({super.key, required this.child});
 
@@ -71,14 +71,14 @@ class _TelemetryConsentGateState extends ConsumerState<TelemetryConsentGate> {
   void initState() {
     super.initState();
     ref.listenManual<bool>(storageConsentProvider, (previous, next) {
-      // Nach "Speicher loeschen" den Hinweis erneut verlangen.
+      // After "Clear storage" require the notice again.
       if (_asked && !next) unawaited(_askStorageNotice());
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAsk());
   }
 
-  /// Speicher-Hinweis als Popup (nur App und Desktop). Schliesst nur mit
-  /// "Verstanden"; erst dann wird die Bestaetigung gemerkt.
+  /// Storage notice as a popup (app and desktop only). Closes only with
+  /// "Understood"; only then is the confirmation remembered.
   Future<void> _askStorageNotice() async {
     if (!mounted || _noticeOpen) return;
     final show = shouldShowStorageNoticeDialog(
@@ -112,7 +112,7 @@ class _TelemetryConsentGateState extends ConsumerState<TelemetryConsentGate> {
         await ref.read(telemetryConsentProvider.notifier).set(value: answer);
       }
     }
-    // Danach, getrennt: Reichweitenmessung mit Google (nur Web mit IDs).
+    // Afterwards, separately: reach measurement with Google (web only with IDs).
     if (!mounted) return;
     final askGoogle = shouldAskGoogleConsent(
       configured: ref.read(googleAnalyticsEnabledProvider),
@@ -128,11 +128,11 @@ class _TelemetryConsentGateState extends ConsumerState<TelemetryConsentGate> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Zeigt den Dialog. Ergebnis: `true` = erlaubt, `false` = abgelehnt,
-/// `null` = ohne Wahl geschlossen.
+/// Shows the dialog. Result: `true` = allowed, `false` = declined,
+/// `null` = closed without a choice.
 ///
-/// Beide Antworten sind gleichwertig gestaltet (gleicher Knopftyp, gleiche
-/// Groesse, keine Vorauswahl, kein Hervorheben).
+/// Both answers are designed equally (same button type, same
+/// size, nothing preselected, no emphasis).
 Future<bool?> showTelemetryConsentDialog(BuildContext context) =>
     showDialog<bool>(
       context: context,

@@ -12,10 +12,9 @@ import 'package:linefm_radio/ui/widgets/cover_image.dart';
 import 'package:linefm_radio/ui/widgets/play_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Mini-Fenster 360x120 (Spec 2.2, 4.3): Cover, Titel/Kuenstler, Play/Stop,
-/// Sender weiter und zurueck, "immer im Vordergrund" und zurueck zum grossen
-/// Fenster. Rahmenlos, die ganze Flaeche zieht das Fenster. Esc oeffnet das
-/// normale Fenster wieder.
+/// Mini window 360x120: cover, title/artist, play/stop, next and previous
+/// station, "always on top" and back to the large window. Frameless; the
+/// whole surface drags the window. Esc reopens the normal window.
 class MiniPlayerWindow extends ConsumerWidget {
   const MiniPlayerWindow({super.key});
 
@@ -60,8 +59,8 @@ class MiniPlayerWindow extends ConsumerWidget {
       ),
     );
 
-    // Eigenes Overlay: das Mini-Fenster liegt ueber dem Navigator der App,
-    // Tooltips der Knoepfe brauchen aber eines.
+    // Own overlay: the mini window sits above the app's navigator, but the
+    // buttons' tooltips need one.
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
         const SingleActivator(LogicalKeyboardKey.escape): () =>

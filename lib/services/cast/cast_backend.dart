@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:linefm_radio/services/cast/cast_service.dart';
 
-/// Verbindungsphase der Cast-Sitzung.
+/// Connection phase of the cast session.
 enum CastLink { disconnected, connecting, connected, disconnecting }
 
-/// Zustand der Sitzung samt Gerät (nur bei verbundener/verbindender Sitzung).
+/// State of the session including the device (only for a connected/connecting session).
 class CastLinkState {
   const CastLinkState(this.link, [this.device]);
 
@@ -22,7 +22,7 @@ class CastLinkState {
   int get hashCode => Object.hash(link, device);
 }
 
-/// Medium, das auf dem Cast-Gerät läuft: MP3-Live-Stream mit Metadaten.
+/// Medium playing on the cast device: MP3 live stream with metadata.
 class CastMedia {
   const CastMedia({
     required this.streamUrl,
@@ -55,8 +55,8 @@ class CastMedia {
   String toString() => 'CastMedia($artist - $title @ $stationName)';
 }
 
-/// Dünne Schicht über dem Cast-Plugin. Trennt die Logik ([ChromeCastService])
-/// vom Plugin, damit sie ohne Gerät testbar ist.
+/// Thin layer over the cast plugin. Separates the logic ([ChromeCastService])
+/// from the plugin so it is testable without a device.
 abstract interface class CastBackend {
   List<CastDevice> get devices;
 
@@ -66,29 +66,29 @@ abstract interface class CastBackend {
 
   Stream<CastLinkState> get linkStream;
 
-  /// [activeScan]: aktive Suche, solange der Geräte-Dialog offen ist
-  /// (Android sucht sonst nur passiv).
+  /// [activeScan]: active search while the device dialog is open
+  /// (otherwise Android only searches passively).
   Future<void> startDiscovery({bool activeScan = false});
 
   Future<void> stopDiscovery();
 
-  /// `false`, wenn die Sitzung nicht gestartet werden konnte.
+  /// `false` if the session could not be started.
   Future<bool> startSession(CastDevice device);
 
   Future<void> endSession();
 
-  /// Lädt [media] als Live-Stream auf den Default Media Receiver und startet.
+  /// Loads [media] as a live stream onto the Default Media Receiver and starts.
   Future<void> load(CastMedia media);
 
-  /// Stoppt das geladene Medium (Sitzung bleibt).
+  /// Stops the loaded medium (the session stays).
   Future<void> stopMedia();
 
-  /// Lautstärke des Cast-Geräts, 0.0 bis 1.0.
+  /// Volume of the cast device, 0.0 to 1.0.
   void setVolume(double volume);
 
   Future<void> dispose();
 }
 
-/// Vom Start (`initCast`) gesetzt; `null` auf Plattformen ohne Cast, ohne
-/// Google Play Services oder wenn die Initialisierung scheitert.
+/// Set at start (`initCast`); `null` on platforms without cast, without
+/// Google Play Services or if the initialization fails.
 CastBackend? castBackend;

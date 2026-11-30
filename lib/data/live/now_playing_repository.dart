@@ -15,31 +15,30 @@ import 'package:linefm_radio/domain/track.dart';
 part 'now_playing_fetch.dart';
 part 'now_playing_snapshot.dart';
 
-/// Live-Daten-Motor: vereint WebSocket, ends_at-Timer und Polling
-/// (Spec 3.3).
+/// Live data engine: combines WebSocket, ends_at timer and polling.
 abstract interface class NowPlayingRepository {
   Stream<List<StationLive>> watchStations();
 
-  /// Aktueller Titel; bei der aktiven Station inklusive Cover-URL, sobald
-  /// der Lookup fertig ist.
+  /// Current track; for the active station including the cover URL as soon
+  /// as the lookup is done.
   Stream<Track?> watchTrack(Station station);
 
-  /// LIVE-Eintrag (aktueller Titel) plus bis zu 10 letzte Songs, Duplikat
-  /// zum Live-Titel entfernt.
+  /// LIVE entry (current track) plus up to 10 last songs, duplicate of the
+  /// live track removed.
   Stream<List<HistoryEntry>> watchHistory(Station station);
 
   Stream<int?> watchListeners(Station station);
 
-  /// `false`, solange laut.fm nicht erreichbar ist (Offline-Leiste).
+  /// `false` while laut.fm is unreachable (offline bar).
   Stream<bool> watchOnline();
 
-  /// Gewaehlte Station (ends_at-Timer, Verlauf, Hoererzahl, Cover).
+  /// Selected station (ends_at timer, history, listener count, cover).
   void setActiveStation(Station station);
 
-  /// App im Vordergrund sichtbar (AppLifecycleState.resumed).
+  /// App visible in the foreground (AppLifecycleState.resumed).
   void setForeground({required bool value});
 
-  /// Wiedergabe laeuft (auch im Hintergrund).
+  /// Playback is running (also in the background).
   void setPlaying({required bool value});
 
   Future<void> refresh();
@@ -49,25 +48,24 @@ abstract interface class NowPlayingRepository {
   /// until live data arrives.
   void forgetRestored();
 
-  /// Schliesst WebSocket und Timer.
+  /// Closes the WebSocket and timers.
   void dispose();
 }
 
-/// Echte Implementierung.
+/// Real implementation.
 ///
-/// 1. WebSocket nur, wenn uebergeben (Standard: keiner, `WS_ENABLED=false`)
-///    und vom Traffic-Waechter erlaubt; aktiv
-///    solange Vordergrund oder Wiedergabe. Wechsel, die laut.fm vor
-///    `started_at` ankuendigt (gemessen ca. 7 s vorher), werden erst zum
-///    Startzeitpunkt uebernommen.
-/// 2. ends_at-Timer fuer die aktive Station: Abruf bei `ends_at + 3 s`
-///    (min. 10 s, max. 10 min). Ohne bekanntes Ende (Live-Sendung)
-///    alle [unknownEndDelay].
-/// 3. Polling alle [pollInterval]: im Vordergrund `current_song` aller
-///    Sender (auch bei verbundenem WebSocket, als Korrektur) sowie
-///    `last_songs` und `listeners` der aktiven Station. Im Hintergrund nur
-///    die aktive Station und nur bei Wiedergabe.
-/// 4. Neuer Titel der aktiven Station -> Cover-Lookup (Prioritaet).
+/// 1. WebSocket only if passed in (default: none, `WS_ENABLED=false`) and
+///    allowed by the traffic guard; active while in the foreground or
+///    playing. Changes that laut.fm announces before `started_at` (measured
+///    about 7 s ahead) are only applied at the start time.
+/// 2. ends_at timer for the active station: fetch at `ends_at + 3 s`
+///    (min. 10 s, max. 10 min). Without a known end (live show) every
+///    [unknownEndDelay].
+/// 3. Polling every [pollInterval]: in the foreground `current_song` of all
+///    stations (also with a connected WebSocket, as a correction) plus
+///    `last_songs` and `listeners` of the active station. In the background
+///    only the active station and only while playing.
+/// 4. New track of the active station -> cover lookup (priority).
 class LiveNowPlayingRepository implements NowPlayingRepository {
   LiveNowPlayingRepository({
     required this._api,
@@ -108,14 +106,13 @@ class LiveNowPlayingRepository implements NowPlayingRepository {
   final Duration unknownEndDelay;
   final Duration maxAnnounceDelay;
 
-  /// Mindestabstand zwischen zwei Abrufen DERSELBEN Adresse (Sender und
-  /// Endpunkt). Kurz hintereinander ausgeloeste Abrufe (Start, Stationswechsel,
-  /// Vordergrund-Wechsel, Timer) werden so zu einem zusammengefasst; ein
-  /// laufender Abruf wird immer mitbenutzt. Nur "Aktualisieren" (Pull-to-
-  /// refresh) umgeht den Abstand.
+  /// Minimum gap between two fetches of the SAME address (station and
+  /// endpoint). Fetches triggered in quick succession (start, station change,
+  /// foreground change, timer) are coalesced into one; a running fetch is
+  /// always shared. Only "refresh" (pull-to-refresh) bypasses the gap.
   final Duration minRefetchGap;
 
-  /// Austauschbar fuer deterministische Tests.
+  /// Replaceable for deterministic tests.
   final Timer Function(Duration, void Function()) timer;
   final Timer Function(Duration, void Function(Timer)) periodicTimer;
 
@@ -124,15 +121,15 @@ class LiveNowPlayingRepository implements NowPlayingRepository {
   final ArtworkService _artwork;
   final Clock _clock;
 
-  /// Feste Liste (Tests); sonst die aktuelle Senderliste.
+  /// Fixed list (tests); otherwise the current station list.
   final List<Station>? _fixedStations;
 
   List<Station> get _stations => _fixedStations ?? stationsCatalog;
 
   Station _active;
 
-  /// Zaehlt Stationswechsel; Antworten, die fuer eine fruehere aktive
-  /// Station angefordert wurden, planen keinen Timer mehr.
+  /// Counts station changes; responses requested for an earlier active
+  /// station no longer schedule a timer.
   int _activeGeneration = 0;
   bool _foreground;
   bool _playing;
@@ -155,13 +152,13 @@ class LiveNowPlayingRepository implements NowPlayingRepository {
   Timer? _pollTimer;
   Timer? _endsAtTimer;
 
-  /// Zuletzt geplante Wartezeit des ends_at-Timers (Tests/Diagnose).
+  /// Last scheduled wait of the ends_at timer (tests/diagnostics).
   Duration? lastEndsAtDelay;
 
-  /// Vordergrund oder Wiedergabe: nur dann laufen Timer und WebSocket.
+  /// Foreground or playing: only then do timers and the WebSocket run.
   bool get _awake => _foreground || _playing;
 
-  // ------------------------------------------------------------- Streams
+  // ------------------------------------------------------------- streams
 
   Stream<T> _watch<T>(T Function() read) {
     _ensureStarted();
@@ -179,8 +176,8 @@ class LiveNowPlayingRepository implements NowPlayingRepository {
     return controller.stream;
   }
 
-  /// Die Senderliste hat sich geaendert: Liste neu melden und
-  /// neue Sender beim naechsten Abruf mitnehmen.
+  /// The station list changed: report the list again and include new
+  /// stations in the next fetch.
   void stationsChanged() {
     if (_disposed) return;
     _changed.add(null);
@@ -221,17 +218,17 @@ class LiveNowPlayingRepository implements NowPlayingRepository {
     ];
   }
 
-  // ----------------------------------------------------------- Steuerung
+  // ----------------------------------------------------------- control
 
   @override
   void setActiveStation(Station station) {
     if (_disposed || station == _active) return;
     _active = station;
     _activeGeneration++;
-    // Ein gemerkter Titel, dessen Ende schon vorbei ist, stammt
-    // aus einem frueheren Abruf (im Hintergrund werden nur die aktive
-    // Station und im Vordergrund alle 60 s abgefragt). Statt ihn bis zur
-    // Antwort stehen zu lassen, sofort neutral (Sendername) anzeigen.
+    // A remembered track whose end has already passed comes from an earlier
+    // fetch (in the background only the active station is queried, in the
+    // foreground every 60 s). Instead of leaving it until the response
+    // arrives, show a neutral display (station name) right away.
     final known = _current[station.slug];
     final endsAt = known?.endsAt;
     if (known != null &&

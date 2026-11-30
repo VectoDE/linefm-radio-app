@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Fensterklassen (Spec 4.3).
 enum WindowClass {
-  /// Unter 600 dp.
+  /// Below 600 dp.
   compact,
 
   /// 600 bis 839 dp.

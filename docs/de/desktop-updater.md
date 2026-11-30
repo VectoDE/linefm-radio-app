@@ -26,7 +26,7 @@ Der Schalter ist der Kompilier-Wert `UPDATER_ENABLED` (Standard `false`). Er kom
 
 ## Warum der Standard „aus“ ist
 
-`SHA256SUMS.txt` liegt im selben Release wie der Installer. Wer ein Release verändern kann, kann beide Dateien austauschen. Die Prüfsumme belegt also Vollständigkeit, nicht Herkunft. Die Release-Dateien tragen zwar Sigstore-Bundles (`<datei>.sigstore.json`, siehe [Release prüfen](../RELEASE-VERIFIZIEREN.md)), die App prüft sie aber nicht: Dafür müsste sie Zertifikatskette, Identität des Workflows und den Eintrag im Transparenzlog Rekor selbst prüfen, und dafür gibt es kein gepflegtes Dart-Paket.
+`SHA256SUMS.txt` liegt im selben Release wie der Installer. Wer ein Release verändern kann, kann beide Dateien austauschen. Die Prüfsumme belegt also Vollständigkeit, nicht Herkunft. Die Release-Dateien tragen zwar Sigstore-Bundles (`<datei>.sigstore.json`, siehe [Release prüfen](../RELEASE-VERIFICATION.md)), die App prüft sie aber nicht: Dafür müsste sie Zertifikatskette, Identität des Workflows und den Eintrag im Transparenzlog Rekor selbst prüfen, und dafür gibt es kein gepflegtes Dart-Paket.
 
 Entschieden ist: Der Release-Workflow signiert `SHA256SUMS.txt` mit Ed25519 (Secret `UPDATER_ED25519_PRIVATE_KEY` in der Umgebung `release`), die App enthält den öffentlichen Schlüssel fest und glaubt den Prüfsummen erst nach geprüfter Signatur. Bis das umgesetzt ist, bleibt der Updater aus. Die Aufgabe steht im Projekt-Board unter dem Titel „Sign SHA256SUMS.txt with Ed25519 so the desktop updater can verify release origin“.
 

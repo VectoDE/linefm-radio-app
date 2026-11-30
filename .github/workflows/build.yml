@@ -270,7 +270,7 @@ jobs:
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
       # sitemap lastmod; ZIP/packers that support it). Bit-identical builds are
-      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFIZIEREN.md).
+      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFICATION.md).
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
@@ -436,7 +436,7 @@ jobs:
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
       # sitemap lastmod; ZIP/packers that support it). Bit-identical builds are
-      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFIZIEREN.md).
+      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFICATION.md).
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
@@ -542,7 +542,7 @@ jobs:
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
       # sitemap lastmod; ZIP/packers that support it). Bit-identical builds are
-      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFIZIEREN.md).
+      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFICATION.md).
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
@@ -688,7 +688,7 @@ jobs:
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
       # sitemap lastmod; ZIP/packers that support it). Bit-identical builds are
-      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFIZIEREN.md).
+      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFICATION.md).
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
@@ -1010,7 +1010,7 @@ jobs:
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
       # sitemap lastmod; ZIP/packers that support it). Bit-identical builds are
-      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFIZIEREN.md).
+      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFICATION.md).
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
@@ -1313,7 +1313,7 @@ jobs:
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
       # sitemap lastmod; ZIP/packers that support it). Bit-identical builds are
-      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFIZIEREN.md).
+      # therefore NOT guaranteed and not verified (see docs/RELEASE-VERIFICATION.md).
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"

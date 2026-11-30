@@ -54,18 +54,18 @@ ProviderContainer _container(_FakeBridge bridge, {required bool enabled}) =>
 
 void main() {
   group('AppConfig', () {
-    test('nur gueltige IDs zaehlen', () {
+    test('only valid IDs count', () {
       expect(const AppConfig().googleAnalyticsIdsSet, isFalse);
       expect(_ids.googleAnalyticsIdsSet, isTrue);
       expect(const AppConfig(gtmId: 'GTM-1"x').validGtmId, isEmpty);
       expect(const AppConfig(ga4MeasurementId: 'UA-123').validGa4Id, isEmpty);
-      // Ausserhalb des Webs nie aktiv (Tests laufen in der Dart-VM).
+      // Never active outside the web (tests run in the Dart VM).
       expect(_ids.googleAnalyticsConfigured, isFalse);
     });
   });
 
   group('GoogleConsentNotifier', () {
-    test('ohne Konfiguration: nichts, auch kein configure()', () {
+    test('without configuration: nothing, not even configure()', () {
       final bridge = _FakeBridge();
       final c = _container(bridge, enabled: false);
       addTearDown(c.dispose);
@@ -78,7 +78,7 @@ void main() {
       );
     });
 
-    test('mit IDs: Standard nicht entschieden, configure() mit IDs', () {
+    test('with IDs: default not decided, configure() with IDs', () {
       final bridge = _FakeBridge();
       final c = _container(bridge, enabled: true);
       addTearDown(c.dispose);
@@ -87,7 +87,7 @@ void main() {
       expect(shouldAskGoogleConsent(configured: true, decision: null), isTrue);
     });
 
-    test('Zustimmung, Widerruf, Speicher loeschen', () {
+    test('consent, revocation, clear storage', () {
       final bridge = _FakeBridge();
       final c = _container(bridge, enabled: true);
       addTearDown(c.dispose);
@@ -101,7 +101,7 @@ void main() {
       expect(bridge.calls.skip(1), <String>['grant', 'deny', 'reset']);
     });
 
-    test('gespeicherte Entscheidung wird uebernommen, nicht neu gefragt', () {
+    test('saved decision is adopted, not asked again', () {
       final c = _container(_FakeBridge(false), enabled: true);
       addTearDown(c.dispose);
       expect(c.read(googleConsentProvider), isFalse);
@@ -112,7 +112,7 @@ void main() {
     });
   });
 
-  test('Einwilligungstext nennt Google, USA, DPF und Zweck (de/en)', () {
+  test('consent text names Google, USA, DPF and purpose (de/en)', () {
     for (final (l10n, purpose) in <(AppLocalizations, String)>[
       (lookupAppLocalizations(const Locale('de')), 'zählen'),
       (lookupAppLocalizations(const Locale('en')), 'count'),
@@ -127,15 +127,15 @@ void main() {
     }
   });
 
-  group('Rechtstexte', () {
-    test('ga4 zaehlt nicht als telemetry', () {
+  group('legal texts', () {
+    test('ga4 does not count as telemetry', () {
       expect(legalRequirementMet(<String>['telemetry'], {'ga4'}), isFalse);
       expect(legalRequirementMet(<String>['!telemetry'], {'ga4'}), isTrue);
       expect(legalRequirementMet(<String>['ga4'], {'ga4'}), isTrue);
       expect(legalRequirementMet(<String>['ga4'], {'umami'}), isFalse);
     });
 
-    test('Abschnitt Google Analytics in de und en, nur mit ga4', () {
+    test('Google Analytics section in de and en, only with ga4', () {
       for (final lang in <String>['de', 'en']) {
         final d = LegalDocument.parse(
           File('assets/legal/$lang/privacy.json').readAsStringSync(),
@@ -150,7 +150,7 @@ void main() {
       }
     });
 
-    test('Listen-requires: alle Eintraege muessen gelten', () {
+    test('list requires: all entries must apply', () {
       expect(
         legalRequirementMet(<String>['!telemetry', 'ga4'], {'ga4'}),
         isTrue,
@@ -170,7 +170,7 @@ void main() {
     });
 
     test(
-      'mit ga4: Kurzfassung, localStorage, Empfaenger, AVV, Speicherdauer',
+      'with ga4: short version, localStorage, recipients, DPA, retention',
       () {
         const expected = <String, List<String>>{
           'de': <String>[
@@ -201,7 +201,7 @@ void main() {
           final none = all(<String>{});
           final ga = all(<String>{'ga4'});
           final both = all(<String>{'umami', 'ga4'});
-          // Mit GA4 kein pauschales "sendet keine Statistik".
+          // With GA4 no blanket "sends no statistics".
           final noStats = lang == 'de'
               ? 'Diese Version der App sendet keine Statistik'
               : 'This version of the app sends no usage statistics';
@@ -209,7 +209,7 @@ void main() {
           expect(ga, isNot(contains(noStats)), reason: lang);
           for (final s in expected[lang]!) {
             expect(ga, contains(s), reason: '$lang: $s');
-            expect(none, isNot(contains(s)), reason: '$lang ohne ga4: $s');
+            expect(none, isNot(contains(s)), reason: '$lang without ga4: $s');
           }
           expect(
             both,
@@ -229,7 +229,7 @@ void main() {
       },
     );
 
-    test('GA4_AUFBEWAHRUNG ist nur mit ga4 Pflicht', () {
+    test('GA4_RETENTION is mandatory only with ga4', () {
       final registry =
           (jsonDecode(File('assets/legal/placeholders.json').readAsStringSync())
                   as Map<String, dynamic>)['placeholders']

@@ -3,9 +3,9 @@ import 'dart:ui' show Locale;
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 
-/// Texte fuer Tray-Menue und Mini-Fenster. Das Tray-Menue entsteht vor dem
-/// ersten Widget, deshalb ohne BuildContext: Sprache wie in der App (Deutsch
-/// bleibt Deutsch, alles andere Englisch).
+/// Texts for the tray menu and mini window. The tray menu is built before the
+/// first widget, hence without a BuildContext: language as in the app
+/// (German stays German, everything else is English).
 class DesktopStrings {
   DesktopStrings._(this.l10n, {required this.german});
 

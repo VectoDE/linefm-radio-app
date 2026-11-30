@@ -10,7 +10,7 @@ import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/domain/track.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
-/// Titelwechsel-Nachricht des WebSockets, bereits auf unsere Slugs gefiltert.
+/// Track change message of the WebSocket, already filtered to our slugs.
 class SongChange {
   const SongChange({
     required this.stationSlug,
@@ -21,31 +21,32 @@ class SongChange {
   final String stationSlug;
   final Track track;
 
-  /// Sender laeuft gerade als Live-Sendung (siehe `LautSong`).
+  /// The station is currently running a live show (see `LautSong`).
   final bool isLive;
 }
 
-/// Zustand der WebSocket-Verbindung.
+/// State of the WebSocket connection.
 enum SongChangeSocketState {
-  /// Nicht verbunden und nicht gewuenscht.
+  /// Not connected and not wanted.
   idle,
   connecting,
   connected,
 
-  /// Verbindung verloren, naechster Versuch per Backoff geplant.
+  /// Connection lost, next attempt scheduled with backoff.
   reconnecting,
 
-  /// Nach [WebSocketSongChangeSocket.maxFailures] Fehlschlaegen in Folge
-  /// fuer [WebSocketSongChangeSocket.cooldown] aus; nur Polling.
+  /// Off for [WebSocketSongChangeSocket.cooldown] after
+  /// [WebSocketSongChangeSocket.maxFailures] failures in a row; polling
+  /// only.
   coolingDown,
 
-  /// Traffic-Waechter hat abgeschaltet (Budget ueberschritten oder
-  /// Plattform nicht freigegeben); nur Polling.
+  /// The traffic guard switched it off (budget exceeded or platform not
+  /// allowed); polling only.
   blockedByTraffic,
 }
 
-/// WebSocket wss://api.laut.fm/song_change.ws.json mit Reconnect und
-/// Traffic-Waechter (Spec 3.3).
+/// WebSocket wss://api.laut.fm/song_change.ws.json with reconnect and
+/// traffic guard.
 abstract interface class SongChangeSocket {
   Stream<SongChange> get changes;
 
@@ -54,21 +55,21 @@ abstract interface class SongChangeSocket {
   Future<void> close();
 }
 
-/// Traffic-Waechter fuer den Titelwechsel-WebSocket.
+/// Traffic guard for the track change WebSocket.
 ///
-/// Messung 18.11.2026 (10 min, siehe P03-Bericht): Der Kanal liefert die
-/// Wechsel ALLER laut.fm-Sender, ca. 1 Frame pro Sekunde mit im Mittel
-/// ca. 37 KB, zusammen ca. 2,2 MB/min (etwa so viel wie der 256-kbit/s-
-/// Audiostream selbst). Das liegt um mehr als das 20-Fache ueber der
-/// Schwelle von 100 KB/min aus Spec 3.3.
+/// Measurement 2026-11-18 (10 min): the channel delivers the changes of ALL
+/// laut.fm stations, about 1 frame per second averaging about 37 KB,
+/// together about 2.2 MB/min (roughly as much as the 256 kbit/s audio stream
+/// itself). That is more than 20 times above the threshold of 100 KB/min for
+/// metered connections.
 ///
-/// Entscheidung des Inhabers (19.11.2026): Der WebSocket ist auf ALLEN
-/// Plattformen aus (`WS_ENABLED=false`). Titelwechsel kommen aus
-/// ends_at-Timer plus Polling. Der Code bleibt hinter dem Schalter; wird er
-/// bewusst eingeschaltet, gilt zusaetzlich: auf Android und iOS (nativ und
-/// mobiler Browser) nie, weil mobile Daten nicht erkennbar sind; auf
-/// Desktop nur, solange das Volumen im gleitenden 60-s-Fenster unter
-/// [maxKbPerMinute] bleibt.
+/// Owner decision (2026-11-19): the WebSocket is off on ALL platforms
+/// (`WS_ENABLED=false`). Track changes come from the ends_at timer plus
+/// polling. The code stays behind the switch; if it is switched on
+/// deliberately, the following also applies: never on Android and iOS (native
+/// and mobile browser) because mobile data cannot be detected; on desktop
+/// only while the volume in the sliding 60 s window stays below
+/// [maxKbPerMinute].
 class TrafficGuard {
   TrafficGuard({
     this.maxKbPerMinute = defaultDesktopBudgetKbPerMinute,
@@ -76,11 +77,11 @@ class TrafficGuard {
     this._clock = const SystemClock(),
   }) : platformAllowed = platformAllowed ?? platformAllowsWebSocket();
 
-  /// Schwelle aus Spec 3.3 fuer getaktete (mobile) Verbindungen.
+  /// Threshold for metered (mobile) connections.
   static const int meteredThresholdKbPerMinute = 100;
 
-  /// Budget auf Desktop: rund das Doppelte des gemessenen Volumens. Waechst
-  /// der laut.fm-Kanal weiter, schaltet der Waechter auf Polling um.
+  /// Budget on desktop: about twice the measured volume. If the laut.fm
+  /// channel keeps growing, the guard switches to polling.
   static const int defaultDesktopBudgetKbPerMinute = 4500;
 
   final int maxKbPerMinute;
@@ -88,7 +89,7 @@ class TrafficGuard {
   final Clock _clock;
   final List<(DateTime, int)> _samples = <(DateTime, int)>[];
 
-  /// `true` nur auf Desktop-Plattformen (nativ oder Browser).
+  /// `true` only on desktop platforms (native or browser).
   static bool platformAllowsWebSocket([TargetPlatform? platform]) {
     switch (platform ?? defaultTargetPlatform) {
       case TargetPlatform.windows:
@@ -107,7 +108,7 @@ class TrafficGuard {
     _trim();
   }
 
-  /// Bytes im gleitenden 60-s-Fenster, umgerechnet in KB/min.
+  /// Bytes in the sliding 60 s window, converted to KB/min.
   double get kbPerMinute {
     _trim();
     var sum = 0;
@@ -131,15 +132,15 @@ class TrafficGuard {
 
 typedef WebSocketConnector = WebSocketChannel Function(Uri uri);
 
-/// Echte WebSocket-Anbindung. Nur erzeugen, wenn `AppConfig.wsEnabled`
-/// ausdruecklich `true` ist (Standard aus, siehe [TrafficGuard]).
+/// Real WebSocket connection. Only create it when `AppConfig.wsEnabled` is
+/// explicitly `true` (off by default, see [TrafficGuard]).
 ///
-/// - Frames sind JSONL (mehrere Wechsel je Frame); nur Zeilen unserer
-///   Sender werden geparst.
-/// - Reconnect mit exponentiellem Backoff 2 s -> 60 s plus Jitter; nach
-///   [maxFailures] Fehlschlaegen in Folge [cooldown] Pause.
-/// - [TrafficGuard] prueft Plattform und Volumen; bei Ueberschreitung wird
-///   getrennt und erst nach [cooldown] erneut versucht.
+/// - Frames are JSONL (several changes per frame); only lines of our
+///   stations are parsed.
+/// - Reconnect with exponential backoff 2 s -> 60 s plus jitter; after
+///   [maxFailures] failures in a row a pause of [cooldown].
+/// - [TrafficGuard] checks platform and volume; when exceeded, the
+///   connection is dropped and only retried after [cooldown].
 class WebSocketSongChangeSocket implements SongChangeSocket {
   WebSocketSongChangeSocket({
     Uri? uri,
@@ -159,8 +160,8 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
 
   final Uri uri;
 
-  /// Kuerzel, deren Titelwechsel zaehlen: fest (Tests) oder die aktuelle
-  /// Senderliste (nachgeladene Sender eingeschlossen).
+  /// Slugs whose track changes count: fixed (tests) or the current station
+  /// list (including reloaded stations).
   Set<String> get slugs {
     final fixed = _fixedSlugs;
     if (fixed != null) return fixed;
@@ -203,7 +204,7 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
 
   SongChangeSocketState get state => _state;
 
-  /// `true`, solange Titelwechsel live ankommen koennen.
+  /// `true` while track changes can arrive live.
   bool get isLive => _state == SongChangeSocketState.connected;
 
   @override
@@ -223,7 +224,7 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
     _setState(SongChangeSocketState.idle);
   }
 
-  /// Gibt alle Ressourcen frei; danach nicht mehr verwendbar.
+  /// Releases all resources; unusable afterwards.
   Future<void> dispose() async {
     await close();
     await _changes.close();
@@ -244,7 +245,7 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
       _channel = channel;
       await channel.ready;
     } on Object catch (e) {
-      logError('WebSocket: Verbindung fehlgeschlagen', e);
+      logError('WebSocket: connection failed', e);
       await _teardown();
       _onLost();
       return;
@@ -256,7 +257,7 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
     _setState(SongChangeSocketState.connected);
     _sub = channel.stream.listen(
       _onMessage,
-      onError: (Object e) => logError('WebSocket: Fehler', e),
+      onError: (Object e) => logError('WebSocket: error', e),
       onDone: () async {
         if (_channel != channel) return;
         await _teardown();
@@ -280,8 +281,8 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
     guard.record(text.length);
     if (guard.exceeded) {
       logInfo(
-        'WebSocket: Traffic-Budget ueberschritten '
-        '(${guard.kbPerMinute.round()} KB/min), wechsle auf Polling',
+        'WebSocket: traffic budget exceeded '
+        '(${guard.kbPerMinute.round()} KB/min), switching to polling',
       );
       unawaited(_teardown().then((_) => _blockByTraffic()));
       return;
@@ -313,7 +314,7 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
     _schedule(backoffFor(_failures));
   }
 
-  /// Wartezeit vor Versuch Nummer [failures] (ab 1), ohne Jitter gedeckelt.
+  /// Wait before attempt number [failures] (from 1), capped, without jitter.
   Duration backoffFor(int failures) {
     final factor = 1 << (failures - 1).clamp(0, 16);
     var delay = minBackoff * factor;
@@ -324,7 +325,7 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
 
   void _blockByTraffic() {
     _setState(SongChangeSocketState.blockedByTraffic);
-    // Plattform gesperrt: kein erneuter Versuch. Budget: nach Pause neu.
+    // Platform blocked: no retry. Budget: try again after the pause.
     if (guard.platformAllowed && _wanted) {
       _schedule(cooldown, resetGuard: true);
     }
@@ -348,8 +349,8 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
     if (channel != null) _closeQuietly(channel);
   }
 
-  /// Nicht abwarten: Bei nie zustande gekommener Verbindung kehrt
-  /// `sink.close()` unter Umstaenden nie zurueck.
+  /// Do not await: for a connection that never came up, `sink.close()` may
+  /// never return.
   static void _closeQuietly(WebSocketChannel channel) {
     unawaited(channel.sink.close().then<void>((_) {}, onError: (Object _) {}));
   }

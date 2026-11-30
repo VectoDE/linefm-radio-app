@@ -2,24 +2,24 @@ import 'dart:ui' show Color;
 
 import 'package:linefm_radio/ui/theme/tokens.dart';
 
-/// WCAG-2.x-Kontrastberechnung (relative Luminanz, Verhaeltnis 1:1 bis 21:1).
+/// WCAG 2.x contrast calculation (relative luminance, ratio 1:1 to 21:1).
 abstract final class Contrast {
-  /// Mindestkontrast fuer normalen Text (AA).
+  /// Minimum contrast for normal text (AA).
   static const double aaText = 4.5;
 
-  /// Mindestkontrast fuer grossen Text und Bedienelemente/Icons (AA).
+  /// Minimum contrast for large text and controls/icons (AA).
   static const double aaLarge = 3.0;
 
-  /// Erhoehter Kontrast fuer normalen Text (AAA).
+  /// Enhanced contrast for normal text (AAA).
   static const double aaaText = 7.0;
 
-  /// Dunkler Vordergrund auf hellen Senderfarben (identisch zu `background`).
+  /// Dark foreground on light station colors (identical to `background`).
   static const Color ink = LinefmPalette.ink;
 
-  /// Heller Vordergrund auf dunklen Senderfarben.
+  /// Light foreground on dark station colors.
   static const Color paper = LinefmPalette.paper;
 
-  /// Kontrastverhaeltnis zweier deckender Farben.
+  /// Contrast ratio of two opaque colors.
   static double ratio(Color a, Color b) {
     final la = a.computeLuminance();
     final lb = b.computeLuminance();
@@ -28,15 +28,15 @@ abstract final class Contrast {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  /// Kontrast von [fg] auf [bg]; halbtransparentes [fg] wird zuerst auf [bg]
-  /// gemischt.
+  /// Contrast of [fg] on [bg]; a semi-transparent [fg] is blended onto [bg]
+  /// first.
   static double ratioOver(Color fg, Color bg) =>
       ratio(Color.alphaBlend(fg, bg), bg);
 
-  /// Vordergrund auf [background]: [paper], solange er den Mindestkontrast
-  /// erreicht (AA: 4,5:1, bei [large] 3:1), sonst der kontrastreichere von
-  /// [paper] und [ink]. So bleibt der Web-Look (weisse Schrift) erhalten, wo
-  /// er lesbar ist; FobFM (1,26:1) und +GAMING (2,38:1) bekommen dunklen Text.
+  /// Foreground on [background]: [paper] as long as it reaches the minimum
+  /// contrast (AA: 4.5:1, 3:1 for [large]), otherwise the higher-contrast of
+  /// [paper] and [ink]. This keeps the web look (white text) where it is
+  /// legible; FobFM (1.26:1) and +GAMING (2.38:1) get dark text.
   static Color onColor(Color background, {bool large = false}) {
     final paperRatio = ratio(paper, background);
     if (paperRatio >= (large ? aaLarge : aaText)) return paper;

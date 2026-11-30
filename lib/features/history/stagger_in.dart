@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Einblend-Animation fuer Listenzeilen: Einblenden mit leichtem Hochgleiten,
-/// jede Zeile um [stepMs] Millisekunden versetzt (Web-App: 40 ms je Eintrag).
+/// Fade-in animation for list rows: fades in with a slight upward slide,
+/// each row offset by [stepMs] milliseconds (web app: 40 ms per entry).
 ///
-/// Laeuft nur einmal beim ersten Aufbau der Zeile. Bei der System-Einstellung
-/// `disableAnimations` erscheint die Zeile sofort. Der Versatz ist auf
-/// [maxSteps] Zeilen begrenzt, damit lange Listen nicht traege wirken.
+/// Runs only once when the row is first built. With the system setting
+/// `disableAnimations` the row appears immediately. The offset is capped at
+/// [maxSteps] rows so that long lists do not feel sluggish.
 class StaggerIn extends StatefulWidget {
   const StaggerIn({
     super.key,

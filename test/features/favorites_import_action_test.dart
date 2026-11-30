@@ -24,8 +24,8 @@ Favorite _fav(String slug, String artist, String title) => Favorite(
   artist: artist,
 );
 
-/// Import-Ablauf um den (gut getesteten) Parser herum: Dialog-Fehler,
-/// Groessenlimit, kaputtes UTF-8, Abbruch und Ergebnis-Meldung.
+/// Import flow around the (well-tested) parser: dialog errors,
+/// size limit, broken UTF-8, cancel and result message.
 void main() {
   Future<FeatureHost> run(
     WidgetTester tester,
@@ -50,7 +50,7 @@ void main() {
   XFile file(List<int> bytes) =>
       XFile.fromData(Uint8List.fromList(bytes), name: 'favoriten.csv');
 
-  testWidgets('CSV-Export wird importiert, Meldung mit Anzahl', (tester) async {
+  testWidgets('CSV export is imported, message with count', (tester) async {
     final csv = FavoritesExport.build(<Favorite>[
       _fav('linefm', 'Band', 'Song'),
     ], ExportFormat.csv);
@@ -59,17 +59,17 @@ void main() {
     expect(host.prefs.readFavorites().single.title, 'Song');
   });
 
-  testWidgets('Abbruch im Dialog: keine Meldung', (tester) async {
+  testWidgets('cancel in the dialog: no message', (tester) async {
     await run(tester, () async => null);
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('Dialog wirft: Fehlermeldung', (tester) async {
-    await run(tester, () async => throw StateError('kein Dialog'));
+  testWidgets('dialog throws: error message', (tester) async {
+    await run(tester, () async => throw StateError('no dialog'));
     expect(find.text(_failed), findsOneWidget);
   });
 
-  testWidgets('groesser als 2 MiB: Fehlermeldung, nichts importiert', (
+  testWidgets('larger than 2 MiB: error message, nothing imported', (
     tester,
   ) async {
     final host = await run(
@@ -80,7 +80,7 @@ void main() {
     expect(host.prefs.readFavorites(), isEmpty);
   });
 
-  testWidgets('kaputtes UTF-8 und fremder Inhalt: Fehlermeldung', (
+  testWidgets('broken UTF-8 and foreign content: error message', (
     tester,
   ) async {
     await run(tester, () async => file(<int>[0xff, 0xfe, 0x00, 0x41]));

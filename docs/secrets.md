@@ -1,6 +1,6 @@
 # Secrets und Variablen
 
-Vollständige Liste aller GitHub-Secrets und -Variablen, die die automatischen Abläufe lesen. Ohne einen Eintrag wird der betroffene Schritt sauber übersprungen, die Job-Zusammenfassung nennt dann den fehlenden Namen (nie den Wert). Die Abläufe selbst sind in [stores-pipelines.md](stores-pipelines.md) beschrieben, die Schritt-für-Schritt-Einrichtung der Konten in [EINRICHTUNG.md](EINRICHTUNG.md).
+Vollständige Liste aller GitHub-Secrets und -Variablen, die die automatischen Abläufe lesen. Ohne einen Eintrag wird der betroffene Schritt sauber übersprungen, die Job-Zusammenfassung nennt dann den fehlenden Namen (nie den Wert). Die Abläufe selbst sind in [stores-pipelines.md](stores-pipelines.md) beschrieben, die Schritt-für-Schritt-Einrichtung der Konten in [SETUP.md](SETUP.md).
 
 ## So trägst du etwas ein
 
@@ -139,7 +139,7 @@ Für die Store-Prüfung der Rechtstexte gilt: Ist Telemetrie aktiv (`UMAMI_*`, `
 
 ## Sicherheits-Scanner (optional)
 
-Beide Workflows laufen ohne Secret grün durch und melden in der Zusammenfassung "skipped, missing: …". In Änderungsvorschläge aus Forks wird kein Secret verwendet. Einrichtung Schritt für Schritt: [EINRICHTUNG.md](EINRICHTUNG.md), Schritte 12.4 und 12.5.
+Beide Workflows laufen ohne Secret grün durch und melden in der Zusammenfassung "skipped, missing: …". In Änderungsvorschläge aus Forks wird kein Secret verwendet. Einrichtung Schritt für Schritt: [SETUP.md](SETUP.md), Schritte 12.4 und 12.5.
 
 | Name | Art | Wert / Herkunft | Wer |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Attestierung und cosign-Signatur (`release.yml`, Job `sign`) brauchen kein Secre
 | `GPG_PRIVATE_KEY` | Secret, optional | Privater Schlüssel, ASCII-armored: `gpg --armor --export-secret-keys <FINGERABDRUCK>` (vorher `gpg --full-generate-key`, ed25519 oder RSA 4096, mit Ablaufdatum). Am besten ein eigener Signier-Unterschlüssel nur für Releases | LineFM Studios bzw. Inhaber |
 | `GPG_PASSPHRASE` | Secret, optional | Passphrase des Schlüssels | wie oben |
 
-Mit beiden Secrets erzeugt der Release-Lauf `SHA256SUMS.txt.asc` (detached, ASCII) und prüft sie sofort. Fehlt eines, überspringt das Secret-Gate den Schritt und nennt den fehlenden Namen in der Zusammenfassung. Den öffentlichen Schlüssel und seinen Fingerabdruck veröffentlicht der Schlüsselinhaber selbst (z. B. auf keys.openpgp.org und in SECURITY.md), sonst kann niemand die Signatur sinnvoll prüfen. Prüfbefehle: [RELEASE-VERIFIZIEREN.md](RELEASE-VERIFIZIEREN.md).
+Mit beiden Secrets erzeugt der Release-Lauf `SHA256SUMS.txt.asc` (detached, ASCII) und prüft sie sofort. Fehlt eines, überspringt das Secret-Gate den Schritt und nennt den fehlenden Namen in der Zusammenfassung. Den öffentlichen Schlüssel und seinen Fingerabdruck veröffentlicht der Schlüsselinhaber selbst (z. B. auf keys.openpgp.org und in SECURITY.md), sonst kann niemand die Signatur sinnvoll prüfen. Prüfbefehle: [RELEASE-VERIFICATION.md](RELEASE-VERIFICATION.md).
 
 ## Sicherheitsregeln der Abläufe
 

@@ -9,7 +9,7 @@ import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/alarm/alarm_texts.dart';
 
-/// Schmale Sicht auf das Paket `alarm` (fuer Tests austauschbar).
+/// Narrow view of the `alarm` package (replaceable for tests).
 abstract interface class AndroidAlarmApi {
   Future<bool> set(AlarmSettings settings);
 
@@ -19,11 +19,11 @@ abstract interface class AndroidAlarmApi {
 
   Future<bool> isRinging(int id);
 
-  /// Aktuell klingelnde Alarme (liefert beim Abonnieren sofort den Stand).
+  /// Currently ringing alarms (delivers the current state immediately on subscribe).
   Stream<List<AlarmSettings>> get ringing;
 
-  /// Nativ geschlummerte Alarme (Knopf in der Benachrichtigung) mit dem
-  /// neuen Termin.
+  /// Alarms snoozed natively (button in the notification) with the
+  /// new time.
   Stream<(int, DateTime)> get snoozed;
 }
 
@@ -54,15 +54,15 @@ class PackageAlarmApi implements AndroidAlarmApi {
       .map((e) => (e.id, e.nextRingAt));
 }
 
-/// Android: Paket `alarm` (`AlarmManager.setAlarmClock`, Doze-fest, Vollbild-
-/// Benachrichtigung). Weckton ist der Systemton (Entscheidung 40, kein
-/// eigener Ton): `assetAudioPath` bleibt leer, das Paket nimmt dann den
-/// Standard-Alarmton des Geraets.
+/// Android: `alarm` package (`AlarmManager.setAlarmClock`, Doze-proof, full-screen
+/// notification). The alarm tone is the system tone (decision 40, no
+/// custom tone): `assetAudioPath` stays empty, the package then uses the
+/// default alarm tone of the device.
 ///
-/// Das Paket plant je Alarm genau einen Termin. Wiederkehrende Regeln legen
-/// deshalb die naechsten Termine der kommenden [horizon] im Voraus an, damit
-/// der Wecker auch klingelt, wenn die App wochenlang nicht geoeffnet wird;
-/// jeder App-Start und jedes Klingeln plant nach.
+/// The package schedules exactly one occurrence per alarm. Recurring rules
+/// therefore schedule the next occurrences of the coming [horizon] in advance, so that
+/// the alarm also rings if the app is not opened for weeks;
+/// every app start and every ring reschedules.
 class AndroidAlarmPlatform implements AlarmPlatform {
   AndroidAlarmPlatform({
     required this._clock,
@@ -76,26 +76,26 @@ class AndroidAlarmPlatform implements AlarmPlatform {
   final AndroidAlarmApi _api;
   final AlarmTexts? _texts;
 
-  /// Wie weit wiederkehrende Regeln im Voraus eingeplant werden.
+  /// How far recurring rules are scheduled in advance.
   final Duration horizon;
 
-  /// Obergrenze der Termine je Regel (Platz fuer 255 Kennungen).
+  /// Upper limit of occurrences per rule (room for 255 identifiers).
   final int maxSlots;
 
   StreamController<AlarmRing>? _rings;
   StreamSubscription<List<AlarmSettings>>? _ringSub;
   StreamSubscription<(int, DateTime)>? _snoozeSub;
 
-  /// Nativ geschlummerte Alarm-IDs mit neuem Termin: bleiben beim Neuplanen
-  /// erhalten.
+  /// Natively snoozed alarm IDs with a new time: are kept when
+  /// rescheduling.
   final Map<int, DateTime> _snoozed = <int, DateTime>{};
 
   @override
   bool get ringsItself => true;
 
-  /// Alarm-ID: 23 Bit Hash der Regel-ID, darunter 8 Bit Terminnummer.
+  /// Alarm ID: 23-bit hash of the rule ID, below it an 8-bit occurrence number.
   static int keyOf(String ruleId) {
-    // FNV-1a, 32 Bit.
+    // FNV-1a, 32 bit.
     var h = 0x811c9dc5;
     for (final unit in ruleId.codeUnits) {
       h ^= unit;
@@ -147,8 +147,8 @@ class AndroidAlarmPlatform implements AlarmPlatform {
     for (final alarm in existing) {
       if (keyOfId(alarm.id) != key) continue;
       if (await _spared(alarm.id)) {
-        // Klingelnden oder geschlummerten Alarm nicht anruehren; die ID bleibt
-        // belegt.
+        // Do not touch a ringing or snoozed alarm; the ID stays
+        // occupied.
         busy.add(alarm.id);
       } else {
         await _api.stop(alarm.id);
@@ -158,7 +158,7 @@ class AndroidAlarmPlatform implements AlarmPlatform {
 
     final now = _clock.now();
     final limit = now.add(horizon);
-    // Entfernter Sender: der erste der Liste, wie beim Klingeln.
+    // Removed station: the first of the list, as when ringing.
     final station = alarmStationFor(rule.stationSlug);
     final texts = _texts ?? AlarmTexts.system();
     var cursor = now;
@@ -168,8 +168,8 @@ class AndroidAlarmPlatform implements AlarmPlatform {
       final at = AlarmSchedule.nextOccurrence(rule, cursor);
       if (at == null || (planned > 0 && at.isAfter(limit))) break;
       cursor = at;
-      // Belegte ID (klingelt oder geschlummert): der Termin darf nicht
-      // verloren gehen, er bekommt die naechste freie Terminnummer.
+      // Occupied ID (ringing or snoozed): the occurrence must not
+      // be lost, it gets the next free occurrence number.
       var id = idFor(rule.id, slot++);
       while (busy.contains(id) && slot < 256) {
         id = idFor(rule.id, slot++);
@@ -186,7 +186,7 @@ class AndroidAlarmPlatform implements AlarmPlatform {
             stopButton: texts.stopButton,
             androidSnoozeButton: texts.snoozeButton,
           ),
-          // Der Ton laeuft weiter, auch wenn die App beendet wird.
+          // The tone keeps playing even if the app is closed.
           androidStopAlarmOnTermination: false,
           warningNotificationOnKill: false,
           allowSameSecondScheduling: true,
@@ -194,7 +194,7 @@ class AndroidAlarmPlatform implements AlarmPlatform {
           payload: rule.id,
         ),
       );
-      if (!ok) logInfo('Wecker ${rule.id}: Termin $at nicht geplant');
+      if (!ok) logInfo('Alarm ${rule.id}: occurrence $at not scheduled');
       planned++;
       if (!rule.repeats) break;
     }
@@ -235,8 +235,8 @@ class AndroidAlarmPlatform implements AlarmPlatform {
   @override
   Future<void> silence(AlarmRing ring) async {
     final id = ring.handle;
-    // Nur stoppen, solange er klingelt: ein nativ geschlummerter Termin
-    // (gleiche ID) darf nicht geloescht werden.
+    // Stop only while it is ringing: a natively snoozed occurrence
+    // (same ID) must not be deleted.
     if (id != null && await _api.isRinging(id)) await _api.stop(id);
   }
 

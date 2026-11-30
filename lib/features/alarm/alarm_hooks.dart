@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Prueft, ob die Plattform den Wecker erlauben kann (Android: genaue Alarme).
-/// Liefert `false`, wenn die Freigabe fehlt. Der Wecker-Dienst ueber-
-/// schreibt den Provider; Standard: immer erlaubt.
+/// Checks whether the platform can allow the alarm (Android: exact alarms).
+/// Returns `false` if the permission is missing. The alarm service
+/// overrides the provider; default: always allowed.
 typedef AlarmPermissionCheck = Future<bool> Function();
 
 final alarmPermissionCheckProvider = Provider<AlarmPermissionCheck>(
@@ -10,20 +10,20 @@ final alarmPermissionCheckProvider = Provider<AlarmPermissionCheck>(
       () async => true,
 );
 
-/// Oeffnet die Systemeinstellung fuer die Wecker-Freigabe (Android). Der
-/// Wecker-Dienst ueberschreibt den Provider; Standard: keine Aktion.
+/// Opens the system setting for the alarm permission (Android). The
+/// alarm service overrides the provider; default: no action.
 final alarmOpenSystemSettingsProvider = Provider<Future<void> Function()>(
   (ref) => () async {},
 );
 
-/// Stand der Wecker-Freigaben (Android). Standard: alles in Ordnung.
+/// State of the alarm permissions (Android). Default: all fine.
 class AlarmPermissionStatus {
   const AlarmPermissionStatus({this.exactOk = true, this.fullScreenOk = true});
 
-  /// Genaue Alarme erlaubt (`SCHEDULE_EXACT_ALARM`).
+  /// Exact alarms allowed (`SCHEDULE_EXACT_ALARM`).
   final bool exactOk;
 
-  /// Vollbild-Wecken erlaubt (`USE_FULL_SCREEN_INTENT`, Android 14+).
+  /// Full-screen waking allowed (`USE_FULL_SCREEN_INTENT`, Android 14+).
   final bool fullScreenOk;
 
   @override
@@ -36,19 +36,19 @@ class AlarmPermissionStatus {
   int get hashCode => Object.hash(exactOk, fullScreenOk);
 }
 
-/// Stille Pruefung beider Freigaben (ohne Rueckfrage an den Nutzer).
+/// Silent check of both permissions (without asking the user).
 final alarmStatusCheckProvider =
     Provider<Future<AlarmPermissionStatus> Function()>(
       (ref) =>
           () async => const AlarmPermissionStatus(),
     );
 
-/// Oeffnet die Systemeinstellung fuer Vollbild-Benachrichtigungen (Android).
+/// Opens the system setting for full-screen notifications (Android).
 final alarmOpenFullScreenSettingsProvider = Provider<Future<void> Function()>(
   (ref) => () async {},
 );
 
-/// Liest und loescht das Merkzeichen "Zeitzone/Uhrzeit geaendert" (Android).
+/// Reads and clears the "time zone/clock changed" marker (Android).
 final alarmRescheduleFlagProvider = Provider<Future<bool> Function()>(
   (ref) =>
       () async => false,
@@ -58,8 +58,8 @@ class AlarmPermissionStatusNotifier extends Notifier<AlarmPermissionStatus> {
   @override
   AlarmPermissionStatus build() => const AlarmPermissionStatus();
 
-  /// Liest den aktuellen Stand neu (App-Start, Rueckkehr aus den
-  /// Systemeinstellungen).
+  /// Re-reads the current state (app start, return from the
+  /// system settings).
   Future<AlarmPermissionStatus> refresh() async {
     final next = await ref.read(alarmStatusCheckProvider)();
     state = next;

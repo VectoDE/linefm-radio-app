@@ -1,6 +1,6 @@
-// Die Zustandsereignisse (Fokus, Maximieren, Vollbild) liefert in
-// window_manager 0.7 nur die als veraltet markierte `legacy.dart`, auf der
-// auch `window_impl.dart` aufsetzt.
+// In window_manager 0.7, the state events (focus, maximise, full screen) come
+// only from the deprecated `legacy.dart`, which `window_impl.dart` also
+// builds on.
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
@@ -14,13 +14,12 @@ import 'package:window_manager/legacy.dart'
     show DragToMoveArea, DragToResizeArea, WindowListener, WindowManager;
 import 'package:window_manager/window_manager.dart' show MaximizeButtonArea;
 
-/// Breite der Griffe zur Groessenaenderung unter Linux (logische Pixel). Das
-/// rahmenlose GTK-Fenster unter X11 hat keine eigenen, unter Wayland liegen
-/// die von GTK ausserhalb der Inhaltsflaeche und stoeren sich nicht mit
-/// diesen.
+/// Width of the resize handles on Linux (logical pixels). The frameless GTK
+/// window under X11 has none of its own; under Wayland GTK's handles lie
+/// outside the content area and do not interfere with these.
 const double linuxResizeEdge = 6;
 
-/// [WindowCaptionControls] mit window_manager (Windows, Linux, macOS).
+/// [WindowCaptionControls] using window_manager (Windows, Linux, macOS).
 class WindowManagerCaptionControls
     with WindowListener
     implements WindowCaptionControls {
@@ -31,7 +30,7 @@ class WindowManagerCaptionControls
     _wm.addListener(this);
   }
 
-  /// Stil passend zur laufenden Plattform.
+  /// Style matching the running platform.
   static CaptionStyle platformStyle() =>
       Platform.isMacOS ? CaptionStyle.macos : CaptionStyle.buttons;
 
@@ -53,7 +52,7 @@ class WindowManagerCaptionControls
       final maximized = await _wm.isMaximized();
       _update((s) => s.copyWith(maximized: maximized));
     } on Object catch (e) {
-      logInfo('Fensterzustand nicht lesbar: $e');
+      logInfo('Window state not readable: $e');
     }
   }
 
@@ -69,9 +68,9 @@ class WindowManagerCaptionControls
     }
   }
 
-  // Derselbe Weg wie die Schliessen-Schaltflaeche des Systems: die
-  // Schliessen-Anfrage geht an `WindowManagerDesktopWindow.onWindowClose`,
-  // das je nach Einstellung in den Tray ausblendet oder beendet.
+  // Same path as the system's close button: the close request goes to
+  // `WindowManagerDesktopWindow.onWindowClose`, which hides to the tray or
+  // quits depending on the setting.
   @override
   Future<void> close() => _wm.close();
 
@@ -104,7 +103,7 @@ class WindowManagerCaptionControls
   @override
   void onWindowUnmaximize() => _update((s) => s.copyWith(maximized: false));
 
-  // Wiederherstellen nach Minimieren kann maximiert oder normal enden.
+  // Restoring after minimising can end up maximised or normal.
   @override
   void onWindowRestore() => unawaited(_syncMaximized());
 

@@ -12,7 +12,7 @@ class PlayerUiState {
   final PlayerStatus status;
   final Station? station;
 
-  /// 0.1 bis 1.0 in 10 Stufen (Player-Ebene, Spec 3.3).
+  /// 0.1 to 1.0 in 10 steps (player level).
   final double volume;
 
   bool get isPlaying => status == PlayerStatus.playing;

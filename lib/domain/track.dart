@@ -1,4 +1,4 @@
-/// Ein Song mit optionalen Zeit- und Coverangaben.
+/// A song with optional time and cover details.
 class Track {
   const Track({
     required this.artist,
@@ -10,8 +10,8 @@ class Track {
     this.lastSeen = false,
   });
 
-  /// Tolerant: fehlende oder falsch typisierte Felder fuehren zu `null`.
-  /// Gibt `null` zurueck, wenn weder Kuenstler noch Titel vorhanden sind.
+  /// Tolerant: missing or wrongly typed fields become `null`.
+  /// Returns `null` if the artist or the title is missing.
   static Track? tryFromJson(Object? json) {
     if (json is! Map) return null;
     final artist = _string(json['artist']);

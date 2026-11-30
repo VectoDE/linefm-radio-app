@@ -43,7 +43,7 @@ void main() {
   final lofi = stationBySlug('linefmlofi')!;
   final fob = stationBySlug('fobfm')!;
 
-  group('BrowseTree (Auto-Menue)', () {
+  group('BrowseTree (car menu)', () {
     test('station art outside the web is the logo from the network', () {
       // The web branch (bundled logo from the own origin) needs kIsWeb and
       // is covered by the browser run; on the VM the CDN logo stays.
@@ -51,7 +51,7 @@ void main() {
       expect(BrowseTree.stationItem(main).artUri, Uri.parse(main.logoUrl));
     });
 
-    test('Wurzel: immer drei Ordner in fester Reihenfolge', () {
+    test('root: always three folders in a fixed order', () {
       final root = BrowseTree.children(BrowseTree.rootId);
       expect(root.map((e) => e.id), <String>[
         BrowseTree.favoriteStationsId,
@@ -72,7 +72,7 @@ void main() {
       }
     });
 
-    test('Ordnerinhalte: Favoriten, alle Sender, zuletzt gehoert', () {
+    test('folder contents: favorites, all stations, recently heard', () {
       List<String> ids(String parent) => BrowseTree.children(
         parent,
         favorites: [lofi, main],
@@ -90,12 +90,12 @@ void main() {
       expect(ids('unbekannt'), isEmpty);
     });
 
-    test('ohne Daten bleiben Favoriten und Verlauf leer', () {
+    test('without data favorites and history stay empty', () {
       expect(BrowseTree.children(BrowseTree.favoriteStationsId), isEmpty);
       expect(BrowseTree.children(BrowseTree.recentId), isEmpty);
     });
 
-    test('Sender sind abspielbar, live und tragen das Bild aus art()', () {
+    test('stations are playable, live and carry the image from art()', () {
       final items = BrowseTree.children(
         BrowseTree.stationsId,
         art: BrowseTree.androidResourceArt,
@@ -112,7 +112,7 @@ void main() {
       );
     });
 
-    test('Android-Drawables der Senderlogos existieren im Projekt', () {
+    test('Android drawables of the station logos exist in the project', () {
       for (final s in stationsCatalog) {
         final name = BrowseTree.androidDrawableName(s);
         expect(
@@ -124,14 +124,14 @@ void main() {
       }
     });
 
-    test('keep.xml schuetzt Senderlogos und Benachrichtigungs-Icon', () {
+    test('keep.xml protects station logos and notification icon', () {
       final keep = File('android/app/src/main/res/raw/keep.xml')
           .readAsStringSync();
       expect(keep, contains('@drawable/auto_station_*'));
       expect(keep, contains('@drawable/ic_stat_linefm'));
     });
 
-    test('Cover des Titels hat Vorrang vor dem Senderbild', () {
+    test('cover of the title takes precedence over the station image', () {
       final item = BrowseTree.stationItem(
         main,
         track: const Track(
@@ -146,7 +146,7 @@ void main() {
       expect(item.artist, 'A');
     });
 
-    test('Datenstruktur fuer CarPlay (toJson)', () {
+    test('data structure for CarPlay (toJson)', () {
       final menu = BrowseTree.menu(favorites: [fob], recent: main);
       final json = <Map<String, Object>>[for (final f in menu) f.toJson()];
       expect(json.map((f) => f['id']), <String>[
@@ -165,7 +165,7 @@ void main() {
       expect(json[1]['stations'], hasLength(stationsCatalog.length));
     });
 
-    test('Ordnernamen lokalisiert, Rueckfall Englisch', () {
+    test('folder names localized, fallback English', () {
       final de = LinefmAudioHandler.autoMenuTitles(const Locale('de', 'AT'));
       expect(
         <String>[de.favoriteStations, de.stations, de.recent],
@@ -179,8 +179,8 @@ void main() {
     });
   });
 
-  group('LinefmAudioHandler: Favoriten-Sender im Auto-Menue', () {
-    test('gemeldete Favoriten erscheinen und loesen Neuladen aus', () async {
+  group('LinefmAudioHandler: favorite stations in the car menu', () {
+    test('reported favorites appear and trigger a reload', () async {
       final h = LinefmAudioHandler(player: _SilentPlayer());
       addTearDown(h.dispose);
 
@@ -198,7 +198,7 @@ void main() {
       expect(favorites.map((e) => e.id), <String>['linefm', 'fobfm']);
       expect(changes, hasLength(1));
 
-      // Gleiche Auswahl: kein erneutes Neuladen.
+      // Same selection: no reload.
       h.favoriteStationSlugs = <String>{'linefm', 'fobfm'};
       await Future<void>.delayed(Duration.zero);
       expect(changes, hasLength(1));
@@ -207,7 +207,7 @@ void main() {
       expect(root.first.id, BrowseTree.favoriteStationsId);
     });
 
-    test('Zuletzt gehoert folgt der Wiedergabe', () async {
+    test('recently heard follows playback', () async {
       final h = LinefmAudioHandler(player: _SilentPlayer());
       addTearDown(h.dispose);
       final changes = <Map<String, dynamic>>[];

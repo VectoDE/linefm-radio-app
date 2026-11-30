@@ -4,45 +4,44 @@ import 'package:linefm_radio/domain/favorites/favorites_logic.dart';
 import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 
-/// Ergebnis des Einlesens einer Export-Datei.
+/// Result of reading an export file.
 class FavoritesImportResult {
   const FavoritesImportResult({required this.favorites, required this.skipped});
 
-  /// Gelesene Favoriten in Dateireihenfolge, ohne Doppelte.
+  /// Favorites read, in file order, without duplicates.
   final List<Favorite> favorites;
 
-  /// Zeilen, die nicht gelesen werden konnten (unbekannter Sender, kein
-  /// Titel, kaputte Zeile).
+  /// Lines that could not be read (unknown station, no title, broken line).
   final int skipped;
 }
 
-/// Ergebnis des Zusammenfuehrens mit den vorhandenen Favoriten.
+/// Result of merging with the existing favorites.
 class FavoritesMergeResult {
   const FavoritesMergeResult({required this.favorites, required this.added});
 
   final List<Favorite> favorites;
 
-  /// Neu hinzugekommene Favoriten.
+  /// Newly added favorites.
   final int added;
 }
 
-/// Liest den eigenen Export wieder ein (Gegenstueck zu
-/// [FavoritesExport]): CSV (Semikolon, optional BOM, Kopfzeile deutsch oder
-/// englisch) oder Textliste (`Kuenstler - Titel (Sender)`).
+/// Reads the app's own export back in (counterpart to [FavoritesExport]):
+/// CSV (semicolon, optional BOM, header in German or English) or a text list
+/// (`Artist - Title (Station)`).
 class FavoritesImport {
   const FavoritesImport._();
 
-  /// Groesste Datei, die eingelesen wird (Schutz vor versehentlich gewaehlten
-  /// grossen Dateien). Ein Export mit 10.000 Favoriten hat etwa 1 MB.
+  /// Largest file that is read (protection against large files chosen by
+  /// mistake). An export with 10,000 favorites is about 1 MB.
   static const int maxBytes = 2 * 1024 * 1024;
 
-  /// Erkennt das Format und liest alle Favoriten. Wirft [FormatException],
-  /// wenn die Datei weder CSV noch Textliste des Exports ist.
+  /// Detects the format and reads all favorites. Throws [FormatException] if
+  /// the file is neither a CSV nor a text list of the export.
   static FavoritesImportResult parse(String content) {
     var text = content;
     if (text.startsWith(FavoritesExport.bom)) text = text.substring(1);
     if (text.trim().isEmpty) {
-      throw const FormatException('Leere Datei');
+      throw const FormatException('Empty file');
     }
     final firstLine = text.split(RegExp(r'\r?\n')).first;
     final header = _parseCsv(firstLine).firstOrNull ?? const <String>[];
@@ -51,11 +50,10 @@ class FavoritesImport {
     return _fromText(text);
   }
 
-  /// Fuehrt [imported] mit [existing] zusammen: Vorhandene bleiben in ihrer
-  /// Reihenfolge vorn, neue kommen in Dateireihenfolge dahinter. Doppelte
-  /// (gleicher Schluessel: Sender, Kuenstler, Titel ohne Gross/Klein) werden
-  /// zusammengefuehrt; fehlt beim vorhandenen das Datum, kommt es aus der
-  /// Datei.
+  /// Merges [imported] into [existing]: existing ones stay first in their
+  /// order, new ones follow in file order. Duplicates (same key: station,
+  /// artist, title, case-insensitive) are merged; if the existing one has no
+  /// date, it is taken from the file.
   static FavoritesMergeResult merge(
     List<Favorite> existing,
     List<Favorite> imported,
@@ -86,8 +84,8 @@ class FavoritesImport {
     FavoritesExportLabels.en,
   ];
 
-  /// Spaltenindizes (Titel, Kuenstler, Sender, Datum) aus der Kopfzeile;
-  /// null, wenn es keine Kopfzeile des Exports ist.
+  /// Column indexes (title, artist, station, date) from the header line;
+  /// null if it is not a header line of the export.
   static (int, int, int, int?)? _columns(List<String> header) {
     final names = header.map((h) => h.trim().toLowerCase()).toList();
     for (final l in _labels) {
@@ -128,8 +126,8 @@ class FavoritesImport {
     return FavoritesImportResult(favorites: out, skipped: skipped);
   }
 
-  /// RFC-4180-Leser mit Semikolon: Felder in Anfuehrungszeichen duerfen
-  /// Semikolon, Zeilenumbruch und verdoppelte Anfuehrungszeichen enthalten.
+  /// RFC 4180 reader with semicolon: quoted fields may contain semicolons,
+  /// line breaks and doubled quotes.
   static List<List<String>> _parseCsv(String text) {
     final rows = <List<String>>[];
     var row = <String>[];
@@ -177,7 +175,7 @@ class FavoritesImport {
     return rows;
   }
 
-  /// Hebt den Formelschutz des Exports auf (`'=…` wird wieder `=…`).
+  /// Undoes the formula protection of the export (`'=…` becomes `=…` again).
   static String _unescape(String value) {
     if (value.length > 1 && value[0] == "'" && '=+-@\t\r'.contains(value[1])) {
       return value.substring(1);
@@ -185,7 +183,7 @@ class FavoritesImport {
     return value;
   }
 
-  /// `yyyy-MM-dd HH:mm` (lokale Zeit, wie exportiert); sonst null.
+  /// `yyyy-MM-dd HH:mm` (local time, as exported); otherwise null.
   static DateTime? _parseDate(String value) {
     final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})')
         .firstMatch(value);
@@ -195,7 +193,7 @@ class FavoritesImport {
     return date.month == g(2) && date.day == g(3) ? date : null;
   }
 
-  // ----------------------------------------------------------------- Text
+  // ----------------------------------------------------------------- text
 
   static final RegExp _textLine = RegExp(r'^(.+) \(([^()]+)\)$');
 
@@ -214,8 +212,8 @@ class FavoritesImport {
       }
       recognized++;
       final who = m.group(1)!.trim();
-      // Export: "Kuenstler - Titel"; ohne Kuenstler nur der Titel. Titel
-      // enthalten oefter " - " (Remix, Live) als Kuenstlernamen.
+      // Export: "Artist - Title"; without an artist just the title. Titles
+      // contain " - " (remix, live) more often than artist names do.
       final split = who.indexOf(' - ');
       final favorite = _build(
         title: split < 0 ? who : who.substring(split + 3).trim(),
@@ -230,12 +228,12 @@ class FavoritesImport {
       }
     }
     if (recognized == 0) {
-      throw const FormatException('Kein Export von LINEFM Radio');
+      throw const FormatException('Not an export of LINEFM Radio');
     }
     return FavoritesImportResult(favorites: out, skipped: skipped);
   }
 
-  // ------------------------------------------------------------ gemeinsam
+  // ------------------------------------------------------------- shared
 
   static Favorite? _build({
     required String title,
@@ -261,7 +259,7 @@ class FavoritesImport {
     );
   }
 
-  /// Sender ueber den Anzeigenamen (wie exportiert) oder den Slug.
+  /// Station by display name (as exported) or slug.
   static Station? _station(String value) {
     final v = value.trim().toLowerCase();
     if (v.isEmpty) return null;

@@ -55,7 +55,7 @@ function Show-Help {
   Write-Host ''
   Write-Host 'Without -Open it only builds. With -Open the result is started afterwards.'
   Write-Host 'Linux and macOS are built by tool/build.sh.'
-  Write-Host 'Guide: docs/BAUEN-UND-STARTEN.md'
+  Write-Host 'Guide: docs/BUILD-AND-RUN.md'
   Write-Host ''
 }
 
@@ -85,7 +85,7 @@ function Invoke-Program {
     $ErrorActionPreference = $previous
   }
   if ($code -ne 0) {
-    Stop-With ($Description + ' failed (exit code ' + $code + '). The message is above. Help: docs/BAUEN-UND-STARTEN.md, section "Wenn etwas schiefgeht".') 1
+    Stop-With ($Description + ' failed (exit code ' + $code + '). The message is above. Help: docs/BUILD-AND-RUN.md, section "Wenn etwas schiefgeht".') 1
   }
 }
 

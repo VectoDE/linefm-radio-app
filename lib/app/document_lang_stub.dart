@@ -1,2 +1,2 @@
-/// Ohne Wirkung ausserhalb des Webs.
+/// No effect outside the web.
 void setDocumentLang(String languageCode) {}

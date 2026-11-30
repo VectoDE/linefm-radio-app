@@ -11,6 +11,6 @@ Wo du am schnellsten eine Antwort bekommst:
 | Sicherheitslücke | nicht öffentlich, sondern wie in [SECURITY.md](SECURITY.md) beschrieben |
 | Frage zum Programm, zu Sendungen oder Musik | an LINEFM selbst, siehe [linefm.de](https://linefm.de) |
 
-Bevor du schreibst, hilft ein Blick in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) und [docs/EINRICHTUNG.md](docs/EINRICHTUNG.md). Viele Fragen zu Build, Konfiguration und Stores sind dort schon beantwortet.
+Bevor du schreibst, hilft ein Blick in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) und [docs/SETUP.md](docs/SETUP.md). Viele Fragen zu Build, Konfiguration und Stores sind dort schon beantwortet.
 
 Das Projekt betreut eine einzelne Person. Antworten kommen meist innerhalb einer Woche, ohne feste Zusage.

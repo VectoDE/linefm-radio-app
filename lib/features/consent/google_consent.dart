@@ -6,20 +6,20 @@ import 'package:linefm_radio/services/analytics/google_analytics.dart';
 import 'package:linefm_radio/services/analytics/google_analytics_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bruecke zu web/analytics.js; Tests ueberschreiben sie.
+/// Bridge to web/analytics.js; tests override it.
 final googleAnalyticsBridgeProvider = Provider<GoogleAnalyticsBridge>(
   (ref) => createGoogleAnalyticsBridge(),
 );
 
-/// Ist die Reichweitenmessung mit Google aktiv (Web und gueltige ID)? Tests
-/// ueberschreiben den Provider, weil `kIsWeb` dort immer false ist.
+/// Is reach measurement with Google active (web and valid ID)? Tests
+/// override the provider because `kIsWeb` is always false there.
 final googleAnalyticsEnabledProvider = Provider<bool>(
   (ref) => ref.watch(appConfigProvider).googleAnalyticsConfigured,
 );
 
-/// Einwilligung "Reichweitenmessung mit Google" (nur Web), getrennt von
-/// "Statistik und Fehlerberichte". `null` = nicht konfiguriert oder noch nicht
-/// entschieden. Standard ist abgelehnt: ohne Zustimmung laedt nichts von Google.
+/// Consent "Reach measurement with Google" (web only), separate from
+/// "Statistics and error reports". `null` = not configured or not yet
+/// decided. Default is declined: without consent nothing loads from Google.
 class GoogleConsentNotifier extends Notifier<bool?> {
   @override
   bool? build() {
@@ -37,7 +37,7 @@ class GoogleConsentNotifier extends Notifier<bool?> {
     state = value;
   }
 
-  /// "Speicher loeschen": Entscheidung vergessen, Cookies entfernen.
+  /// "Clear storage": forget the decision, remove cookies.
   void reset() {
     ref.read(googleAnalyticsBridgeProvider).reset();
     state = null;
@@ -48,14 +48,14 @@ final googleConsentProvider = NotifierProvider<GoogleConsentNotifier, bool?>(
   GoogleConsentNotifier.new,
 );
 
-/// Soll der Google-Dialog erscheinen?
+/// Should the Google dialog appear?
 bool shouldAskGoogleConsent({
   required bool configured,
   required bool? decision,
 }) => configured && decision == null;
 
-/// Einwilligungstext: nennt Google als Empfaenger, die USA-Uebermittlung (DPF)
-/// und den Zweck. Absaetze durch Leerzeile getrennt.
+/// Consent text: names Google as recipient, the US transfer (DPF)
+/// and the purpose. Paragraphs separated by a blank line.
 String googleConsentText(AppLocalizations l10n) => <String>[
   l10n.googleConsentIntro,
   l10n.googleConsentRecipient,
@@ -63,14 +63,14 @@ String googleConsentText(AppLocalizations l10n) => <String>[
   l10n.googleConsentOutro,
 ].join('\n\n');
 
-/// Ergebnis: `true` = erlaubt, `false` = abgelehnt, `null` = ohne Wahl.
+/// Result: `true` = allowed, `false` = declined, `null` = no choice.
 Future<bool?> showGoogleConsentDialog(BuildContext context) => showDialog<bool>(
   context: context,
   barrierDismissible: false,
   builder: (_) => const GoogleConsentDialog(),
 );
 
-/// Gleichwertige Knoepfe, keine Vorauswahl (wie der Telemetrie-Dialog).
+/// Equal buttons, nothing preselected (like the telemetry dialog).
 class GoogleConsentDialog extends StatelessWidget {
   const GoogleConsentDialog({super.key});
 

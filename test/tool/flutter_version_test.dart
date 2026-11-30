@@ -1,7 +1,7 @@
-// Eine Flutter-Version fuer alle Stellen. Quelle der Wahrheit ist
-// .fvmrc. Dieser Test findet jede Abweichung: CI (setup-flutter), Dev-Container,
-// pubspec.yaml und die Entwicklungsdoku. Ein Flutter-Update aendert alle Stellen
-// zusammen, sonst schlaegt der Test fehl.
+// One Flutter version for all places. The source of truth is
+// .fvmrc. This test finds every deviation: CI (setup-flutter), dev container,
+// pubspec.yaml and the development docs. A Flutter update changes all places
+// together, otherwise the test fails.
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,7 +12,7 @@ String _read(String path) =>
 
 String _first(String text, RegExp re, String what) {
   final Match? m = re.firstMatch(text);
-  if (m == null) fail('$what nicht gefunden');
+  if (m == null) fail('$what not found');
   return m.group(1)!;
 }
 
@@ -21,11 +21,11 @@ void main() {
       (jsonDecode(_read('.fvmrc')) as Map<String, Object?>)['flutter']!
           as String;
 
-  test('.fvmrc nennt eine exakte Version', () {
+  test('.fvmrc names an exact version', () {
     expect(pinned, matches(RegExp(r'^\d+\.\d+\.\d+$')));
   });
 
-  test('CI (setup-flutter) nutzt dieselbe Version', () {
+  test('CI (setup-flutter) uses the same version', () {
     final String action = _read('.github/actions/setup-flutter/action.yml');
     final String v = _first(
       action,
@@ -35,7 +35,7 @@ void main() {
     expect(v, pinned);
   });
 
-  test('kein Workflow ueberschreibt die Version', () {
+  test('no workflow overrides the version', () {
     for (final FileSystemEntity f in Directory(
       '.github/workflows',
     ).listSync()) {
@@ -48,13 +48,13 @@ void main() {
         expect(
           m.group(1),
           pinned,
-          reason: '${f.path} setzt eine abweichende flutter-version',
+          reason: '${f.path} sets a deviating flutter-version',
         );
       }
     }
   });
 
-  test('Dev-Container nutzt dieselbe Version und ein gepinntes Image', () {
+  test('dev container uses the same version and a pinned image', () {
     final String docker = _read('.devcontainer/Dockerfile');
     expect(
       _first(
@@ -75,7 +75,7 @@ void main() {
     expect(
       docker,
       matches(RegExp(r'^FROM \S+@sha256:[0-9a-f]{64}', multiLine: true)),
-      reason: 'Das Basisimage muss per Digest gepinnt sein',
+      reason: 'The base image must be pinned by digest',
     );
     final Map<String, Object?> json = jsonDecode(
       _read('.devcontainer/devcontainer.json'),
@@ -83,7 +83,7 @@ void main() {
     expect(json['name'], contains(pinned));
   });
 
-  test('pubspec.yaml verlangt mindestens diese Version', () {
+  test('pubspec.yaml requires at least this version', () {
     expect(
       _first(
         _read('pubspec.yaml'),
@@ -94,10 +94,10 @@ void main() {
     );
   });
 
-  test('ENTWICKLUNG.md nennt dieselbe Version', () {
+  test('DEVELOPMENT.md names the same version', () {
     expect(
       _first(
-        _read('docs/ENTWICKLUNG.md'),
+        _read('docs/DEVELOPMENT.md'),
         RegExp(r'^\| Flutter \| ([\d.]+)', multiLine: true),
         'Flutter-Zeile in der Voraussetzungstabelle',
       ),

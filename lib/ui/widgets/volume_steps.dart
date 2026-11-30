@@ -4,16 +4,16 @@ import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Lautstaerke in 10 Stufen (10 % bis 100 %) wie das Popover der Web-App
-/// (`.volume-steps`: 10 Balken, 8 dp hoch, 4 dp Abstand).
+/// Volume in 10 steps (10 % to 100 %) like the popover of the web app
+/// (`.volume-steps`: 10 bars, 8 dp high, 4 dp gap).
 ///
-/// - Tippen und Ziehen waehlen die Stufe an der Fingerposition, oben ist
+/// - Tapping and dragging select the step at the finger position, the top is
 ///   100 %.
-/// - Tastatur: Pfeil hoch/rechts/Bild hoch = lauter, runter/links/Bild runter
-///   = leiser, Pos1 = 100 %, Ende = 10 %.
-/// - Screenreader: ein einziges Slider-Element mit Wert "70 Prozent" sowie
-///   Erhoehen/Verringern.
-/// - Stufenwechsel geben leichtes haptisches Feedback.
+/// - Keyboard: arrow up/right/page up = louder, down/left/page down
+///   = quieter, Home = 100 %, End = 10 %.
+/// - Screen reader: a single slider element with value "70 Prozent" plus
+///   increase/decrease.
+/// - Step changes give light haptic feedback.
 class VolumeSteps extends StatelessWidget {
   const VolumeSteps({
     super.key,
@@ -34,20 +34,20 @@ class VolumeSteps extends StatelessWidget {
   final double volume;
   final ValueChanged<double> onChanged;
 
-  /// Vertikal (Popover, oben = laut) oder horizontal (links = leise).
+  /// Vertical (popover, top = loud) or horizontal (left = quiet).
   final Axis axis;
 
-  /// Beschriftung des Sliders (lokalisiert vom Aufrufer).
+  /// Label of the slider (localized by the caller).
   final String semanticLabel;
 
-  /// Wert fuer Screenreader aus der Prozentzahl, z. B. "Lautstaerke 70
-  /// Prozent". Standard: "70 %".
+  /// Value for screen readers from the percentage, e.g. "Lautstaerke 70
+  /// Prozent". Default: "70 %".
   final String Function(int percent)? valueLabel;
 
-  /// Farbe der gefuellten Stufen. Standard `accent`.
+  /// Color of the filled steps. Default `accent`.
   final Color? color;
 
-  /// Aktuelle Stufe 1 bis 10.
+  /// Current step 1 to 10.
   int get level => (volume * steps).round().clamp(1, steps);
 
   static double volumeForLevel(int level) =>
@@ -81,7 +81,7 @@ class VolumeSteps extends StatelessWidget {
         ? const Size(crossExtent, extent)
         : const Size(extent, crossExtent);
 
-    // Vertikal oben = 100 %, horizontal links = 10 %.
+    // Vertical top = 100 %, horizontal left = 10 %.
     final content = vertical
         ? Column(
             mainAxisSize: MainAxisSize.min,

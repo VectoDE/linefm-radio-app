@@ -1,20 +1,20 @@
-# Entwicklungsumgebung fuer LINEFM Radio (Web, Linux-Desktop, Tests, Analyse).
-# Android-, Windows-, macOS- und iOS-Builds laufen nicht in diesem Container
-# (siehe docs/ENTWICKLUNG.md).
+# Development environment for LINEFM Radio (web, Linux desktop, tests, analysis).
+# Android, Windows, macOS and iOS builds do not run in this container
+# (see docs/DEVELOPMENT.md).
 #
-# Das Basisimage ist per Digest gepinnt (Ubuntu 24.04, Dev-Container-Basis von
-# Microsoft). Dependabot aktualisiert Tag und Digest (.github/dependabot.yml).
+# The base image is pinned by digest (Ubuntu 24.04, dev container base from
+# Microsoft). Dependabot updates tag and digest (.github/dependabot.yml).
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae
 
-# Flutter-Version und Pruefsumme des offiziellen Linux-Archivs. Quelle der
-# Wahrheit fuer die Version ist .fvmrc, ein Test (test/tool/flutter_version_test.dart)
-# vergleicht beide mit der CI. Die Pruefsumme steht in
+# Flutter version and checksum of the official Linux archive. The source of
+# truth for the version is .fvmrc; a test (test/tool/flutter_version_test.dart)
+# compares both with the CI. The checksum is listed in
 # https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json
 ARG FLUTTER_VERSION=3.50.0
 ARG FLUTTER_SHA256=6ea2d806fd57269ae783e6788e2a81fc26eaad782f1e0d0ff38623bb765ff9f5
 
-# Systempakete wie in .github/actions/linux-deps (Linux-Desktop-Build und
-# Native-Asset-Hooks), dazu die Werkzeuge, die Flutter selbst verlangt.
+# System packages as in .github/actions/linux-deps (Linux desktop build and
+# native-asset hooks), plus the tools Flutter itself requires.
 RUN apt-get update -q \
     && apt-get install -y -q --no-install-recommends \
         ca-certificates curl git unzip xz-utils zip \
@@ -33,9 +33,9 @@ RUN curl -fsSL -o /tmp/flutter.tar.xz \
 
 ENV PATH="/opt/flutter/bin:/opt/flutter/bin/cache/dart-sdk/bin:${PATH}"
 
-# Kein Dienst im Container (reine Entwicklungsumgebung, VS Code startet die
-# Prozesse selbst). Ein Gesundheitstest haette nichts zu pruefen; HEALTHCHECK NONE
-# legt das ausdruecklich fest (Trivy DS-0026).
+# No service in the container (pure development environment, VS Code starts the
+# processes itself). A health check would have nothing to check; HEALTHCHECK NONE
+# states that explicitly (Trivy DS-0026).
 HEALTHCHECK NONE
 
 USER vscode

@@ -6,7 +6,7 @@ import 'package:linefm_radio/data/api/laut_parsers.dart';
 import 'package:linefm_radio/domain/schedule_slot.dart';
 import 'package:linefm_radio/domain/track.dart';
 
-/// REST client for api.laut.fm (spec 3.3).
+/// REST client for api.laut.fm.
 abstract interface class LautApi {
   Future<Track?> currentSong(String slug);
 
@@ -88,7 +88,7 @@ class HttpLautApi implements LautApi {
     if (response.statusCode != 200) {
       throw LautApiException(
         uri,
-        'HTTP-Fehler',
+        'HTTP error',
         statusCode: response.statusCode,
       );
     }
@@ -96,7 +96,7 @@ class HttpLautApi implements LautApi {
     try {
       return jsonDecode(utf8.decode(response.bodyBytes));
     } on FormatException catch (e) {
-      throw LautApiException(uri, 'Ungueltiges JSON: ${e.message}');
+      throw LautApiException(uri, 'Invalid JSON: ${e.message}');
     }
   }
 

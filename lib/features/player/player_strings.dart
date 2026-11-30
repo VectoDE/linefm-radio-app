@@ -1,7 +1,7 @@
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 
-/// Alle Texte des Player-Screens. Die Widgets lesen keine Lokalisierung
-/// selbst, der Screen uebergibt dieses Objekt (Texte aus P08).
+/// All texts of the player screen. The widgets read no localization
+/// themselves, the screen passes this object (texts from P08).
 class PlayerStrings {
   const PlayerStrings({
     required this.coverAlt,
@@ -30,7 +30,7 @@ class PlayerStrings {
     this.sleepTimer = 'Sleeptimer',
   });
 
-  /// Knopf "Sleeptimer einstellen" im Player.
+  /// Button "Set sleep timer" in the player.
   final String sleepTimer;
 
   factory PlayerStrings.of(AppLocalizations l10n) => PlayerStrings(

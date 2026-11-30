@@ -8,9 +8,9 @@ import 'package:linefm_radio/services/cast/cast_service.dart';
 import 'player_controller_helpers.dart';
 
 void main() {
-  group('Web-Autoplay-Sperre', () {
+  group('web autoplay block', () {
     test(
-      'Start ohne Nutzeraktion: nur Auswahl, Knopf "Radio starten"',
+      'start without user action: only selection, button "Start radio"',
       () async {
         var active = false;
         final c = Ctx(
@@ -31,7 +31,7 @@ void main() {
       },
     );
 
-    test('Web-Autoplay ohne Nutzeraktion zeigt den Knopf', () async {
+    test('web autoplay without user action shows the button', () async {
       final c = Ctx(activation: () => false);
       addTearDown(c.dispose);
       await c.controller.startup(web: true);
@@ -39,9 +39,7 @@ void main() {
       expect(c.container.read(autoplayBlockedProvider), isTrue);
     });
 
-    testWidgets('Wiedergabe von anderer Stelle blendet den Knopf aus', (
-      tester,
-    ) async {
+    testWidgets('playback from elsewhere hides the button', (tester) async {
       final c = Ctx(activation: () => false);
       addTearDown(c.dispose);
       await c.controller.startup(web: true);
@@ -50,7 +48,7 @@ void main() {
       expect(c.container.read(autoplayBlockedProvider), isFalse);
     });
 
-    test('Nativ (Standard): kein Knopf', () async {
+    test('native (default): no button', () async {
       final c = Ctx();
       addTearDown(c.dispose);
       await c.controller.startup(web: false);
@@ -59,7 +57,7 @@ void main() {
   });
 
   group('Cast', () {
-    test('Stop im Player beendet die Wiedergabe am Cast-Geraet', () async {
+    test('stop in the player ends playback on the cast device', () async {
       final cast = Cast(playing: true);
       final c = Ctx(settings: const AppSettings(autoplay: false), cast: cast);
       addTearDown(c.dispose);
@@ -68,7 +66,7 @@ void main() {
       expect(c.playback.plays, isEmpty);
     });
 
-    test('ohne laufenden Cast-Sender startet Play lokal', () async {
+    test('without a running cast station, play starts locally', () async {
       final cast = Cast(playing: false);
       final c = Ctx(settings: const AppSettings(autoplay: false), cast: cast);
       addTearDown(c.dispose);
@@ -77,7 +75,7 @@ void main() {
       expect(c.playback.plays, hasLength(1));
     });
 
-    test('Anzeige: Cast-Sender gilt als "spielt"', () {
+    test('display: cast station counts as "playing"', () {
       final station = stationsCatalog[1];
       const local = PlayerUiState(volume: 0.5);
       final cast = CastState(

@@ -14,7 +14,7 @@ void main() {
   final main = stationsCatalog.first;
   final rap = stationsCatalog[1];
 
-  test('playStation verbindet und meldet playing', () async {
+  test('playStation connects and reports playing', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     final states = <PlayerStatus>[];
@@ -34,7 +34,7 @@ void main() {
     expect(h.mediaItem.value?.id, main.slug);
   });
 
-  test('Verbinden dauert mindestens minConnectDuration', () async {
+  test('connecting takes at least minConnectDuration', () async {
     final player = FakeRadioPlayer();
     final h = handler(player, minConnect: const Duration(milliseconds: 150));
     await h.playStation(main);
@@ -53,7 +53,7 @@ void main() {
     expect(h.state.status, PlayerStatus.playing);
   });
 
-  test('erster Verbindungsfehler fuehrt direkt zu error', () async {
+  test('first connection error leads directly to error', () async {
     final player = FakeRadioPlayer()..failOpen = true;
     final h = handler(player);
     await h.playStation(main);
@@ -63,7 +63,7 @@ void main() {
     expect(player.opened, hasLength(1));
   });
 
-  test('Timeout beim Verbinden fuehrt zu error', () async {
+  test('timeout while connecting leads to error', () async {
     final player = FakeRadioPlayer()..autoPlay = false;
     final h = handler(player);
     await h.playStation(main);
@@ -71,7 +71,7 @@ void main() {
     expect(h.state.status, PlayerStatus.error);
   });
 
-  test('Netzabbruch: Neuverbindung und zurueck zu playing', () async {
+  test('network drop: reconnect and back to playing', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.playStation(main);
@@ -84,7 +84,7 @@ void main() {
     expect(h.state.status, PlayerStatus.playing);
   });
 
-  test('nach 5 gescheiterten Neuverbindungen: error', () async {
+  test('after 5 failed reconnects: error', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.playStation(main);
@@ -96,7 +96,7 @@ void main() {
     expect(h.state.status, PlayerStatus.error);
   });
 
-  test('Stop gibt den Stream frei und verhindert Neuverbindung', () async {
+  test('stop releases the stream and prevents reconnecting', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.playStation(main);
@@ -110,7 +110,7 @@ void main() {
     expect(h.playbackState.value.processingState, AudioProcessingState.idle);
   });
 
-  test('pause (Kopfhoerer/Benachrichtigung) stoppt Live-Radio', () async {
+  test('pause (headphones/notification) stops live radio', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.playStation(main);
@@ -120,7 +120,7 @@ void main() {
     expect(player.stops, greaterThan(0));
   });
 
-  test('play ohne Auswahl nutzt die zuletzt gemeldete Station', () async {
+  test('play without a selection uses the last reported station', () async {
     final player = FakeRadioPlayer();
     final h = handler(player)..recentStation = rap;
     await h.play();
@@ -128,7 +128,7 @@ void main() {
     expect(h.state.station, rap);
   });
 
-  test('Lautstaerke wird begrenzt und beim Ducking abgesenkt', () async {
+  test('volume is limited and lowered while ducking', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.setVolume(1.5);
@@ -143,7 +143,7 @@ void main() {
     expect(player.volume, 0.5);
   });
 
-  test('Unterbrechung (Anruf) stoppt und setzt danach fort', () async {
+  test('interruption (call) stops and resumes afterwards', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.playStation(rap);
@@ -158,7 +158,7 @@ void main() {
     expect(player.opened, hasLength(2));
   });
 
-  test('skipToNext/Previous wechseln zyklisch durch die Sender', () async {
+  test('skipToNext/Previous cycle through the stations', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.playStation(stationsCatalog.last);
@@ -172,7 +172,7 @@ void main() {
     final player = FakeRadioPlayer();
     final h = handler(player);
 
-    // Immer drei Ordner, ohne Daten sind zwei davon leer.
+    // Always three folders, without data two of them are empty.
     final root = await h.getChildren(AudioService.browsableRootId);
     expect(root.map((e) => e.id), <String>[
       BrowseTree.favoriteStationsId,
@@ -203,7 +203,7 @@ void main() {
   });
 
   test(
-    'updateNowPlaying aktualisiert das MediaItem der aktiven Station',
+    'updateNowPlaying updates the MediaItem of the active station',
     () async {
       final player = FakeRadioPlayer();
       final h = handler(player);
@@ -221,20 +221,20 @@ void main() {
       expect(h.mediaItem.value?.album, main.displayName);
       expect(h.mediaItem.value?.artUri.toString(), 'https://example.org/a.jpg');
 
-      // Titel einer anderen Station aendert das MediaItem nicht.
+      // Title of another station does not change the MediaItem.
       await h.updateNowPlaying(rap, const Track(artist: 'X', title: 'Y'));
       expect(h.mediaItem.value?.title, 'Song');
     },
   );
 
-  test('MPRIS-Lautstaerke (dbusVolume) setzt die Lautstaerke', () async {
+  test('MPRIS volume (dbusVolume) sets the volume', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.customAction('dbusVolume', <String, dynamic>{'value': 0.3});
     expect(h.state.volume, 0.3);
   });
 
-  test('ReconnectPolicy: 2/4/8/16/30 s, danach null', () {
+  test('ReconnectPolicy: 2/4/8/16/30 s, then null', () {
     const p = ReconnectPolicy();
     expect(
       <int?>[for (var i = 0; i < 6; i++) p.delayFor(i)?.inSeconds],

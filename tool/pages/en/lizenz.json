@@ -32,7 +32,7 @@
       "The license texts ship with the packages. Which license applies to a given package depends on the build. The Flatpak is set up to use an LGPL build of mpv; the check of the other packages is still open."
     ]},
     {"type": "p", "text": "Android, iOS, macOS and the web version use the platform players and are not affected."},
-    {"type": "link", "text": "Full list with sources and open points (LIZENZEN-DRITTE.md, German)", "url": "https://github.com/VectoDE/linefm-radio-app/blob/main/docs/LIZENZEN-DRITTE.md"},
+    {"type": "link", "text": "Full list with sources and open points (THIRD-PARTY-LICENSES.md, German)", "url": "https://github.com/VectoDE/linefm-radio-app/blob/main/docs/THIRD-PARTY-LICENSES.md"},
     {"type": "link", "text": "License text of the app in the repository (LICENSE)", "url": "https://github.com/VectoDE/linefm-radio-app/blob/main/LICENSE"},
     {"type": "h2", "text": "Warranty"},
     {"type": "p", "text": "The software is provided as is, to the extent permitted by law."},

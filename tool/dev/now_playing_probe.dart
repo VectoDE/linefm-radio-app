@@ -1,14 +1,13 @@
-// Live-Probe fuer die Datenschicht (nicht ausgeliefert, nur Entwicklung).
+// Live probe for the data layer (not shipped, development only).
 //
-// Aufruf (laeuft echte Netzwerkanfragen gegen api.laut.fm und iTunes):
+// Usage (makes real network requests against api.laut.fm and iTunes):
 //   flutter test tool/dev/now_playing_probe.dart
-// Dauer per Umgebungsvariable PROBE_MINUTES (Standard 5). Wie in der App
-// ohne WebSocket (WS_ENABLED=false); PROBE_WS=1 schaltet ihn zu Testzwecken
-// zu.
+// Duration via the environment variable PROBE_MINUTES (default 5). As in the app,
+// without WebSocket (WS_ENABLED=false); PROBE_WS=1 enables it for testing.
 //
-// `flutter test` statt `dart run`, weil die Domaene dart:ui (Color) nutzt.
-// Ohne testWidgets ist kein Test-Binding aktiv, HTTP und WebSocket laufen
-// also echt.
+// `flutter test` instead of `dart run`, because the domain uses dart:ui (Color).
+// Without testWidgets no test binding is active, so HTTP and WebSocket run
+// for real.
 import 'dart:async';
 import 'dart:io';
 
@@ -80,14 +79,14 @@ void main() {
 
     await Future<void>.delayed(Duration(minutes: minutes));
 
-    // Abgleich: Zustand des Repos gegen frische API-Antwort.
+    // Reconcile: repository state against a fresh API response.
     var mismatches = 0;
     for (final s in stationsCatalog) {
       final fresh = await HttpLautApi().currentSong(s.slug);
       final mine = last[s.slug];
       final same = fresh?.title == mine?.title && fresh?.artist == mine?.artist;
-      // Erlaubter Versatz: Ticker anderer Sender werden alle 60 s gepollt;
-      // die API-Antwort kann ihrerseits aus dem Cache hinterherhinken.
+      // Allowed offset: tickers of other stations are polled every 60 s;
+      // the API response itself can lag behind because of caching.
       final freshStart = fresh?.startedAt;
       final mineStart = mine?.startedAt;
       final pollLag =
@@ -100,16 +99,16 @@ void main() {
       final ok = same || pollLag || apiLag;
       if (!ok) mismatches++;
       _log(
-        'Abgleich ${s.slug}: '
-        '${same ? 'OK' : (ok ? 'OK (Versatz)' : 'ABWEICHUNG')} '
+        'Reconcile ${s.slug}: '
+        '${same ? 'OK' : (ok ? 'OK (offset)' : 'MISMATCH')} '
         'repo=${_fmt(mine)} api=${_fmt(fresh)}',
       );
     }
     _log(
-      'Wechsel je Sender (inkl. Erstwert): $changes; '
-      'HTTP-Anfragen laut.fm: ${cache.networkRequests}; '
-      'iTunes-Anfragen: ${artwork.networkRequests}; '
-      'WebSocket: ${socket == null ? 'aus' : '${socket.guard.kbPerMinute.round()} KB/min'}',
+      'Changes per station (incl. initial value): $changes; '
+      'HTTP requests laut.fm: ${cache.networkRequests}; '
+      'iTunes requests: ${artwork.networkRequests}; '
+      'WebSocket: ${socket == null ? 'off' : '${socket.guard.kbPerMinute.round()} KB/min'}',
     );
 
     for (final sub in subs) {

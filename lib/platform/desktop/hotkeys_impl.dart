@@ -1,5 +1,5 @@
-// hotkey_manager 0.4 bietet die bisherige API nur noch ueber `legacy.dart`
-// an (als veraltet markiert).
+// hotkey_manager 0.4 only offers the previous API via `legacy.dart`
+// (marked as deprecated).
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
@@ -11,13 +11,13 @@ import 'package:hotkey_manager/legacy.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/platform/desktop/desktop_controller.dart';
 import 'package:linefm_radio/platform/desktop/hotkeys.dart';
-// SMTC-Bruecke laeuft nur, wenn die Rust-Bibliothek geladen wurde; das zeigt
-// nur dieses interne Flag. Ein zweites `SMTCWindows.initialize()` als Probe
-// waere ein doppelter Init.
+// The SMTC bridge only runs if the Rust library was loaded; only this
+// internal flag shows that. A second `SMTCWindows.initialize()` as a probe
+// would be a double init.
 // ignore: implementation_imports
 import 'package:smtc_windows/src/rust/frb_generated.dart' show RustLib;
 
-/// Globale Tastenkuerzel mit hotkey_manager (siehe [DesktopHotkeys]).
+/// Global keyboard shortcuts using hotkey_manager (see [DesktopHotkeys]).
 class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
   HotkeyManagerDesktopHotkeys(this._desktop);
 
@@ -25,9 +25,8 @@ class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
   final HotKeyManager _manager = HotKeyManager.instance;
   final List<HotKey> _registered = <HotKey>[];
 
-  /// Windows: laeuft die SMTC-Bruecke aus P10? Dann bekommt sie die
-  /// Medientasten vom System; ein globales Kuerzel darauf wuerde sie
-  /// abfangen.
+  /// Windows: is the SMTC bridge running? Then it receives the media keys
+  /// from the system; a global shortcut on them would intercept them.
   static bool get smtcActive {
     if (!Platform.isWindows) return false;
     try {
@@ -69,8 +68,8 @@ class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
       _desktop.toggleMini,
     );
 
-    // Medientasten-Rueckfall: nur Windows ohne SMTC. Linux (MPRIS) und
-    // macOS (audio_service) bekommen die Tasten vom System.
+    // Media key fallback: Windows without SMTC only. Linux (MPRIS) and macOS
+    // (audio_service) get the keys from the system.
     if (Platform.isWindows && !smtcActive) {
       await _add(
         HotKey(key: LogicalKeyboardKey.mediaPlayPause),
@@ -101,20 +100,20 @@ class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
       _registered.add(hotKey);
     } on PlatformException catch (e) {
       if (e.code == 'unsupported_hotkey') {
-        // hotkey_manager kennt fuer diese Taste keinen Systemcode (Windows:
-        // erweiterte Scancodes der Medientasten liegen ueber 0xFF). Das ist
-        // eine Plattformgrenze des Pakets, kein Fehler der App; die Medien-
-        // tasten bedient SMTC bzw. das System.
+        // hotkey_manager has no system code for this key (Windows: the
+        // extended scan codes of the media keys are above 0xFF). This is a
+        // platform limit of the package, not an app error; SMTC or the
+        // system handles the media keys.
         logInfo(
-          'Info: Tastenkuerzel ${hotKey.key} auf dieser '
-          'Plattform nicht registrierbar (unsupported_hotkey).',
+          'Info: shortcut ${hotKey.key} cannot be registered on this '
+          'platform (unsupported_hotkey).',
         );
       } else {
-        logInfo('Tastenkuerzel nicht registriert (${hotKey.key}): $e');
+        logInfo('Shortcut not registered (${hotKey.key}): $e');
       }
     } on Object catch (e) {
-      // Belegt oder vom System nicht erlaubt (z. B. Wayland ohne Portal).
-      logInfo('Tastenkuerzel nicht registriert (${hotKey.key}): $e');
+      // Taken or not allowed by the system (e.g. Wayland without a portal).
+      logInfo('Shortcut not registered (${hotKey.key}): $e');
     }
   }
 
@@ -124,7 +123,7 @@ class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
       try {
         await _manager.unregister(hotKey);
       } on Object catch (e) {
-        logInfo('Tastenkuerzel nicht entfernt: $e');
+        logInfo('Shortcut not removed: $e');
       }
     }
     _registered.clear();

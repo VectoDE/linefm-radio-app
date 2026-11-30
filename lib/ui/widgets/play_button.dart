@@ -5,15 +5,15 @@ import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Play/Verbinden/Stop-Knopf (`fa-circle-play`, Spinner, `fa-circle-stop`).
+/// Play/connect/stop button (`fa-circle-play`, spinner, `fa-circle-stop`).
 ///
-/// - [PlayerStatus.playing] zeigt Stop, `idle`/`error` Play,
-///   `connecting`/`reconnecting` einen Spinner (Knopf dann deaktiviert, die
-///   Mindestdauer von 1 s steuert der Controller, nicht das Widget).
-/// - Die Icons wechseln mit kurzer Skalier-/Blendanimation (180 ms), der Knopf
-///   skaliert bei Hover (Desktop, 1,05) und Druck (0,94) und zeigt bei
-///   Tastaturfokus den Fokusring.
-/// - Die Tippflaeche ist mindestens 48 dp gross.
+/// - [PlayerStatus.playing] shows stop, `idle`/`error` play,
+///   `connecting`/`reconnecting` a spinner (button then disabled, the
+///   minimum duration of 1 s is controlled by the controller, not the widget).
+/// - The icons switch with a short scale/fade animation (180 ms), the button
+///   scales on hover (desktop, 1.05) and press (0.94) and shows the focus
+///   ring on keyboard focus.
+/// - The tap target is at least 48 dp.
 class PlayButton extends StatelessWidget {
   const PlayButton({
     super.key,
@@ -29,13 +29,13 @@ class PlayButton extends StatelessWidget {
   final PlayerStatus status;
   final VoidCallback? onPressed;
 
-  /// Durchmesser: Player 66, Mini-Player 70, Mini-Player Handy 56.
+  /// Diameter: player 66, mini player 70, mini player phone 56.
   final double size;
 
-  /// Iconfarbe. Standard `accent`; auf Senderverlauf `onPlayerBody` setzen.
+  /// Icon color. Default `accent`; set `onPlayerBody` on a station gradient.
   final Color? color;
 
-  /// Beschriftungen fuer Screenreader (lokalisiert vom Aufrufer, Web-Wortlaut:
+  /// Labels for screen readers (localized by the caller, web wording:
   /// "Stream starten", "Stream wird verbunden", "Stream stoppen").
   final String labelPlay;
   final String labelConnecting;
@@ -101,7 +101,7 @@ class PlayButton extends StatelessWidget {
   }
 }
 
-/// Runder Knopf mit Hover- und Druck-Skalierung und Tastaturbedienung.
+/// Round button with hover and press scaling and keyboard operation.
 class _Pressable extends StatefulWidget {
   const _Pressable({
     required this.onPressed,

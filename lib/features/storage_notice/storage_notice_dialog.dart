@@ -7,27 +7,27 @@ import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/named_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Soll der Speicher-Hinweis als Popup erscheinen? Nur in der App und auf dem
-/// Desktop (nicht im Browser, dort steht der Banner) und solange er nicht
-/// bestaetigt ist.
+/// Should the storage notice appear as a popup? Only in the app and on
+/// desktop (not in the browser, where the banner is) and as long as it is not
+/// confirmed.
 bool shouldShowStorageNoticeDialog({
   required PlatformInfo platform,
   required bool confirmed,
 }) => !platform.isWeb && !confirmed;
 
-/// Zeigt den Speicher-Hinweis als Popup. Ergebnis ist nur `true`: Das Popup
-/// schliesst ausschliesslich ueber "Verstanden". Tipp neben das Popup,
-/// Android-Zurueck (auch die Vorschau-Geste) und Esc schliessen es nicht, damit
-/// die Bestaetigung nicht still ausbleibt und der Hinweis beim naechsten Start
-/// wieder kaeme.
+/// Shows the storage notice as a popup. The result is only `true`: the popup
+/// closes only via "Understood". Tapping next to the popup,
+/// Android back (also the preview gesture) and Esc do not close it, so that
+/// the confirmation does not silently fail and the notice would
+/// come again at the next start.
 Future<bool?> showStorageNoticeDialog(BuildContext context) => showDialog<bool>(
   context: context,
   barrierDismissible: false,
   builder: (_) => const StorageNoticeDialog(),
 );
 
-/// Inhalt des Popups: Titel, Text mit "auf diesem Gerät", Link
-/// "Datenschutz" und die Schaltflaeche "Verstanden".
+/// Content of the popup: title, text with "on this device", link
+/// "Privacy" and the button "Understood".
 class StorageNoticeDialog extends StatelessWidget {
   const StorageNoticeDialog({super.key});
 
@@ -41,13 +41,13 @@ class StorageNoticeDialog extends StatelessWidget {
       ),
     );
     return PopScope(
-      // Zurueck/Esc/Vorschau-Geste verwerfen: nur "Verstanden" schliesst.
+      // Discard back/Esc/preview gesture: only "Understood" closes.
       canPop: false,
       child: NamedDialog(
         label: l10n.storageNoticeTitle,
         child: AlertDialog(
           semanticLabel: l10n.storageNoticeTitle,
-          // Bei 200 % Schrift scrollt der Inhalt, statt abgeschnitten zu werden.
+          // At 200 % text the content scrolls instead of being cut off.
           scrollable: true,
           title: Semantics(header: true, child: Text(l10n.storageNoticeTitle)),
           content: Text(

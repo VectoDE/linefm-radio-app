@@ -7,20 +7,20 @@ import 'package:linefm_radio/core/perf/perf_marks_io.dart' as io_marks;
 import 'package:linefm_radio/core/perf/perf_marks_stub.dart' as stub_marks;
 
 void main() {
-  test('Messpunkte sind ohne Schalter aus (Release fuer Nutzer)', () {
+  test('marks are off without the switch (release for users)', () {
     expect(kPerfMarks, isFalse);
-    // Darf nichts tun und nichts werfen.
+    // Must do nothing and throw nothing.
     perfMark('first-frame');
   });
 
-  test('IO: ohne LINEFM_PERF_FILE wird nichts geschrieben', () {
+  test('IO: without LINEFM_PERF_FILE nothing is written', () {
     final path = Platform.environment['LINEFM_PERF_FILE'];
-    // Die Testumgebung setzt die Variable nicht; sonst ist der Test sinnlos.
+    // The test environment does not set the variable; otherwise the test is pointless.
     expect(path == null || path.isEmpty, isTrue);
     expect(() => io_marks.writeMark('main'), returnsNormally);
   });
 
-  test('IO: writeMarkTo haengt Name und Zeit in Reihenfolge an', () {
+  test('IO: writeMarkTo appends name and time in order', () {
     final dir = Directory.systemTemp.createTempSync('perf_marks');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = '${dir.path}${Platform.pathSeparator}marks.tsv';
@@ -35,14 +35,14 @@ void main() {
     expect(t1, greaterThanOrEqualTo(t0));
   });
 
-  test('Stub: ohne Wirkung', () {
+  test('stub: without effect', () {
     expect(() => stub_marks.writeMark('main'), returnsNormally);
   });
 
-  test('IO: nicht schreibbarer Pfad wird geschluckt', () {
+  test('IO: unwritable path is swallowed', () {
     final dir = Directory.systemTemp.createTempSync('perf_marks');
     addTearDown(() => dir.deleteSync(recursive: true));
-    // Ein Ordner laesst sich nicht als Datei oeffnen.
+    // A folder cannot be opened as a file.
     expect(() => io_marks.writeMarkTo(dir.path, 'main'), returnsNormally);
   });
 

@@ -3,7 +3,7 @@ import 'package:linefm_radio/data/storage/shared_prefs_store.dart';
 import 'package:linefm_radio/domain/favorite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Echter Auszug der Web-App (Schluessel und Werte wie von localStorage).
+/// Real excerpt from the web app (keys and values as from localStorage).
 const Map<String, Object> webAppValues = <String, Object>{
   'linefm-favorites':
       '[{"key":"linefm:daft punk:one more time","station":"linefm",'
@@ -27,7 +27,7 @@ Future<SharedPrefsStore> openConsented() async {
   return store;
 }
 
-/// Neu oeffnen mit denselben (gemockten) Daten, simuliert App-Neustart.
+/// Reopens with the same (mocked) data, simulates an app restart.
 Future<SharedPrefsStore> reopen() => SharedPrefsStore.open();
 
 Favorite fav(String title) => Favorite(

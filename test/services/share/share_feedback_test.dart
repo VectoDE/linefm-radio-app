@@ -10,7 +10,7 @@ import '../../features/feature_host.dart';
 void main() {
   setUp(ignoreCupertinoDelegateWarning);
 
-  testWidgets('zeigt Hinweise als SnackBar (de)', (tester) async {
+  testWidgets('shows notices as a SnackBar (de)', (tester) async {
     final controller = StreamController<ShareFeedback>.broadcast();
     addTearDown(controller.close);
     await tester.pumpWidget(

@@ -5,12 +5,12 @@ import 'package:linefm_radio/features/consent/google_consent.dart';
 import 'package:linefm_radio/features/stations/favorite_stations.dart';
 import 'package:linefm_radio/ui/widgets/cover_image.dart';
 
-/// "Speicher loeschen" (wie `clearAppStorage` der Web-App): entfernt alle
-/// lokalen Daten samt Speicher-Bestaetigung und widerruft die Telemetrie-
-/// Einwilligung sowie (Web) die Einwilligung "Reichweitenmessung mit Google". Danach erscheint der Speicher-Hinweis wieder. Nur
-/// "Cover laden: aus" bleibt (Datenschutz-Praeferenz).
+/// "Clear storage" (like `clearAppStorage` of the web app): removes all
+/// local data including the storage confirmation and revokes the telemetry
+/// consent and (web) the consent "Reach measurement with Google". Afterwards the storage notice appears again. Only
+/// "Load covers: off" stays (privacy preference).
 ///
-/// Die laufende Wiedergabe und die gewaehlte Station bleiben unberuehrt.
+/// The running playback and the chosen station stay untouched.
 Future<void> clearAppStorage(WidgetRef ref) async {
   // First, so its now empty snapshot is removed with everything else.
   ref.read(nowPlayingRepositoryProvider).forgetRestored();
@@ -18,8 +18,8 @@ Future<void> clearAppStorage(WidgetRef ref) async {
   await CoverImage.diskCache?.clear();
   await ref.read(telemetryProvider).setConsent(value: false);
   await ref.read(alarmCoordinatorProvider).rescheduleAll(const []);
-  // Zuletzt: War Google schon geladen, laden web/analytics.js bzw.
-  // web/cast.js die Seite neu.
+  // Last: if Google was already loaded, web/analytics.js and
+  // web/cast.js reload the page.
   ref.read(castConsentProvider.notifier).reset();
   ref.read(googleConsentProvider.notifier).reset();
   ref

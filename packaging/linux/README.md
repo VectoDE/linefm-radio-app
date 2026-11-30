@@ -1,6 +1,6 @@
 # Linux packages
 
-The app itself ships as `.deb`, `.rpm` and AppImage, next to the plain `tar.gz` and the graphical setup (`...-linux-x64-setup.AppImage`, see [installer/ui/README.md](../../installer/ui/README.md)). All files are part of every GitHub release with `SHA256SUMS.txt`, a cosign signature (`*.sigstore.json`) and build provenance. How to check them: [docs/RELEASE-VERIFIZIEREN.md](../../docs/RELEASE-VERIFIZIEREN.md) (German). The German user guide for all formats is in [docs/BAUEN-UND-STARTEN.md](../../docs/BAUEN-UND-STARTEN.md).
+The app itself ships as `.deb`, `.rpm` and AppImage, next to the plain `tar.gz` and the graphical setup (`...-linux-x64-setup.AppImage`, see [installer/ui/README.md](../../installer/ui/README.md)). All files are part of every GitHub release with `SHA256SUMS.txt`, a cosign signature (`*.sigstore.json`) and build provenance. How to check them: [docs/RELEASE-VERIFICATION.md](../../docs/RELEASE-VERIFICATION.md) (German). The German user guide for all formats is in [docs/BUILD-AND-RUN.md](../../docs/BUILD-AND-RUN.md).
 
 The `.deb` and `.rpm` install the same layout: the app in `/usr/lib/linefm-radio`, the command `linefm-radio`, a menu entry, icons and the handler for `linefm://` links. Use either a package or the setup, not both: the setup's "all users" mode writes the same menu entry.
 

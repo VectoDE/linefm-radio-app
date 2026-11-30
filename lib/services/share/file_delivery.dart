@@ -1,7 +1,7 @@
-/// Dateien ausliefern, die nicht ueber das Teilen-Menue gehen:
-/// Web = Browser-Download, Desktop = Download-Ordner.
+/// Deliver files that do not go through the share menu:
+/// web = browser download, desktop = downloads folder.
 ///
-/// Je Plattform eine Datei (Auswahl per bedingtem Export):
+/// One file per platform (selected via conditional export):
 /// `file_delivery_web.dart`, `file_delivery_io.dart`, `file_delivery_stub.dart`.
 library;
 

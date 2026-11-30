@@ -1,5 +1,5 @@
 # Senderliste der LINEFM-App.
-# Anleitung Schritt für Schritt: docs/SENDER-VERWALTEN.md
+# Anleitung Schritt für Schritt: docs/MANAGING-STATIONS.md
 # Prüfen: dart run tool/check_config.dart
 #
 # Diese Datei ist die einzige echte Datei in config/, die im Repository liegt.

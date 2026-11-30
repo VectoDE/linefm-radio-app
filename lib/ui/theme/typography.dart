@@ -3,17 +3,17 @@ import 'dart:math' as math;
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Schriftfamilien (lokal gebuendelt, Spec 4.5).
+/// Font families (bundled locally, spec 4.5).
 abstract final class LinefmFonts {
-  /// Fliesstext, Gewichte 400 und 600.
+  /// Body text, weights 400 and 600.
   static const String body = 'Poppins';
 
-  /// Marke, Stationsnamen, Navigation (Gewicht 700).
+  /// Brand, station names, navigation (weight 700).
   static const String brand = 'Syncopate';
 }
 
-/// Textstile der Web-App (Spec 4.5). Farben kommen aus dem Theme, nicht aus
-/// den Stilen; Aufrufer setzen sie ueber `copyWith(color: ...)`.
+/// Text styles of the web app (spec 4.5). Colors come from the theme, not from
+/// the styles; callers set them via `copyWith(color: ...)`.
 abstract final class LinefmText {
   static const TextStyle _brand = TextStyle(
     fontFamily: LinefmFonts.brand,
@@ -25,7 +25,7 @@ abstract final class LinefmText {
     fontWeight: FontWeight.w400,
   );
 
-  /// Markenzug "LINEFM" im Header (2rem).
+  /// "LINEFM" wordmark in the header (2rem).
   static const TextStyle brandHeader = TextStyle(
     fontFamily: LinefmFonts.brand,
     fontWeight: FontWeight.w700,
@@ -33,32 +33,32 @@ abstract final class LinefmText {
     height: 1.2,
   );
 
-  /// Ladebildschirm (2rem, ab 480 px 2,3rem).
+  /// Loading screen (2rem, 2.3rem from 480 px).
   static TextStyle loaderBrand({bool compact = false}) => brandHeader.copyWith(
     fontSize: compact ? LinefmType.hero : LinefmType.display,
   );
 
-  /// Abschnittsueberschrift (h1 der Web-App, 25 px, Grossbuchstaben).
+  /// Section heading (h1 of the web app, 25 px, uppercase).
   static final TextStyle sectionHeading = _brand.copyWith(
     fontSize: LinefmType.heading,
     height: 1.4,
   );
 
-  // Untergrenze 12 sp fuer alle Texte; die Web-App nutzte
-  // 9 bis 11 px.
+  // Lower bound of 12 sp for all text; the web app used
+  // 9 to 11 px.
 
-  /// Stationsname in Liste und Grid (12).
+  /// Station name in list and grid (12).
   static TextStyle stationName({bool grid = false}) =>
       _brand.copyWith(fontSize: LinefmType.caption, height: 1.3);
 
-  /// Ticker "Artist - Titel" (12).
+  /// Ticker "Artist - Title" (12).
   static final TextStyle ticker = _body.copyWith(
     fontSize: LinefmType.caption,
     height: 1.4,
   );
 
-  /// Grosse Markenzahl im Player-Stil, `clamp(20, 7vw, 32)` aus der Breite
-  /// (Weckzeit).
+  /// Large brand number in the player style, `clamp(20, 7vw, 32)` of the width
+  /// (alarm time).
   static TextStyle playerTitle(double viewportWidth) => _brand.copyWith(
     fontSize: math.min(
       LinefmType.display,
@@ -67,10 +67,10 @@ abstract final class LinefmText {
     height: 1.25,
   );
 
-  /// Songtitel im Player: Syncopate kennt keine Kapitaelchen, gemischte
-  /// Schreibung ergibt "LIonHeart". Aufrufer setzen den Text deshalb in
-  /// Grossbuchstaben (`toUpperCase()`), wie Stationsnamen und Ueberschriften.
-  /// 20, ab 600 dp 25 (Skala `LinefmType`).
+  /// Song title in the player: Syncopate has no small caps, so mixed case
+  /// renders as "LIonHeart". Callers therefore set the text in uppercase
+  /// (`toUpperCase()`), like station names and headings.
+  /// 20, 25 from 600 dp (scale `LinefmType`).
   static TextStyle playerSongTitle(double viewportWidth) => _brand.copyWith(
     fontSize: viewportWidth >= 600 ? LinefmType.heading : LinefmType.title,
     height: 1.3,
@@ -85,81 +85,81 @@ abstract final class LinefmText {
     height: 1.3,
   );
 
-  /// Kuenstler im Player (16).
+  /// Artist in the player (16).
   static final TextStyle playerArtist = _body.copyWith(
     fontSize: LinefmType.bodyLarge,
     height: 1.4,
   );
 
-  /// Poppins SemiBold fuer Titel in Listen (echte 600, keine synthetische
-  /// Fettung wie in der Web-App).
+  /// Poppins SemiBold for titles in lists (real 600, no synthetic
+  /// bolding as in the web app).
   static final TextStyle listTitleStrong = _body.copyWith(
     fontWeight: FontWeight.w600,
     fontSize: LinefmType.body,
     height: 1.4,
   );
 
-  /// Listenzeile (14).
+  /// List row (14).
   static final TextStyle listTitle = _body.copyWith(
     fontSize: LinefmType.body,
     height: 1.4,
   );
 
-  /// Listen-Nebenzeile (12).
+  /// List secondary line (12).
   static final TextStyle listMeta = _body.copyWith(
     fontSize: LinefmType.caption,
     height: 1.4,
   );
 
-  /// Zeitangabe im Verlauf (9 der Web-App, auf 12 angehoben).
+  /// Time in the history (9 in the web app, raised to 12).
   static final TextStyle time = _body.copyWith(
     fontSize: LinefmType.caption,
     height: 1.2,
   );
 
-  /// Einstellungs-Titel (14, SemiBold).
+  /// Settings title (14, SemiBold).
   static final TextStyle settingTitle = _body.copyWith(
     fontWeight: FontWeight.w600,
     fontSize: LinefmType.body,
     height: 1.4,
   );
 
-  /// Einstellungs-Beschreibung (12, Zeilenhoehe 1,5).
+  /// Settings description (12, line height 1.5).
   static final TextStyle settingCopy = _body.copyWith(
     fontSize: LinefmType.caption,
     height: 1.5,
   );
 
-  /// Navigation (Web-App 10 px, Spec 9; auf 12 angehoben) mit
-  /// 0,06 em Laufweite, damit "VERLAUF"/"STATIONS" auch bei 320 dp passen.
-  /// Zeilenhoehe 1,3 wie die uebrigen Syncopate-Zeilen, damit die Beschriftung
-  /// nicht von den Schriftmetriken abhaengt.
+  /// Navigation (web app 10 px, spec 9; raised to 12) with
+  /// 0.06 em letter spacing so "VERLAUF"/"STATIONS" also fit at 320 dp.
+  /// Line height 1.3 like the other Syncopate lines, so the label
+  /// does not depend on the font metrics.
   static final TextStyle nav = _brand.copyWith(
     fontSize: LinefmType.caption,
     height: 1.3,
     letterSpacing: LinefmType.caption * 0.06,
   );
 
-  /// Mini-Player Titel (16, Handy 14).
+  /// Mini player title (16, phone 14).
   static TextStyle miniTitle({bool compact = false}) => _body.copyWith(
     fontWeight: FontWeight.w600,
     fontSize: compact ? LinefmType.body : LinefmType.bodyLarge,
     height: 1.3,
   );
 
-  /// Mini-Player Kuenstler (14, Handy 11 -> 12 fuer Lesbarkeit).
+  /// Mini player artist (14, phone 11 -> 12 for legibility).
   static TextStyle miniArtist({bool compact = false}) => _body.copyWith(
     fontSize: compact ? LinefmType.caption : LinefmType.body,
     height: 1.3,
   );
 
-  /// Hinweistexte (Speicher-Hinweis, 12).
+  /// Notice texts (storage notice, 12).
   static final TextStyle notice = _body.copyWith(
     fontSize: LinefmType.caption,
     height: 1.5,
   );
 
-  /// Vollstaendige Material-Textskala auf Poppins/Syncopate.
+  /// Full Material text scale on Poppins/Syncopate.
   static TextTheme textTheme(Color text) {
     TextStyle b(
       double size, {

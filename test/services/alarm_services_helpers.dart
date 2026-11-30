@@ -84,7 +84,7 @@ class FakePlatform implements AlarmPlatform {
   Future<void> silence(AlarmRing ring) async => silenced.add(ring);
 }
 
-/// Spielt erst, wenn der Test [playingNow] aufruft (oder sofort, wenn
+/// Plays only when the test calls [playingNow] (or immediately, if
 /// [autoPlay]).
 class Playback extends NoopPlaybackService {
   Playback({this.autoPlay = true});

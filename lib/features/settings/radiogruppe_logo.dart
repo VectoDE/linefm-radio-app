@@ -16,7 +16,7 @@ const String radioGruppeLogoAssetDark =
 
 const String radioGruppeUrl = 'https://radiogruppe.de';
 
-/// "Ein Angebot von" + RadioGruppe-Logo mit Link auf radiogruppe.de.
+/// "A service of" + RadioGruppe logo linking to radiogruppe.de.
 ///
 /// Shows the original logo bundled with the app, picked per theme.
 class RadioGruppeCredit extends ConsumerWidget {

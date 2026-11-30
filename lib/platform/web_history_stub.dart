@@ -1,10 +1,10 @@
-/// Aktuelle Adresse des Tabs; ausserhalb des Browsers nie vorhanden.
+/// Current address of the tab; never available outside the browser.
 Uri? currentBrowserUri() => null;
 
-/// Setzt Pfad (und Suchteil) der Adressleiste, ohne neu zu laden. [push]
-/// legt einen neuen Verlaufseintrag an (Zurueck-Taste), sonst wird ersetzt.
+/// Sets the path (and query) of the address bar without reloading. [push]
+/// creates a new history entry (back button), otherwise it replaces.
 void setBrowserPath(String path, {String? query, bool push = false}) {}
 
-/// Zurueck/Vor im Browser; [onChange] bekommt den neuen Pfad. Liefert die
-/// Abmeldung.
+/// Back/forward in the browser; [onChange] receives the new path. Returns the
+/// unsubscribe callback.
 void Function() listenBrowserPop(void Function(String path) onChange) => () {};

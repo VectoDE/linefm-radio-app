@@ -1,4 +1,4 @@
-/// Uhr-Abstraktion fuer Timer- und Wecker-Logik (Tests nutzen eine eigene Uhr).
+/// Clock abstraction for timer and alarm logic (tests use their own clock).
 abstract interface class Clock {
   DateTime now();
 }

@@ -15,8 +15,8 @@ Die Wiedergabe läuft über `just_audio`, `audio_service` übernimmt Hintergrund
 
 - Eine Codebasis für alle Plattformen, mit nativen Systemfunktionen.
 - Auf dem Desktop hängt die Wiedergabe an libmpv, einer nativen Bibliothek. Sie muss mitgeliefert werden und taucht in den Lizenzen auf.
-- Die Windows-Mediensteuerung braucht Rust (`flutter_rust_bridge`, festgelegte Version, siehe [ENTWICKLUNG.md](../ENTWICKLUNG.md)).
-- Google verlangt für den Vordergrunddienst eine Erklärung in der Play Console ([STORE-TEXTE.md](../STORE-TEXTE.md)).
+- Die Windows-Mediensteuerung braucht Rust (`flutter_rust_bridge`, festgelegte Version, siehe [DEVELOPMENT.md](../DEVELOPMENT.md)).
+- Google verlangt für den Vordergrunddienst eine Erklärung in der Play Console ([STORE-LISTINGS.md](../STORE-LISTINGS.md)).
 - Die Pfade für Linux und macOS sind noch nicht auf echter Hardware geprüft.
 
 ## Verworfene Alternativen

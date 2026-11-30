@@ -8,13 +8,13 @@ void main() {
   final t0 = DateTime(2026, 11, 18, 22);
 
   group('start', () {
-    test('Minuten: Ende = jetzt + Minuten', () {
+    test('minutes: end = now + minutes', () {
       final s = SleepTimerLogic.start(const SleepTimerMinutes(30), t0);
       expect(s.isActive, isTrue);
       expect(s.endsAt, t0.add(const Duration(minutes: 30)));
     });
 
-    test('Aus und Minuten <= 0 ergeben inaktiv', () {
+    test('off and minutes <= 0 yield inactive', () {
       expect(
         SleepTimerLogic.start(const SleepTimerOff(), t0).isActive,
         isFalse,
@@ -29,7 +29,7 @@ void main() {
       );
     });
 
-    test('Ende des Songs nutzt ends_at des Titels', () {
+    test('end of song uses ends_at of the title', () {
       final end = t0.add(const Duration(minutes: 2, seconds: 10));
       final s = SleepTimerLogic.start(
         const SleepTimerEndOfSong(),
@@ -40,35 +40,32 @@ void main() {
       expect(s.endsAt, end);
     });
 
-    test(
-      'Ende des Songs ohne oder mit vergangenem ends_at: aktiv, Ende unbekannt',
-      () {
-        final none = SleepTimerLogic.start(const SleepTimerEndOfSong(), t0);
-        expect(none.isActive, isTrue);
-        expect(none.endsAt, isNull);
-        final past = SleepTimerLogic.start(
-          const SleepTimerEndOfSong(),
-          t0,
-          currentTrack: Track(
-            artist: 'A',
-            title: 'T',
-            endsAt: t0.subtract(const Duration(seconds: 1)),
-          ),
-        );
-        expect(past.isActive, isTrue);
-        expect(past.endsAt, isNull);
-        expect(SleepTimerLogic.remaining(past, t0), isNull);
-        expect(SleepTimerLogic.isExpired(past, t0), isFalse);
-      },
-    );
+    test('end of song without or with a past ends_at: active, end unknown', () {
+      final none = SleepTimerLogic.start(const SleepTimerEndOfSong(), t0);
+      expect(none.isActive, isTrue);
+      expect(none.endsAt, isNull);
+      final past = SleepTimerLogic.start(
+        const SleepTimerEndOfSong(),
+        t0,
+        currentTrack: Track(
+          artist: 'A',
+          title: 'T',
+          endsAt: t0.subtract(const Duration(seconds: 1)),
+        ),
+      );
+      expect(past.isActive, isTrue);
+      expect(past.endsAt, isNull);
+      expect(SleepTimerLogic.remaining(past, t0), isNull);
+      expect(SleepTimerLogic.isExpired(past, t0), isFalse);
+    });
 
-    test('Voreinstellungen wie Web-App', () {
+    test('presets like the web app', () {
       expect(SleepTimerLogic.presetMinutes, <int>[15, 30, 45, 60]);
     });
   });
 
-  group('Restzeit mit FakeClock', () {
-    test('zaehlt herunter und bleibt bei null stehen', () {
+  group('remaining time with FakeClock', () {
+    test('counts down and stops at zero', () {
       final clock = FakeClock(t0);
       final s = SleepTimerLogic.start(const SleepTimerMinutes(15), clock.now());
       expect(
@@ -89,7 +86,7 @@ void main() {
       expect(SleepTimerLogic.isExpired(s, clock.now()), isTrue);
     });
 
-    test('Abbruch: kein Timer, keine Restzeit, nie abgelaufen', () {
+    test('cancel: no timer, no remaining time, never expired', () {
       final s = SleepTimerLogic.start(const SleepTimerMinutes(15), t0);
       final cancelled = SleepTimerLogic.cancel();
       expect(cancelled.isActive, isFalse);
@@ -104,11 +101,11 @@ void main() {
     });
   });
 
-  group('Ausblenden 20 s vor Ende', () {
+  group('fade out 20 s before the end', () {
     final s = SleepTimerLogic.start(const SleepTimerMinutes(15), t0);
     final end = s.endsAt!;
 
-    test('Fade-Beginn genau 20 s vor Ende', () {
+    test('fade starts exactly 20 s before the end', () {
       expect(SleepTimerLogic.fadeLead, const Duration(seconds: 20));
       expect(
         SleepTimerLogic.fadeStartsAt(s),
@@ -116,7 +113,7 @@ void main() {
       );
     });
 
-    test('vor dem Fade volle Lautstaerke, danach linear auf 0', () {
+    test('full volume before the fade, then linear to 0', () {
       expect(SleepTimerLogic.fadeFactor(s, t0), 1);
       expect(
         SleepTimerLogic.fadeFactor(
@@ -143,7 +140,7 @@ void main() {
       );
     });
 
-    test('Timer unter 20 s startet direkt im Fade', () {
+    test('timer under 20 s starts directly in the fade', () {
       final short = SleepTimerState(
         mode: const SleepTimerMinutes(1),
         endsAt: t0.add(const Duration(seconds: 10)),
@@ -152,8 +149,8 @@ void main() {
     });
   });
 
-  group('Wertobjekte', () {
-    test('Modi und Zustand sind wertgleich', () {
+  group('value objects', () {
+    test('modes and state are value-equal', () {
       expect(const SleepTimerMinutes(15), const SleepTimerMinutes(15));
       expect(const SleepTimerMinutes(15), isNot(const SleepTimerMinutes(30)));
       expect(

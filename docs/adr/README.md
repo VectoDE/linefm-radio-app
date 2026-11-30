@@ -6,12 +6,12 @@ Neue Entscheidung: nächste Nummer, Dateiname `NNNN-kurztitel.md`, dieselben Abs
 
 | Nr. | Entscheidung |
 |---|---|
-| 0001 | [Kein Backend, keine Konten](0001-kein-backend-keine-konten.md) |
-| 0002 | [laut.fm-WebSocket aus, Titel per Polling](0002-laut-fm-websocket-aus-polling.md) |
-| 0003 | [Senderliste fest im Code](0003-senderliste-fest-im-code.md) (ersetzt durch 0008) |
-| 0004 | [Zwei Sprachen, Deutsch und Englisch](0004-zwei-sprachen-de-en.md) |
-| 0005 | [Proprietäre Lizenz bei öffentlichem Code](0005-proprietaere-lizenz-bei-oeffentlichem-code.md) |
-| 0006 | [Telemetrie austauschbar und nur mit Einwilligung](0006-telemetrie-austauschbar-mit-einwilligung.md) |
+| 0001 | [Kein Backend, keine Konten](0001-no-backend-no-accounts.md) |
+| 0002 | [laut.fm-WebSocket aus, Titel per Polling](0002-laut-fm-websocket-off-polling.md) |
+| 0003 | [Senderliste fest im Code](0003-station-list-fixed-in-code.md) (ersetzt durch 0008) |
+| 0004 | [Zwei Sprachen, Deutsch und Englisch](0004-two-languages-de-en.md) |
+| 0005 | [Proprietäre Lizenz bei öffentlichem Code](0005-proprietary-licence-with-public-code.md) |
+| 0006 | [Telemetrie austauschbar und nur mit Einwilligung](0006-swappable-telemetry-with-consent.md) |
 | 0007 | [Audio mit just_audio und audio_service, media_kit auf dem Desktop](0007-audio-just-audio-audio-service-media-kit.md) |
-| 0008 | [Senderliste als Konfigurationsdatei mit Nachladen](0008-senderliste-als-konfigurationsdatei.md) (ersetzt 0003) |
-| 0009 | [Updater nicht in Store-Builds](0009-updater-nicht-in-store-builds.md) |
+| 0008 | [Senderliste als Konfigurationsdatei mit Nachladen](0008-station-list-as-config-file.md) (ersetzt 0003) |
+| 0009 | [Updater nicht in Store-Builds](0009-updater-not-in-store-builds.md) |

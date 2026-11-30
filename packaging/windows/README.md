@@ -8,7 +8,7 @@ Drei Formen, alle aus demselben `flutter build windows --release`:
 | Installer (`*-setup.exe`) | `installer/windows` (eigene Engine und Oberfläche), Produktdaten in `packaging/windows/installer.ini` | `build.yml`, Schritte "Installer-Engine und Setup-Oberflaeche bauen" und "Installer packen" |
 | MSIX (Sideload und Microsoft Store) | `msix_config` in `pubspec.yaml` | `build.yml`, Schritt "MSIX erstellen" |
 
-Der Installer hat eine eigene Oberfläche im App-Design (Bedienung: `docs/BAUEN-UND-STARTEN.md`, Abschnitt "Windows: Installer benutzen"; Aufbau und Sicherheit: `installer/windows/README.md`). Standard ist die Installation pro Benutzer ohne Administratorrechte, "Alle Benutzer" fragt per UAC. Er registriert `linefm://`, App Paths, Verknüpfungen und den Eintrag in "Installierte Apps", aktualisiert ältere Versionen unter Erhalt der Einstellungen und deinstalliert mit eigenem Dialog. Die CI signiert Setup-Stub, Oberfläche und die fertige `setup.exe` per `signtool`, sobald `WINDOWS_CERT_PFX_BASE64` und `WINDOWS_CERT_PASSWORD` gesetzt sind.
+Der Installer hat eine eigene Oberfläche im App-Design (Bedienung: `docs/BUILD-AND-RUN.md`, Abschnitt "Windows: Installer benutzen"; Aufbau und Sicherheit: `installer/windows/README.md`). Standard ist die Installation pro Benutzer ohne Administratorrechte, "Alle Benutzer" fragt per UAC. Er registriert `linefm://`, App Paths, Verknüpfungen und den Eintrag in "Installierte Apps", aktualisiert ältere Versionen unter Erhalt der Einstellungen und deinstalliert mit eigenem Dialog. Die CI signiert Setup-Stub, Oberfläche und die fertige `setup.exe` per `signtool`, sobald `WINDOWS_CERT_PFX_BASE64` und `WINDOWS_CERT_PASSWORD` gesetzt sind.
 
 ### Produktdaten (`installer.ini`)
 

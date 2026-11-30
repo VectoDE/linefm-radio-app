@@ -11,8 +11,8 @@ import '../../support/in_memory_prefs_store.dart';
 import 'shared_prefs_store_helpers.dart';
 
 void main() {
-  group('Daten im Format der Web-App (z. B. gleiche Origin)', () {
-    test('Schluessel und Textwerte der Web-App werden gelesen', () async {
+  group('data in the web app format (e.g. same origin)', () {
+    test('keys and text values of the web app are read', () async {
       final s = await open(webAppValues);
       expect(s.storageConsent, isTrue);
       final favorites = s.readFavorites();
@@ -30,7 +30,7 @@ void main() {
       expect(s.readLastStation(), 'linefmrap');
     });
 
-    test('Web-App-Daten ohne Bestaetigung werden verworfen', () async {
+    test('web app data without consent is discarded', () async {
       final s = await open(<String, Object>{
         ...webAppValues,
         'linefm-storage-notice-dismissed': 'false',
@@ -41,7 +41,7 @@ void main() {
       expect(prefs.containsKey('linefm-favorites'), isFalse);
     });
 
-    test('migrateWebappData ist ein No-Op (Begruendung im Code)', () async {
+    test('migrateWebappData is a no-op (rationale in the code)', () async {
       final s = await open(webAppValues);
       final before = (await SharedPreferences.getInstance()).getKeys();
       await migrateWebappData(s);
@@ -49,8 +49,8 @@ void main() {
     });
   });
 
-  group('InMemoryPrefsStore (Fake) und Fabrik', () {
-    test('Fake verhaelt sich als Speicher', () async {
+  group('InMemoryPrefsStore (fake) and factory', () {
+    test('fake behaves as a store', () async {
       final s = InMemoryPrefsStore();
       await s.setStorageConsent(value: true);
       await s.writeFavorites(<Favorite>[fav('T')]);
@@ -76,7 +76,7 @@ void main() {
       expect(s.readTelemetryConsent(), isNull);
     });
 
-    test('createPrefsStore liefert den shared_preferences-Speicher', () async {
+    test('createPrefsStore returns the shared_preferences store', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       expect(await createPrefsStore(), isA<SharedPrefsStore>());
     });
@@ -98,8 +98,8 @@ void main() {
     });
   });
 
-  group('Cover aus ohne Speicher-Bestaetigung', () {
-    test('wird gemerkt und gilt nach Neustart', () async {
+  group('cover off without storage consent', () {
+    test('is remembered and applies after restart', () async {
       final store = await open();
       expect(store.storageConsent, isFalse);
       await store.writeSettings(const AppSettings(loadArtwork: false));
@@ -107,30 +107,27 @@ void main() {
 
       final again = await reopen();
       expect(again.readSettings().loadArtwork, isFalse);
-      // Andere Einstellungen bleiben ohne Bestaetigung beim Standard.
+      // Other settings stay at the default without consent.
       expect(again.readSettings().marquee, const AppSettings().marquee);
     });
 
-    test(
-      '"an" entfernt den Eintrag, Speicher loeschen behaelt "aus"',
-      () async {
-        final store = await open();
-        await store.writeSettings(const AppSettings(loadArtwork: false));
-        await store.writeSettings(const AppSettings());
-        expect(
-          (await SharedPreferences.getInstance()).containsKey(
-            PrefsKeys.loadArtwork,
-          ),
-          isFalse,
-        );
+    test('"on" removes the entry, clearing storage keeps "off"', () async {
+      final store = await open();
+      await store.writeSettings(const AppSettings(loadArtwork: false));
+      await store.writeSettings(const AppSettings());
+      expect(
+        (await SharedPreferences.getInstance()).containsKey(
+          PrefsKeys.loadArtwork,
+        ),
+        isFalse,
+      );
 
-        await store.writeSettings(const AppSettings(loadArtwork: false));
-        await store.clearAll();
-        expect((await reopen()).readSettings().loadArtwork, isFalse);
-      },
-    );
+      await store.writeSettings(const AppSettings(loadArtwork: false));
+      await store.clearAll();
+      expect((await reopen()).readSettings().loadArtwork, isFalse);
+    });
 
-    test('Speicher loeschen behaelt nur "Cover aus"', () async {
+    test('clearing storage keeps only "cover off"', () async {
       final s = await openConsented();
       await s.writeFavorites(<Favorite>[fav('T')]);
       await s.writeSettings(
@@ -147,7 +144,7 @@ void main() {
       expect(again.readSettings(), const AppSettings(loadArtwork: false));
     });
 
-    test('InMemoryPrefsStore behaelt "Cover aus" beim Loeschen', () async {
+    test('InMemoryPrefsStore keeps "cover off" on clear', () async {
       final m = InMemoryPrefsStore();
       await m.setStorageConsent(value: true);
       await m.writeSettings(
@@ -157,7 +154,7 @@ void main() {
       expect(m.readSettings(), const AppSettings(loadArtwork: false));
     });
 
-    test('Widerruf der Bestaetigung behaelt "aus"', () async {
+    test('revoking consent keeps "off"', () async {
       final store = await openConsented();
       await store.writeSettings(
         const AppSettings(loadArtwork: false, marquee: false),
@@ -169,8 +166,8 @@ void main() {
     });
   });
 
-  group('Sprachwahl ohne Speicher-Bestaetigung', () {
-    test('wird sofort gespeichert und gilt nach Neustart', () async {
+  group('language choice without storage consent', () {
+    test('is saved immediately and applies after restart', () async {
       final store = await open();
       expect(store.storageConsent, isFalse);
       await store.writeSettings(const AppSettings(language: AppLanguage.en));
@@ -181,7 +178,7 @@ void main() {
       expect(again.readSettings().language, AppLanguage.en);
     });
 
-    test('alle anderen Einstellungen bleiben beim Standard', () async {
+    test('all other settings stay at the default', () async {
       final store = await open();
       await store.writeSettings(
         const AppSettings(language: AppLanguage.de, marquee: false),
@@ -194,7 +191,7 @@ void main() {
       });
     });
 
-    test('Systemsprache entfernt den Eintrag', () async {
+    test('system language removes the entry', () async {
       final store = await open();
       await store.writeSettings(const AppSettings(language: AppLanguage.en));
       await store.writeSettings(const AppSettings());
@@ -204,7 +201,7 @@ void main() {
       );
     });
 
-    test('Speicher loeschen setzt die Sprache zurueck', () async {
+    test('clearing storage resets the language', () async {
       final store = await openConsented();
       await store.writeSettings(const AppSettings(language: AppLanguage.en));
       await store.clearAll();
@@ -212,14 +209,14 @@ void main() {
       expect((await reopen()).readSettings().language, AppLanguage.system);
     });
 
-    test('Widerruf der Bestaetigung behaelt die Sprache', () async {
+    test('revoking consent keeps the language', () async {
       final store = await openConsented();
       await store.writeSettings(const AppSettings(language: AppLanguage.en));
       await store.setStorageConsent(value: false);
       expect((await reopen()).readSettings().language, AppLanguage.en);
     });
 
-    test('mit Bestaetigung bleibt die Wahl wie bisher erhalten', () async {
+    test('with consent the choice is kept as before', () async {
       final store = await openConsented();
       await store.writeSettings(const AppSettings(language: AppLanguage.de));
       expect((await reopen()).readSettings().language, AppLanguage.de);

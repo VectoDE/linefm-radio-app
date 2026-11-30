@@ -18,13 +18,13 @@ import '../support/in_memory_prefs_store.dart';
 import '../support/service_doubles.dart';
 import '../support/test_doubles.dart';
 
-/// Konfiguration mit Umami, damit Telemetrie als konfiguriert gilt.
+/// Configuration with Umami so that telemetry counts as configured.
 const AppConfig telemetryConfig = AppConfig(
   umamiUrl: 'https://stats.example.org',
   umamiWebsiteId: 'site-id',
 );
 
-/// Gemeinsame Testumgebung der Feature-Tests.
+/// Shared test environment of the feature tests.
 class FeatureHost {
   FeatureHost({
     AppConfig config = const AppConfig(),
@@ -91,16 +91,16 @@ class FeatureHost {
   }
 }
 
-/// Setzt die Fenstergroesse (logische Pixel) fuer einen Test.
+/// Sets the window size (logical pixels) for a test.
 void useSize(WidgetTester tester, double width, double height) {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
 
-/// Unterdrueckt die Debug-Warnung "locale de is not supported by all
-/// delegates" (Cupertino-Delegate fehlt absichtlich, siehe P01-Bericht). Der
-/// Aufruf gehoert in den Testkoerper.
+/// Suppresses the debug warning "locale de is not supported by all
+/// delegates" (Cupertino delegate missing on purpose, see the P01 report). The
+/// call belongs in the test body.
 void ignoreCupertinoDelegateWarning() {
   final original = FlutterError.onError;
   FlutterError.onError = (details) {

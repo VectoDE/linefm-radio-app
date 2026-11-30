@@ -16,7 +16,7 @@ final _empty = File('test/fixtures/itunes/search_empty.json')
 Track _t(String artist, String title, {String? artworkUrl}) =>
     Track(artist: artist, title: title, artworkUrl: artworkUrl);
 
-/// Passt zum Treffer in `search_hit.json` (D8 prueft Kuenstler und Titel).
+/// Matches the hit in `search_hit.json` (D8 checks artist and title).
 final _missy = _t('Missy Elliott', 'Get Ur Freak On');
 
 void main() {
@@ -49,7 +49,7 @@ void main() {
     persistDelay: Duration.zero,
   );
 
-  test('100x100 -> 600x600 und Apple-Music-Link', () async {
+  test('100x100 -> 600x600 and Apple Music link', () async {
     final s = service((_) => http.Response(_hit, 200));
     final r = await s.lookup(_t('Missy Elliott', 'Get Ur Freak On'));
     expect(
@@ -65,7 +65,7 @@ void main() {
     expect(q['country'], 'DE');
   });
 
-  test('Cache: zweiter Aufruf ohne Anfrage, Schluessel lowercase', () async {
+  test('cache: second call without request, key lowercase', () async {
     final s = service((_) => http.Response(_hit, 200));
     await s.lookup(_t('Missy Elliott', 'Get Ur Freak On'));
     final again = await s.lookup(_t('MISSY ELLIOTT', 'get ur freak on'));
@@ -73,7 +73,7 @@ void main() {
     expect(requests, hasLength(1));
   });
 
-  test('Negativ-Cache 1 Tag, danach neuer Versuch', () async {
+  test('negative cache 1 day, then a new attempt', () async {
     final s = service((_) => http.Response(_empty, 200));
     expect(await s.lookup(_t('A', 'B')), isNull);
     clock.advance(const Duration(hours: 23));
@@ -84,7 +84,7 @@ void main() {
     expect(requests, hasLength(2));
   });
 
-  test('Positiv-Cache laeuft nach 30 Tagen ab', () async {
+  test('positive cache expires after 30 days', () async {
     final s = service((_) => http.Response(_hit, 200));
     expect(await s.lookup(_missy), isNotNull);
     clock.advance(const Duration(days: 29));
@@ -95,7 +95,7 @@ void main() {
     expect(requests, hasLength(2));
   });
 
-  test('API-Cover hat Vorrang, keine Anfrage', () async {
+  test('API cover takes precedence, no request', () async {
     final s = service((_) => http.Response(_hit, 200));
     final r = await s.lookup(
       _t('A', 'B', artworkUrl: 'https://assets.laut.fm/x.jpg'),
@@ -104,30 +104,36 @@ void main() {
     expect(requests, isEmpty);
   });
 
-  test('Drosselung: mind. 1,5 s zwischen Anfragestarts (Fake-Uhr)', () async {
-    final s = service((_) => http.Response(_hit, 200));
-    final start = clock.now();
-    await Future.wait(<Future<ArtworkResult?>>[
-      for (var i = 0; i < 4; i++) s.lookup(_t('A$i', 'T')),
-    ]);
-    expect(requests, hasLength(4));
-    // 4 Starts brauchen mind. 3 Abstaende a 1,5 s Fake-Zeit.
-    expect(
-      clock.now().difference(start),
-      greaterThanOrEqualTo(const Duration(milliseconds: 4500)),
-    );
-    expect(sleeps.every((d) => d <= const Duration(milliseconds: 1500)), true);
-    expect(sleeps, isNotEmpty);
-  });
+  test(
+    'throttling: at least 1.5 s between request starts (fake clock)',
+    () async {
+      final s = service((_) => http.Response(_hit, 200));
+      final start = clock.now();
+      await Future.wait(<Future<ArtworkResult?>>[
+        for (var i = 0; i < 4; i++) s.lookup(_t('A$i', 'T')),
+      ]);
+      expect(requests, hasLength(4));
+      // 4 starts need at least 3 gaps of 1.5 s fake time.
+      expect(
+        clock.now().difference(start),
+        greaterThanOrEqualTo(const Duration(milliseconds: 4500)),
+      );
+      expect(
+        sleeps.every((d) => d <= const Duration(milliseconds: 1500)),
+        true,
+      );
+      expect(sleeps, isNotEmpty);
+    },
+  );
 
-  test('Prioritaet: aktiver Titel vor Verlauf', () async {
+  test('priority: active title before history', () async {
     final gate = Completer<void>();
     final s = service((r) async {
       if (requests.length == 1) await gate.future;
       return http.Response(_hit, 200);
     });
     final first = s.lookup(_t('Erster', 'T'));
-    // Warten, bis die erste Anfrage laeuft.
+    // Wait until the first request is running.
     await Future<void>.delayed(Duration.zero);
     final history = <Future<ArtworkResult?>>[
       for (var i = 0; i < 3; i++) s.lookup(_t('Verlauf$i', 'T')),
@@ -140,7 +146,7 @@ void main() {
     expect(terms.indexOf('Aktiv T'), lessThan(terms.indexOf('Verlauf1 T')));
   });
 
-  test('Max. 2 parallele Anfragen', () async {
+  test('max. 2 parallel requests', () async {
     var running = 0;
     var maxRunning = 0;
     final s = ItunesArtworkService(
@@ -160,7 +166,7 @@ void main() {
     expect(maxRunning, 2);
   });
 
-  test('429 -> 5 min Pause ohne Negativ-Cache', () async {
+  test('429 -> 5 min pause without negative cache', () async {
     var status = 429;
     final s = service((_) => http.Response('', status));
     expect(await s.lookup(_t('A', 'B')), isNull);
@@ -169,11 +175,11 @@ void main() {
     clock.advance(const Duration(minutes: 5, seconds: 1));
     status = 200;
     final s2 = await s.lookup(_t('A', 'B'));
-    expect(s2, isNull); // leere Antwort, aber neue Anfrage
+    expect(s2, isNull); // empty response, but a new request
     expect(requests, hasLength(2));
   });
 
-  test('Netzwerkfehler wird nicht gecacht', () async {
+  test('network error is not cached', () async {
     var fail = true;
     final s = service((_) {
       if (fail) throw http.ClientException('offline');
@@ -184,7 +190,7 @@ void main() {
     expect(await s.lookup(_missy), isNotNull);
   });
 
-  test('Persistenter Cache: schreiben, laden, abgelaufene verwerfen', () async {
+  test('persistent cache: write, load, discard expired', () async {
     String? saved;
     final store = CoverCacheStore(
       read: () => saved,
@@ -204,12 +210,12 @@ void main() {
     final before = requests.length;
     expect((await reloaded.lookup(_missy))!.artworkUrl, isNotNull);
     expect(requests.length, before);
-    // Negativtreffer (1 Tag) ist abgelaufen -> neue Anfrage.
+    // Negative hit (1 day) has expired -> new request.
     await reloaded.lookup(_t('Miss', 'Y'));
     expect(requests.length, before + 1);
   });
 
-  test('LRU begrenzt auf maxEntries', () async {
+  test('LRU limited to maxEntries', () async {
     final s = ItunesArtworkService(
       client: MockClient((r) async {
         requests.add((clock.now(), r.url));
@@ -221,8 +227,8 @@ void main() {
     );
     await s.lookup(_t('A', '1'));
     await s.lookup(_t('B', '2'));
-    await s.lookup(_t('A', '1')); // A wird juengster
-    await s.lookup(_t('C', '3')); // verdraengt B
+    await s.lookup(_t('A', '1')); // A becomes the newest
+    await s.lookup(_t('C', '3')); // pushes out B
     expect(requests, hasLength(3));
     await s.lookup(_t('A', '1'));
     expect(requests, hasLength(3));
@@ -230,16 +236,16 @@ void main() {
     expect(requests, hasLength(4));
   });
 
-  group('Treffer-Pruefung', () {
+  group('hit check', () {
     test(
-      'fremder Treffer zaehlt nicht: Senderlogo statt falschem Cover',
+      'foreign hit does not count: station logo instead of a wrong cover',
       () async {
         final s = service((_) => http.Response(_hit, 200));
         expect(await s.lookup(_t('Wincent Weiss', 'Zusammen')), isNull);
       },
     );
 
-    test('waehlt unter mehreren Ergebnissen das passende', () {
+    test('picks the matching one among several results', () {
       const body =
           '{"results":['
           '{"artistName":"Karel Gott","trackName":"Biene Maja",'
@@ -253,7 +259,7 @@ void main() {
       expect(r!.artworkUrl, 'https://x/b/600x600bb.jpg');
     });
 
-    test('Kuenstler mit feat./& und Satzzeichen', () {
+    test('artist with feat./& and punctuation', () {
       bool m(String a, String t, String ia, String it) =>
           ItunesArtworkService.matchesTrack(_t(a, t), artist: ia, title: it);
       expect(

@@ -2,12 +2,12 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
-/// Aktuelle Adresse des Tabs.
+/// Current address of the tab.
 Uri? currentBrowserUri() => Uri.base;
 
-/// Setzt Pfad und Suchteil der Adressleiste ohne Neuladen. Mit [push] mit
-/// neuem Verlaufseintrag (Zurueck-Taste), sonst ersetzend. Das Fragment
-/// (`#...`) der Flutter-Hash-Strategie bleibt.
+/// Sets path and query of the address bar without reloading. With [push] as
+/// a new history entry (back button), otherwise replacing. The fragment
+/// (`#...`) of Flutter's hash strategy is kept.
 void setBrowserPath(String path, {String? query, bool push = false}) {
   final location = web.window.location;
   final search = (query == null || query.isEmpty) ? '' : '?$query';
@@ -20,7 +20,7 @@ void setBrowserPath(String path, {String? query, bool push = false}) {
   }
 }
 
-/// Zurueck/Vor im Browser (popstate).
+/// Back/forward in the browser (popstate).
 void Function() listenBrowserPop(void Function(String path) onChange) {
   final handler = ((web.Event _) => onChange(
     web.window.location.pathname,

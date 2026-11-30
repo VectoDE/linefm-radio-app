@@ -1,18 +1,18 @@
-# Desktop-Updater der direkten Downloads (Windows, macOS, Linux).
-# Fragt nur die GitHub-Releases von VectoDE/linefm-radio-app ab, lädt den
-# Installer erst nach Zustimmung, prüft ihn gegen SHA256SUMS.txt und startet
-# ihn erst nach einer zweiten Bestätigung. Store-Builds setzen immer
+# Desktop updater for the direct downloads (Windows, macOS, Linux).
+# Only queries the GitHub releases of VectoDE/linefm-radio-app, downloads the
+# installer only after consent, checks it against SHA256SUMS.txt and starts
+# it only after a second confirmation. Store builds always set
 # --dart-define=UPDATER_ENABLED=false.
-# Gelesen beim Bauen (tool/check_config.dart --defines, write-config).
-# Anleitung: docs/KONFIGURATION.md
+# Read at build time (tool/check_config.dart --defines, write-config).
+# Guide: docs/CONFIGURATION.md
 
-# Updater einschalten. false = keine Anfrage an GitHub, nur ein Link zur Release-Seite.
-# Standard aus: SHA256SUMS.txt stammt aus demselben Release wie der Installer
-# und belegt keine Herkunft (docs/KONFIGURATION.md, Desktop-Updater).
-# Optional. Werte: true oder false. Standard: false. Beispiel: true
+# Enable the updater. false = no request to GitHub, only a link to the release page.
+# Off by default: SHA256SUMS.txt comes from the same release as the installer
+# and proves no origin (docs/CONFIGURATION.md, desktop updater).
+# Optional. Values: true or false. Default: false. Example: true
 enabled: false
 
-# Standard-Kanal, solange in den Einstellungen nichts gewählt ist.
-# auto = Stufe der installierten Version (stabil bekommt nur stabile Versionen).
-# Optional. Werte: auto, stable, rc, beta oder alpha. Standard: auto. Beispiel: beta
+# Default channel as long as nothing is chosen in the settings.
+# auto = level of the installed version (stable only gets stable versions).
+# Optional. Values: auto, stable, rc, beta or alpha. Default: auto. Example: beta
 channel: auto

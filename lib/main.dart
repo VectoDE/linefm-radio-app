@@ -27,16 +27,17 @@ import 'package:linefm_radio/ui/theme/font_licenses.dart';
 import 'package:linefm_radio/ui/theme/native_licenses.dart';
 import 'package:linefm_radio/ui/widgets/cover_image.dart';
 
-/// Bootstrap, unabhaengige Schritte parallel:
-/// Bindings, Schrift-Lizenzen, Konfiguration, Senderliste, Audio, CarPlay,
-/// Desktop, Speicher, Telemetrie (samt Absturz-Handlern), Wecker, Widget,
-/// Deep Links, runApp mit den echten Diensten. Die Senderliste aus dem Netz
-/// kommt erst nach dem ersten Bild und haelt den Start nicht auf.
+/// Bootstrap, independent steps in parallel:
+/// bindings, font licenses, configuration, station list, audio, CarPlay,
+/// desktop, storage, telemetry (including crash handlers), alarm, widget,
+/// deep links, runApp with the real services. The station list from the
+/// network arrives only after the first frame and does not hold up startup.
 ///
-/// [args]: Startargumente unter Windows und Linux, z. B.
-/// `linefm://play?station=linefmrap` (Protokoll-Aktivierung, Startmenue).
+/// [args]: launch arguments on Windows and Linux, e.g.
+/// `linefm://play?station=linefmrap` (protocol activation, start menu).
 Future<void> main(List<String> args) async {
-  // Messpunkte nur mit --dart-define=LINEFM_PERF_MARKS=true, sonst entfernt.
+  // Measurement points only with --dart-define=LINEFM_PERF_MARKS=true,
+  // otherwise removed.
   perfMark('main');
   WidgetsFlutterBinding.ensureInitialized();
   // Before anything opens SharedPreferences (data folder renamed).
@@ -45,11 +46,11 @@ Future<void> main(List<String> args) async {
   registerFontLicenses();
   registerNativeLicenses();
   final appConfig = AppConfig.fromEnvironment();
-  // Mitgelieferte Senderliste (wenige KB aus dem App-Paket) laeuft parallel
-  // zum Oeffnen des Speichers; Audio und CarPlay brauchen sie fuers Menue.
+  // The bundled station list (a few KB from the app package) loads in
+  // parallel to opening storage; audio and CarPlay need it for the menu.
   final stationsReady = loadBundledStations();
-  // Unabhaengige Schritte parallel: Speicher oeffnen und Web-App-
-  // Daten uebernehmen laeuft, waehrend Audio und CarPlay starten.
+  // Independent steps in parallel: opening storage and taking over web app
+  // data run while audio and CarPlay start.
   final prefsReady = () async {
     final store = await createPrefsStore();
     await migrateWebappData(store);
@@ -59,23 +60,23 @@ Future<void> main(List<String> args) async {
   await stationsReady;
   final playback = await initAudio();
   perfMark('audio-ready');
-  // CarPlay direkt nach dem Audio: Start nur ueber CarPlay hat sofort Menue.
+  // CarPlay right after audio: a launch via CarPlay alone has a menu at once.
   await initCarPlay(playback);
   await initDesktop();
   perfMark('desktop-ready');
-  // Links eines zweiten Programmstarts (Windows-Single-Instance).
+  // Links from a second program launch (Windows single instance).
   DesktopController.instance.secondInstanceArgs.listen(
     DeepLinks.dispatchFromArguments,
   );
   final prefs = await prefsReady;
-  // Zuletzt gueltig nachgeladene Senderliste (nur mit Speicher-Bestaetigung
-  // gespeichert), synchron vor Wecker, Deep Links und erstem Bild.
+  // Last valid reloaded station list (saved only with storage confirmation),
+  // applied synchronously before alarms, deep links and the first frame.
   final stationsUpdater = StationsUpdater(
     url: StationsUpdater.parseUrl(appConfig.stationsUrl),
     prefs: prefs,
     appVersion: appConfig.appVersion,
   )..applyCached();
-  // Gewaehlte Sprache fuer Texte ohne BuildContext (Wecker, Tray, Auto-Menue).
+  // Chosen language for texts without a BuildContext (alarm, tray, car menu).
   appLanguageOverride = prefs.readSettings().language.code;
   await CoverImage.diskCache?.setMaxBytes(
     prefs.readSettings().coverCacheLimit.bytes,
@@ -109,8 +110,8 @@ Future<void> main(List<String> args) async {
       child: const LinefmApp(),
     ),
   );
-  // Aktuelle Senderliste erst nach dem ersten Bild holen (der Start
-  // wartet nicht aufs Netz); ohne STATIONS_URL passiert nichts.
+  // Fetch the current station list only after the first frame (startup does
+  // not wait for the network); without STATIONS_URL nothing happens.
   unawaited(
     WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
       (_) => stationsUpdater.refresh(),

@@ -1,53 +1,53 @@
-# Betreiberangaben für das Impressum.
-# Stand: nur das Schema. Die App liest diese Datei noch nicht.
-# Nutzen (später): kopieren, als operator.yaml speichern, ausfüllen.
-# Anleitung: docs/KONFIGURATION.md. Rechtliche Pflichtangaben bitte
-# anwaltlich prüfen lassen.
+# Operator details for the legal notice (Impressum).
+# Status: schema only. The app does not read this file yet.
+# Usage (later): copy, save as operator.yaml, fill in.
+# Guide: docs/CONFIGURATION.md. Have the mandatory legal details
+# reviewed by a lawyer.
 
-# Name des Betreibers bzw. der Firma.
-# Pflicht. Text. Standard: leer. Beispiel: "Muster Medien"
+# Name of the operator or company.
+# Required. Text. Default: empty. Example: "Muster Medien"
 name: ""
 
-# Rechtsform.
-# Optional. Text. Standard: leer. Beispiel: "Einzelunternehmen"
+# Legal form.
+# Optional. Text. Default: empty. Example: "Einzelunternehmen"
 rechtsform: ""
 
-# Vertretungsberechtigte Person.
-# Pflicht bei Gesellschaften. Text. Standard: leer.
-# Beispiel: "Max Mustermann"
+# Authorised representative.
+# Required for companies. Text. Default: empty.
+# Example: "Max Mustermann"
 vertretenDurch: ""
 
-# Straße und Hausnummer.
-# Pflicht. Text. Standard: leer. Beispiel: "Musterstraße 1"
+# Street and house number.
+# Required. Text. Default: empty. Example: "Musterstraße 1"
 strasse: ""
 
-# Postleitzahl.
-# Pflicht. Format: 3 bis 10 Zeichen aus Ziffern, Buchstaben, Leerzeichen, -.
-# Standard: leer. Beispiel: "12345"
+# Postal code.
+# Required. Format: 3 to 10 characters of digits, letters, spaces, -.
+# Default: empty. Example: "12345"
 plz: ""
 
-# Ort.
-# Pflicht. Text. Standard: leer. Beispiel: "Musterstadt"
+# City.
+# Required. Text. Default: empty. Example: "Musterstadt"
 ort: ""
 
-# Land.
-# Pflicht. Text. Standard: leer. Beispiel: "Deutschland"
+# Country.
+# Required. Text. Default: empty. Example: "Deutschland"
 land: ""
 
-# E-Mail-Adresse für Kontakt.
-# Pflicht. Format: name@domain.tld. Standard: leer.
-# Beispiel: "kontakt@example.org"
+# Contact e-mail address.
+# Required. Format: name@domain.tld. Default: empty.
+# Example: "kontakt@example.org"
 email: ""
 
-# Telefonnummer.
-# Optional. Format: Ziffern, Leerzeichen, + ( ) / -. Standard: leer.
-# Beispiel: "+49 30 1234567"
+# Phone number.
+# Optional. Format: digits, spaces, + ( ) / -. Default: empty.
+# Example: "+49 30 1234567"
 telefon: ""
 
-# Umsatzsteuer-Identifikationsnummer.
-# Optional. Text. Standard: leer. Beispiel: "DE123456789"
+# VAT identification number.
+# Optional. Text. Default: empty. Example: "DE123456789"
 ustId: ""
 
-# Verantwortlich für den Inhalt (Name und Anschrift).
-# Optional. Text. Standard: leer. Beispiel: "Max Mustermann, Anschrift wie oben"
+# Responsible for the content (name and address).
+# Optional. Text. Default: empty. Example: "Max Mustermann, Anschrift wie oben"
 verantwortlichInhalt: ""

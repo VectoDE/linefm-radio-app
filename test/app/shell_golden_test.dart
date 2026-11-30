@@ -1,9 +1,9 @@
 @Tags(<String>['golden'])
 library;
 
-// Bildvergleich des App-Rahmens (Header mit Zahnrad, Navigation mit
-// Favoriten-Zaehler, Mini-Player) und der Einstellungen in Dark und Hell. Referenzbilder
-// entstehen auf dem CI-Runner, siehe docs/ENTWICKLUNG.md ("Goldens
+// Image comparison of the app frame (header with gear, navigation with
+// favorites counter, mini player) and of the settings in dark and light. Reference images
+// are created on the CI runner, see docs/DEVELOPMENT.md ("Goldens
 // aktualisieren").
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/navigation.dart';
@@ -54,7 +54,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     group('Golden ${variant(brightness)}', () {
-      testWidgets('App-Rahmen Handy: Sender', (tester) async {
+      testWidgets('app frame phone: stations', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(390, 844));
         final host = _host(brightness);
@@ -64,7 +64,7 @@ void main() {
         await disposeApp(tester, host);
       });
 
-      testWidgets('App-Rahmen Handy: Einstellungen', (tester) async {
+      testWidgets('app frame phone: settings', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(390, 844));
         final host = _host(brightness);
@@ -76,9 +76,7 @@ void main() {
         await disposeApp(tester, host);
       });
 
-      testWidgets('App-Rahmen Handy: Favoriten aktiv, Englisch', (
-        tester,
-      ) async {
+      testWidgets('app frame phone: favorites active, English', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(390, 844));
         final host = _host(brightness);

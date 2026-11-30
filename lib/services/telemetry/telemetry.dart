@@ -1,4 +1,4 @@
-/// Schnittstellen fuer Statistik und Absturzberichte (Spec 2.3).
+/// Interfaces for statistics and crash reports (spec 2.3).
 abstract interface class AnalyticsSink {
   Future<void> init();
   Future<void> screen(String name);
@@ -7,7 +7,7 @@ abstract interface class AnalyticsSink {
 }
 
 abstract interface class CrashSink {
-  /// Erst nach Einwilligung aufrufen.
+  /// Call only after consent.
   Future<void> init();
   Future<void> record(Object error, StackTrace stack, {bool fatal = false});
   Future<void> setEnabled({required bool enabled});

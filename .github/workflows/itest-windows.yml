@@ -111,7 +111,7 @@ jobs:
           {
             echo "### Windows integration test"
             if [ -d "$out" ]; then
-              echo "Screenshots: $(ls "$out"/*.png 2>/dev/null | wc -l) (of which screen captures: $(ls "$out"/*-bildschirm.png 2>/dev/null | wc -l))"
+              echo "Screenshots: $(ls "$out"/*.png 2>/dev/null | wc -l) (of which screen captures: $(ls "$out"/*-screen.png 2>/dev/null | wc -l))"
               echo
               echo '```'
               # The German words match log lines printed by the Dart test.

@@ -7,7 +7,7 @@ import '../../tool/fetch_font_fallback.dart';
 
 void main() {
   group('parseFallbackFontData', () {
-    test('liest Name und Pfad, ohne Dubletten', () {
+    test('reads name and path, without duplicates', () {
       const src = '''
 List<NotoFont> getFallbackFontList() => <NotoFont>[
   NotoFont(
@@ -35,7 +35,7 @@ List<NotoFont> getFallbackFontList() => <NotoFont>[
       expect(fonts.map((f) => f.group), <String>['core', 'core', 'cjk']);
     });
 
-    test('Roboto-Pfad aus der Engine', () {
+    test('Roboto path from the engine', () {
       const src =
           "String _robotoUrl =\n    '\${configuration.fontFallbackBaseUrl}roboto/v32/K.woff2';";
       expect(parseRobotoPath(src), 'roboto/v32/K.woff2');
@@ -51,7 +51,7 @@ List<NotoFont> getFallbackFontList() => <NotoFont>[
     expect(isSafeRelativePath('a//b'), isFalse);
   });
 
-  test('Sperrdatei: Runde ueber encodeLock und parseLock', () {
+  test('lock file: round trip via encodeLock and parseLock', () {
     final text = encodeLock(
       engineRevision: 'rev',
       source: defaultSource,
@@ -70,7 +70,7 @@ List<NotoFont> getFallbackFontList() => <NotoFont>[
     ]);
   });
 
-  test('Sperrdatei ohne Pruefsumme oder mit Pfadausbruch wird abgelehnt', () {
+  test('lock file without checksum or with path escape is rejected', () {
     String lock(String path, String? sha) => jsonEncode(<String, Object?>{
       'fonts': <Object?>[
         <String, Object?>{'name': 'x', 'path': path, 'sha256': sha},
@@ -86,7 +86,7 @@ List<NotoFont> getFallbackFontList() => <NotoFont>[
     );
   });
 
-  test('Lizenztext ohne fremden Urheberkopf', () {
+  test('license text without a foreign copyright head', () {
     final out = renderLicense(File('assets/fonts/OFL.txt').readAsStringSync());
     expect(out, isNot(contains('Poppins')));
     expect(out, contains('Noto Project Authors'));
@@ -99,7 +99,7 @@ List<NotoFont> getFallbackFontList() => <NotoFont>[
     expect(d.onlyLock, <String>['c']);
   });
 
-  test('Sperrdatei im Repo ist vollstaendig und passt zum Bootstrap', () {
+  test('lock file in the repo is complete and matches the bootstrap', () {
     final lock = parseLock(
       File('tool/font_fallback.lock.json').readAsStringSync(),
     );
@@ -115,7 +115,7 @@ List<NotoFont> getFallbackFontList() => <NotoFont>[
     );
   });
 
-  test('fehlende OFL.txt bricht vor jedem Download mit Exit 1 ab', () async {
+  test('missing OFL.txt aborts before any download with exit 1', () async {
     final tmp = Directory.systemTemp.createTempSync('fff');
     addTearDown(() => tmp.deleteSync(recursive: true));
     final code = await runCli(<String>[

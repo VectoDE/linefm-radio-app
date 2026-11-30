@@ -12,7 +12,7 @@ name: Uptime
 #
 # GitHub does not run scheduled workflows to the minute and may delay them
 # under high load. This is an alerting hint, not an operations guarantee. Docs:
-# docs/betrieb/RUNBOOK.md.
+# docs/operations/RUNBOOK.md.
 
 on:
   schedule:
@@ -107,8 +107,8 @@ jobs:
               echo
               echo "## Tasks"
               echo
-              echo "- [ ] Clarify the cause (procedure: docs/betrieb/INCIDENT.md)"
-              echo "- [ ] Roll back if necessary (docs/betrieb/RUNBOOK.md)"
+              echo "- [ ] Clarify the cause (procedure: docs/operations/INCIDENT.md)"
+              echo "- [ ] Roll back if necessary (docs/operations/RUNBOOK.md)"
               echo "- [ ] Service reachable again, post-incident review for S1 or S2"
             } > new.md
             gh issue create --repo "$REPO" --label uptime \

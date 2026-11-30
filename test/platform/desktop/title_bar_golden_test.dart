@@ -1,8 +1,8 @@
 @Tags(<String>['golden'])
 library;
 
-// Bildvergleich der eigenen Fenster-Titelleiste in Dark und Hell.
-// Referenzbilder entstehen auf dem CI-Runner, siehe test/golden_support.dart.
+// Image comparison of the custom window title bar in dark and light.
+// Reference images are created on the CI runner, see test/golden_support.dart.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/platform/desktop/title_bar.dart';
@@ -57,7 +57,7 @@ void main() {
             ),
             ('title_bar_macos', CaptionStyle.macos, const WindowFrameState()),
           ]) {
-        testWidgets('Titelleiste $name', (tester) async {
+        testWidgets('title bar $name', (tester) async {
           ignoreDelegateWarning();
           useGoldenSize(tester, const Size(640, 56));
           await tester.pumpWidget(

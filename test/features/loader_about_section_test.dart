@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'feature_host.dart';
 
-/// Credit-Zeile: sichtbarer Text ohne das Herz-Symbol (WidgetSpan).
+/// Credit line: visible text without the heart symbol (WidgetSpan).
 Finder madeByText() => find.byWidgetPredicate(
   (w) =>
       w is Text &&
@@ -17,8 +17,8 @@ Finder madeByText() => find.byWidgetPredicate(
 void main() {
   setUp(() => loaderShownThisProcess = false);
 
-  group('Ladebildschirm', () {
-    testWidgets('zeigt die Credits im Wortlaut', (tester) async {
+  group('loading screen', () {
+    testWidgets('shows the credits verbatim', (tester) async {
       await tester.pumpWidget(
         FeatureHost().app(const AppLoader(), scaffold: false),
       );
@@ -27,7 +27,7 @@ void main() {
       expect(find.text('LINEFM'), findsOneWidget);
     });
 
-    testWidgets('Kaltstart: Loader steht, dann blendet er aus', (tester) async {
+    testWidgets('cold start: loader shows, then fades out', (tester) async {
       await tester.pumpWidget(
         FeatureHost().app(
           const LoaderGate(
@@ -52,7 +52,7 @@ void main() {
       expect(find.text('App'), findsOneWidget);
     });
 
-    testWidgets('Kind ist waehrend des Loaders fuer Bedienung gesperrt', (
+    testWidgets('child is blocked from interaction during the loader', (
       tester,
     ) async {
       var taps = 0;
@@ -81,7 +81,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('Warmstart im selben Prozess zeigt keinen Loader', (
+    testWidgets('warm start in the same process shows no loader', (
       tester,
     ) async {
       loaderShownThisProcess = true;
@@ -126,7 +126,7 @@ void main() {
 
   group('About section in the settings', () {
     setUp(() {});
-    testWidgets('Credits deutsch im Wortlaut', (tester) async {
+    testWidgets('credits in German verbatim', (tester) async {
       useSize(tester, 420, 5000);
       final host = FeatureHost();
       await tester.pumpWidget(host.app(const SettingsScreen()));
@@ -148,7 +148,7 @@ void main() {
       expect(find.text('Entwicklungsversion (?)'), findsOneWidget);
     });
 
-    testWidgets('Credits englisch im Wortlaut', (tester) async {
+    testWidgets('credits in English verbatim', (tester) async {
       useSize(tester, 420, 5000);
       final host = FeatureHost();
       await tester.pumpWidget(
@@ -167,9 +167,7 @@ void main() {
       );
     });
 
-    testWidgets('Entwickler-Link fuehrt auf github.com/VectoDE', (
-      tester,
-    ) async {
+    testWidgets('developer link leads to github.com/VectoDE', (tester) async {
       useSize(tester, 420, 5000);
       final host = FeatureHost();
       await tester.pumpWidget(host.app(const SettingsScreen()));
@@ -181,7 +179,7 @@ void main() {
       expect(host.opened.single.toString(), 'https://github.com/VectoDE');
     });
 
-    testWidgets('Autor in der Credit-Zeile ist ein Link auf GitHub', (
+    testWidgets('author in the credit line is a link to GitHub', (
       tester,
     ) async {
       useSize(tester, 420, 5000);
@@ -226,7 +224,7 @@ void main() {
       });
     }
 
-    testWidgets('Vertrauens-Badges nur mit konfigurierter URL', (tester) async {
+    testWidgets('trust badges only with a configured URL', (tester) async {
       useSize(tester, 420, 5000);
       await tester.pumpWidget(FeatureHost().app(const SettingsScreen()));
       await tester.pumpAndSettle();

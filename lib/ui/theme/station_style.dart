@@ -2,19 +2,19 @@ import 'package:linefm_radio/ui/theme/contrast.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Verlaeufe und Vordergrundfarben, die sich aus der Senderfarbe ergeben
+/// Gradients and foreground colors derived from the station color
 /// (Web: `color-mix(in srgb, var(--station-color) N%, ...)`).
 abstract final class StationStyle {
-  /// Dunkle Tinte der Web-App fuer Verlaeufe im Dunkelmodus.
+  /// Dark ink of the web app for gradients in dark mode.
   static const Color _ink = Contrast.ink;
 
-  /// Mischt [color] mit Anteil [amount] (0 bis 1) in [base], wie
+  /// Mixes [color] with share [amount] (0 to 1) into [base], like
   /// `color-mix(in srgb, color amount, base)`.
   static Color mix(Color color, double amount, Color base) =>
       Color.alphaBlend(color.withValues(alpha: amount), base);
 
-  /// Verlauf der Stationskarte: 285 Grad, 20 % Senderfarbe in `surface` bis
-  /// `surface` bei 61 %.
+  /// Gradient of the station card: 285 degrees, 20 % station color in `surface`
+  /// to `surface` at 61 %.
   static LinearGradient cardGradient(Color color, LinefmColors c) =>
       LinearGradient(
         begin: const Alignment(0.966, 0.259),
@@ -23,15 +23,15 @@ abstract final class StationStyle {
         stops: const <double>[0, 0.61],
       );
 
-  /// Verlauf hinter dem Senderlogo (145 Grad, Senderfarbe bis `#171929`).
+  /// Gradient behind the station logo (145 degrees, station color to `#171929`).
   static LinearGradient artGradient(Color color) => LinearGradient(
     begin: const Alignment(-0.574, -0.819),
     end: const Alignment(0.574, 0.819),
     colors: <Color>[color, LinefmPalette.artGradientEnd],
   );
 
-  /// Hintergrund des Player-Screens. Dunkel wie die Web-App (84 % -> 38 % bei
-  /// 38 % -> `#0f1221` bei 88 %), hell mit weicheren Anteilen in `background`.
+  /// Background of the player screen. Dark like the web app (84 % -> 38 % at
+  /// 38 % -> `#0f1221` at 88 %), light with softer shares in `background`.
   static LinearGradient playerGradient(
     Color color,
     LinefmColors c,
@@ -51,29 +51,29 @@ abstract final class StationStyle {
     );
   }
 
-  /// Vordergrund fuer Elemente am oberen Rand des Player-Verlaufs (Header).
+  /// Foreground for elements at the top edge of the player gradient (header).
   static Color onPlayerTop(
     Color color,
     LinefmColors c,
     Brightness brightness,
   ) => Contrast.onColor(playerGradient(color, c, brightness).colors.first);
 
-  /// Vordergrund fuer Titel und Knoepfe in der Mitte des Verlaufs.
+  /// Foreground for titles and buttons in the middle of the gradient.
   static Color onPlayerBody(
     Color color,
     LinefmColors c,
     Brightness brightness,
   ) => Contrast.onColor(playerGradient(color, c, brightness).colors[1]);
 
-  /// Vordergrund fuer Text direkt auf der vollen Senderfarbe (Kuerzel,
-  /// Badges). Siehe Tabelle in `tokens.dart`.
+  /// Foreground for text directly on the full station color (abbreviations,
+  /// badges). See the table in `tokens.dart`.
   static Color onStation(Color color, {bool large = false}) =>
       Contrast.onColor(color, large: large);
 
-  /// Akzent der Stationskarte (Rahmen aktiv/Hover). Erreicht der Rahmen
-  /// gegen den Grund keine 3:1 (WCAG 1.4.11), wird die Senderfarbe in Richtung
-  /// Kontrast verschoben: im Dunkelmodus aufgehellt (z. B. +MAIN `#4B4B7D`,
-  /// 2,3:1), im Hellmodus abgedunkelt (z. B. FobFM-Cyan auf Weiss).
+  /// Accent of the station card (border active/hover). If the border does not
+  /// reach 3:1 against the background (WCAG 1.4.11), the station color is
+  /// shifted toward contrast: lightened in dark mode (e.g. +MAIN `#4B4B7D`,
+  /// 2.3:1), darkened in light mode (e.g. FobFM cyan on white).
   static Color border(Color color, LinefmColors c) {
     if (Contrast.ratio(color, c.background) >= Contrast.aaLarge) return color;
     final lighten = c.background.computeLuminance() < 0.5;

@@ -67,7 +67,7 @@ class _Harness {
       overrides: [
         ...noopServiceOverrides(playback: false, share: false),
         prefsProvider.overrideWithValue(InMemoryPrefsStore()),
-        // Hoererzahl eingeschaltet (features.yaml), Standard waere aus.
+        // Listener count enabled (features.yaml), default would be off.
         appConfigProvider.overrideWithValue(
           const AppConfig(showListenerCount: true),
         ),
@@ -112,14 +112,14 @@ Future<void> _pump(WidgetTester tester, _Harness h) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(h.app());
-  // Stationsdaten (Stream) und Hoererzahl treffen asynchron ein.
+  // Station data (stream) and listener count arrive asynchronously.
   await tester.pump(const Duration(milliseconds: 50));
   await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
-  group('Hilfsfunktionen', () {
-    test('secondsBucket: grobe Klassen', () {
+  group('helper functions', () {
+    test('secondsBucket: coarse classes', () {
       expect(secondsBucket(0), '<10');
       expect(secondsBucket(9), '<10');
       expect(secondsBucket(10), '10-59');
@@ -130,7 +130,7 @@ void main() {
       expect(secondsBucket(7200), '3600+');
     });
 
-    test('neighborStation: rundum in beide Richtungen', () {
+    test('neighborStation: round trip in both directions', () {
       final first = stationsCatalog.first;
       final last = stationsCatalog.last;
       expect(neighborStation(first, 1), stationsCatalog[1]);
@@ -140,7 +140,7 @@ void main() {
   });
 
   group('PlayerScreen', () {
-    testWidgets('zeigt Titel, Kuenstler, Hoererzahl und Knoepfe', (
+    testWidgets('shows title, artist, listener count and buttons', (
       tester,
     ) async {
       final h = _Harness();
@@ -157,7 +157,7 @@ void main() {
       expect(find.bySemanticsLabel('Song teilen'), findsOneWidget);
     });
 
-    testWidgets('Play startet, Stop meldet Hoerdauer als Klasse', (
+    testWidgets('play starts, stop reports listening time as a class', (
       tester,
     ) async {
       final h = _Harness();
@@ -179,7 +179,7 @@ void main() {
       expect(stop.$2['seconds_bucket'], '<10');
     });
 
-    testWidgets('Herz merkt den Song und entfernt ihn wieder', (tester) async {
+    testWidgets('heart saves the song and removes it again', (tester) async {
       final h = _Harness();
       addTearDown(h.container.dispose);
       await _pump(tester, h);
@@ -197,9 +197,7 @@ void main() {
       expect(h.hub.names, <String>['favorite_add', 'favorite_remove']);
     });
 
-    testWidgets('Shuffle waehlt eine andere Station und spielt', (
-      tester,
-    ) async {
+    testWidgets('shuffle picks a different station and plays', (tester) async {
       final h = _Harness();
       addTearDown(h.container.dispose);
       await _pump(tester, h);
@@ -213,7 +211,7 @@ void main() {
       expect(h.hub.names, contains('shuffle'));
     });
 
-    testWidgets('Wischen links/rechts wechselt den Sender', (tester) async {
+    testWidgets('swiping left/right switches the station', (tester) async {
       final h = _Harness();
       addTearDown(h.container.dispose);
       await _pump(tester, h);
@@ -225,7 +223,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 400));
       expect(h.container.read(activeStationProvider), stationsCatalog[1]);
-      // Nicht gespielt: nur gewaehlt, kein play-Ereignis.
+      // Not played: only selected, no play event.
       expect(h.playback.state.isPlaying, isFalse);
       expect(h.hub.names, isNot(contains('play')));
 
@@ -238,7 +236,7 @@ void main() {
       expect(h.container.read(activeStationProvider), stationsCatalog.first);
     });
 
-    testWidgets('Wischen waehrend der Wiedergabe spielt den neuen Sender', (
+    testWidgets('swiping during playback plays the new station', (
       tester,
     ) async {
       final h = _Harness();
@@ -258,7 +256,7 @@ void main() {
       expect(h.playback.state.isPlaying, isTrue);
     });
 
-    testWidgets('Teilen und Musikdienst-Sheet', (tester) async {
+    testWidgets('share and music service sheet', (tester) async {
       final h = _Harness();
       addTearDown(h.container.dispose);
       await _pump(tester, h);
@@ -279,7 +277,7 @@ void main() {
       expect(h.share.opened.single.host, 'open.spotify.com');
     });
 
-    testWidgets('Screenreader: Aktionen fuer Sender-Wechsel', (tester) async {
+    testWidgets('screen reader: actions for station switching', (tester) async {
       final h = _Harness();
       addTearDown(h.container.dispose);
       final handle = tester.ensureSemantics();
@@ -307,17 +305,15 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Jeder Knopf ist ein eigener, fokussierbarer Knoten', (
-      tester,
-    ) async {
+    testWidgets('every button is its own focusable node', (tester) async {
       final h = _Harness();
       addTearDown(h.container.dispose);
       final handle = tester.ensureSemantics();
       await _pump(tester, h);
 
-      // Im Web wird nur ein eigener, fokussierbarer Semantik-Knoten zu einem
-      // DOM-Element. Fehlt er, bleibt der Browser-Fokus beim Tabben auf dem
-      // vorigen Knopf stehen (doppelter Tab-Stopp).
+      // On the web only an own focusable semantics node becomes a
+      // DOM element. If it is missing, the browser focus stays on
+      // previous button (double tab stop).
       for (final label in <String>[
         'Zufälligen Sender abspielen',
         'Stream starten',
@@ -328,19 +324,17 @@ void main() {
         final data = tester
             .getSemantics(find.bySemanticsLabel(label))
             .getSemanticsData();
-        expect(data.label, label, reason: '$label: eigener Knoten');
+        expect(data.label, label, reason: '$label: own node');
         expect(
           data.hasAction(SemanticsAction.focus),
           isTrue,
-          reason: '$label: onFocus fuer den Browser-Fokus',
+          reason: '$label: onFocus for the browser focus',
         );
       }
       handle.dispose();
     });
 
-    testWidgets('Pfeiltasten wechseln den Sender (eingebettet)', (
-      tester,
-    ) async {
+    testWidgets('arrow keys switch the station (embedded)', (tester) async {
       final h = _Harness();
       addTearDown(h.container.dispose);
       tester.view.physicalSize = const Size(420, 900);

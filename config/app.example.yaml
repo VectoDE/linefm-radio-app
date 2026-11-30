@@ -1,46 +1,46 @@
-# Grundeinstellungen der App beim Bauen.
-# Nutzen: Datei kopieren, als app.yaml speichern, Werte eintragen.
-# Fehlt app.yaml, gelten die Werte hier (alles aus bzw. leer).
-# Anleitung: docs/KONFIGURATION.md, Herkunft der Werte: docs/EINRICHTUNG.md
-# Alle Werte stehen in der fertigen App und sind lesbar: nur öffentliche
-# Kennungen eintragen, keine Passwörter oder geheimen Schlüssel.
+# Basic app settings at build time.
+# Usage: copy the file, save it as app.yaml, fill in the values.
+# If app.yaml is missing, the values here apply (everything off or empty).
+# Guide: docs/CONFIGURATION.md, origin of the values: docs/SETUP.md
+# All values end up in the finished app and are readable: enter public
+# identifiers only, no passwords or secret keys.
 
-# Umgebung.
-# Pflicht. Werte: dev oder prod. Standard: dev. Beispiel: prod
+# Environment.
+# Required. Values: dev or prod. Default: dev. Example: prod
 APP_ENV: dev
 
-# Adresse der Web-App (Deep Links, Sitemap, Canonical).
-# Pflicht. Format: https-URL ohne Schrägstrich am Ende.
-# Standard: https://app.linefm.de. Beispiel: https://app.linefm.de
+# Address of the web app (deep links, sitemap, canonical).
+# Required. Format: https URL without a trailing slash.
+# Default: https://app.linefm.de. Example: https://app.linefm.de
 WEB_BASE_URL: https://app.linefm.de
 
-# Umami-Server für anonyme Nutzungsstatistik (nur nach Einwilligung).
-# Optional. Format: https-URL. Standard: leer (aus).
-# Beispiel: https://stats.linefm.de
+# Umami server for anonymous usage statistics (only after consent).
+# Optional. Format: https URL. Default: empty (off).
+# Example: https://stats.linefm.de
 UMAMI_URL: ""
 
-# Website-ID in Umami.
-# Optional, nur zusammen mit UMAMI_URL. Format: UUID. Standard: leer.
-# Beispiel: 1b2c3d4e-0000-0000-0000-000000000000
+# Website ID in Umami.
+# Optional, only together with UMAMI_URL. Format: UUID. Default: empty.
+# Example: 1b2c3d4e-0000-0000-0000-000000000000
 UMAMI_WEBSITE_ID: ""
 
-# DSN für Absturzberichte (GlitchTip/Sentry, nur nach Einwilligung).
-# Optional. Format: https-URL. Standard: leer (aus).
-# Beispiel: https://abc123@errors.linefm.de/1
+# DSN for crash reports (GlitchTip/Sentry, only after consent).
+# Optional. Format: https URL. Default: empty (off).
+# Example: https://abc123@errors.linefm.de/1
 SENTRY_DSN: ""
 
-# Umgebungsname in den Absturzberichten.
-# Optional. Text. Standard: leer (dann APP_ENV). Beispiel: production
+# Environment name in the crash reports.
+# Optional. Text. Default: empty (then APP_ENV). Example: production
 SENTRY_ENVIRONMENT: ""
 
-# Firebase (Push, Crashlytics) einschalten.
-# Optional. Werte: true oder false. Standard: false.
-# Beispiel: true (dann alle FIREBASE_*-Werte setzen)
+# Enable Firebase (push, Crashlytics).
+# Optional. Values: true or false. Default: false.
+# Example: true (then set all FIREBASE_* values)
 FIREBASE_ENABLED: false
 
-# Firebase-Kennungen aus der Firebase-Konsole.
-# Optional, nur mit FIREBASE_ENABLED: true. Text. Standard: leer.
-# Beispiel: FIREBASE_PROJECT_ID: linefm-radio
+# Firebase identifiers from the Firebase console.
+# Optional, only with FIREBASE_ENABLED: true. Text. Default: empty.
+# Example: FIREBASE_PROJECT_ID: linefm-radio
 FIREBASE_API_KEY: ""
 FIREBASE_PROJECT_ID: ""
 FIREBASE_MESSAGING_SENDER_ID: ""
@@ -49,37 +49,37 @@ FIREBASE_APP_ID_IOS: ""
 FIREBASE_APP_ID_MACOS: ""
 FIREBASE_APP_ID_WEB: ""
 
-# laut.fm-WebSocket statt Abfrage im Takt (ADR 0002).
-# Optional. Werte: true oder false. Standard: false. Beispiel: false
+# laut.fm WebSocket instead of interval polling (ADR 0002).
+# Optional. Values: true or false. Default: false. Example: false
 WS_ENABLED: false
 
-# Bestätigungscode der Google Search Console (Meta-Tag der Web-App).
-# Optional. Text. Standard: leer (kein Meta-Tag). Beispiel: abcDEF123
+# Verification code of the Google Search Console (meta tag of the web app).
+# Optional. Text. Default: empty (no meta tag). Example: abcDEF123
 GSC_VERIFICATION: ""
 
-# Google Tag Manager (nur nach Einwilligung).
-# Optional. Format: GTM-XXXXXXX. Standard: leer (aus). Beispiel: GTM-AB12CD3
+# Google Tag Manager (only after consent).
+# Optional. Format: GTM-XXXXXXX. Default: empty (off). Example: GTM-AB12CD3
 GTM_ID: ""
 
-# Google Analytics 4 (nur nach Einwilligung).
-# Optional. Format: G-XXXXXXXXXX. Standard: leer (aus).
-# Beispiel: G-AB12CD34EF
+# Google Analytics 4 (only after consent).
+# Optional. Format: G-XXXXXXXXXX. Default: empty (off).
+# Example: G-AB12CD34EF
 GA4_MEASUREMENT_ID: ""
 
-# Profil-Link für das Gridinsoft-Siegel (nur bei echtem Eintrag).
-# Optional. Format: https-URL. Standard: leer (kein Siegel).
-# Beispiel: https://gridinsoft.com/online-virus-scanner/url/app-linefm-de
+# Profile link for the Gridinsoft seal (only with a real listing).
+# Optional. Format: https URL. Default: empty (no seal).
+# Example: https://gridinsoft.com/online-virus-scanner/url/app-linefm-de
 TRUST_GRIDINSOFT_URL: ""
 
-# Profil-Link für das Trustpilot-Siegel (nur bei echtem Eintrag).
-# Optional. Format: https-URL. Standard: leer (kein Siegel).
-# Beispiel: https://www.trustpilot.com/review/linefm.de
+# Profile link for the Trustpilot seal (only with a real listing).
+# Optional. Format: https URL. Default: empty (no seal).
+# Example: https://www.trustpilot.com/review/linefm.de
 TRUST_TRUSTPILOT_URL: ""
 
-# Feste Adresse, von der die App beim Start die Senderliste nachlädt.
-# Optional. Format: https-URL ohne Port, Zugangsdaten und #.
-# Standard: leer (nur die mitgelieferte config/stations.yaml).
-# Jedes Release hängt stations.json an; dafür gilt die einzige erlaubte
-# Weiterleitung (github.com auf den GitHub-Download-Host).
-# Beispiel: https://github.com/VectoDE/linefm-radio-app/releases/latest/download/stations.json
+# Fixed address from which the app reloads the station list at start.
+# Optional. Format: https URL without port, credentials and #.
+# Default: empty (only the bundled config/stations.yaml).
+# Every release attaches stations.json; the only allowed redirect applies
+# to it (github.com to the GitHub download host).
+# Example: https://github.com/VectoDE/linefm-radio-app/releases/latest/download/stations.json
 STATIONS_URL: ""

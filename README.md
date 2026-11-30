@@ -13,7 +13,7 @@ Die App zum Live-Hören der LINEFM-Sender: LineFM +MAIN, +RAP, +GAMING, +LOFI so
 [![Lizenz: proprietär](https://img.shields.io/badge/Lizenz-propriet%C3%A4r-lightgrey)](LICENSE)
 
 
-Das Projekt ist in Entwicklung. Jeder Merge auf `main` erzeugt eine signierte Vorabversion unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases), ab `0.1.0` mit einer Patch-Version je Merge (Ablauf: [Bauen und Starten, A4](docs/BAUEN-UND-STARTEN.md#a4-der-weg-über-ein-release)). Noch in keinem Store veröffentlicht. Die Web-Version ist für `https://app.linefm.de` vorgesehen.
+Das Projekt ist in Entwicklung. Jeder Merge auf `main` erzeugt eine signierte Vorabversion unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases), ab `0.1.0` mit einer Patch-Version je Merge (Ablauf: [Bauen und Starten, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release)). Noch in keinem Store veröffentlicht. Die Web-Version ist für `https://app.linefm.de` vorgesehen.
 
 ## Wer liest was?
 
@@ -24,7 +24,7 @@ Das Projekt ist in Entwicklung. Jeder Merge auf `main` erzeugt eine signierte Vo
 | Entscheider | Stand, Kosten, Risiken auf einen Blick | [Für Entscheider](#für-entscheider) |
 | Betreiber (LineFM Studios) | Konten einrichten und freigeben | [Für Betreiber](#für-betreiber) |
 | Neu im Code | zum ersten Mal bauen | [Erste Schritte](#erste-schritte) |
-| Betreiber oder Tester | die App selbst bauen lassen, herunterladen, öffnen und nutzen | [Bauen und Starten](docs/BAUEN-UND-STARTEN.md) |
+| Betreiber oder Tester | die App selbst bauen lassen, herunterladen, öffnen und nutzen | [Bauen und Starten](docs/BUILD-AND-RUN.md) |
 | Entwickler | bauen, testen, erweitern | [Für Entwickler](#für-entwickler) |
 | Unsicher, wohin mit der Frage | Hilfe finden | [SUPPORT.md](SUPPORT.md) |
 
@@ -47,26 +47,26 @@ Fehler melden und Ideen: im Bereich Tickets oder Discussions dieses Repositories
 
 ## Barrierefreiheit
 
-Die App lässt sich mit Tastatur bedienen, alle Bereiche sind für Screenreader ausgezeichnet, hell und dunkel erreichen die Texte mindestens 4,5:1 Kontrast. Jeder Änderungsvorschlag lässt axe-core über die Web-Version laufen (Workflow `a11y.yml`); bei einem schweren Fund schlägt der Lauf fehl. Mit echten Screenreadern (TalkBack, VoiceOver, NVDA) ist die App noch nicht geprüft. Was geht, was fehlt und wie du uns erreichst: [ACCESSIBILITY.md](.github/ACCESSIBILITY.md) (Deutsch und Englisch) und die ausführliche [Erklärung zur Barrierefreiheit](docs/BARRIEREFREIHEIT.md).
+Die App lässt sich mit Tastatur bedienen, alle Bereiche sind für Screenreader ausgezeichnet, hell und dunkel erreichen die Texte mindestens 4,5:1 Kontrast. Jeder Änderungsvorschlag lässt axe-core über die Web-Version laufen (Workflow `a11y.yml`); bei einem schweren Fund schlägt der Lauf fehl. Mit echten Screenreadern (TalkBack, VoiceOver, NVDA) ist die App noch nicht geprüft. Was geht, was fehlt und wie du uns erreichst: [ACCESSIBILITY.md](.github/ACCESSIBILITY.md) (Deutsch und Englisch) und die ausführliche [Erklärung zur Barrierefreiheit](docs/ACCESSIBILITY.md).
 
 ## Für Entscheider
 
-- Stand: Vorabversionen erscheinen bei jedem Merge automatisch unter Releases, noch in keinem Store. Was vor dem Start fehlt, sind Konten, Zugangsdaten und schriftliche Freigaben des Betreibers, keine Programmierarbeit: [Freigabe-Checkliste](docs/FREIGABE-CHECKLISTE.md).
+- Stand: Vorabversionen erscheinen bei jedem Merge automatisch unter Releases, noch in keinem Store. Was vor dem Start fehlt, sind Konten, Zugangsdaten und schriftliche Freigaben des Betreibers, keine Programmierarbeit: [Freigabe-Checkliste](docs/RELEASE-CHECKLIST.md).
 - Laufende Kosten: kein eigenes Backend, keine Nutzerkonten. Es fallen nur Store-Gebühren (Google Play einmalig, Apple jährlich, falls später gewünscht) und das Web-Hosting an. Die Sender kommen über die öffentliche laut.fm-API.
-- Daten: Ohne aktivierte Statistik schickt die App von sich aus nur Anfragen an laut.fm (API und Streams), an Apple (iTunes-Cover-Suche, abschaltbar) und an cdn.linefm.de (Sender-Icons). Das RadioGruppe-Logo ist in der App gebündelt. Statistik und Absturzberichte nur nach Einwilligung, siehe [Telemetrie](docs/telemetry.md). Im Web optional Google Analytics, nur nach eigener Einwilligung (siehe [Einrichtung](docs/EINRICHTUNG.md)).
-- Prüfbarkeit: Jedes Release hat Prüfsummen, eine SBOM, eine Herkunfts-Attestierung von GitHub und eine cosign-Signatur je Datei, auf Wunsch zusätzlich eine GPG-Signatur: [Release-Dateien prüfen](docs/RELEASE-VERIFIZIEREN.md).
+- Daten: Ohne aktivierte Statistik schickt die App von sich aus nur Anfragen an laut.fm (API und Streams), an Apple (iTunes-Cover-Suche, abschaltbar) und an cdn.linefm.de (Sender-Icons). Das RadioGruppe-Logo ist in der App gebündelt. Statistik und Absturzberichte nur nach Einwilligung, siehe [Telemetrie](docs/telemetry.md). Im Web optional Google Analytics, nur nach eigener Einwilligung (siehe [Einrichtung](docs/SETUP.md)).
+- Prüfbarkeit: Jedes Release hat Prüfsummen, eine SBOM, eine Herkunfts-Attestierung von GitHub und eine cosign-Signatur je Datei, auf Wunsch zusätzlich eine GPG-Signatur: [Release-Dateien prüfen](docs/RELEASE-VERIFICATION.md).
 - Risiken: Abhängigkeit von laut.fm als einziger Datenquelle; Marken- und Rechtsfragen (Name, Logo, Rechtstexte) klärt der Betreiber mit einem Anwalt, bevor etwas veröffentlicht wird.
 
 ## Für Betreiber
 
 Du musst keinen Code anfassen. Was du tun musst, steht in zwei Listen:
 
-1. [Einrichtung](docs/EINRICHTUNG.md): Konten und Zugangsdaten für Google Play, Microsoft Store, Flathub, Snap Store, Web-Hosting, Statistik, später Apple. Alles als Checkboxen, Schritt für Schritt.
-2. [Freigabe-Checkliste](docs/FREIGABE-CHECKLISTE.md): Was du vor dem Start schriftlich bestätigst (Marke, Name, Icon, Rechtstexte, laut.fm, Übergabe) und welche Gerätetests laufen.
+1. [Einrichtung](docs/SETUP.md): Konten und Zugangsdaten für Google Play, Microsoft Store, Flathub, Snap Store, Web-Hosting, Statistik, später Apple. Alles als Checkboxen, Schritt für Schritt.
+2. [Freigabe-Checkliste](docs/RELEASE-CHECKLIST.md): Was du vor dem Start schriftlich bestätigst (Marke, Name, Icon, Rechtstexte, laut.fm, Übergabe) und welche Gerätetests laufen.
 
 Welches Secret wohin gehört, steht gesammelt in [docs/secrets.md](docs/secrets.md). Wie die Store-Abläufe zusammenhängen und in welcher Reihenfolge du sie zum ersten Mal startest: [docs/stores-pipelines.md](docs/stores-pipelines.md).
 
-Hosting der Web-Version: [Überblick](docs/hosting-uebersicht.md) mit Anleitungen für [nginx](docs/hosting-nginx.md), [Traefik](docs/hosting-traefik.md), [Cloudflare Pages](docs/hosting-cloudflare.md), [Netlify und Vercel](docs/hosting-netlify-vercel.md), [GitHub Pages](docs/hosting-github-pages.md) und [Plesk](docs/hosting-plesk.md). Statistik und Absturzberichte: [Telemetrie](docs/telemetry.md).
+Hosting der Web-Version: [Überblick](docs/hosting-overview.md) mit Anleitungen für [nginx](docs/hosting-nginx.md), [Traefik](docs/hosting-traefik.md), [Cloudflare Pages](docs/hosting-cloudflare.md), [Netlify und Vercel](docs/hosting-netlify-vercel.md), [GitHub Pages](docs/hosting-github-pages.md) und [Plesk](docs/hosting-plesk.md). Statistik und Absturzberichte: [Telemetrie](docs/telemetry.md).
 
 Verteilung: Google Play, Microsoft Store, Flathub, Snap Store und GitHub Releases (Installer, APK, unsigniertes macOS-DMG mit [Öffnen-Anleitung](packaging/macos/README.txt)). Apple App Store und Mac App Store sind bewusst zurückgestellt, der Code ist dafür vorbereitet. Übersicht der Pakete: [packaging/README.md](packaging/README.md).
 
@@ -75,11 +75,11 @@ Verteilung: Google Play, Microsoft Store, Flathub, Snap Store und GitHub Release
 Du brauchst [Flutter 3.50](https://docs.flutter.dev/get-started/install) und Git. Für Android zusätzlich Android Studio, für Windows Visual Studio mit C++ und Rust.
 
 1. Repository klonen und im Ordner `flutter pub get` ausführen.
-2. Optional: `config/app.example.yaml` nach `config/app.yaml` kopieren, ausfüllen und mit `dart run tool/check_config.dart --defines config/app.json` die Bauwerte erzeugen. Ohne diesen Schritt startet die App mit Standardwerten, Statistik bleibt aus. Siehe [Konfiguration](docs/KONFIGURATION.md).
+2. Optional: `config/app.example.yaml` nach `config/app.yaml` kopieren, ausfüllen und mit `dart run tool/check_config.dart --defines config/app.json` die Bauwerte erzeugen. Ohne diesen Schritt startet die App mit Standardwerten, Statistik bleibt aus. Siehe [Konfiguration](docs/CONFIGURATION.md).
 3. `flutter run -d chrome --dart-define-from-file=config/app.json` startet die Web-Version im Browser.
 4. Vor einem Änderungsvorschlag: `dart format .`, `flutter analyze --fatal-infos` und `flutter test` müssen ohne Fehler durchlaufen.
 
-Hängt etwas, steht die Lösung oft in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md), sonst frag in den Discussions ([SUPPORT.md](SUPPORT.md)). Wie wir miteinander umgehen: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Hängt etwas, steht die Lösung oft in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), sonst frag in den Discussions ([SUPPORT.md](SUPPORT.md)). Wie wir miteinander umgehen: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Für Entwickler
 
@@ -91,8 +91,8 @@ flutter run -d chrome
 ```
 
 - Flutter 3.50 (Dart 3.14), UI mit `material_ui`, State mit Riverpod. Windows-Build braucht Rust und kurze Pfade.
-- Konfiguration über `--dart-define-from-file=config/app.json` (erzeugt aus `config/app.yaml`, siehe [Konfiguration](docs/KONFIGURATION.md)).
-- Aufbau, Tests und Goldens, Deep Links, Entscheidung zum laut.fm-WebSocket: **[Entwicklung](docs/ENTWICKLUNG.md)**.
+- Konfiguration über `--dart-define-from-file=config/app.json` (erzeugt aus `config/app.yaml`, siehe [Konfiguration](docs/CONFIGURATION.md)).
+- Aufbau, Tests und Goldens, Deep Links, Entscheidung zum laut.fm-WebSocket: **[Entwicklung](docs/DEVELOPMENT.md)**.
 - Datenquelle: öffentliche [laut.fm-API](https://docs.api.laut.fm/api-spec.yaml). Es gibt kein eigenes Backend und keine Konten.
 - Ordner: `lib/` (App), `test/`, `android/ ios/ macos/ windows/ linux/ web/` (Plattformen), `deploy/` (Web-Server-Konfiguration), `packaging/` (Installer und Store-Pakete), `tool/` (Generatoren).
 
@@ -110,7 +110,7 @@ Die App gibt es auf Deutsch und Englisch. Das weicht bewusst vom Hausstandard mi
 |---|---|
 | OpenSSF Scorecard | läuft wöchentlich und bei jedem Push auf `main` (`scorecard.yml`), Ergebnis im Badge oben |
 | OpenSSF Best Practices (bestpractices.dev) | **strukturell nicht erreichbar.** Schon die Stufe „passing“ verlangt eine FLOSS-Lizenz (Kriterium `floss_license`). LINEFM Radio ist proprietär, das bleibt so |
-| Signierte Releases mit Herkunftsnachweis | GitHub-Attestierung (SLSA Build Provenance) und cosign keyless je Release-Datei, siehe [Release-Dateien prüfen](docs/RELEASE-VERIFIZIEREN.md) |
+| Signierte Releases mit Herkunftsnachweis | GitHub-Attestierung (SLSA Build Provenance) und cosign keyless je Release-Datei, siehe [Release-Dateien prüfen](docs/RELEASE-VERIFICATION.md) |
 
 Einige Scorecard-Prüfungen können hier nicht voll punkten, und das schreiben wir offen hin:
 
@@ -128,16 +128,16 @@ Stand: 22. November 2026. Status heißt: **erfüllt** = die Prüfung läuft in d
 |---|---|---|---|
 | Barrierefreiheit | WCAG 2.2 AA | teilweise | axe-core bei jedem Änderungsvorschlag ohne Verstöße ([a11y.yml](.github/workflows/a11y.yml)). Screenreader-Prüfung und Zoom 400 % fehlen, siehe [ACCESSIBILITY.md](.github/ACCESSIBILITY.md) |
 | Barrierefreiheit | EN 301 549 | Ziel | Maßstab, kein Nachweis ([ACCESSIBILITY.md](.github/ACCESSIBILITY.md)) |
-| Barrierefreiheit | BFSG | Ziel | Ob das BFSG für diese App gilt und eine Erklärung Pflicht ist, wird geprüft; Entwurf in [docs/BARRIEREFREIHEIT.md](docs/BARRIEREFREIHEIT.md). Falls es gilt, ist die MLBF in Magdeburg zuständig ([mlbf-barrierefrei.de](https://www.mlbf-barrierefrei.de)) |
+| Barrierefreiheit | BFSG | Ziel | Ob das BFSG für diese App gilt und eine Erklärung Pflicht ist, wird geprüft; Entwurf in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md). Falls es gilt, ist die MLBF in Magdeburg zuständig ([mlbf-barrierefrei.de](https://www.mlbf-barrierefrei.de)) |
 | Sicherheit | OpenSSF Scorecard | teilweise | Läuft wöchentlich und bei jedem Push auf `main` ([scorecard.yml](.github/workflows/scorecard.yml)); einige Prüfungen können nicht voll punkten, siehe [OpenSSF und Prüfsiegel](#openssf-und-prüfsiegel) |
-| Sicherheit | Signierte Releases (cosign, Sigstore) | Ziel | Der Ablauf steht in [release.yml](.github/workflows/release.yml), es gibt aber noch kein Release; Prüfanleitung: [docs/RELEASE-VERIFIZIEREN.md](docs/RELEASE-VERIFIZIEREN.md) |
+| Sicherheit | Signierte Releases (cosign, Sigstore) | Ziel | Der Ablauf steht in [release.yml](.github/workflows/release.yml), es gibt aber noch kein Release; Prüfanleitung: [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) |
 | Sicherheit | Herkunftsnachweis (GitHub-Attestierung, SLSA Build Provenance) | Ziel | Wie oben: erst mit dem ersten Release belegbar. Eine SLSA-Stufe behaupten wir nicht |
 | Sicherheit | SBOM (SPDX, CycloneDX) | Ziel | Wird im Release-Ablauf erzeugt ([release.yml](.github/workflows/release.yml)), noch kein Release |
 | Sicherheit | CodeQL | teilweise | GitHub-Actions-Workflows bei jedem Änderungsvorschlag, Kotlin und Java wöchentlich; Dart unterstützt CodeQL nicht ([codeql.yml](.github/workflows/codeql.yml)) |
 | Sicherheit | Semgrep CE | teilweise | Läuft bei jedem Änderungsvorschlag; Dart ist nicht abgedeckt, dort prüft `flutter analyze` ([semgrep.yml](.github/workflows/semgrep.yml)) |
 | Sicherheit | Trivy, OSV, gitleaks | erfüllt | Abhängigkeiten, Konfiguration und Git-Historie, bei jedem Änderungsvorschlag ([supply-chain.yml](.github/workflows/supply-chain.yml)) |
 | Sicherheit | zizmor (Workflow-Prüfung) | erfüllt | Bei jedem Änderungsvorschlag ([supply-chain.yml](.github/workflows/supply-chain.yml), Regeln in [zizmor.yml](.github/zizmor.yml)) |
-| Datenschutz | DSGVO | teilweise | Favoriten, Verlauf und Einstellungen bleiben auf dem Gerät ([ADR 0001](docs/adr/0001-kein-backend-keine-konten.md)). Die Datenschutzerklärung ist ein Entwurf mit offenen Platzhaltern; Prüfung durch einen Anwalt steht aus |
+| Datenschutz | DSGVO | teilweise | Favoriten, Verlauf und Einstellungen bleiben auf dem Gerät ([ADR 0001](docs/adr/0001-no-backend-no-accounts.md)). Die Datenschutzerklärung ist ein Entwurf mit offenen Platzhaltern; Prüfung durch einen Anwalt steht aus |
 | Datenschutz | TDDDG, Einwilligung | teilweise | Statistik und Reichweitenmessung starten nur nach Einwilligung, Widerruf stoppt sie ([docs/telemetry.md](docs/telemetry.md), Tests `test/features/consent_storage_dialog_banner_test.dart`, `google_consent_test.dart`). Rechtliche Prüfung steht aus |
 | Recht | DDG (Impressum) | Ziel | Text als Entwurf vorhanden, die Betreiberangaben sind noch nicht eingetragen; der Release-Build bricht bis dahin ab |
 | Recht | MStV | Ziel | Angabe der verantwortlichen Person ist als Pflichtfeld vorgesehen, aber noch offen; ob sie nötig ist, klärt ein Anwalt |
@@ -150,19 +150,19 @@ Stand: 22. November 2026. Status heißt: **erfüllt** = die Prüfung läuft in d
 
 | Dokument | Inhalt |
 |---|---|
-| [docs/de/README.md](docs/de/README.md) | Dokumentation nach Zielgruppe und Thema ([Bestandsaufnahme](docs/de/bestandsaufnahme.md), [Architektur](docs/de/architektur.md), [Release-Fluss](docs/de/release-fluss.md), [Glossar](docs/de/glossar.md)); englisch: [docs/en](docs/en/README.md) |
-| [docs/EINRICHTUNG.md](docs/EINRICHTUNG.md) | Konten und Secrets für den Betreiber |
-| [docs/FREIGABE-CHECKLISTE.md](docs/FREIGABE-CHECKLISTE.md) | Freigaben, Rechtsprüfung, Gerätetests, Store-Texte |
-| [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) | Bauen, Testen, Architektur |
-| [docs/hosting-uebersicht.md](docs/hosting-uebersicht.md) | Web-Hosting, Cache, Header |
-| [docs/STORE-TEXTE.md](docs/STORE-TEXTE.md) | Texte für Play, Microsoft Store, Snap, Flathub, Tester-Einladung |
-| [docs/STORE-RICHTLINIEN.md](docs/STORE-RICHTLINIEN.md) | Store-Richtlinien als Prüfliste je Store, mit Quellen und Status (englisch: [STORE-POLICIES.md](docs/STORE-POLICIES.md)) |
+| [docs/de/README.md](docs/de/README.md) | Dokumentation nach Zielgruppe und Thema ([Bestandsaufnahme](docs/de/inventory.md), [Architektur](docs/de/architecture.md), [Release-Fluss](docs/de/release-flow.md), [Glossar](docs/de/glossary.md)); englisch: [docs/en](docs/en/README.md) |
+| [docs/SETUP.md](docs/SETUP.md) | Konten und Secrets für den Betreiber |
+| [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) | Freigaben, Rechtsprüfung, Gerätetests, Store-Texte |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Bauen, Testen, Architektur |
+| [docs/hosting-overview.md](docs/hosting-overview.md) | Web-Hosting, Cache, Header |
+| [docs/STORE-LISTINGS.md](docs/STORE-LISTINGS.md) | Texte für Play, Microsoft Store, Snap, Flathub, Tester-Einladung |
+| [docs/STORE-POLICIES.de.md](docs/STORE-POLICIES.de.md) | Store-Richtlinien als Prüfliste je Store, mit Quellen und Status (englisch: [STORE-POLICIES.md](docs/STORE-POLICIES.md)) |
 | [.github/ACCESSIBILITY.md](.github/ACCESSIBILITY.md) | Barrierefreiheit: Ziel, Stand, bekannte Lücken, Barriere melden (de/en) |
-| [docs/BARRIEREFREIHEIT.md](docs/BARRIEREFREIHEIT.md) | Erklärung zur Barrierefreiheit (Entwurf) |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | Erklärung zur Barrierefreiheit (Entwurf) |
 | [docs/secrets.md](docs/secrets.md) | Alle Secrets und Variablen der Abläufe |
 | [docs/stores-pipelines.md](docs/stores-pipelines.md) | Store- und Deploy-Abläufe, Erstveröffentlichung |
-| [docs/RELEASE-VERIFIZIEREN.md](docs/RELEASE-VERIFIZIEREN.md) | Downloads prüfen: Prüfsummen, SBOM, Signaturen |
-| [docs/LIZENZEN-DRITTE.md](docs/LIZENZEN-DRITTE.md) | Lizenzen von libmpv, FFmpeg und weiteren Bausteinen |
+| [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) | Downloads prüfen: Prüfsummen, SBOM, Signaturen |
+| [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md) | Lizenzen von libmpv, FFmpeg und weiteren Bausteinen |
 | [SECURITY.md](SECURITY.md) | Sicherheitslücke melden |
 | [CHANGELOG.md](CHANGELOG.md) | Änderungen je Version |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Mitarbeiten |

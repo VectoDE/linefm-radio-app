@@ -1,15 +1,15 @@
-// Zufallsbasierte Robustheitstests (property-based) fuer die
-// Parser der laut.fm-API und der iTunes-Suche.
+// Random-based robustness tests (property-based) for the
+// parsers of the laut.fm API and the iTunes search.
 //
-// Eigenschaft: Beliebige, auch kaputte Eingaben fuehren nie zu einer
-// Exception. Einzige erlaubte Ausnahme ist der definierte Fehlertyp
-// LautApiException von HttpLautApi. Die Werte stammen aus einem eigenen
-// Generator (random_input.dart) mit festem Seed; ein Fehlschlag nennt Seed,
-// Durchlauf und Eingabe und ist damit lokal nachstellbar.
+// Property: any input, even broken, never leads to an
+// exception. The only allowed exception is the defined error type
+// LautApiException of HttpLautApi. The values come from a dedicated
+// generator (random_input.dart) with a fixed seed; a failure names seed,
+// iteration and input and can therefore be reproduced locally.
 //
-// Hinweis: OpenSSF Scorecard erkennt fuer Dart keine Fuzzing-Integration.
-// Diese Tests zaehlen dort nicht als Fuzzing, decken aber dieselbe Klasse
-// von Fehlern ab (siehe SECURITY.md).
+// Note: OpenSSF Scorecard detects no fuzzing integration for Dart.
+// These tests do not count as fuzzing there, but cover the same class
+// of errors (see SECURITY.md).
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -24,8 +24,8 @@ import 'parser_robustness_helpers.dart';
 import 'random_input.dart';
 
 void main() {
-  group('LautParsers mit beliebigen Werten', () {
-    test('parseSongDetail, parseSong, parseSongList werfen nie', () {
+  group('LautParsers with arbitrary values', () {
+    test('parseSongDetail, parseSong, parseSongList never throw', () {
       final gen = RandomInput(seed, keys: lautKeys);
       for (var run = 0; run < runs; run++) {
         final input = gen.chance(0.3)
@@ -53,7 +53,7 @@ void main() {
       }
     });
 
-    test('parseTime wirft nie', () {
+    test('parseTime never throws', () {
       final gen = RandomInput(seed + 1);
       for (var run = 0; run < runs; run++) {
         final Object? input = gen.chance(0.9) ? gen.string() : gen.value();
@@ -61,7 +61,7 @@ void main() {
       }
     });
 
-    test('parseListeners: null oder >= 0, wirft nie', () {
+    test('parseListeners: null or >= 0, never throws', () {
       final gen = RandomInput(seed + 2);
       for (var run = 0; run < runs; run++) {
         final input = gen.chance(0.5) ? gen.number() : gen.value();
@@ -75,7 +75,7 @@ void main() {
       }
     });
 
-    test('parseStreamUrl: null oder http(s), wirft nie', () {
+    test('parseStreamUrl: null or http(s), never throws', () {
       final gen = RandomInput(seed + 3, keys: lautKeys);
       for (var run = 0; run < runs; run++) {
         final input = gen.chance(0.8) ? gen.map() : gen.value();
@@ -89,7 +89,7 @@ void main() {
       }
     });
 
-    test('parseSchedule wirft nie und liefert gueltige Bloecke', () {
+    test('parseSchedule never throws and returns valid blocks', () {
       final gen = RandomInput(seed + 40, keys: lautKeys);
       for (var run = 0; run < runs; run++) {
         final input = gen.chance(0.7)
@@ -107,8 +107,8 @@ void main() {
       }
     });
 
-    test('Zahlen aus jsonDecode (1e999 = Unendlich) werfen nie', () {
-      // jsonDecode('1e999') liefert double.infinity; toInt() darauf wirft.
+    test('numbers from jsonDecode (1e999 = infinity) never throw', () {
+      // jsonDecode('1e999') returns double.infinity; toInt() on it throws.
       for (final text in <String>[
         '1e999',
         '-1e999',
@@ -126,7 +126,7 @@ void main() {
       }
     });
 
-    test('Track.tryFromJson wirft nie', () {
+    test('Track.tryFromJson never throws', () {
       final gen = RandomInput(
         seed + 4,
         keys: const <String>[
@@ -147,8 +147,8 @@ void main() {
     });
   });
 
-  group('LautParsers mit beliebigen Texten', () {
-    test('parseSongChangeFrame wirft nie und filtert nach Sender', () {
+  group('LautParsers with arbitrary texts', () {
+    test('parseSongChangeFrame never throws and filters by station', () {
       final gen = RandomInput(seed + 10, keys: <String>[...lautKeys, ...slugs]);
       final seeds = fixtures('test/fixtures/laut');
       for (var run = 0; run < runs; run++) {
@@ -180,8 +180,8 @@ void main() {
     });
   });
 
-  group('iTunes mit beliebigen Eingaben', () {
-    test('parseSearch wirft nie, Links nur https', () {
+  group('iTunes with arbitrary inputs', () {
+    test('parseSearch never throws, links only https', () {
       final gen = RandomInput(seed + 20, keys: itunesKeys);
       final seeds = fixtures('test/fixtures/itunes');
       for (var run = 0; run < runs; run++) {
@@ -215,7 +215,7 @@ void main() {
       }
     });
 
-    test('normalize und matchesTrack werfen nie', () {
+    test('normalize and matchesTrack never throw', () {
       final gen = RandomInput(seed + 21);
       for (var run = 0; run < runs; run++) {
         final a = gen.string();
@@ -233,7 +233,7 @@ void main() {
       }
     });
 
-    test('ArtworkResult.fromJson wirft nie', () {
+    test('ArtworkResult.fromJson never throws', () {
       final gen = RandomInput(seed + 22, keys: const <String>['a', 'v']);
       for (var run = 0; run < runs; run++) {
         final input = gen.chance(0.8) ? gen.map() : gen.value();
@@ -243,7 +243,7 @@ void main() {
       }
     });
 
-    test('kaputter Cover-Cache im Speicher wirft beim Laden nie', () async {
+    test('broken in-memory cover cache never throws on load', () async {
       final gen = RandomInput(
         seed + 23,
         keys: const <String>['v', 'e', 'x', 'r', 'a', 'v'],

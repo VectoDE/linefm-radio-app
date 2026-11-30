@@ -1,6 +1,6 @@
 # Architecture
 
-Short version of the layers. The folder list, the providers and the steps for a new feature are in [Development](../ENTWICKLUNG.md#architektur-im-überblick) (German).
+Short version of the layers. The folder list, the providers and the steps for a new feature are in [Development](../DEVELOPMENT.md#architektur-im-überblick) (German).
 
 ## Layers
 
@@ -43,7 +43,7 @@ flowchart LR
     App -.->|only after consent| T[Umami, GlitchTip or Sentry, Firebase, Google Analytics]
 ```
 
-There is no backend of our own and there are no accounts ([ADR 0001](../adr/0001-kein-backend-keine-konten.md), German). Favorites, history and settings stay on the device.
+There is no backend of our own and there are no accounts ([ADR 0001](../adr/0001-no-backend-no-accounts.md), German). Favorites, history and settings stay on the device.
 
 ## Platforms
 

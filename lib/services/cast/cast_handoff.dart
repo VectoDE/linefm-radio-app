@@ -7,16 +7,16 @@ import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/services/cast/cast_service.dart';
 
-/// Übergabe zwischen lokaler Wiedergabe und Cast, unabhängig von Riverpod
-/// und Plugin (Fake-Sitzung im Test).
+/// Handover between local playback and cast, independent of Riverpod
+/// and plugin (fake session in the test).
 ///
-/// - Sitzung steht: lokale Wiedergabe stoppen (Live-Radio: Stop statt Pause)
-///   und den gewählten Sender samt aktuellem Titel an das Gerät übergeben.
-/// - Solange gecastet wird: startet der Nutzer lokal einen Sender (Play,
-///   Senderwechsel, Zufall), wandert der Start zum Cast-Gerät.
-/// - Titelwechsel gehen als Metadaten an das Gerät.
-/// - Lautstärkeänderungen des Players gehen an das Cast-Gerät.
-/// - Sitzung endet: lokal bleibt es still; der Nutzer startet selbst neu.
+/// - Session is up: stop local playback (live radio: stop instead of pause)
+///   and hand the chosen station including the current title to the device.
+/// - While casting: if the user starts a station locally (play,
+///   station switch, random), the start moves to the cast device.
+/// - Title changes go to the device as metadata.
+/// - Volume changes of the player go to the cast device.
+/// - Session ends: it stays silent locally; the user restarts themselves.
 class CastHandoff {
   CastHandoff({
     required this.service,
@@ -35,7 +35,7 @@ class CastHandoff {
   bool _stopping = false;
   double? _volume;
 
-  /// Zustand der Cast-Sitzung ([CastService.states]).
+  /// State of the cast session ([CastService.states]).
   void onCastState(CastState next) {
     final casting = next.isCasting;
     if (casting == _casting) return;
@@ -45,7 +45,7 @@ class CastHandoff {
     }
   }
 
-  /// Zustand der lokalen Wiedergabe ([PlaybackService.stateStream]).
+  /// State of the local playback ([PlaybackService.stateStream]).
   void onLocalState(PlayerUiState next) {
     final previousVolume = _volume;
     _volume = next.volume;
@@ -59,7 +59,7 @@ class CastHandoff {
     }
   }
 
-  /// Neuer Titel (oder `null`, wenn keiner bekannt ist).
+  /// New title (or `null` if none is known).
   void onTrack(Track? track) {
     if (!_casting) return;
     unawaited(service.updateTrack(activeStation(), track));
@@ -71,7 +71,7 @@ class CastHandoff {
       try {
         await stopLocal();
       } on Object catch (e) {
-        logError('Lokale Wiedergabe nicht gestoppt', e);
+        logError('Local playback not stopped', e);
       } finally {
         _stopping = false;
       }
@@ -80,8 +80,8 @@ class CastHandoff {
   }
 }
 
-/// Stream-URL für das Cast-Gerät: `stream_url` der laut.fm-API, Rückfall auf
-/// die feste URL des Senders (gleiche Regeln wie lokal: nur https).
+/// Stream URL for the cast device: `stream_url` of the laut.fm API, fallback to
+/// the station's fixed URL (same rules as locally: https only).
 Future<Uri> resolveCastStreamUrl(LautApi api, Station station) async {
   try {
     final url = await api
@@ -92,7 +92,7 @@ Future<Uri> resolveCastStreamUrl(LautApi api, Station station) async {
       return uri;
     }
   } on Object catch (e) {
-    logError('stream_url für Cast nicht ermittelt, Rückfall', e);
+    logError('stream_url for cast not determined, falling back', e);
   }
   return Uri.parse(station.fallbackStreamUrl);
 }

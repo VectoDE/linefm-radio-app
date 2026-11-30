@@ -24,9 +24,9 @@ import 'package:material_ui/material_ui.dart';
 
 part 'mini_player_backdrop.dart';
 
-/// Platz fuer den Mini-Player in der Shell: blendet ihn aus, solange der
-/// Player-Screen offen ist oder das breite Layout mit fester Player-Spalte
-/// aktiv ist (Spec 4.3), und schiebt ihn sonst mit kurzer Animation ein.
+/// Slot for the mini player in the shell: hides it while the
+/// player screen is open or the wide layout with a fixed player column
+/// is active (spec 4.3), and otherwise slides it in with a short animation.
 class MiniPlayerSlot extends ConsumerWidget {
   const MiniPlayerSlot({super.key});
 
@@ -58,14 +58,14 @@ class MiniPlayerSlot extends ConsumerWidget {
   }
 }
 
-/// Mini-Player (`.mini-player` der Web-App): Cover, Titel und Kuenstler als
-/// Lauftext, Restzeit des Sleeptimers, Lautstaerke-Popover und Play/Stop.
-/// Hintergrund ist das unscharfe, abgedunkelte Cover mit Verlauf in der
-/// Senderfarbe. Antippen von Cover oder Titel oeffnet den Player.
+/// Mini player (`.mini-player` of the web app): cover, title and artist as
+/// marquee text, remaining sleep timer time, volume popover and play/stop.
+/// The background is the blurred, darkened cover with a gradient in the
+/// station colour. Tapping the cover or title opens the player.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key, this.onOpenPlayer});
 
-  /// Standard: `navigationProvider` auf den Player-Screen.
+  /// Default: `navigationProvider` to the player screen.
   final VoidCallback? onOpenPlayer;
 
   @override
@@ -83,21 +83,21 @@ class MiniPlayer extends ConsumerWidget {
     final artist = track?.artist ?? '';
     final cover = track?.artworkUrl;
 
-    // Basis aus dem Theme (`miniPlayerBg`, Dunkel wie die Web-App, Hell
-    // entsprechend hell), deckend gedacht ueber dem Seitenhintergrund.
+    // Base from the theme (`miniPlayerBg`, dark like the web app, light
+    // correspondingly light), meant to be opaque above the page background.
     final c = context.linefm;
     final base = Color.alphaBlend(c.miniPlayerBg, c.background);
-    // Die Senderfarbe liegt rechts bis 82 % deckend hinter den Knoepfen:
-    // Knopffarbe nach Kontrast waehlen (FobFM und +GAMING bekommen dunkle
-    // Knoepfe).
+    // The station colour sits up to 82 % opaque behind the buttons on the right:
+    // choose the button colour by contrast (FobFM and +GAMING get dark
+    // buttons).
     final onRight = MiniPlayerContrast.buttonColor(station.color, base);
-    // Links: mit Cover liegt die Schrift auf dem Cover unter einem Schleier
-    // in Hintergrundfarbe (Theme-Textfarbe), ohne Cover auf der Senderfarbe
-    // (Schriftfarbe nach Kontrast).
+    // On the left: with a cover the text sits on the cover under a veil
+    // in the background colour (theme text colour), without a cover on the station colour
+    // (text colour by contrast).
     final hasCover = cover != null && cover.isNotEmpty;
-    // Links liegt die Senderfarbe nur gedaempft, die Schrift nimmt immer die
-    // Theme-Textfarbe. Zweitzeilen werden nur so weit abgeschwaecht, wie der
-    // unguenstigste Hintergrund unter der Schrift noch 4,5:1 zulaesst.
+    // On the left the station colour is only muted, the text always takes the
+    // theme text colour. Second lines are only dimmed as far as the
+    // worst background under the text still allows 4.5:1.
     final onLeft = c.text;
     final worst = MiniPlayerContrast.worstTextBackground(
       station: station.color,
@@ -213,13 +213,13 @@ class _TrackArea extends StatelessWidget {
     this.lastSeen,
   });
 
-  /// Schriftfarbe links (Theme-Textfarbe).
+  /// Text colour on the left (theme text colour).
   final Color color;
 
-  /// Interpret und Sleeptimer-Rest, mindestens 4,5:1.
+  /// Artist and sleep timer remainder, at least 4.5:1.
   final Color artistColor;
 
-  /// "Zuletzt gesehen", mindestens 4,5:1.
+  /// "Last seen", at least 4.5:1.
   final Color hintColor;
 
   final Station station;

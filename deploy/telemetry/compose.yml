@@ -1,13 +1,13 @@
-# Selbst gehostete Telemetrie fuer LINEFM Radio: Umami (Statistik) + GlitchTip
-# (Absturzberichte, Sentry-kompatibel). Anleitung: docs/telemetry.md
+# Self-hosted telemetry for LINEFM Radio: Umami (statistics) + GlitchTip
+# (crash reports, Sentry-compatible). Guide: docs/telemetry.md
 #
-#   cp .env.example .env     # Werte setzen, siehe Kommentare dort
+#   cp .env.example .env     # set values, see comments there
 #   docker compose up -d
 #
-# Sichere Defaults: Ports nur auf 127.0.0.1, keine Secrets in dieser Datei
-# (alles aus .env, fehlende Pflichtwerte brechen den Start ab), Datenbanken
-# ohne Port-Freigabe in einem internen Netz, Images per Digest gepinnt.
-# Updates: Digest bewusst anheben (Vorgehen in docs/telemetry.md).
+# Secure defaults: ports only on 127.0.0.1, no secrets in this file
+# (everything from .env, missing required values abort startup), databases
+# without published ports on an internal network, images pinned by digest.
+# Updates: raise the digest deliberately (procedure in docs/telemetry.md).
 
 name: linefm-telemetry
 
@@ -15,8 +15,8 @@ x-hardening: &hardening
   restart: unless-stopped
   security_opt:
     - no-new-privileges:true
-  # Alle Linux-Capabilities weg; Dienste, die sie beim Start brauchen, bekommen
-  # nur das Noetigste per cap_add zurueck (Postgres/Valkey: Rechte abgeben).
+  # All Linux capabilities dropped; services that need them at startup get
+  # only the bare minimum back via cap_add (Postgres/Valkey: drop privileges).
   cap_drop:
     - ALL
 
@@ -32,12 +32,12 @@ services:
     init: true
     ports:
       - "127.0.0.1:${UMAMI_PORT:-3000}:3000"
-    # ACHTUNG: Umami legt beim ersten Start das Konto admin mit dem Standardpasswort "umami" an.
-    # Vor jeder Erreichbarkeit aus dem Netz sofort aendern (Einstellungen > Profil > Passwort),
-    # Ablauf in docs/telemetry.md. Der Port ist deshalb nur an 127.0.0.1 gebunden.
+    # WARNING: on first start Umami creates the account admin with the default password "umami".
+    # Change it immediately, before it is reachable from the network (Settings > Profile > Password),
+    # procedure in docs/telemetry.md. That is why the port is bound to 127.0.0.1 only.
     environment:
-      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?UMAMI_DB_PASSWORD in .env setzen}@umami-db:5432/umami
-      APP_SECRET: ${UMAMI_APP_SECRET:?UMAMI_APP_SECRET in .env setzen (openssl rand -hex 32)}
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?Set UMAMI_DB_PASSWORD in .env}@umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?Set UMAMI_APP_SECRET in .env (openssl rand -hex 32)}
       DISABLE_TELEMETRY: "1"
     depends_on:
       umami-db:
@@ -57,7 +57,7 @@ services:
     environment:
       POSTGRES_DB: umami
       POSTGRES_USER: umami
-      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?UMAMI_DB_PASSWORD in .env setzen}
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?Set UMAMI_DB_PASSWORD in .env}
     volumes:
       - umami-db:/var/lib/postgresql
     networks: [umami-internal]
@@ -75,15 +75,15 @@ services:
     ports:
       - "127.0.0.1:${GLITCHTIP_PORT:-8000}:8000"
     environment:
-      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:?GLITCHTIP_DB_PASSWORD in .env setzen}@glitchtip-db:5432/glitchtip
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:?Set GLITCHTIP_DB_PASSWORD in .env}@glitchtip-db:5432/glitchtip
       VALKEY_URL: redis://glitchtip-valkey:6379/0
-      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?GLITCHTIP_SECRET_KEY in .env setzen (openssl rand -hex 32)}
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?Set GLITCHTIP_SECRET_KEY in .env (openssl rand -hex 32)}
       GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8000}
       DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-glitchtip@localhost}
-      # consolemail:// schreibt Mails ins Log; fuer Produktion SMTP-URL setzen.
+      # consolemail:// writes mails to the log; set an SMTP URL for production.
       EMAIL_URL: ${GLITCHTIP_EMAIL_URL:-consolemail://}
-      # Registrierung ist aus (offene Registrierung auf einer oeffentlich erreichbaren Instanz
-      # erlaubt jedem ein Konto). Erstes Konto per Kommandozeile, siehe docs/telemetry.md.
+      # Registration is off (open registration on a publicly reachable instance
+      # lets anyone create an account). First account via command line, see docs/telemetry.md.
       ENABLE_USER_REGISTRATION: ${GLITCHTIP_ENABLE_USER_REGISTRATION:-false}
       ENABLE_ORGANIZATION_CREATION: ${GLITCHTIP_ENABLE_ORGANIZATION_CREATION:-false}
     volumes:
@@ -98,12 +98,12 @@ services:
   glitchtip-db:
     <<: [*hardening, *privdrop_caps]
     image: postgres:18-alpine@sha256:b6972e1115a4ff8eba5d7f7d19184926d1e16d7d1136ae1e1a7ebf286da0f015
-    # GlitchTip nutzt partitionierte Tabellen und braucht mehr Sperren.
+    # GlitchTip uses partitioned tables and needs more locks.
     command: ["postgres", "-c", "max_locks_per_transaction=512"]
     environment:
       POSTGRES_DB: glitchtip
       POSTGRES_USER: glitchtip
-      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?GLITCHTIP_DB_PASSWORD in .env setzen}
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?Set GLITCHTIP_DB_PASSWORD in .env}
     volumes:
       - glitchtip-db:/var/lib/postgresql
     networks: [glitchtip-internal]
@@ -121,7 +121,7 @@ services:
 
 networks:
   default: {}
-  # internal: kein Zugriff von aussen, nur Container untereinander
+  # internal: no access from outside, containers among themselves only
   umami-internal:
     internal: true
   glitchtip-internal:

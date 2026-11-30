@@ -13,7 +13,7 @@ void main() {
     ),
   );
 
-  testWidgets('leerer Slot belegt keinen Platz, sichtbarer 5 dp je Seite', (
+  testWidgets('empty slot takes no space, visible one 5 dp per side', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -27,7 +27,7 @@ void main() {
     expect(tester.getTopLeft(find.byType(SizedBox).first).dx, greaterThan(0));
   });
 
-  testWidgets('Tippen trifft das versetzte Kind', (tester) async {
+  testWidgets('tap hits the offset child', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
       host(<Widget>[

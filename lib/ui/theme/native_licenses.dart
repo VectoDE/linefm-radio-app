@@ -1,18 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-/// Native Bibliotheken der Desktop-Wiedergabe (Windows, Linux) auf der
-/// Lizenzseite. `just_audio_media_kit`/`media_kit` spielen dort ueber
-/// libmpv, das FFmpeg, libass und libplacebo nutzt. Die Dart-Pakete meldet
-/// Flutter selbst, diese nativen Teile nicht.
+/// Native libraries of desktop playback (Windows, Linux) on the license page.
+/// `just_audio_media_kit`/`media_kit` play there through libmpv, which uses
+/// FFmpeg, libass and libplacebo. Flutter reports the Dart packages itself,
+/// but not these native parts.
 ///
-/// Angaben nach `docs/LIZENZEN-DRITTE.md` (Stand 27.11.2026): Windows,
-/// Flatpak und Snap liefern LGPL-Builds (mpv mit `-Dgpl=false`, FFmpeg ohne
-/// `--enable-gpl`). Die vollstaendigen Texte der LGPL 3 und GPL 3 sowie der
-/// Quellenhinweis liegen unter [nativeLicenseAssets] und erscheinen ebenfalls
-/// auf der Lizenzseite.
-/// Die Bibliotheken liegen als eigene Dateien (.so/.dll) bei und lassen sich
-/// austauschen.
+/// Details follow `docs/THIRD-PARTY-LICENSES.md` (as of 2026-11-27): Windows,
+/// Flatpak and Snap ship LGPL builds (mpv with `-Dgpl=false`, FFmpeg without
+/// `--enable-gpl`). The full texts of LGPL 3 and GPL 3 and the source notice
+/// are under [nativeLicenseAssets] and also appear on the license page.
+/// The libraries ship as separate files (.so/.dll) and can be replaced.
 void registerNativeLicenses({TargetPlatform? platform, bool web = kIsWeb}) {
   final target = platform ?? defaultTargetPlatform;
   if (web ||
@@ -45,7 +43,7 @@ const List<String> nativeLicenseAssets = <String>[
   'assets/licenses/GPL-3.0.txt',
 ];
 
-/// Eintrag fuer eine native Bibliothek.
+/// Entry for a native library.
 @immutable
 class NativeLibrary {
   const NativeLibrary(this.name, this.license, this.source, [this.note = '']);

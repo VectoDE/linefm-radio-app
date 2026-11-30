@@ -26,7 +26,7 @@ The switch is the compile-time value `UPDATER_ENABLED` (default `false`). It com
 
 ## Why the default is "off"
 
-`SHA256SUMS.txt` sits in the same release as the installer. Whoever can change a release can swap both files. The checksum proves integrity, not origin. The release files do carry Sigstore bundles (`<file>.sigstore.json`, see [Verify a release](../RELEASE-VERIFIZIEREN.md), German), but the app does not verify them: that would mean checking the certificate chain, the workflow identity and the Rekor transparency log entry itself, and there is no maintained Dart package for that.
+`SHA256SUMS.txt` sits in the same release as the installer. Whoever can change a release can swap both files. The checksum proves integrity, not origin. The release files do carry Sigstore bundles (`<file>.sigstore.json`, see [Verify a release](../RELEASE-VERIFICATION.md), German), but the app does not verify them: that would mean checking the certificate chain, the workflow identity and the Rekor transparency log entry itself, and there is no maintained Dart package for that.
 
 Decided: the release workflow signs `SHA256SUMS.txt` with Ed25519 (secret `UPDATER_ED25519_PRIVATE_KEY` in the environment `release`); the app pins the public key and trusts the checksums only after the signature checks out. Until that is in place, the updater stays off. The work is tracked on the project board under the title "Sign SHA256SUMS.txt with Ed25519 so the desktop updater can verify release origin".
 

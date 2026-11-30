@@ -1,13 +1,13 @@
-// Integrationstest auf Windows : die echte App in
-// einem echten Fenster, mit Netzwerk-Fakes fuer laut.fm (wie in
-// test/data/live/now_playing_repository_engine_test.dart) und ohne Audio.
+// Integration test on Windows: the real app in
+// a real window, with network fakes for laut.fm (as in
+// test/data/live/now_playing_repository_engine_test.dart) and without audio.
 //
-// Lauf nur in der CI (Workflow itest-windows.yml):
+// Runs only in CI (workflow itest-windows.yml):
 //   flutter test integration_test/windows_app_test.dart -d windows
 //
-// Die Fenster-Funktionen (window_manager) sind die echten; Tray und
-// Tastenkuerzel laufen mit. Nicht geprueft werden hier Ziehen, Andocken und
-// Snap-Layouts (siehe Bericht zur Änderung).
+// The window functions (window_manager) are the real ones; tray and
+// keyboard shortcuts take part. Not checked here: dragging, docking and
+// snap layouts (see the change report).
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
@@ -49,18 +49,18 @@ import '../test/support/in_memory_prefs_store.dart';
 import '../test/support/service_doubles.dart';
 import '../test/support/test_doubles.dart';
 
-/// Zielordner der Bilder (CI: `--dart-define=ITEST_OUT=...`).
+/// Target folder of the images (CI: `--dart-define=ITEST_OUT=...`).
 const String _outDefine = String.fromEnvironment('ITEST_OUT');
 
 final WindowManager _wm = WindowManager.instance;
 
-/// Verfuegbare Werte nach Test: Bildzaehler, Ordner.
+/// Values available after the test: image counter, folder.
 int _shotNumber = 0;
 late final Directory _shotDir;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  // Schnelle Frames auch ohne Eingaben, damit Wartezeiten kurz bleiben.
+  // Fast frames even without input, so waiting times stay short.
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   setUpAll(() async {
@@ -74,25 +74,25 @@ void main() {
                   'windows-itest-screens');
     _shotDir = Directory(out)..createSync(recursive: true);
     // ignore: avoid_print
-    print('Bilderordner: ${_shotDir.path}');
-    // Echte Desktop-Umsetzung: Fenster (window_manager), Tray, Kuerzel.
+    print('Image folder: ${_shotDir.path}');
+    // Real desktop implementation: window (window_manager), tray, shortcuts.
     await initDesktop();
     final desktop = DesktopController.instance;
     expect(
       desktop.active,
       isTrue,
-      reason: 'initDesktop() hat die Desktop-Umsetzung nicht gestartet',
+      reason: 'initDesktop() did not start the desktop implementation',
     );
     // ignore: avoid_print
     print(
-      'Titelleiste: ${desktop.caption.style}, '
-      'Tray verfuegbar: ${desktop.tray.isAvailable}',
+      'Title bar: ${desktop.caption.style}, '
+      'Tray available: ${desktop.tray.isAvailable}',
     );
   });
 
   // ---------------------------------------------------------------- Rapid station switching
 
-  testWidgets('schneller Wechsel zwischen drei Sendern zeigt Titel und '
+  testWidgets('fast switching between three stations shows the title and '
       'Sender des zuletzt gewaehlten', (tester) async {
     await _setWindowSize(tester, const Size(1000, 680));
     final world = _World(settings: _settings(AppLanguage.de));
@@ -102,7 +102,7 @@ void main() {
     final gaming = stationsCatalog[2];
     final lofi = stationsCatalog[3];
 
-    // Ausgangslage: Titel des ersten Senders steht im Player.
+    // Starting point: the title of the first station is in the player.
     await _pumpUntil(
       tester,
       () =>
@@ -111,9 +111,9 @@ void main() {
     );
     await _shot(tester, '99-1-start-${start.slug}');
 
-    // Ab jetzt haengen alle Antworten, bis der Test sie freigibt; die Uhr
-    // des Repositories laeuft 20 Minuten weiter: die gemerkten Titel sind
-    // abgelaufen und duerfen nicht mehr erscheinen.
+    // From now on all responses hang until the test releases them; the
+    // repository clock keeps running for 20 minutes: the remembered titles
+    // have expired and must not show up again.
     world.api.gated = true;
     world.clock.advance(const Duration(minutes: 20));
 
@@ -136,11 +136,11 @@ void main() {
         'current:${gaming.slug}',
         'current:${lofi.slug}',
       ]),
-      reason: 'alle drei Abrufe haengen (Antworten stehen aus)',
+      reason: 'all three fetches hang (responses outstanding)',
     );
     await _shot(tester, '99-2-gewechselt-antworten-ausstehend');
 
-    // Der zuletzt gewaehlte Sender antwortet zuerst.
+    // The most recently chosen station answers first.
     world.api.release('current:${lofi.slug}', world.next(lofi));
     await _pumpUntil(
       tester,
@@ -150,7 +150,7 @@ void main() {
     );
     await _shot(tester, '99-3-antwort-des-letzten-senders');
 
-    // Die verspaeteten Antworten der frueher gewaehlten Sender folgen.
+    // The late responses of the earlier chosen stations follow.
     world.api
       ..release('current:${gaming.slug}', world.next(gaming))
       ..release('current:${rap.slug}', world.next(rap));
@@ -163,14 +163,14 @@ void main() {
     expect(world.container.read(activeStationProvider), lofi);
     await _shot(tester, '99-4-nach-verspaeteten-antworten');
 
-    // Restliche Antworten (Verlauf, Hoerer) freigeben; nichts aendert sich.
+    // Release the remaining responses (history, listeners); nothing changes.
     for (final key in world.api.pending.keys.toList()) {
       world.api.release(key, null);
     }
     await _pumpFor(tester, const Duration(milliseconds: 500));
     _expectPlayer(lofi, title: _new(lofi));
 
-    // Zurueck zu einem der frueheren Sender: dessen eigener, neuer Titel.
+    // Back to one of the earlier stations: its own new title.
     world.api.gated = false;
     await _tapStation(tester, rap);
     await _pumpUntil(
@@ -186,16 +186,14 @@ void main() {
 
   // --------------------------------------------------------------- Language switch
 
-  testWidgets('Sprache de/en umschalten, Rail-Breite bleibt 104', (
-    tester,
-  ) async {
+  testWidgets('switch language de/en, rail width stays 104', (tester) async {
     expect(LinefmMetrics.railWidth, 104);
     for (final width in <double>[880, 1000]) {
       await _setWindowSize(tester, Size(width, 720));
       final world = _World(settings: _settings(AppLanguage.de));
       await _pumpWorld(tester, world);
 
-      // Einstellungen ueber das Zahnrad im Header oeffnen (nicht in der Rail).
+      // Open settings via the gear in the header (not in the rail).
       final rail = find.byKey(const ValueKey<String>('shell-rail'));
       expect(rail, findsOneWidget);
       await tester.tap(find.byIcon(FontAwesomeIcons.gear.data));
@@ -205,7 +203,7 @@ void main() {
       _expectRail104(tester, 'de, Fensterbreite $width');
       await _shot(tester, '101-de-${width.round()}');
 
-      // Deutsch -> Englisch: Breite je Frame des Wechsels pruefen.
+      // German -> English: check the width on every frame of the switch.
       await _reveal(tester, 'English');
       await tester.tap(find.text('English'));
       final widths = <double>[];
@@ -221,11 +219,11 @@ void main() {
       );
       expect(widths.toSet(), <double>{
         LinefmMetrics.railWidth,
-      }, reason: 'Breite sprang beim Wechsel: $widths');
+      }, reason: 'width jumped during the switch: $widths');
       _expectRail104(tester, 'en, Fensterbreite $width');
       await _shot(tester, '101-en-${width.round()}');
 
-      // Und zurueck.
+      // And back.
       await _reveal(tester, 'Deutsch');
       await tester.tap(find.text('Deutsch'));
       await _pumpFor(tester, const Duration(milliseconds: 600));
@@ -239,20 +237,20 @@ void main() {
 
   // ---------------------------------------------------------------- Custom title bar
 
-  testWidgets('Titelleiste - Maximieren, Doppelklick, Minimieren, '
-      'Schliessen in den Tray, Groesse setzen', (tester) async {
+  testWidgets('title bar - maximize, double click, minimize, '
+      'close to the tray, set size', (tester) async {
     final desktop = DesktopController.instance;
     expect(
       desktop.caption.style,
       CaptionStyle.buttons,
-      reason: 'Systemleiste konnte nicht ausgeblendet werden',
+      reason: 'system bar could not be hidden',
     );
-    // Ohne Tray-Symbol beendet Schliessen die App statt sie auszublenden:
-    // dann wuerde der Test das eigene Fenster zerstoeren.
+    // Without a tray icon, closing quits the app instead of hiding it:
+    // the test would then destroy its own window.
     expect(
       desktop.tray.isAvailable,
       isTrue,
-      reason: 'Tray auf dem Runner nicht verfuegbar',
+      reason: 'tray not available on the runner',
     );
 
     await _setWindowSize(tester, const Size(1000, 680));
@@ -260,7 +258,7 @@ void main() {
     await _pumpWorld(tester, world);
     final l10n = AppLocalizations.of(tester.element(find.byType(PlayerScreen)));
 
-    // Aufbau: eine Leiste, 40 dp hoch, drei Schaltflaechen.
+    // Structure: one bar, 40 dp high, three buttons.
     expect(find.byType(DesktopTitleBar), findsOneWidget);
     expect(
       tester.getSize(find.byType(DesktopTitleBar)).height,
@@ -271,7 +269,7 @@ void main() {
     expect(await _wm.isVisible(), isTrue);
     await _shot(tester, '87-01-normal-1000x680');
 
-    // Groesse setzen und zuruecksetzen.
+    // Set the size and reset it.
     await _setWindowSize(tester, const Size(880, 600));
     await _shot(tester, '87-02-groesse-880x600');
     await _setWindowSize(tester, const Size(1000, 680));
@@ -288,7 +286,7 @@ void main() {
     await _pumpFor(tester, const Duration(milliseconds: 500));
     await _shot(tester, '87-03-maximiert-per-knopf');
 
-    // Wiederherstellen per Knopf: gleiche Groesse wie vorher.
+    // Restore via button: same size as before.
     await tester.tap(_caption(CaptionButtonKind.restore));
     await _waitWindow(
       () async => !await _wm.isMaximized(),
@@ -303,7 +301,7 @@ void main() {
     _expectSizeClose(await _wm.getSize(), normalSize);
     await _shot(tester, '87-04-wiederhergestellt-per-knopf');
 
-    // Doppelklick auf die Leiste maximiert und stellt wieder her.
+    // Double-click on the bar maximizes and restores.
     await _doubleTapTitleBar(tester);
     await _waitWindow(() async => _wm.isMaximized(), 'Doppelklick maximiert');
     await _pumpUntil(
@@ -327,8 +325,8 @@ void main() {
     _expectSizeClose(await _wm.getSize(), normalSize);
     await _shot(tester, '87-06-wiederhergestellt-per-doppelklick');
 
-    // Minimieren. Waehrend das Fenster minimiert ist, gibt es keine
-    // Frames: nur ueber window_manager warten.
+    // Minimize. While the window is minimized there are no
+    // frames: wait only via window_manager.
     await tester.tap(_caption(CaptionButtonKind.minimize));
     await _waitWindow(() async => _wm.isMinimized(), 'Fenster minimiert');
     await _shot(tester, '87-07-minimiert', flutter: false);
@@ -340,7 +338,7 @@ void main() {
     await _pumpFor(tester, const Duration(milliseconds: 600));
     await _shot(tester, '87-08-nach-minimieren');
 
-    // Schliessen: das Fenster verschwindet, die App laeuft im Tray weiter.
+    // Close: the window disappears, the app keeps running in the tray.
     expect(await _wm.isPreventClose(), isTrue);
     await tester.tap(_caption(CaptionButtonKind.close));
     await _waitWindow(() async => !await _wm.isVisible(), 'Fenster im Tray');
@@ -348,9 +346,9 @@ void main() {
     expect(
       desktop.tray.isAvailable,
       isTrue,
-      reason: 'Tray-Symbol fehlt nach Schliessen',
+      reason: 'tray icon missing after closing',
     );
-    // Wie "Fenster zeigen" im Tray-Menue.
+    // Like "Show window" in the tray menu.
     await desktop.showWindow();
     await _waitWindow(() async => _wm.isVisible(), 'Fenster wieder sichtbar');
     await _pumpFor(tester, const Duration(milliseconds: 600));
@@ -361,7 +359,7 @@ void main() {
     await _disposeWorld(tester, world);
   }, timeout: const Timeout(Duration(minutes: 5)));
 
-  testWidgets('Tastatur - Tab-Fokus und Kuerzel, Mini-Fenster und zurueck', (
+  testWidgets('keyboard - tab focus and shortcuts, mini window and back', (
     tester,
   ) async {
     final desktop = DesktopController.instance;
@@ -369,7 +367,7 @@ void main() {
     final world = _World(settings: _settings(AppLanguage.de));
     await _pumpWorld(tester, world);
 
-    // Tab bewegt den Fokus durch die Bedienelemente.
+    // Tab moves the focus through the controls.
     for (var i = 0; i < 3; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump(const Duration(milliseconds: 150));
@@ -377,11 +375,11 @@ void main() {
     expect(
       FocusManager.instance.primaryFocus,
       isNotNull,
-      reason: 'Nach Tab hat kein Element den Fokus',
+      reason: 'after Tab no element has focus',
     );
     await _shot(tester, '60-01-tab-fokus');
 
-    // Ziffer 2 startet den zweiten Sender (Ein-Zeichen-Kuerzel).
+    // Digit 2 starts the second station (single-character shortcut).
     await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
     await _pumpUntil(
       tester,
@@ -392,7 +390,7 @@ void main() {
     );
     await _shot(tester, '60-02-taste-2-sender-2');
 
-    // Mini-Fenster: 360 x 120, rahmenlos, standardmaessig im Vordergrund.
+    // Mini window: 360 x 120, frameless, in the foreground by default.
     await desktop.enterMini();
     await _waitWindow(() async {
       final size = await _wm.getSize();
@@ -514,8 +512,8 @@ AppSettings _settings(AppLanguage language) => AppSettings(
   language: language,
 );
 
-/// laut.fm-Fake: Antworten kommen sofort oder (gated) erst, wenn der Test sie
-/// freigibt. Gleiche Form wie `_GatedApi` im Repository-Test.
+/// laut.fm fake: responses arrive immediately or (gated) only when the test
+/// releases them. Same shape as `_GatedApi` in the repository test.
 class _GatedApi implements LautApi {
   final Map<String, Track?> current = <String, Track?>{};
   final Map<String, Completer<Object?>> pending =
@@ -556,7 +554,7 @@ class _ConsentGiven extends TelemetryConsentNotifier {
   bool? build() => true;
 }
 
-/// App mit Live-Daten-Motor und Fake-API, ohne Audio.
+/// App with live-data engine and fake API, without audio.
 class _World {
   _World({required AppSettings settings}) {
     final base = DateTime.now();
@@ -585,8 +583,8 @@ class _World {
             api: api,
             clock: clock,
             activeStation: ref.read(activeStationProvider),
-            // Keine Zeitgeber waehrend des Tests: Abrufe loesen nur die
-            // Senderwechsel aus.
+            // No timers during the test: fetches trigger only the
+            // station switch.
             pollInterval: const Duration(hours: 1),
             maxEndsAtDelay: const Duration(hours: 1),
             unknownEndDelay: const Duration(hours: 1),
@@ -606,7 +604,7 @@ class _World {
   late final FakeClock clock;
   final GlobalKey shotKey = GlobalKey();
 
-  /// Neuer Titel eines Senders, beginnend zur aktuellen Uhrzeit des Fakes.
+  /// New title of a station, starting at the current time of the fake.
   Track next(Station s) => Track(
     artist: 'Kuenstler ${s.slug}',
     title: _new(s),
@@ -638,13 +636,13 @@ Future<void> _disposeWorld(WidgetTester tester, _World world) async {
   _current = null;
 }
 
-// ------------------------------------------------------------- Pruefungen
+// ------------------------------------------------------------- Checks
 
 Finder _inPlayer(Finder f) =>
     find.descendant(of: find.byType(PlayerScreen), matching: f);
 
-/// Player zeigt den Sender [s] und (wenn angegeben) [title]; keiner der
-/// [forbidden]-Titel steht im Player.
+/// Player shows station [s] and (if given) [title]; none of the
+/// The [forbidden] title is in the player.
 void _expectPlayer(
   Station s, {
   String? title,
@@ -653,20 +651,20 @@ void _expectPlayer(
   expect(
     _inPlayer(find.text(s.displayName.toUpperCase())),
     findsWidgets,
-    reason: 'Sender ${s.displayName} fehlt im Player',
+    reason: 'Station ${s.displayName} missing in the player',
   );
   if (title != null) {
     expect(
       _inPlayer(find.text(title.toUpperCase())),
       findsWidgets,
-      reason: 'Titel "$title" fehlt im Player',
+      reason: 'Title "$title" missing in the player',
     );
   }
   for (final t in forbidden) {
     expect(
       _inPlayer(find.text(t.toUpperCase())),
       findsNothing,
-      reason: 'Titel "$t" darf im Player nicht stehen',
+      reason: 'Title "$t" must not be in the player',
     );
   }
 }
@@ -690,7 +688,7 @@ void _expectSizeClose(Size actual, Size expected, {double tolerance = 2}) {
     (actual.width - expected.width).abs() <= tolerance &&
         (actual.height - expected.height).abs() <= tolerance,
     isTrue,
-    reason: 'Fenstergroesse $actual statt $expected',
+    reason: 'Window size $actual instead of $expected',
   );
 }
 
@@ -726,7 +724,7 @@ Future<void> _tapStation(WidgetTester tester, Station s) async {
     description: 'Senderkarte ${s.slug}',
   );
   expect(card, findsOneWidget);
-  // Mittig scrollen: am Rand liegt der Header ueber der Karte.
+  // Scroll to the middle: at the edge the header covers the card.
   await Scrollable.ensureVisible(tester.element(card), alignment: 0.5);
   await tester.pump(const Duration(milliseconds: 100));
   await tester.tap(card);
@@ -738,7 +736,7 @@ Future<void> _doubleTapTitleBar(WidgetTester tester) async {
     matching: find.byType(DragToMoveArea),
   );
   expect(area, findsOneWidget);
-  // Mitte der Zieh-Flaeche: leer, die Wortmarke steht links.
+  // Middle of the drag area: empty, the wordmark is on the left.
   final center = tester.getCenter(area);
   await tester.tapAt(center);
   await tester.pump(const Duration(milliseconds: 60));
@@ -748,7 +746,7 @@ Future<void> _doubleTapTitleBar(WidgetTester tester) async {
 
 // ---------------------------------------------------------------- Warten
 
-/// Echtzeit pumpen (Live-Binding: `pump(Dauer)` wartet wirklich).
+/// Pump real time (live binding: `pump(duration)` really waits).
 Future<void> _pumpFor(WidgetTester tester, Duration duration) async {
   final end = DateTime.now().add(duration);
   while (DateTime.now().isBefore(end)) {
@@ -765,14 +763,14 @@ Future<void> _pumpUntil(
   final end = DateTime.now().add(timeout);
   while (!condition()) {
     if (DateTime.now().isAfter(end)) {
-      fail('Zeitueberschreitung beim Warten auf: $what');
+      fail('Timeout while waiting for: $what');
     }
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
 
-/// Wartet auf einen Fensterzustand, ohne Frames zu brauchen (minimiert oder
-/// ausgeblendet gibt es keine).
+/// Waits for a window state without needing frames (when minimized or
+/// hidden there are none).
 Future<void> _waitWindow(
   Future<bool> Function() condition,
   String what, {
@@ -781,13 +779,13 @@ Future<void> _waitWindow(
   final end = DateTime.now().add(timeout);
   while (!await condition()) {
     if (DateTime.now().isAfter(end)) {
-      fail('Zeitueberschreitung beim Warten auf: $what');
+      fail('Timeout while waiting for: $what');
     }
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
 }
 
-/// Fenstergroesse setzen und warten, bis die App sie als Ansicht hat.
+/// Set the window size and wait until the app has it as its view.
 Future<void> _setWindowSize(WidgetTester tester, Size size) async {
   if (await _wm.isMaximized()) await _wm.unmaximize();
   await _wm.setSize(size);
@@ -796,20 +794,20 @@ Future<void> _setWindowSize(WidgetTester tester, Size size) async {
   while ((now.width - size.width).abs() > 2 ||
       (now.height - size.height).abs() > 2) {
     if (DateTime.now().isAfter(until)) {
-      fail('Fenstergroesse $size nicht erreicht, aktuell $now');
+      fail('Window size $size not reached, currently $now');
     }
     await Future<void>.delayed(const Duration(milliseconds: 100));
     now = await _wm.getSize();
   }
   final view = tester.view;
   final end = DateTime.now().add(const Duration(seconds: 10));
-  // Die Ansicht ist um den unsichtbaren Rahmen kleiner als das Fenster.
+  // The view is smaller than the window by the invisible frame.
   while ((view.physicalSize.width / view.devicePixelRatio - size.width).abs() >
       40) {
     if (DateTime.now().isAfter(end)) {
       fail(
-        'Ansicht ${view.physicalSize / view.devicePixelRatio} passt nicht '
-        'zur Fenstergroesse $size',
+        'View ${view.physicalSize / view.devicePixelRatio} does not match '
+        'the window size $size',
       );
     }
     await tester.pump(const Duration(milliseconds: 50));
@@ -819,8 +817,8 @@ Future<void> _setWindowSize(WidgetTester tester, Size size) async {
 
 // ---------------------------------------------------------------- Bilder
 
-/// Bild der Flutter-Ansicht (`NN-name.png`) und, soweit moeglich, des
-/// ganzen Bildschirms mit Fensterrahmen (`NN-name-bildschirm.png`).
+/// Image of the Flutter view (`NN-name.png`) and, where possible, of the
+/// whole screen including the window frame (`NN-name-screen.png`).
 Future<void> _shot(
   WidgetTester tester,
   String name, {
@@ -830,7 +828,7 @@ Future<void> _shot(
   if (flutter) {
     await tester.pump(const Duration(milliseconds: 100));
     final context = _current?.shotKey.currentContext;
-    expect(context, isNotNull, reason: 'Bildaufnahme: Ansicht fehlt');
+    expect(context, isNotNull, reason: 'screen capture: view missing');
     final boundary = context!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage();
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -839,13 +837,11 @@ Future<void> _shot(
         .writeAsBytesSync(data!.buffer.asUint8List());
     image.dispose();
   }
-  await _desktopShot(
-    '${_shotDir.path}${Platform.pathSeparator}$id-bildschirm.png',
-  );
+  await _desktopShot('${_shotDir.path}${Platform.pathSeparator}$id-screen.png');
 }
 
-/// Bildschirmaufnahme mit Windows PowerShell; schlaegt sie fehl, wird das
-/// nur gemeldet (die Flutter-Bilder bleiben der Beleg).
+/// Screen capture with Windows PowerShell; if it fails, this is only
+/// reported (the Flutter images remain the evidence).
 Future<void> _desktopShot(String path) async {
   try {
     final script = File(
@@ -874,15 +870,15 @@ $bmp.Dispose()
     if (result.exitCode != 0) {
       // ignore: avoid_print
       print(
-        'Bildschirmaufnahme fehlgeschlagen (${result.exitCode}): '
+        'Screen capture failed (${result.exitCode}): '
         '${result.stderr}',
       );
     }
   } on Object catch (e) {
     // ignore: avoid_print
-    print('Bildschirmaufnahme nicht moeglich: $e');
+    print('Screen capture not possible: $e');
   }
 }
 
 const String _stationsJson =
-    r'''{"hinweis": "Senderliste der App. Anleitung: docs/SENDER-VERWALTEN.md", "schemaVersion": 1, "sender": [{"kuerzel": "linefm", "name": "LineFM +MAIN", "farbe": "#4B4B7D", "logo": "https://cdn.linefm.de/images/icons/main.png", "logoDatei": "assets/images/stations/main.png"}, {"kuerzel": "linefmrap", "name": "LineFM +RAP", "farbe": "#FF0084", "logo": "https://cdn.linefm.de/images/icons/rap.png", "logoDatei": "assets/images/stations/rap.png"}, {"kuerzel": "linefmgaming", "name": "LineFM +GAMING", "farbe": "#4BBD71", "logo": "https://cdn.linefm.de/images/icons/gaming.png", "logoDatei": "assets/images/stations/gaming.png"}, {"kuerzel": "linefmlofi", "name": "LineFM +LOFI", "farbe": "#546E7A", "logo": "https://cdn.linefm.de/images/icons/lofi.png", "logoDatei": "assets/images/stations/lofi.png"}, {"kuerzel": "radio3fm", "name": "Radio3FM", "farbe": "#177D29", "logo": "https://cdn.linefm.de/images/icons/radio3fm.png", "logoDatei": "assets/images/stations/radio3fm.png"}, {"kuerzel": "fobfm", "name": "FobFM", "farbe": "#04FFF7", "logo": "https://cdn.linefm.de/images/icons/fobfm.png", "logoDatei": "assets/images/stations/fobfm.png"}]}''';
+    r'''{"hinweis": "Senderliste der App. Anleitung: docs/MANAGING-STATIONS.md", "schemaVersion": 1, "sender": [{"kuerzel": "linefm", "name": "LineFM +MAIN", "farbe": "#4B4B7D", "logo": "https://cdn.linefm.de/images/icons/main.png", "logoDatei": "assets/images/stations/main.png"}, {"kuerzel": "linefmrap", "name": "LineFM +RAP", "farbe": "#FF0084", "logo": "https://cdn.linefm.de/images/icons/rap.png", "logoDatei": "assets/images/stations/rap.png"}, {"kuerzel": "linefmgaming", "name": "LineFM +GAMING", "farbe": "#4BBD71", "logo": "https://cdn.linefm.de/images/icons/gaming.png", "logoDatei": "assets/images/stations/gaming.png"}, {"kuerzel": "linefmlofi", "name": "LineFM +LOFI", "farbe": "#546E7A", "logo": "https://cdn.linefm.de/images/icons/lofi.png", "logoDatei": "assets/images/stations/lofi.png"}, {"kuerzel": "radio3fm", "name": "Radio3FM", "farbe": "#177D29", "logo": "https://cdn.linefm.de/images/icons/radio3fm.png", "logoDatei": "assets/images/stations/radio3fm.png"}, {"kuerzel": "fobfm", "name": "FobFM", "farbe": "#04FFF7", "logo": "https://cdn.linefm.de/images/icons/fobfm.png", "logoDatei": "assets/images/stations/fobfm.png"}]}''';

@@ -9,13 +9,13 @@ import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Build-Nummer, von der CI per `--dart-define=APP_BUILD=<n>` gesetzt.
+/// Build number, set by the CI via `--dart-define=APP_BUILD=<n>`.
 const String appBuildNumber = String.fromEnvironment(
   'APP_BUILD',
   defaultValue: '1',
 );
 
-/// Version line: release version with build, locally "Entwicklungsversion"
+/// Version line: release version with build, locally "Development version"
 /// with the short commit id.
 String versionText(AppLocalizations l10n, AppConfig config) {
   if (config.isDevBuild) {
@@ -33,9 +33,9 @@ const String websiteUrl = 'https://linefm.de';
 /// URLs are configured, the trust badges (Gridinsoft, Trustpilot).
 /// Website, imprint and privacy sit in the settings footer below.
 ///
-/// Credits: "Made by Tim Hauke with ♥", "Entwickelt von Tim Hauke
-/// fuer LineFM Studios" with a link to GitHub and "LINEFM und die App
-/// gehoeren LineFM Studios."
+/// Credits: "Made by Tim Hauke with ♥", "Developed by Tim Hauke
+/// for LineFM Studios" with a link to GitHub and "LINEFM and the app
+/// belong to LineFM Studios."
 class AboutSection extends ConsumerWidget {
   const AboutSection({super.key});
 
@@ -109,7 +109,7 @@ class AboutSection extends ConsumerWidget {
   }
 }
 
-/// "Made by Tim Hauke with ♥" wie im Ladebildschirm, der Name ist ein Link.
+/// "Made by Tim Hauke with ♥" as on the loading screen, the name is a link.
 class _MadeBy extends ConsumerWidget {
   const _MadeBy();
 
@@ -128,7 +128,7 @@ class _MadeBy extends ConsumerWidget {
   }
 }
 
-/// Entwickler-Nennung mit Link und Eigentumshinweis.
+/// Developer credit with link and ownership notice.
 class _Developer extends ConsumerWidget {
   const _Developer();
 

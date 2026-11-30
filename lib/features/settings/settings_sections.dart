@@ -1,6 +1,6 @@
 part of 'settings_screen.dart';
 
-/// Abschnitt "Speicher" mit "Speicher loeschen" (mit Rueckfrage).
+/// "Storage" section with "Clear storage" (with confirmation).
 class _StorageSection extends ConsumerWidget {
   const _StorageSection();
 
@@ -93,8 +93,8 @@ class _StorageSection extends ConsumerWidget {
   }
 }
 
-/// "Ein Angebot von" + RadioGruppe-Logo, darunter Website, Impressum und
-/// Datenschutz (die Rechtstexte oeffnen in der App).
+/// "A service of" + RadioGruppe logo, below it website, imprint and
+/// privacy (the legal texts open in the app).
 class _Footer extends ConsumerWidget {
   const _Footer();
 

@@ -16,9 +16,9 @@ import 'package:linefm_radio/services/telemetry/telemetry_hub.dart';
 import '../support/in_memory_prefs_store.dart';
 import '../support/service_doubles.dart';
 
-/// Die Release-Verdrahtung (`productionOverrides`) laeuft in keinem
-/// anderen Test. Hier wird sie mit einem MockClient gebaut und geprueft,
-/// dass die echten Dienste aktiv sind und keine Stubs.
+/// The release wiring (`productionOverrides`) runs in no
+/// other test. Here it is built with a MockClient and checked
+/// that the real services are active and not stubs.
 void main() {
   late List<Uri> requests;
 
@@ -42,7 +42,7 @@ void main() {
     return container;
   }
 
-  test('echte Dienste statt Stubs', () {
+  test('real services instead of stubs', () {
     final c = build();
     expect(c.read(lautApiProvider), isA<HttpLautApi>());
     expect(c.read(artworkProvider), isA<ItunesArtworkService>());
@@ -53,13 +53,13 @@ void main() {
     expect(c.read(shareServiceProvider), isA<SystemShareService>());
   });
 
-  test('Cast: ohne gestartetes SDK Noop (Start erst beim Tippen)', () {
+  test('cast: without a started SDK no-op (start only on tap)', () {
     castBackend = null;
     final c = build();
     expect(c.read(castServiceProvider), isA<NoopCastService>());
   });
 
-  test('L5: "Cover laden" aus -> keine Anfrage an Apple', () async {
+  test('L5: "load cover" off -> no request to Apple', () async {
     final c = build();
     c
         .read(settingsProvider.notifier)

@@ -103,7 +103,7 @@ class FakeTimer implements Timer {
   int get tick => ticks;
 }
 
-/// Manuelle Zeitsteuerung: Timer laufen nur bei [advance].
+/// Manual time control: timers run only on [advance].
 class Scheduler {
   Scheduler(this.clock);
 
@@ -151,7 +151,7 @@ Future<void> settle() async {
   }
 }
 
-/// API, deren Antworten der Test einzeln freigibt (verspaetete Antworten).
+/// API whose responses the test releases one by one (late responses).
 class GatedApi implements LautApi {
   final Map<String, Track?> current = <String, Track?>{};
   final Map<String, Completer<Object?>> pending =

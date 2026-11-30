@@ -7,18 +7,18 @@ import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/services/cast/cast_backend.dart';
 import 'package:linefm_radio/services/cast/cast_service.dart';
 
-/// Default Media Receiver von Google (kein eigener Receiver, keine
-/// Registrierung nötig).
+/// Google's Default Media Receiver (no own receiver, no
+/// registration needed).
 const String _receiverAppId = GoogleCastDiscoveryCriteria.kDefaultApplicationId;
 
-/// Nur Android und iOS; das Plugin hat keine Desktop-/Web-Umsetzung.
+/// Android and iOS only; the plugin has no desktop/web implementation.
 bool get _supported =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS);
 
-/// Initialisiert den Cast-Kontext. `null`, wenn die Plattform kein Cast hat
-/// oder die Initialisierung scheitert (z. B. keine Google Play Services).
+/// Initializes the cast context. `null` if the platform has no cast
+/// or the initialization fails (e.g. no Google Play Services).
 Future<CastBackend?> createPluginBackend() async {
   if (!_supported) return null;
   try {
@@ -34,12 +34,12 @@ Future<CastBackend?> createPluginBackend() async {
       options,
     );
     if (!ok) {
-      logError('Cast-Kontext nicht verfügbar', 'setSharedInstance=false');
+      logError('Cast context unavailable', 'setSharedInstance=false');
       return null;
     }
     return _PluginCastBackend();
   } on Object catch (e) {
-    logError('Cast nicht verfügbar (Play-Dienste?)', e);
+    logError('Cast unavailable (Play services?)', e);
     return null;
   }
 }
@@ -135,7 +135,7 @@ class _PluginCastBackend implements CastBackend {
         : <GoogleCastImage>[
             GoogleCastImage(url: image, height: 640, width: 640),
           ];
-    // Die Basisklasse genügt: iOS und Android lesen dieselbe Map.
+    // The base class is enough: iOS and Android read the same map.
     final metadata = GoogleCastMusicMediaMetadata(
       title: media.title,
       artist: media.artist,

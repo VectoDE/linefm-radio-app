@@ -1,6 +1,6 @@
 part of '../shell.dart';
 
-/// Web autoplay block (spec 2.2): a start without a prior user action
+/// Web autoplay block: a start without a prior user action
 /// (autoplay, alarm, link) would have stayed silent. The bar explains this
 /// and starts the chosen station with the click as the user action.
 ///

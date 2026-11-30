@@ -7,11 +7,11 @@ import '../support/test_doubles.dart';
 import 'alarm_schedule_helpers.dart';
 
 void main() {
-  // 18.11.2026 ist ein Mittwoch.
+  // 18.11.2026 is a Wednesday.
   final wed = DateTime(2026, 11, 18, 12);
 
-  group('Schlummern', () {
-    test('9 Minuten', () {
+  group('snoozing', () {
+    test('9 minutes', () {
       expect(AlarmSchedule.snooze, const Duration(minutes: 9));
       expect(
         AlarmSchedule.snoozeUntil(DateTime(2026, 11, 18, 7)),
@@ -19,14 +19,14 @@ void main() {
       );
     });
 
-    test('ueber Mitternacht', () {
+    test('across midnight', () {
       expect(
         AlarmSchedule.snoozeUntil(DateTime(2026, 11, 18, 23, 55)),
         DateTime(2026, 11, 19, 0, 4),
       );
     });
 
-    test('mit FakeClock', () {
+    test('with FakeClock', () {
       final clock = FakeClock(DateTime(2026, 11, 18, 6, 59));
       final fire = AlarmSchedule.nextOccurrence(rule(), clock.now())!;
       clock.setTo(fire);
@@ -35,10 +35,10 @@ void main() {
     });
   });
 
-  group('Faelligkeit (Desktop-Timer)', () {
+  group('due time (desktop timer)', () {
     final r = rule();
 
-    test('klingelt im Pruefintervall (exklusiv/inklusiv)', () {
+    test('rings in the check interval (exclusive/inclusive)', () {
       expect(
         AlarmSchedule.isDue(
           r,
@@ -57,7 +57,7 @@ void main() {
       );
     });
 
-    test('Zeitpunkt = previousCheck zaehlt nicht doppelt', () {
+    test('time = previousCheck does not count twice', () {
       expect(
         AlarmSchedule.isDue(
           r,
@@ -68,7 +68,7 @@ void main() {
       );
     });
 
-    test('vor der Uhrzeit nicht faellig', () {
+    test('not due before the time', () {
       expect(
         AlarmSchedule.isDue(
           r,
@@ -79,7 +79,7 @@ void main() {
       );
     });
 
-    test('nach Ruhezustand: verpasster Wecker ist faellig', () {
+    test('after sleep: missed alarm is due', () {
       expect(
         AlarmSchedule.isDue(
           r,
@@ -90,7 +90,7 @@ void main() {
       );
     });
 
-    test('deaktiviert nie faellig', () {
+    test('disabled is never due', () {
       expect(
         AlarmSchedule.isDue(
           rule(enabled: false),
@@ -102,8 +102,8 @@ void main() {
     });
   });
 
-  group('mehrere Regeln und Nachbehandlung', () {
-    test('nextOf liefert die fruehste Zeit und ignoriert deaktivierte', () {
+  group('multiple rules and follow-up handling', () {
+    test('nextOf returns the earliest time and ignores disabled ones', () {
       final rules = <AlarmRule>[
         rule(hour: 9).copyWith(id: 'a'),
         rule(hour: 15).copyWith(id: 'b'),
@@ -117,18 +117,18 @@ void main() {
       );
     });
 
-    test('einmaliger Wecker schaltet sich nach dem Klingeln aus', () {
+    test('one-off alarm switches itself off after ringing', () {
       expect(AlarmSchedule.afterFired(rule()).enabled, isFalse);
     });
 
-    test('wiederkehrender Wecker bleibt aktiv', () {
+    test('recurring alarm stays active', () {
       final repeating = rule(weekdays: <int>{1, 2});
       expect(AlarmSchedule.afterFired(repeating), repeating);
     });
   });
 
   group('AlarmRule', () {
-    test('JSON-Rundlauf, Wochentage sortiert', () {
+    test('JSON round trip, weekdays sorted', () {
       const r = AlarmRule(
         id: 'x',
         hour: 6,
@@ -142,7 +142,7 @@ void main() {
       expect(AlarmRule.tryFromJson(r.toJson()), r);
     });
 
-    test('Wertgleichheit ignoriert die Reihenfolge der Wochentage', () {
+    test('value equality ignores the order of the weekdays', () {
       final a = rule(weekdays: <int>{1, 2});
       final b = rule(weekdays: <int>{2, 1});
       expect(a, b);
@@ -152,7 +152,7 @@ void main() {
       expect(a.toString(), contains('07:00'));
     });
 
-    test('kaputte oder unvollstaendige Daten ergeben null, nicht Absturz', () {
+    test('broken or incomplete data yields null, not a crash', () {
       expect(AlarmRule.tryFromJson(null), isNull);
       expect(AlarmRule.tryFromJson('x'), isNull);
       expect(AlarmRule.tryFromJson(<String, Object?>{}), isNull);
@@ -186,7 +186,7 @@ void main() {
       );
     });
 
-    test('Standardwerte, Begrenzung und Aufraeumen ungueltiger Felder', () {
+    test('defaults, limits and clean-up of invalid fields', () {
       final r = AlarmRule.tryFromJson(<String, Object?>{
         'id': 'a',
         'hour': 7,
@@ -214,7 +214,7 @@ void main() {
   });
 
   group('Clock', () {
-    test('SystemClock liefert die aktuelle Zeit', () {
+    test('SystemClock returns the current time', () {
       final before = DateTime.now();
       final now = const SystemClock().now();
       expect(now.isBefore(before), isFalse);
@@ -224,7 +224,7 @@ void main() {
       );
     });
 
-    test('FakeClock: advance und setTo', () {
+    test('FakeClock: advance and setTo', () {
       final clock = FakeClock(DateTime(2026));
       clock.advance(const Duration(hours: 1));
       expect(clock.now(), DateTime(2026, 1, 1, 1));

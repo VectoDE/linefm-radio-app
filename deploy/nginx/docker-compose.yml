@@ -1,8 +1,8 @@
-# nginx-Variante als Container ohne Traefik: derselbe Container wie unter deploy/traefik,
-# der Port 8080 wird nur lokal veroeffentlicht. TLS terminiert ein vorgeschalteter Proxy
-# (nativer nginx/Caddy/Load-Balancer); der Container spricht nur HTTP.
-# Start: docker compose up -d --build   (im Ordner deploy/nginx)
-# Voraussetzung: build/web und build/hosting liegen im Repo-Wurzelordner (Postbuild gelaufen).
+# nginx variant as a container without Traefik: the same container as under deploy/traefik,
+# port 8080 is published on localhost only. TLS is terminated by an upstream proxy
+# (native nginx/Caddy/load balancer); the container speaks plain HTTP only.
+# Start: docker compose up -d --build   (in the deploy/nginx folder)
+# Prerequisite: build/web and build/hosting exist in the repo root (postbuild has run).
 name: linefm-app-nginx
 
 services:

@@ -12,7 +12,7 @@ class FakeRadioPlayer implements RadioPlayer {
   double? volume;
   bool failOpen = false;
 
-  /// Meldet nach play() automatisch "playing".
+  /// Reports "playing" automatically after play().
   bool autoPlay = true;
 
   /// Streams that actually started (what the user hears).

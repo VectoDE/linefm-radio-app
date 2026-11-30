@@ -8,56 +8,60 @@ import 'package:material_ui/material_ui.dart';
 
 import 'stations_test_host.dart';
 
-/// Knopf mit [QuietTooltip] (der Material-Finder `byTooltip` kennt nur
-/// Tooltips mit Semantik).
+/// Button with [QuietTooltip] (the Material finder `byTooltip` only knows
+/// tooltips with semantics).
 Finder _byQuietTooltip(String message) =>
     find.byWidgetPredicate((w) => w is QuietTooltip && w.message == message);
 
 void main() {
-  testWidgets('Stern merkt Sender als Favoriten-Sender, Songs unberuehrt', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final h = Harness();
-    addTearDown(h.container.dispose);
-    await tester.pumpWidget(h.app(const StationsScreen()));
-    await settle(tester);
+  testWidgets(
+    'star remembers a station as a favorite station, songs untouched',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = Harness();
+      addTearDown(h.container.dispose);
+      await tester.pumpWidget(h.app(const StationsScreen()));
+      await settle(tester);
 
-    final stars = find.byKey(const ValueKey<String>('station-favorite-star'));
-    expect(stars, findsNWidgets(6));
-    expect(h.container.read(favoriteStationsProvider), isEmpty);
+      final stars = find.byKey(const ValueKey<String>('station-favorite-star'));
+      expect(stars, findsNWidgets(6));
+      expect(h.container.read(favoriteStationsProvider), isEmpty);
 
-    // Vierte Karte: LineFM +LOFI.
-    await tester.tap(stars.at(3));
-    await settle(tester);
-    expect(h.container.read(favoriteStationsProvider), <String>{'linefmlofi'});
-    expect(
-      h.container.read(favoriteStationListProvider).single.slug,
-      'linefmlofi',
-    );
-    expect(h.container.read(favoritesProvider), isEmpty);
-    expect(
-      _byQuietTooltip('LineFM +LOFI aus den Favoriten-Sendern entfernen'),
-      findsNWidgets(2),
-    );
-    // Antippen des Sterns startet keine Wiedergabe.
-    expect(h.sink.events.where((e) => e.startsWith('play')), isEmpty);
-    // U4: Gruppe "Deine Sender" oben mit der gemerkten Karte.
-    expect(find.text('DEINE SENDER'), findsOneWidget);
-    expect(stars, findsNWidgets(7));
+      // Vierte Karte: LineFM +LOFI.
+      await tester.tap(stars.at(3));
+      await settle(tester);
+      expect(h.container.read(favoriteStationsProvider), <String>{
+        'linefmlofi',
+      });
+      expect(
+        h.container.read(favoriteStationListProvider).single.slug,
+        'linefmlofi',
+      );
+      expect(h.container.read(favoritesProvider), isEmpty);
+      expect(
+        _byQuietTooltip('LineFM +LOFI aus den Favoriten-Sendern entfernen'),
+        findsNWidgets(2),
+      );
+      // Tapping the star starts no playback.
+      expect(h.sink.events.where((e) => e.startsWith('play')), isEmpty);
+      // U4: group "Your stations" on top with the remembered card.
+      expect(find.text('DEINE SENDER'), findsOneWidget);
+      expect(stars, findsNWidgets(7));
 
-    await tester.tap(
-      _byQuietTooltip('LineFM +LOFI aus den Favoriten-Sendern entfernen').first,
-    );
-    await settle(tester);
-    expect(h.container.read(favoriteStationsProvider), isEmpty);
-    expect(find.text('DEINE SENDER'), findsNothing);
-    expect(stars, findsNWidgets(6));
-  });
+      await tester.tap(
+        _byQuietTooltip('LineFM +LOFI aus den Favoriten-Sendern entfernen')
+            .first,
+      );
+      await settle(tester);
+      expect(h.container.read(favoriteStationsProvider), isEmpty);
+      expect(find.text('DEINE SENDER'), findsNothing);
+      expect(stars, findsNWidgets(6));
+    },
+  );
 
-  testWidgets('Screenreader: Zusatz im Label und eigene Aktion', (
+  testWidgets('screen reader: extra in the label and own action', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1400);
@@ -76,7 +80,7 @@ void main() {
       find.bySemanticsLabel(
         "LineFM +MAIN, läuft: James Hype - I Was Lovin' You, Favoriten-Sender",
       ),
-      // In "Deine Sender" und in der Gesamtliste.
+      // In "Your stations" and in the full list.
       findsNWidgets(2),
     );
     final node = tester.getSemantics(find.bySemanticsLabel('Radio3FM'));

@@ -26,7 +26,7 @@ class NowPlaying {
   int get hashCode => Object.hash(station, track, listeners);
 }
 
-/// Sender plus Ticker-Titel fuer die Stationsliste (stationsProvider).
+/// Station plus ticker title for the station list (stationsProvider).
 class StationLive {
   const StationLive({required this.station, this.track});
 

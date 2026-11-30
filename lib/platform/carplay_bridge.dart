@@ -13,29 +13,28 @@ import 'package:linefm_radio/services/audio/audio_handler.dart';
 import 'package:linefm_radio/services/audio/browse_tree.dart';
 import 'package:linefm_radio/services/audio/playback_service.dart';
 
-/// Bruecke zum nativen CarPlay-Code (iOS, `ios/Runner/CarPlay*.swift`).
-/// Besitzer: P17.
+/// Bridge to the native CarPlay code (iOS, `ios/Runner/CarPlay*.swift`).
 ///
-/// Vertrag des Kanals `de.linefm.app/carplay`:
+/// Contract of the `de.linefm.app/carplay` channel:
 ///
-/// Dart -> nativ
-/// * `setMenu` mit `{folders: [AutoMenuFolder.toJson(), ...]}`: die drei
-///   Ordner des Auto-Menues (Favoriten-Sender, Stationen, Zuletzt gehoert,
-///   Entscheidung 49) in fester Reihenfolge. Nativ wird daraus je Ordner ein
-///   Tab mit einer Liste.
-/// * `nowPlaying` mit `{slug, station, title, artist, playing}`: aktuelle
-///   Station und Titel fuer Detailtext und Wiedergabe-Markierung der Liste.
-///   `slug` ist `null`, wenn noch keine Station gewaehlt ist.
+/// Dart -> native
+/// * `setMenu` with `{folders: [AutoMenuFolder.toJson(), ...]}`: the three
+///   folders of the car menu (favourite stations, stations, recently played)
+///   in a fixed order. The native side turns each folder into a tab with a
+///   list.
+/// * `nowPlaying` with `{slug, station, title, artist, playing}`: current
+///   station and track for the detail text and the playing marker of the
+///   list. `slug` is `null` while no station has been chosen yet.
 ///
-/// nativ -> Dart
-/// * `getMenu` -> `{folders: [...]}` (wie `setMenu`; die CarPlay-Szene fragt
-///   beim Verbinden, falls Dart schon lief).
-/// * `play` mit `{slug}` -> `bool` (true, wenn der Sender bekannt ist und der
-///   Start angestossen wurde).
+/// native -> Dart
+/// * `getMenu` -> `{folders: [...]}` (same as `setMenu`; the CarPlay scene
+///   asks on connect in case Dart was already running).
+/// * `play` with `{slug}` -> `bool` (true if the station is known and the
+///   start was triggered).
 ///
-/// Die Wiedergabe-Steuerung im CarPlay-Now-Playing-Bildschirm laeuft ueber
-/// `MPRemoteCommandCenter`/`MPNowPlayingInfoCenter`, die audio_service
-/// bedient; dafuer braucht es keinen eigenen Kanalaufruf.
+/// Playback control on the CarPlay Now Playing screen runs through
+/// `MPRemoteCommandCenter`/`MPNowPlayingInfoCenter`, which audio_service
+/// handles; no channel call of its own is needed for it.
 abstract interface class CarPlayBridge {
   static const String channelName = 'de.linefm.app/carplay';
 
@@ -54,7 +53,7 @@ class NoopCarPlayBridge implements CarPlayBridge {
   Future<void> updateNowPlaying(Station station, Track? track) async {}
 }
 
-/// Was gerade laeuft, in der Form des Kanals (`nowPlaying`).
+/// What is currently playing, in the channel's format (`nowPlaying`).
 class CarPlayNowPlaying {
   const CarPlayNowPlaying({
     this.slug,
@@ -91,25 +90,25 @@ class CarPlayNowPlaying {
   int get hashCode => Object.hash(slug, station, title, artist, playing);
 }
 
-/// Datenquelle der CarPlay-Bruecke. In der App ist das der Audio-Handler
-/// ([AudioHandlerCarPlayHost]), in Tests ein Fake.
+/// Data source of the CarPlay bridge. In the app this is the audio handler
+/// ([AudioHandlerCarPlayHost]), in tests a fake.
 abstract interface class CarPlayHost {
-  /// Die drei Ordner des Auto-Menues in aktueller Fassung.
+  /// The three car menu folders in their current state.
   List<AutoMenuFolder> menu();
 
-  /// Meldet, dass sich Favoriten-Sender oder die zuletzt gehoerte Station
-  /// geaendert haben.
+  /// Signals that the favourite stations or the most recently played
+  /// station changed.
   Stream<void> get menuChanges;
 
-  /// Laufende Station und Titel.
+  /// Current station and track.
   Stream<CarPlayNowPlaying> get nowPlaying;
 
-  /// Startet den Sender mit diesem Slug.
+  /// Starts the given station.
   Future<void> play(Station station);
 }
 
-/// [CarPlayHost] auf Basis des [LinefmAudioHandler]: dieselben Ordner wie
-/// Android Auto (`BrowseTree.menu`), Start ueber `playFromMediaId`.
+/// [CarPlayHost] based on [LinefmAudioHandler]: the same folders as Android
+/// Auto (`BrowseTree.menu`), started via `playFromMediaId`.
 class AudioHandlerCarPlayHost implements CarPlayHost {
   AudioHandlerCarPlayHost(this._handler);
 
@@ -186,7 +185,7 @@ class AudioHandlerCarPlayHost implements CarPlayHost {
   @override
   Future<void> play(Station station) => _handler.playStation(station);
 
-  /// Uebersetzt das MediaItem des Handlers (id = Slug) in den Kanal-Wert.
+  /// Translates the handler's MediaItem (id = slug) into the channel value.
   @visibleForTesting
   static CarPlayNowPlaying nowPlayingFrom(
     MediaItem? item, {
@@ -205,10 +204,10 @@ class AudioHandlerCarPlayHost implements CarPlayHost {
   }
 }
 
-/// Umsetzung ueber den MethodChannel [CarPlayBridge.channelName].
+/// Implementation over the MethodChannel [CarPlayBridge.channelName].
 ///
-/// Fehlt die native Seite (andere Plattform, Tests ohne Mock), werden
-/// Aufrufe still verworfen: Ohne CarPlay gibt es nichts zu tun.
+/// If the native side is missing (other platform, tests without a mock),
+/// calls are silently dropped: without CarPlay there is nothing to do.
 class MethodChannelCarPlayBridge implements CarPlayBridge {
   MethodChannelCarPlayBridge({
     required this._host,
@@ -233,7 +232,7 @@ class MethodChannelCarPlayBridge implements CarPlayBridge {
     await pushMenu();
   }
 
-  /// Schickt das aktuelle Menue an die native Seite.
+  /// Sends the current menu to the native side.
   Future<void> pushMenu() => _invoke('setMenu', menuPayload(_host.menu()));
 
   @override
@@ -278,12 +277,12 @@ class MethodChannelCarPlayBridge implements CarPlayBridge {
         if (station == null) return false;
         unawaited(
           _host.play(station).catchError((Object e, StackTrace st) {
-            logError('CarPlay: Start fehlgeschlagen', e, st);
+            logError('CarPlay: start failed', e, st);
           }),
         );
         return true;
       default:
-        throw MissingPluginException('CarPlay: unbekannte Methode');
+        throw MissingPluginException('CarPlay: unknown method');
     }
   }
 
@@ -291,13 +290,13 @@ class MethodChannelCarPlayBridge implements CarPlayBridge {
     try {
       await _channel.invokeMethod<void>(method, arguments);
     } on MissingPluginException {
-      // Keine native Seite (nicht iOS): nichts zu tun.
+      // No native side (not iOS): nothing to do.
     } on PlatformException catch (e) {
-      logError('CarPlay: $method fehlgeschlagen', e);
+      logError('CarPlay: $method failed', e);
     }
   }
 
-  /// Nutzlast fuer `setMenu`/`getMenu`.
+  /// Payload for `setMenu`/`getMenu`.
   static Map<String, Object> menuPayload(List<AutoMenuFolder> folders) =>
       <String, Object>{
         'folders': <Map<String, Object>>[for (final f in folders) f.toJson()],
@@ -306,9 +305,9 @@ class MethodChannelCarPlayBridge implements CarPlayBridge {
 
 CarPlayBridge? _active;
 
-/// Startet die CarPlay-Bruecke auf iOS (sonst No-Op). Aufruf in `main()`
-/// direkt nach `initAudio()` mit dem gelieferten Dienst, damit ein Start nur
-/// ueber CarPlay (App nicht geoeffnet) sofort Menue und Wiedergabe hat.
+/// Starts the CarPlay bridge on iOS (no-op elsewhere). Called in `main()`
+/// right after `initAudio()` with the returned service, so a launch through
+/// CarPlay alone (app not opened) has menu and playback immediately.
 Future<CarPlayBridge> initCarPlay(PlaybackService playback) async {
   final existing = _active;
   if (existing != null) return existing;
@@ -322,7 +321,7 @@ Future<CarPlayBridge> initCarPlay(PlaybackService playback) async {
   try {
     await bridge.init();
   } on Object catch (e, st) {
-    logError('CarPlay-Bruecke nicht gestartet', e, st);
+    logError('CarPlay bridge not started', e, st);
   }
   return _active = bridge;
 }

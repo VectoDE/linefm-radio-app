@@ -7,24 +7,24 @@ import 'package:linefm_radio/services/share/share_links.dart';
 import 'package:linefm_radio/ui/theme/breakpoints.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Teilt Text ueber den `ShareService` (Teilen-Menue, sonst Zwischenablage).
-/// Ueberschreibbar fuer Tests.
+/// Shares text via the `ShareService` (share menu, otherwise clipboard).
+/// Overridable for tests.
 final stationShareFnProvider = Provider<Future<void> Function(String text)>(
   (ref) =>
       (text) => ref.read(shareServiceProvider).shareText(text),
 );
 
-/// Link auf einen Sender (Web-App oder Deep Link, Spec 2.2).
+/// Link to a station (web app or deep link, spec 2.2).
 String stationShareUrl(String webBaseUrl, Station station) {
   return ShareLinks.stationUrl(webBaseUrl, station);
 }
 
-/// Aktionen der Stationsliste und des Mini-Players.
+/// Actions of the station list and the mini player.
 extension StationActions on WidgetRef {
-  /// Karte angetippt: Sender waehlen, Player oeffnen, abspielen. Spielt der
-  /// Sender schon (oder verbindet er gerade), wird nur der Player geoeffnet.
-  /// Im breiten Layout ist der Player immer sichtbar, dort wird nicht
-  /// navigiert.
+  /// Card tapped: select station, open player, play. If the
+  /// station is already playing (or connecting), only the player is opened.
+  /// In the wide layout the player is always visible, so there is no
+  /// navigation.
   Future<void> openStation(BuildContext context, Station station) async {
     final state = read(playerStateProvider).value ?? const PlayerUiState();
     final alreadyPlaying =
@@ -34,11 +34,11 @@ extension StationActions on WidgetRef {
       read(navigationProvider.notifier).go(AppScreen.player);
     }
     if (alreadyPlaying) return;
-    // Telemetrie play/stop meldet der PlayerController (eine Stelle).
+    // The PlayerController reports play/stop telemetry (one place).
     await read(playerControllerProvider).startStation(station);
   }
 
-  /// Play/Stop im Mini-Player.
+  /// Play/stop in the mini player.
   Future<void> toggleActiveStation() =>
       read(playerControllerProvider).togglePlayback();
 }

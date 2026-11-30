@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/web_postbuild.dart';
 
 void main() {
-  group('Header-Konsistenz der Hosting-Dateien', () {
+  group('header consistency of the hosting files', () {
     String between(String text, RegExp re) => re.firstMatch(text)!.group(1)!;
 
-    test('CSP und Security-Header sind in allen Zielen identisch', () {
+    test('CSP and security headers are identical in all targets', () {
       final nginx = File('deploy/nginx/snippets/linefm-headers.conf')
           .readAsStringSync();
       final plesk = File('deploy/plesk/nginx-additional.conf')
@@ -51,7 +51,7 @@ void main() {
       expect(cfHeaders, nginxHeaders);
     });
 
-    test('CSP enthaelt die Pflicht-Direktiven', () {
+    test('CSP contains the mandatory directives', () {
       final nginx = File('deploy/nginx/snippets/linefm-headers.conf')
           .readAsStringSync();
       for (final d in <String>[
@@ -73,7 +73,7 @@ void main() {
   });
 
   group('Sitemap lastmod', () {
-    test('setzt jedes lastmod auf das Build-Datum, idempotent', () {
+    test('sets every lastmod to the build date, idempotent', () {
       const xml =
           '<url><loc>a</loc><lastmod>2020-01-01</lastmod></url>'
           '<url><lastmod>x</lastmod></url>';
@@ -84,25 +84,25 @@ void main() {
       expect(renderSitemapLastmod(once, date), once);
     });
 
-    test('SOURCE_DATE_EPOCH bestimmt das Datum', () {
+    test('SOURCE_DATE_EPOCH determines the date', () {
       expect(
         buildDate(<String, String>{'SOURCE_DATE_EPOCH': '1795046400'}),
         DateTime.utc(2026, 11, 19),
       );
     });
 
-    test('Copyright-Jahre: erstes Jahr bis Build-Jahr', () {
+    test('copyright years: first year to build year', () {
       expect(copyrightYears(DateTime.utc(2026, 11, 19)), '2026');
       expect(copyrightYears(DateTime.utc(2027)), '2026-2027');
       final index = File('web/index.html').readAsStringSync();
       expect(index, contains(copyrightYearsPlaceholder));
     });
 
-    test('eingecheckte Sitemap: lastmod, kein hreflang en', () {
+    test('checked-in sitemap: lastmod, no hreflang en', () {
       final xml = File('web/sitemap.xml').readAsStringSync();
       expect(xml, contains('<lastmod>'));
-      // Startseite: kein englisches HTML (nur ?lang=en); die Infoseiten
-      // /lizenz/ und /support/ haben eigene englische Seiten.
+      // Home page: no English HTML (only ?lang=en); the info pages
+      // /lizenz/ and /support/ have their own English pages.
       final root = xml.substring(0, xml.indexOf('</url>'));
       expect(root, isNot(contains('hreflang="en"')));
       expect(
@@ -126,7 +126,7 @@ void main() {
     });
     tearDown(() => web.deleteSync(recursive: true));
 
-    test('Vorlagen im Repo sind gueltiges JSON mit Platzhalter', () {
+    test('templates in the repo are valid JSON with a placeholder', () {
       for (final e in appLinkTemplates.entries) {
         final text = File('web/.well-known/${e.key}').readAsStringSync();
         expect(text, contains('{{${e.value}}}'));
@@ -134,7 +134,7 @@ void main() {
       }
     });
 
-    test('fuellt beide Dateien aus der Umgebung, gueltiges JSON', () {
+    test('fills both files from the environment, valid JSON', () {
       final done = renderAppLinks(
         web,
         const <String, dynamic>{},
@@ -152,7 +152,7 @@ void main() {
         ((links.single as Map<String, dynamic>)['target']
             as Map<String, dynamic>)['sha256_cert_fingerprints'],
         <String>[fp],
-        reason: 'doppelter Fingerprint (Gross/klein) nur einmal',
+        reason: 'duplicate fingerprint (upper/lower case) only once',
       );
       final aasa = jsonDecode(
         File('${web.path}/.well-known/apple-app-site-association')
@@ -164,7 +164,7 @@ void main() {
       expect(details['appIDs'], <String>['ABCDE12345.de.linefm.app']);
     });
 
-    test('App-Signatur und Upload-Schluessel: beide Fingerprints', () {
+    test('app signature and upload key: both fingerprints', () {
       final upload = List<String>.filled(32, 'CD').join(':');
       renderAppLinks(
         web,
@@ -185,7 +185,7 @@ void main() {
       );
     });
 
-    test('Konfiguration als Quelle, Umgebung hat Vorrang', () {
+    test('configuration as the source, environment takes precedence', () {
       renderAppLinks(
         web,
         const <String, dynamic>{'APPLE_TEAM_ID': 'ZZZZZZZZZZ'},
@@ -199,7 +199,7 @@ void main() {
       );
     });
 
-    test('ohne Werte: Warnung und Datei entfernt', () {
+    test('without values: warning and file removed', () {
       final done = renderAppLinks(
         web,
         const <String, dynamic>{},
@@ -217,7 +217,7 @@ void main() {
       );
     });
 
-    test('ohne Werte mit --strict: Abbruch', () {
+    test('without values with --strict: abort', () {
       expect(
         () => renderAppLinks(
           web,
@@ -229,7 +229,7 @@ void main() {
       );
     });
 
-    test('falsches Format ist immer ein Fehler', () {
+    test('wrong format is always an error', () {
       expect(
         () => renderAppLinks(
           web,
@@ -244,7 +244,7 @@ void main() {
       );
     });
 
-    test('Hosting-Ziele liefern die AASA als application/json', () {
+    test('hosting targets deliver the AASA as application/json', () {
       expect(
         File('deploy/nginx/snippets/linefm-locations.conf').readAsStringSync(),
         contains('location = /.well-known/apple-app-site-association'),
@@ -273,7 +273,7 @@ void main() {
       'GA4_MEASUREMENT_ID': 'G-TEST000000',
     };
 
-    test('ohne IDs keine Google-Quellen, CSP bleibt streng', () {
+    test('without IDs no Google sources, CSP stays strict', () {
       const cfg = <String, dynamic>{'GTM_ID': '', 'GA4_MEASUREMENT_ID': ' '};
       expect(googleTagConfigured(cfg), isFalse);
       // Only the Cast host (consent-gated in web/cast.js), no tag manager.
@@ -282,7 +282,7 @@ void main() {
       expect(deriveCspConnectExtra(cfg), isNot(contains('google')));
     });
 
-    test('mit IDs: script-, img- und connect-src erweitert', () {
+    test('with IDs: script-, img- and connect-src extended', () {
       expect(googleTagConfigured(ids), isTrue);
       expect(
         deriveCspScriptExtra(ids),
@@ -308,14 +308,14 @@ void main() {
       );
     });
 
-    test('ungueltige ID bricht ab', () {
+    test('invalid ID aborts', () {
       expect(
         () => googleTagConfigured(<String, dynamic>{'GTM_ID': 'GTM-x"; evil'}),
         throwsA(isA<PostbuildException>()),
       );
     });
 
-    test('alle Hosting-Dateien tragen alle drei CSP-Platzhalter', () {
+    test('all hosting files carry all three CSP placeholders', () {
       for (final path in <String>[
         'deploy/cloudflare/_headers',
         'deploy/nginx/snippets/linefm-headers.conf',
@@ -338,7 +338,7 @@ void main() {
       }
     });
 
-    test('Platzhalter verschwinden ohne IDs spurlos', () {
+    test('placeholders vanish without IDs without a trace', () {
       const csp =
           "script-src 'self' 'wasm-unsafe-eval' __CSP_SCRIPT_EXTRA__; img-src 'self' __CSP_IMG_EXTRA__;";
       final out = renderCspPlaceholder(

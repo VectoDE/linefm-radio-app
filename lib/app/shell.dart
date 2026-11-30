@@ -52,7 +52,7 @@ part 'shell/notices.dart';
 /// Height of the mini player including the gap above it (web: 90 + 12).
 const double _miniReserve = 102;
 
-/// App frame like the web app (spec 4.1, 4.3):
+/// App frame like the web app:
 ///
 /// - Compact/medium (< 840 dp): header with word mark, favorites heart and
 ///   gear (without background on the player), content, storage notice at the
@@ -64,7 +64,7 @@ const double _miniReserve = 102;
 /// Also: lifecycle hooks into the live-data engine, startup (volume, link,
 /// autoplay), `screen_*` events for stations, player and settings (history
 /// and favorites report themselves), notices on reconnect and stream
-/// errors, offline bar, keyboard shortcuts (spec 4.6), Back returns to the
+/// errors, offline bar, keyboard shortcuts, Back returns to the
 /// stations.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});

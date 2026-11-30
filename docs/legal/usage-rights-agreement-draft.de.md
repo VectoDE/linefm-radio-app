@@ -18,7 +18,7 @@ LineFM Studios, [Rechtsform], vertreten durch [Name], [Anschrift], [ggf. Registe
 
 (1) Der Entwickler hat die Software „LINEFM Radio“ (Radio-App für Android, iOS, Web, Windows, macOS und Linux) einschließlich Quellcode, Objektcode, Build- und Konfigurationsdateien, Dokumentation und der von ihm geschaffenen Grafiken entwickelt (nachfolgend „Software“). Maßgeblich ist der Stand des Repositorys [Repository-URL] zum Commit [Commit-Kennung] vom [Datum] sowie spätere Fassungen, die der Entwickler LineFM überlässt.
 
-(2) Nicht Gegenstand dieses Vertrags sind Bestandteile Dritter (Open-Source-Bibliotheken, Schriften, Sender-Logos, Streams, Marken). Für sie gelten ausschließlich die Lizenzen und Freigaben der jeweiligen Rechteinhaber (siehe `docs/LIZENZEN-DRITTE.md`).
+(2) Nicht Gegenstand dieses Vertrags sind Bestandteile Dritter (Open-Source-Bibliotheken, Schriften, Sender-Logos, Streams, Marken). Für sie gelten ausschließlich die Lizenzen und Freigaben der jeweiligen Rechteinhaber (siehe `docs/THIRD-PARTY-LICENSES.md`).
 
 ## § 2 Urheberrecht
 

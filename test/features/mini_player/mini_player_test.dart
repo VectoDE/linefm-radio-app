@@ -66,7 +66,7 @@ void main() {
     expect(base, isNot(contains(c.miniPlayerBg)));
   });
 
-  testWidgets('zeigt Titel, Kuenstler; Play startet, Stop stoppt, Ereignisse', (
+  testWidgets('shows title, artist; play starts, stop stops, events', (
     tester,
   ) async {
     setSize(tester, 390);
@@ -113,7 +113,7 @@ void main() {
     );
   });
 
-  testWidgets('Antippen oeffnet den Player', (tester) async {
+  testWidgets('tapping opens the player', (tester) async {
     setSize(tester, 390);
     final h = Harness();
     addTearDown(h.container.dispose);
@@ -125,9 +125,7 @@ void main() {
     expect(h.container.read(navigationProvider), AppScreen.player);
   });
 
-  testWidgets('Lautstaerke-Popover: oeffnen, Stufe waehlen, Esc schliesst', (
-    tester,
-  ) async {
+  testWidgets('volume popover: open, choose level, Esc closes', (tester) async {
     setSize(tester, 390);
     final handle = tester.ensureSemantics();
     final h = Harness();
@@ -160,7 +158,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Sleeptimer-Restzeit im Mini-Player', (tester) async {
+  testWidgets('sleep timer remaining time in the mini player', (tester) async {
     setSize(tester, 390);
     final service = _FakeSleepTimer();
     final h = Harness(
@@ -178,23 +176,24 @@ void main() {
     expect(find.text('Noch 30 Min.'), findsOneWidget);
   });
 
-  testWidgets('Slot: sichtbar ausser im Player-Screen und im breiten Layout', (
-    tester,
-  ) async {
-    setSize(tester, 390);
-    final h = Harness();
-    addTearDown(h.container.dispose);
-    await tester.pumpWidget(slotHost(h, const MiniPlayerSlot()));
-    await settle(tester);
-    expect(find.byType(MiniPlayer), findsOneWidget);
+  testWidgets(
+    'slot: visible except in the player screen and in the wide layout',
+    (tester) async {
+      setSize(tester, 390);
+      final h = Harness();
+      addTearDown(h.container.dispose);
+      await tester.pumpWidget(slotHost(h, const MiniPlayerSlot()));
+      await settle(tester);
+      expect(find.byType(MiniPlayer), findsOneWidget);
 
-    h.container.read(navigationProvider.notifier).go(AppScreen.player);
-    await settle(tester);
-    expect(find.byType(MiniPlayer), findsNothing);
+      h.container.read(navigationProvider.notifier).go(AppScreen.player);
+      await settle(tester);
+      expect(find.byType(MiniPlayer), findsNothing);
 
-    setSize(tester, 1000);
-    h.container.read(navigationProvider.notifier).go(AppScreen.stations);
-    await settle(tester);
-    expect(find.byType(MiniPlayer), findsNothing);
-  });
+      setSize(tester, 1000);
+      h.container.read(navigationProvider.notifier).go(AppScreen.stations);
+      await settle(tester);
+      expect(find.byType(MiniPlayer), findsNothing);
+    },
+  );
 }

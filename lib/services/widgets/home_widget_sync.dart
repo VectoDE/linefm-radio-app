@@ -13,7 +13,7 @@ import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 
-/// Schreibt Widget-Daten (home_widget). Android: P16, iOS: P17.
+/// Writes widget data (home_widget). Android: P16, iOS: P17.
 abstract interface class HomeWidgetSync {
   Future<void> update({Station? station, Track? track, required bool playing});
 }
@@ -29,9 +29,9 @@ class NoopHomeWidgetSync implements HomeWidgetSync {
   }) async {}
 }
 
-/// Schluessel im Widget-Speicher (`HomeWidgetPreferences`). Der Kotlin-
-/// Provider `de.linefm.app.widget.LinefmWidgetProvider` liest dieselben
-/// Namen (`WidgetKeys` dort).
+/// Keys in the widget storage (`HomeWidgetPreferences`). The Kotlin
+/// provider `de.linefm.app.widget.LinefmWidgetProvider` reads the same
+/// names (`WidgetKeys` there).
 abstract final class HomeWidgetKeys {
   static const String stationSlug = 'station_slug';
   static const String stationName = 'station_name';
@@ -44,24 +44,24 @@ abstract final class HomeWidgetKeys {
   static const String stopLabel = 'stop_label';
 }
 
-/// Voll qualifizierter Name des Android-Widget-Providers.
+/// Fully qualified name of the Android widget provider.
 const String androidWidgetProvider =
     'de.linefm.app.widget.LinefmWidgetProvider';
 
-/// WidgetKit-Art (`kind`) des iOS-Widgets (`ios/LinefmWidget`).
+/// WidgetKit kind (`kind`) of the iOS widget (`ios/LinefmWidget`).
 const String iosWidgetKind = 'LinefmWidget';
 
-/// App Group, ueber die App und iOS-Widget die Daten teilen (Spec 2.2).
+/// App group through which the app and the iOS widget share data (spec 2.2).
 const String iosAppGroupId = 'group.de.linefm.app';
 
-/// Datei-Schluessel des Covers (home_widget legt es unter
-/// `<App-Support>/home_widget/linefm_cover.jpg` ab).
+/// File key of the cover (home_widget stores it under
+/// `<app-support>/home_widget/linefm_cover.jpg`).
 const String _coverFileKey = 'linefm_cover';
 
-/// Groesste Cover-Datei, die geladen wird (iTunes 300x300 liegt bei ~30 KB).
+/// Largest cover file that is loaded (iTunes 300x300 is about 30 KB).
 const int _maxCoverBytes = 1024 * 1024;
 
-/// Zugriff auf home_widget, austauschbar fuer Tests.
+/// Access to home_widget, replaceable for tests.
 abstract interface class HomeWidgetBackend {
   Future<void> save(String key, Object? value);
   Future<void> saveCover(Uint8List bytes);
@@ -89,17 +89,17 @@ class _PluginBackend implements HomeWidgetBackend {
   );
 }
 
-/// Laedt Cover-Bytes; null bei Fehler.
+/// Loads cover bytes; null on error.
 typedef CoverFetcher = Future<Uint8List?> Function(Uri url);
 
-/// Homescreen-Widget unter Android und iOS (Spec 2.2): Sender, Titel, Kuenstler,
-/// Wiedergabestatus und ein lokal gespeichertes Cover (300x300). Der
-/// Play-/Stop-Knopf im Widget entscheidet anhand von `playing`, ob er die
-/// Wiedergabe ueber die Medientaste stoppt oder die App per
-/// `linefm://play?station=<slug>` startet.
+/// Home screen widget on Android and iOS (spec 2.2): station, title, artist,
+/// playback state and a locally stored cover (300x300). The
+/// play/stop button in the widget decides based on `playing` whether it stops
+/// playback via the media key or starts the app via
+/// `linefm://play?station=<slug>`.
 ///
-/// Schreibt nur bei Aenderungen; das Cover wird nur bei neuer Adresse
-/// geladen. Fehler werden protokolliert und nie geworfen.
+/// Writes only on changes; the cover is loaded only for a new
+/// address. Errors are logged and never thrown.
 class AndroidHomeWidgetSync implements HomeWidgetSync {
   AndroidHomeWidgetSync({
     HomeWidgetBackend? backend,
@@ -119,8 +119,8 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
 
   @override
   Future<void> update({Station? station, Track? track, required bool playing}) {
-    // Nacheinander, damit ein langsamer Cover-Abruf keinen neueren Stand
-    // ueberschreibt.
+    // One after another, so that a slow cover fetch does not overwrite a newer
+    // state.
     final next = _pending.then(
       (_) => _apply(station: station, track: track, playing: playing),
     );
@@ -156,7 +156,7 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
         _coverUrl = coverUrl;
         final bytes = coverUrl == null ? null : await _fetchCover(coverUrl);
         if (bytes == null) {
-          // Ohne Cover zeigt das Widget das gebuendelte Senderlogo.
+          // Without a cover the widget shows the bundled station logo.
           await _backend.save(HomeWidgetKeys.coverPath, null);
         } else {
           await _backend.saveCover(bytes);
@@ -164,11 +164,11 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
       }
       await _backend.refresh();
     } on Object catch (e, st) {
-      logError('Homescreen-Widget nicht aktualisiert', e, st);
+      logError('Home screen widget not updated', e, st);
     }
   }
 
-  /// Werte fuer den Widget-Speicher.
+  /// Values for the widget storage.
   @visibleForTesting
   static Map<String, Object?> widgetValues({
     required Station? station,
@@ -190,7 +190,7 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
     };
   }
 
-  /// Cover-Adresse fuer das Widget: nur https, iTunes-Bilder in 300x300.
+  /// Cover address for the widget: https only, iTunes images at 300x300.
   @visibleForTesting
   static Uri? coverUrlFor(Track? track) {
     final raw = track?.artworkUrl;
@@ -229,7 +229,7 @@ Future<Uint8List?> _httpFetchCover(Uri url) async {
       maxBytes: _maxCoverBytes,
     ).timeout(const Duration(seconds: 8));
   } on Object catch (e) {
-    logError('Widget-Cover nicht geladen', e);
+    logError('Widget cover not loaded', e);
     return null;
   } finally {
     client.close();
@@ -241,16 +241,16 @@ bool get _isAndroid =>
 
 bool get _isIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
-/// Passende Umsetzung fuer die Plattform (Android und iOS: home_widget,
-/// sonst No-Op). iOS liest dieselben Schluessel aus der App Group
+/// Matching implementation for the platform (Android and iOS: home_widget,
+/// otherwise no-op). iOS reads the same keys from the app group
 /// [iosAppGroupId] (`ios/LinefmWidget/LinefmWidget.swift`).
 HomeWidgetSync createHomeWidgetSync() =>
     _isAndroid || _isIos ? AndroidHomeWidgetSync() : const NoopHomeWidgetSync();
 
-/// Initialisiert das Homescreen-Widget: Beim Start laeuft noch nichts,
-/// deshalb wird ein evtl. veralteter Status "spielt" (App beendet waehrend
-/// der Wiedergabe) zurueckgesetzt. Danach schreibt der PlayerController
-/// ueber [HomeWidgetSync.update].
+/// Initializes the home screen widget: at start nothing is running yet,
+/// so a possibly stale "playing" status (app closed during
+/// playback) is reset. Afterwards the PlayerController writes
+/// via [HomeWidgetSync.update].
 Future<void> initHomeWidget() async {
   if (!_isAndroid && !_isIos) return;
   try {
@@ -261,6 +261,6 @@ Future<void> initHomeWidget() async {
       iOSName: iosWidgetKind,
     );
   } on Object catch (e) {
-    logError('Homescreen-Widget nicht initialisiert', e);
+    logError('Home screen widget not initialized', e);
   }
 }

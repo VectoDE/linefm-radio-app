@@ -9,6 +9,9 @@ run. tool/wiki_map.json decides which file becomes which wiki page:
             without .md; "index" renames README pages) or "exclude" with a
             reason. Every file must match exactly one rule, and every rule
             must match at least one file.
+  moved     {old path: new path} for files that were renamed. The old path
+            keeps a short stub that points to the new file; stubs are not
+            published. Both paths must be tracked.
 
 Links between mapped pages become wiki links, links to other tracked files
 point to the repository on GitHub. Fenced code blocks stay untouched.
@@ -145,10 +148,20 @@ def title_of(text: str, fallback: str) -> str:
     return found.group(1) if found else fallback
 
 
-def build(rules: list[dict], read, tracked: list[str]):
+def build(rules: list[dict], read, tracked: list[str], moved: dict[str, str] | None = None):
     """Return ({file name: content}, problems) for the whole wiki."""
-    docs = [p for p in tracked if p.startswith("docs/") and p.endswith(".md")]
+    moved = moved or {}
+    stub_problems: list[str] = []
+    for old, new in moved.items():
+        if old not in tracked:
+            stub_problems.append(f"moved {old}: stub file missing")
+        if new not in tracked:
+            stub_problems.append(f"moved {old}: target {new} missing")
+        elif old in tracked and posixpath.basename(new) not in read(old):
+            stub_problems.append(f"moved {old}: stub does not link to {new}")
+    docs = [p for p in tracked if p.startswith("docs/") and p.endswith(".md") and p not in moved]
     pages, _, problems = classify(docs, rules)
+    problems = stub_problems + problems
     tracked_set = set(tracked)
     unresolved: list[str] = []
     files: dict[str, str] = {}
@@ -188,11 +201,16 @@ def load_rules() -> list[dict]:
     return json.loads(MAP_FILE.read_text(encoding="utf-8"))["rules"]
 
 
+def load_moved() -> dict[str, str]:
+    return json.loads(MAP_FILE.read_text(encoding="utf-8")).get("moved", {})
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] not in ("check", "generate") or (argv[0] == "generate" and len(argv) != 2):
         print(__doc__)
         return 2
-    files, problems = build(load_rules(), lambda p: (ROOT / p).read_text(encoding="utf-8"), git_files())
+    files, problems = build(load_rules(), lambda p: (ROOT / p).read_text(encoding="utf-8"), git_files(),
+                             load_moved())
     if problems:
         print("\n".join(problems))
         return 1

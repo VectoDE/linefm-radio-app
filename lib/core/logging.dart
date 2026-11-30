@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Schlanker Logger. Gibt nur im Debug-Modus aus.
+/// Lean logger. Only prints in debug mode.
 void logInfo(String message) {
   if (kDebugMode) debugPrint('[linefm] $message');
 }

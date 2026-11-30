@@ -1,11 +1,11 @@
-// Senderliste als Konfigurationsdatei.
+// Station list as a configuration file.
 //
-// Ohne Flutter (dart:convert und package:yaml): Dieselbe Pruefung nutzen
-// die App (beim Start und beim Nachladen) und tool/check_config.dart. So gibt
-// es genau eine Pruefregel.
+// Free of Flutter (dart:convert and package:yaml): the app (at startup and
+// when reloading) and tool/check_config.dart use the same validation, so
+// there is exactly one validation rule.
 //
-// Format: YAML mit Kommentaren, siehe config/stations.yaml (JSON wird als
-// Teilmenge von YAML ebenfalls angenommen):
+// Format: YAML with comments, see config/stations.yaml (JSON is accepted too
+// as a subset of YAML):
 //   schemaVersion: 1
 //   sender:
 //     - kuerzel: linefm
@@ -14,59 +14,58 @@
 //       logo: https://cdn.linefm.de/images/icons/main.png
 //       logoDatei: assets/images/stations/main.png
 //       aktiv: true
-// Reihenfolge in der Datei = Reihenfolge in der App. Stream- und
-// API-Adressen leitet die App aus dem Kuerzel ab (stream.laut.fm,
-// api.laut.fm); sie stehen bewusst nicht in der Datei.
+// Order in the file = order in the app. The app derives stream and API
+// addresses from the slug (stream.laut.fm, api.laut.fm); they are
+// deliberately not in the file.
 import 'dart:convert';
 
 import 'package:yaml/yaml.dart';
 
 part 'stations_config_validator.dart';
 
-/// Einzige unterstuetzte Fassung des Formats.
+/// The only supported version of the format.
 const int stationsConfigSchemaVersion = 1;
 
-/// Hoechstgroesse der Datei in Bytes (vor und beim Lesen geprueft).
+/// Maximum file size in bytes (checked before and while reading).
 const int stationsConfigMaxBytes = 64 * 1024;
 
-/// Hoechstzahl der Sender (aktiv und ausgeblendet zusammen).
+/// Maximum number of stations (active and hidden together).
 const int stationsConfigMaxStations = 50;
 
-/// Hoechstlaenge eines Anzeigenamens in Zeichen.
+/// Maximum length of a display name in characters.
 const int stationNameMaxLength = 40;
 
-/// Hoechstlaenge einer Logo-Adresse.
+/// Maximum length of a logo address.
 const int stationLogoUrlMaxLength = 512;
 
-/// Hosts, von denen Senderlogos geladen werden duerfen. Steht im Code (also
-/// zur Bauzeit fest), nicht in der Datei: Wer die Datei aendert, kann keine
-/// fremden Bildserver eintragen. Beide stehen auch in der CSP (img-src) der
-/// Web-App.
+/// Hosts from which station logos may be loaded. Lives in the code (fixed at
+/// build time), not in the file: whoever edits the file cannot add foreign
+/// image servers. Both are also in the CSP (img-src) of the web app.
 const Set<String> stationLogoHosts = <String>{
   'cdn.linefm.de',
   'assets.laut.fm',
 };
 
-/// Kuerzel bei laut.fm: Kleinbuchstaben, Ziffern, `_` und `-`.
+/// Slug at laut.fm: lowercase letters, digits, `_` and `-`.
 final RegExp stationSlugPattern = RegExp(r'^[a-z0-9_-]{1,64}$');
 
-/// Mitgelieferte Logo-Datei der App.
+/// Logo file bundled with the app.
 final RegExp stationLogoAssetPattern = RegExp(
   r'^assets/images/stations/[a-z0-9_-]{1,64}\.png$',
 );
 
 final RegExp _colorPattern = RegExp(r'^#[0-9A-Fa-f]{6}$');
 
-/// Steuerzeichen und Richtungs-Steuerzeichen (Bidi), die in einem
-/// Anzeigenamen nichts verloren haben.
+/// Control characters and bidi direction control characters that do not
+/// belong in a display name.
 final RegExp _unsafeChars = RegExp(
   '[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]',
 );
 
-/// Prueft das Format eines Kuerzels (ohne Abgleich mit der Liste).
+/// Checks the format of a slug (without comparing it to the list).
 bool isValidStationSlug(String slug) => stationSlugPattern.hasMatch(slug);
 
-/// Ein Sender aus der Datei.
+/// A station from the file.
 class StationConfigEntry {
   const StationConfigEntry({
     required this.slug,
@@ -81,21 +80,21 @@ class StationConfigEntry {
   final String slug;
   final String name;
 
-  /// Farbe als ARGB-Wert (Alpha immer 0xFF).
+  /// Color as an ARGB value (alpha always 0xFF).
   final int color;
   final String logoUrl;
 
-  /// Mitgeliefertes Logo, null wenn keins.
+  /// Bundled logo, null if none.
   final String? logoAsset;
 
-  /// false = voruebergehend ausgeblendet.
+  /// false = temporarily hidden.
   final bool active;
 
-  /// Zeile des Eintrags in der Datei (fuer Meldungen).
+  /// Line of the entry in the file (for messages).
   final int? line;
 }
 
-/// Eine Meldung der Pruefung, mit Zeile, wenn bekannt.
+/// A validation message, with the line when known.
 class StationsConfigIssue {
   const StationsConfigIssue(this.message, {this.line});
 
@@ -103,10 +102,10 @@ class StationsConfigIssue {
   final int? line;
 
   @override
-  String toString() => line == null ? message : 'Zeile $line: $message';
+  String toString() => line == null ? message : 'Line $line: $message';
 }
 
-/// Ergebnis der Pruefung. Nur mit [ok] darf die Liste verwendet werden.
+/// Validation result. The list may only be used when [ok] is true.
 class StationsConfigResult {
   const StationsConfigResult({
     this.entries = const <StationConfigEntry>[],
@@ -114,23 +113,23 @@ class StationsConfigResult {
     this.notes = const <StationsConfigIssue>[],
   });
 
-  /// Alle Sender in Dateireihenfolge, auch ausgeblendete.
+  /// All stations in file order, including hidden ones.
   final List<StationConfigEntry> entries;
   final List<StationsConfigIssue> errors;
 
-  /// Hinweise, die die Datei nicht ungueltig machen.
+  /// Notes that do not make the file invalid.
   final List<StationsConfigIssue> notes;
 
   bool get ok => errors.isEmpty && active.isNotEmpty;
 
-  /// Die angezeigten Sender in Dateireihenfolge.
+  /// The displayed stations in file order.
   List<StationConfigEntry> get active => <StationConfigEntry>[
     for (final e in entries)
       if (e.active) e,
   ];
 }
 
-/// Prueft die Datei als Bytes: Groesse und UTF-8 vor dem Parsen.
+/// Validates the file as bytes: size and UTF-8 before parsing.
 StationsConfigResult parseStationsConfigBytes(
   List<int> bytes, {
   Set<String>? knownLogoAssets,
@@ -139,7 +138,7 @@ StationsConfigResult parseStationsConfigBytes(
     return const StationsConfigResult(
       errors: <StationsConfigIssue>[
         StationsConfigIssue(
-          'Die Datei ist größer als ${stationsConfigMaxBytes ~/ 1024} KB.',
+          'The file is larger than ${stationsConfigMaxBytes ~/ 1024} KB.',
         ),
       ],
     );
@@ -151,7 +150,7 @@ StationsConfigResult parseStationsConfigBytes(
     return const StationsConfigResult(
       errors: <StationsConfigIssue>[
         StationsConfigIssue(
-          'Die Datei ist nicht als UTF-8 gespeichert. Speichere sie als UTF-8.',
+          'The file is not saved as UTF-8. Save it as UTF-8.',
         ),
       ],
     );
@@ -159,12 +158,12 @@ StationsConfigResult parseStationsConfigBytes(
   return parseStationsConfig(text, knownLogoAssets: knownLogoAssets);
 }
 
-/// Prueft die Datei als Text.
+/// Validates the file as text.
 ///
-/// [knownLogoAssets]: Logo-Dateien, die diese App mitbringt. Ist die Menge
-/// gesetzt (nachgeladene Fassung), wird eine unbekannte `logoDatei` nicht als
-/// Fehler gewertet, sondern weggelassen: aeltere App-Versionen haben neue
-/// Dateien schlicht nicht und zeigen dann das Logo von der Adresse.
+/// [knownLogoAssets]: logo files that this app bundles. If the set is given
+/// (reloaded version), an unknown `logoDatei` is not treated as an error but
+/// left out: older app versions simply do not have new files and then show
+/// the logo from the address.
 StationsConfigResult parseStationsConfig(
   String text, {
   Set<String>? knownLogoAssets,
@@ -173,7 +172,7 @@ StationsConfigResult parseStationsConfig(
     return const StationsConfigResult(
       errors: <StationsConfigIssue>[
         StationsConfigIssue(
-          'Die Datei ist größer als ${stationsConfigMaxBytes ~/ 1024} KB.',
+          'The file is larger than ${stationsConfigMaxBytes ~/ 1024} KB.',
         ),
       ],
     );

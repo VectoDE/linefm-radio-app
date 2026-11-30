@@ -35,4 +35,4 @@ Future<http.Response> sumsFor(
   );
 }
 
-/// Nachladen der Senderliste: Sicherheit, ETag, Rueckfall.
+/// Reloading the station list: security, ETag, fallback.

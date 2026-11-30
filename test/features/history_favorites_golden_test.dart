@@ -1,9 +1,9 @@
 @Tags(<String>['golden'])
 library;
 
-// Visueller Abgleich gegen die Web-App (Referenz: Screenshots in `_input/`,
-// Handy 390 dp, Tablet 800 dp) in Dark und Hell. Referenzbilder entstehen auf
-// dem CI-Runner, siehe docs/ENTWICKLUNG.md ("Goldens aktualisieren").
+// Visual comparison against the web app (reference: screenshots in `_input/`,
+// phone 390 dp, tablet 800 dp) in dark and light. Reference images are created on
+// the CI runner, see docs/DEVELOPMENT.md ("Goldens aktualisieren").
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,8 +66,8 @@ Future<void> _show(
   required Brightness brightness,
   List<Favorite> favorites = const <Favorite>[],
 }) async {
-  // material_ui und Cupertino-Delegate kollidieren (P01-Bericht 2); die reine
-  // Debug-Warnung zur Sprache de wuerde sonst jeden Test fehlschlagen lassen.
+  // material_ui and Cupertino delegate collide (P01 report 2); the pure
+  // debug warning about the language de would otherwise fail every test.
   final previousOnError = FlutterError.onError;
   FlutterError.onError = (details) {
     if (details.exceptionAsString().contains('localization delegates')) return;
@@ -79,7 +79,7 @@ Future<void> _show(
   addTearDown(tester.view.reset);
   final prefs = InMemoryPrefsStore();
   await prefs.writeFavorites(favorites);
-  // Lauftext aus: statische, reproduzierbare Darstellung.
+  // Marquee off: static, reproducible rendering.
   await prefs.writeSettings(const AppSettings(marquee: false));
   await tester.pumpWidget(
     ProviderScope(
@@ -131,7 +131,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     group('Golden ${variant(brightness)}', () {
-      testWidgets('Verlauf Handy 390', (tester) async {
+      testWidgets('history phone 390', (tester) async {
         await _show(
           tester,
           const HistoryScreen(),
@@ -141,7 +141,7 @@ void main() {
         await _matches('history_390', brightness);
       });
 
-      testWidgets('Verlauf Tablet 800', (tester) async {
+      testWidgets('history tablet 800', (tester) async {
         await _show(
           tester,
           const HistoryScreen(),
@@ -151,7 +151,7 @@ void main() {
         await _matches('history_800', brightness);
       });
 
-      testWidgets('Favoriten leer Handy 390', (tester) async {
+      testWidgets('favorites empty phone 390', (tester) async {
         await _show(
           tester,
           const FavoritesScreen(),
@@ -161,7 +161,7 @@ void main() {
         await _matches('favorites_empty_390', brightness);
       });
 
-      testWidgets('Favoriten gefuellt Handy 390', (tester) async {
+      testWidgets('favorites filled phone 390', (tester) async {
         await _show(
           tester,
           const FavoritesScreen(),

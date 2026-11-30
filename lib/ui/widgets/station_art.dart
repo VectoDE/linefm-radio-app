@@ -4,8 +4,9 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kuerzel eines Senders wie in der Web-App: Name ohne "LineFM" und "+",
-/// erste drei Zeichen, gross ("LineFM +MAIN" wird "MAI", "FobFM" "FOB").
+/// Abbreviation of a station as in the web app: name without "LineFM" and "+",
+/// first three characters, uppercase ("LineFM +MAIN" becomes "MAI", "FobFM"
+/// "FOB").
 String stationInitials(String displayName) {
   final stripped = displayName.replaceFirst(
     RegExp(r'^LineFM\s*\+?', caseSensitive: false),
@@ -16,16 +17,17 @@ String stationInitials(String displayName) {
   return source.substring(0, end).toUpperCase();
 }
 
-/// Senderlogo auf Senderfarben-Verlauf. Bis das Logo geladen ist (oder wenn
-/// es fehlt) steht das Kuerzel da; das Logo blendet in 200 ms ein.
+/// Station logo on a station-color gradient. Until the logo has loaded (or if
+/// it is missing) the abbreviation is shown; the logo fades in over 200 ms.
 ///
-/// Mitgelieferte Sender nutzen das Logo aus dem App-Paket. Nachgeladene
-/// Sender ohne mitgeliefertes Logo laden es von ihrer
-/// Logo-Adresse (nur erlaubte Hosts, siehe stations_config.dart); bis dahin
-/// und bei Fehlern bleibt der Platzhalter in Senderfarbe, in beiden Themes
-/// derselbe wie bei mitgelieferten Sendern.
+/// Bundled stations use the logo from the app package. Stations loaded later
+/// without a bundled logo load it from their logo address (allowed hosts
+/// only, see stations_config.dart); until then and on errors the placeholder
+/// in the station color stays, the same in both themes as for bundled
+/// stations.
 ///
-/// Das Logo ist rein dekorativ (Name steht daneben), deshalb ohne Semantik.
+/// The logo is purely decorative (the name sits next to it), so it has no
+/// semantics.
 class StationArt extends StatelessWidget {
   const StationArt({
     super.key,
@@ -37,12 +39,12 @@ class StationArt extends StatelessWidget {
   final Station station;
   final double size;
 
-  /// Eckenradius, Standard [LinefmMetrics.radiusLogo].
+  /// Corner radius, default [LinefmMetrics.radiusLogo].
   final double borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    // Kuerzel-Groesse 11 bei 48 dp, linear mitwachsend.
+    // Abbreviation size 11 at 48 dp, growing linearly.
     final fontSize = size * 11 / 48;
     final onColor = StationStyle.onStation(station.color, large: true);
     final cachePx = (size * MediaQuery.devicePixelRatioOf(context))
@@ -84,7 +86,7 @@ class StationArt extends StatelessWidget {
     );
   }
 
-  /// Logo-Bild oder null (dann bleibt nur der Platzhalter).
+  /// Logo image or null (then only the placeholder remains).
   static Widget? _logo(Station station, int cachePx) {
     Widget fade(BuildContext context, Widget child, int? frame, bool sync) =>
         sync
@@ -101,8 +103,8 @@ class StationArt extends StatelessWidget {
       return Image.asset(
         asset,
         fit: BoxFit.cover,
-        // Nur in Anzeigegroesse dekodieren: die Logos liegen gross
-        // vor, in Liste und Ticker reichen 48 dp.
+        // Decode at display size only: the logos are large, 48 dp is
+        // enough in list and ticker.
         cacheWidth: cachePx,
         excludeFromSemantics: true,
         frameBuilder: fade,

@@ -1,5 +1,5 @@
-// tray_manager 0.9 bietet die bisherige API nur noch ueber `legacy.dart`
-// an (als veraltet markiert).
+// tray_manager 0.9 only offers the previous API via `legacy.dart`
+// (marked as deprecated).
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
@@ -13,9 +13,9 @@ import 'package:linefm_radio/platform/desktop/tray.dart';
 import 'package:linefm_radio/platform/desktop/tray_icon_data.dart';
 import 'package:tray_manager/legacy.dart';
 
-/// Tray-Symbol mit Menue (Spec 2.2): aktueller Titel (deaktiviert),
-/// Play/Stop, Sender-Untermenue, Mini-Player, Immer im Vordergrund,
-/// Fenster zeigen, Beenden. Linksklick zeigt das Fenster.
+/// Tray icon with menu: current track (disabled), play/stop, station
+/// submenu, mini player, always on top, show window, quit. Left click shows
+/// the window.
 class TrayManagerTrayController with TrayListener implements TrayController {
   TrayManagerTrayController(this._desktop);
 
@@ -32,19 +32,20 @@ class TrayManagerTrayController with TrayListener implements TrayController {
   Future<void> init() async {
     try {
       if (!_tray.isSupported) {
-        logInfo('Tray vom System nicht unterstuetzt.');
+        logInfo('Tray not supported by the system.');
         return;
       }
       _tray.addListener(this);
       await _tray.setIcon(trayIconDataUri);
       _available = true;
-      // Nachgeladene Senderliste: Untermenue neu aufbauen.
+      // Station list loaded later: rebuild the submenu.
       stationsCatalogListenable.addListener(() => unawaited(refresh()));
       await refresh();
     } on Object catch (e) {
-      // Kein Tray (z. B. GNOME ohne AppIndicator): App laeuft ohne weiter.
+      // No tray (e.g. GNOME without AppIndicator): the app keeps running
+      // without it.
       _available = false;
-      logInfo('Tray nicht verfuegbar: $e');
+      logInfo('Tray not available: $e');
     }
   }
 
@@ -55,7 +56,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
     try {
       await _tray.setToolTip(text);
     } on Object catch (e) {
-      logInfo('Tray-Tooltip nicht gesetzt: $e');
+      logInfo('Tray tooltip not set: $e');
     }
   }
 
@@ -135,10 +136,10 @@ class TrayManagerTrayController with TrayListener implements TrayController {
     try {
       await _tray.setContextMenu(menu);
       final tip = playing ? '${l10n.appTitle}: $nowPlaying' : l10n.appTitle;
-      // Windows kappt Tooltips bei 127 Zeichen.
+      // Windows truncates tooltips at 127 characters.
       await setTooltip(tip.length > 120 ? '${tip.substring(0, 117)}...' : tip);
     } on Object catch (e) {
-      logInfo('Tray-Menue nicht gesetzt: $e');
+      logInfo('Tray menu not set: $e');
     }
   }
 
@@ -155,7 +156,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
 
   @override
   void onTrayIconRightMouseUp() {
-    // Linux: Das Panel zeigt das exportierte Menue selbst.
+    // Linux: the panel shows the exported menu itself.
     if (Platform.isLinux) return;
     unawaited(_tray.popUpContextMenu());
   }
@@ -167,7 +168,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
     try {
       await _tray.destroy();
     } on Object catch (e) {
-      logInfo('Tray nicht sauber abgebaut: $e');
+      logInfo('Tray not torn down cleanly: $e');
     }
   }
 }

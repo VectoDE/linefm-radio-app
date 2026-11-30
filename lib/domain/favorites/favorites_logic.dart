@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:linefm_radio/domain/favorite.dart';
 import 'package:linefm_radio/domain/track.dart';
 
-/// Plattformneutrale Favoriten-Logik. Verhalten der Web-App: neue Favoriten
-/// vorn (`unshift`), erneutes Merken entfernt den Eintrag.
+/// Platform-neutral favorites logic. Behaviour of the web app: new favorites
+/// go first (`unshift`), marking again removes the entry.
 class FavoritesLogic {
   const FavoritesLogic._();
 
@@ -14,8 +14,8 @@ class FavoritesLogic {
     required String title,
   }) => '$stationSlug:${artist.toLowerCase()}:${title.toLowerCase()}';
 
-  /// Baut einen Favoriten fuer den laufenden Titel eines Senders.
-  /// Cover-Rueckfall wie Web-App: Titel-Cover, sonst Senderlogo.
+  /// Builds a favorite for the current track of a station.
+  /// Cover fallback like the web app: track cover, otherwise station logo.
   static Favorite fromTrack({
     required String stationSlug,
     required Track track,
@@ -38,7 +38,7 @@ class FavoritesLogic {
   static bool contains(List<Favorite> list, String key) =>
       list.any((f) => f.key == key);
 
-  /// Neue Favoriten vorn (wie unshift der Web-App).
+  /// New favorites go first (like unshift in the web app).
   static List<Favorite> toggle(List<Favorite> list, Favorite item) {
     if (contains(list, item.key)) return remove(list, item.key);
     return <Favorite>[item, ...list];
@@ -47,14 +47,13 @@ class FavoritesLogic {
   static List<Favorite> remove(List<Favorite> list, String key) =>
       list.where((f) => f.key != key).toList();
 
-  /// Serialisiert fuer den Speicher (JSON-Liste).
+  /// Serializes for storage (JSON list).
   static String encode(List<Favorite> list) =>
       jsonEncode(list.map((f) => f.toJson()).toList());
 
-  /// Liest JSON aus dem Speicher oder aus der Web-App (`linefm-favorites`).
-  /// Kaputtes JSON oder fremde Strukturen ergeben eine leere Liste, einzelne
-  /// unlesbare Eintraege werden uebersprungen. Doppelte Schluessel: der erste
-  /// (neueste) bleibt.
+  /// Reads JSON from storage or from the web app (`linefm-favorites`).
+  /// Broken JSON or foreign structures yield an empty list, single unreadable
+  /// entries are skipped. Duplicate keys: the first (newest) one stays.
   static List<Favorite> decode(String? json) {
     if (json == null || json.trim().isEmpty) return <Favorite>[];
     final Object? data;

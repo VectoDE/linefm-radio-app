@@ -1,4 +1,4 @@
-/// Weckerregel: Uhrzeit (lokale Zeit des Geraets), Sender, Wochentage.
+/// Alarm rule: time of day (local device time), station, weekdays.
 class AlarmRule {
   const AlarmRule({
     required this.id,
@@ -12,9 +12,9 @@ class AlarmRule {
   }) : assert(hour >= 0 && hour < 24, 'hour 0..23'),
        assert(minute >= 0 && minute < 60, 'minute 0..59');
 
-  /// Tolerant: gibt `null` zurueck, wenn Pflichtfelder fehlen oder ausserhalb
-  /// des gueltigen Bereichs liegen. Ungueltige Wochentage werden verworfen,
-  /// die Lautstaerke wird auf 0..1 begrenzt.
+  /// Tolerant: returns `null` if required fields are missing or outside the
+  /// valid range. Invalid weekdays are dropped, the volume is clamped to
+  /// 0..1.
   static AlarmRule? tryFromJson(Object? json) {
     if (json is! Map) return null;
     final id = json['id'];
@@ -53,18 +53,17 @@ class AlarmRule {
   final int minute;
   final String stationSlug;
 
-  /// ISO-Wochentage 1 (Mo) bis 7 (So); leer = einmalig.
+  /// ISO weekdays 1 (Mon) to 7 (Sun); empty = one-off.
   final Set<int> weekdays;
   final double volume;
   final bool enabled;
 
-  /// Nur einmalige Regeln: der beim Einschalten festgelegte Klingelzeitpunkt.
-  /// Liegt er beim Neuplanen (App-Start, Boot) in der Vergangenheit, wurde der
-  /// Wecker verpasst und wird deaktiviert, statt auf den naechsten Tag zu
-  /// rutschen.
+  /// One-off rules only: the ring time fixed when the alarm was switched on.
+  /// If it lies in the past when rescheduling (app start, boot), the alarm
+  /// was missed and is disabled instead of slipping to the next day.
   final DateTime? firesAt;
 
-  /// Wiederholt sich die Regel (mindestens ein Wochentag)?
+  /// Does the rule repeat (at least one weekday)?
   bool get repeats => weekdays.isNotEmpty;
 
   AlarmRule copyWith({

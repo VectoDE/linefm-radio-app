@@ -2,7 +2,7 @@
 // TalkBack, VoiceOver and NVDA consume: the navigation announces its state,
 // a change of area is announced by name, and the main landmarks exist. A real
 // screen reader adds speech, gestures and verbosity settings on top; those
-// stay manual checks (docs/GERAETETESTS.md).
+// stay manual checks (docs/DEVICE-TESTS.md).
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/semantics.dart';

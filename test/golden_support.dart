@@ -1,10 +1,10 @@
-// Gemeinsame Hilfen fuer die Golden-Tests.
+// Shared helpers for the golden tests.
 //
-// Referenzbilder haengen von der Rasterung der Plattform ab. Sie entstehen
-// deshalb nur auf dem CI-Runner (siehe docs/ENTWICKLUNG.md, "Goldens
-// aktualisieren"). Ausserhalb der CI laufen die Tests durch (Layout, keine
-// Ausnahmen), vergleichen aber keine Pixel, damit ein lokaler Lauf nicht
-// faelschlich rot wird. `GOLDENS=1` erzwingt den Vergleich auch lokal.
+// Reference images depend on the platform's rasterization. They are therefore
+// created only on the CI runner (see docs/DEVELOPMENT.md, "Goldens
+// aktualisieren"). Outside CI the tests run through (layout, no
+// exceptions) but compare no pixels, so that a local run does not
+// turn red falsely. `GOLDENS=1` forces the comparison locally too.
 import 'dart:convert' show json;
 import 'dart:io' show Platform;
 import 'dart:typed_data' show Uint8List;
@@ -17,20 +17,20 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ob Referenzbilder verglichen werden (CI oder `GOLDENS=1`).
+/// Whether reference images are compared (CI or `GOLDENS=1`).
 bool get goldensActive =>
     Platform.environment['GITHUB_ACTIONS'] == 'true' ||
     Platform.environment['GOLDENS'] == '1';
 
-/// Ersetzt den Vergleicher durch einen, der immer besteht, solange
-/// [goldensActive] false ist. Mit `--update-goldens` bleibt der echte
-/// Vergleicher erhalten, damit Bilder auch lokal geschrieben werden koennen.
+/// Replaces the comparer with one that always passes as long as
+/// [goldensActive] is false. With `--update-goldens` the real
+/// comparer kept so that images can also be written locally.
 void configureGoldenComparator() {
   if (goldensActive || autoUpdateGoldenFiles) return;
   goldenFileComparator = _SkippingComparator();
   debugPrint(
-    'Golden-Vergleich uebersprungen: Referenzbilder gelten nur auf dem '
-    'CI-Runner (GITHUB_ACTIONS=true oder GOLDENS=1).',
+    'Golden comparison skipped: reference images apply only on the '
+    'CI runner (GITHUB_ACTIONS=true or GOLDENS=1).',
   );
 }
 
@@ -42,9 +42,9 @@ class _SkippingComparator extends GoldenFileComparator {
   Future<void> update(Uri golden, Uint8List imageBytes) async {}
 }
 
-/// Laedt alle gebuendelten Schriften aus dem Font-Manifest (nicht die
-/// Testschrift Ahem), damit Goldens echten Text und echte Icons zeigen:
-/// Poppins, Syncopate, Font Awesome und die Material-Icons.
+/// Loads all bundled fonts from the font manifest (not the
+/// test font Ahem) so that goldens show real text and real icons:
+/// Poppins, Syncopate, Font Awesome and the Material icons.
 Future<void> loadAppFonts() async {
   final manifest = json.decode(
     await rootBundle.loadString('FontManifest.json'),
@@ -59,15 +59,15 @@ Future<void> loadAppFonts() async {
   }
 }
 
-/// Aufruf in `setUpAll`: Schriften laden, Vergleicher festlegen.
+/// Call in `setUpAll`: load fonts, set the comparer.
 Future<void> prepareGoldens() async {
   await loadAppFonts();
   configureGoldenComparator();
 }
 
-/// Wartet echte Zeit ab, damit asynchron dekodierte Bilder (Senderlogos) vor dem
-/// Vergleich sicher geladen und eingeblendet sind. Feste Rundenzahl statt
-/// Schleife bis "fertig": das Ergebnis haengt nicht vom Zufall ab.
+/// Waits real time so that asynchronously decoded images (station logos) are
+/// loaded and faded in before the comparison. Fixed number of rounds instead of a
+/// loop until "done": the result does not depend on chance.
 Future<void> settleImages(WidgetTester tester) async {
   for (var i = 0; i < 3; i++) {
     await tester.runAsync(
@@ -77,15 +77,15 @@ Future<void> settleImages(WidgetTester tester) async {
   }
 }
 
-/// Feste Fenstergroesse bei Pixelverhaeltnis 1.
+/// Fixed window size at pixel ratio 1.
 void useGoldenSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
 
-/// Unterdrueckt die reine Debug-Warnung zu den Lokalisierungs-Delegates
-/// (material_ui und Cupertino kollidieren, siehe P01-Bericht 2).
+/// Suppresses the pure debug warning about the localization delegates
+/// (material_ui and Cupertino collide, see P01 report 2).
 void ignoreDelegateWarning() {
   final previous = FlutterError.onError;
   FlutterError.onError = (details) {
@@ -95,7 +95,7 @@ void ignoreDelegateWarning() {
   addTearDown(() => FlutterError.onError = previous);
 }
 
-/// App-Rahmen fuer reine Widget-Goldens: Theme, Deutsch, feste Lokalisierung.
+/// App frame for pure widget goldens: theme, German, fixed localization.
 Widget goldenApp({required Brightness brightness, required Widget child}) =>
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -110,6 +110,6 @@ Widget goldenApp({required Brightness brightness, required Widget child}) =>
       home: Scaffold(body: child),
     );
 
-/// Name der Variante im Dateinamen: `dark` oder `light`.
+/// Name of the variant in the file name: `dark` or `light`.
 String variant(Brightness brightness) =>
     brightness == Brightness.dark ? 'dark' : 'light';

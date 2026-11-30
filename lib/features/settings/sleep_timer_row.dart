@@ -9,8 +9,8 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Status-Text des Sleeptimers (Web-Wortlaut) fuer den Zustand [state] zum
-/// Zeitpunkt [now].
+/// Status text of the sleep timer (web wording) for state [state] at
+/// time [now].
 String sleepTimerStatusText(
   AppLocalizations l10n,
   SleepTimerState state,
@@ -26,8 +26,8 @@ String sleepTimerStatusText(
   return l10n.sleepTimerStatusRunning(minutes);
 }
 
-/// Zeile "Sleeptimer": Beschreibung mit Live-Status und Auswahl Aus / 15 / 30 /
-/// 45 / 60 Min. / Ende des Songs.
+/// "Sleep timer" row: description with live status and selection Off / 15 / 30 /
+/// 45 / 60 min. / End of song.
 class SleepTimerRow extends ConsumerStatefulWidget {
   const SleepTimerRow({
     super.key,
@@ -82,8 +82,8 @@ class _SleepTimerRowState extends ConsumerState<SleepTimerRow> {
     final now = ref.watch(clockProvider).now();
     final expired = SleepTimerLogic.isExpired(state, now);
     final track = ref.watch(currentTrackProvider).value;
-    // Live-Sendung: laut.fm kennt das Songende nicht, "Ende des Songs" geht
-    // dann nicht.
+    // Live broadcast: laut.fm does not know the end of the song, so "End of song"
+    // does not work then.
     final endOfSongOk = sleepTimerEndOfSongAvailable(track, now);
     final status = sleepTimerStatusText(l10n, state, now);
 
@@ -175,7 +175,7 @@ class _SleepTimerRowState extends ConsumerState<SleepTimerRow> {
         padding: const EdgeInsets.symmetric(vertical: LinefmSpace.lg),
         child: LayoutBuilder(
           builder: (context, box) {
-            // Schmal oder grosse Schrift: Auswahl unter den Text.
+            // Narrow or large text: selection below the text.
             final stacked =
                 box.maxWidth < 420 ||
                 MediaQuery.textScalerOf(context).scale(14) > 20;

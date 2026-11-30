@@ -24,7 +24,7 @@ void main() {
 
     tearDown(() => service.dispose());
 
-    test('Zustand: verfügbar, Geräte folgen der Suche', () async {
+    test('state: available, devices follow the search', () async {
       expect(service.state.available, isTrue);
       expect(service.state.devices, isEmpty);
       backend.setDevices(<CastDevice>[tv, speaker]);
@@ -32,13 +32,13 @@ void main() {
       expect(service.state.isCasting, isFalse);
     });
 
-    test('states liefert zuerst den aktuellen Zustand', () async {
+    test('states delivers the current state first', () async {
       backend.setDevices(<CastDevice>[tv]);
       final first = await service.states.first;
       expect(first.devices, <CastDevice>[tv]);
     });
 
-    test('connect baut die Sitzung auf, disconnect beendet sie', () async {
+    test('connect sets up the session, disconnect ends it', () async {
       backend.setDevices(<CastDevice>[tv]);
       await service.connect(tv);
       expect(service.state.connectedDevice, tv);
@@ -48,34 +48,37 @@ void main() {
       expect(service.state.isCasting, isFalse);
     });
 
-    test('connecting wird sichtbar, ist aber noch kein Casting', () async {
+    test('connecting becomes visible but is not casting yet', () async {
       backend.setLink(const CastLinkState(CastLink.connecting, tv));
       expect(service.state.connecting, isTrue);
       expect(service.state.isCasting, isFalse);
     });
 
-    test('Fehlstart der Sitzung ändert den Zustand nicht', () async {
+    test('failed session start does not change the state', () async {
       backend.startResult = false;
       await service.connect(tv);
       expect(service.state.isCasting, isFalse);
     });
 
-    test('cast lädt MP3-Live-Stream mit Titel, Künstler und Cover', () async {
-      await service.connect(tv);
-      await service.cast(station, a);
-      expect(backend.loads, hasLength(1));
-      final media = backend.loads.single;
-      expect(
-        media.streamUrl,
-        Uri.parse('https://stream.laut.fm/${station.slug}'),
-      );
-      expect(media.title, 'Song A');
-      expect(media.artist, 'Artist A');
-      expect(media.stationName, station.displayName);
-      expect(media.imageUrl, Uri.parse('https://cdn.example/a.jpg'));
-    });
+    test(
+      'cast loads an MP3 live stream with title, artist and cover',
+      () async {
+        await service.connect(tv);
+        await service.cast(station, a);
+        expect(backend.loads, hasLength(1));
+        final media = backend.loads.single;
+        expect(
+          media.streamUrl,
+          Uri.parse('https://stream.laut.fm/${station.slug}'),
+        );
+        expect(media.title, 'Song A');
+        expect(media.artist, 'Artist A');
+        expect(media.stationName, station.displayName);
+        expect(media.imageUrl, Uri.parse('https://cdn.example/a.jpg'));
+      },
+    );
 
-    test('ohne Titel: Sender als Titel, Senderlogo als Cover', () async {
+    test('without title: station as title, station logo as cover', () async {
       await service.connect(tv);
       await service.cast(station, null);
       final media = backend.loads.single;
@@ -84,33 +87,27 @@ void main() {
       expect(media.imageUrl.toString(), station.logoUrl);
     });
 
-    test('ohne Sitzung wird nichts geladen', () async {
+    test('without a session nothing is loaded', () async {
       await service.cast(station, a);
       expect(backend.loads, isEmpty);
     });
 
-    test(
-      'updateTrack zieht Metadaten nach, gleicher Titel nicht doppelt',
-      () async {
-        await service.connect(tv);
-        await service.cast(station, a);
-        await service.updateTrack(station, b);
-        await service.updateTrack(station, b);
-        expect(backend.loads.map((m) => m.title), <String>['Song A', 'Song B']);
-      },
-    );
+    test('updateTrack pulls metadata along, same title not twice', () async {
+      await service.connect(tv);
+      await service.cast(station, a);
+      await service.updateTrack(station, b);
+      await service.updateTrack(station, b);
+      expect(backend.loads.map((m) => m.title), <String>['Song A', 'Song B']);
+    });
 
-    test(
-      'updateTrack für einen nie übergebenen Sender wird ignoriert',
-      () async {
-        await service.connect(tv);
-        await service.cast(station, a);
-        await service.updateTrack(other, b);
-        expect(backend.loads, hasLength(1));
-      },
-    );
+    test('updateTrack for a station never handed over is ignored', () async {
+      await service.connect(tv);
+      await service.cast(station, a);
+      await service.updateTrack(other, b);
+      expect(backend.loads, hasLength(1));
+    });
 
-    test('schnelle Wechsel: Zwischenstände werden übersprungen', () async {
+    test('fast switches: intermediate states are skipped', () async {
       await service.connect(tv);
       final gate = backend.loadGate = Completer<void>();
       final first = service.cast(station, a);
@@ -125,22 +122,19 @@ void main() {
       expect(backend.loads.map((m) => m.title), <String>['Song A', 'Song B']);
     });
 
-    test(
-      'Sitzungsende verwirft offene Wünsche und das geladene Medium',
-      () async {
-        await service.connect(tv);
-        await service.cast(station, a);
-        await service.disconnect();
-        await service.updateTrack(station, b);
-        expect(backend.loads, hasLength(1));
-        // Neue Sitzung lädt erneut, auch denselben Titel.
-        await service.connect(tv);
-        await service.cast(station, a);
-        expect(backend.loads, hasLength(2));
-      },
-    );
+    test('session end discards open requests and the loaded medium', () async {
+      await service.connect(tv);
+      await service.cast(station, a);
+      await service.disconnect();
+      await service.updateTrack(station, b);
+      expect(backend.loads, hasLength(1));
+      // New session loads again, even the same title.
+      await service.connect(tv);
+      await service.cast(station, a);
+      expect(backend.loads, hasLength(2));
+    });
 
-    test('setVolume geht nur bei Sitzung an das Gerät', () async {
+    test('setVolume goes to the device only with a session', () async {
       await service.setVolume(0.4);
       expect(backend.volumes, isEmpty);
       await service.connect(tv);
@@ -149,13 +143,13 @@ void main() {
       expect(backend.volumes, <double>[0.4, 1.0]);
     });
 
-    test('Suche reicht activeScan durch', () async {
+    test('search passes activeScan through', () async {
       await service.startDiscovery();
       await service.startDiscovery(activeScan: true);
       expect(backend.scans, <bool>[false, true]);
     });
 
-    test('Ladefehler beendet den Dienst nicht', () async {
+    test('load error does not end the service', () async {
       final failing = ChromeCastService(
         backend: backend,
         resolveStreamUrl: (_) => throw StateError('offline'),
@@ -166,7 +160,7 @@ void main() {
       expect(backend.loads, isEmpty);
     });
 
-    test('cast meldet den Sender im Zustand, stopMedia stoppt ihn', () async {
+    test('cast reports the station in the state, stopMedia stops it', () async {
       await service.connect(tv);
       expect(service.state.isPlayingMedia, isFalse);
       await service.cast(station, a);
@@ -176,14 +170,14 @@ void main() {
       await service.stopMedia();
       expect(backend.stopMediaCalls, 1);
       expect(service.state.isPlayingMedia, isFalse);
-      expect(service.state.isCasting, isTrue, reason: 'Sitzung bleibt');
+      expect(service.state.isCasting, isTrue, reason: 'session stays');
 
-      // Titelwechsel nach dem Stopp lädt nichts neu.
+      // Title change after the stop loads nothing anew.
       await service.updateTrack(station, b);
       expect(backend.loads, hasLength(1));
     });
 
-    test('stopMedia während des Ladens verwirft den Auftrag', () async {
+    test('stopMedia during loading discards the job', () async {
       await service.connect(tv);
       final gate = Completer<Uri>();
       final slow = ChromeCastService(
@@ -199,7 +193,7 @@ void main() {
       expect(slow.state.isPlayingMedia, isFalse);
     });
 
-    test('Sitzungsende vergisst den Sender', () async {
+    test('session end forgets the station', () async {
       await service.connect(tv);
       await service.cast(station, a);
       await service.disconnect();

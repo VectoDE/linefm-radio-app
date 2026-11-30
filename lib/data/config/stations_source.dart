@@ -11,12 +11,12 @@ import 'package:linefm_radio/data/storage/prefs_store.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/domain/stations_config.dart';
 
-/// Mitgelieferte Senderliste (einzige Quelle).
+/// Bundled station list (the only source).
 const String stationsAssetPath = 'config/stations.yaml';
 
-/// Laedt die mitgelieferte Senderliste. main() wartet darauf, bevor Audio,
-/// CarPlay, Wecker und Deep Links starten; die Datei ist wenige KB gross und
-/// liegt im App-Paket (kein Netz).
+/// Loads the bundled station list. main() waits for it before audio,
+/// CarPlay, alarms and deep links start; the file is a few KB and lives in
+/// the app package (no network).
 Future<void> loadBundledStations([AssetBundle? bundle]) async {
   final text = await (bundle ?? rootBundle).loadString(
     stationsAssetPath,
@@ -25,47 +25,47 @@ Future<void> loadBundledStations([AssetBundle? bundle]) async {
   installBundledStations(parseStationsConfig(text));
 }
 
-/// Ergebnis eines Abrufs (fuer Tests und Protokoll).
+/// Result of a fetch (for tests and logging).
 enum StationsUpdateOutcome {
-  /// Keine Adresse konfiguriert: nur die mitgelieferte Liste.
+  /// No address configured: only the bundled list.
   disabled,
 
-  /// 304: die gespeicherte Fassung ist aktuell.
+  /// 304: the stored version is current.
   notModified,
 
-  /// Neue Fassung uebernommen.
+  /// New version applied.
   applied,
 
-  /// Gueltig, aber gleich der aktuellen Liste.
+  /// Valid, but equal to the current list.
   unchanged,
 
-  /// Antwort verworfen (falscher Host, zu gross, ungueltig ...).
+  /// Response discarded (wrong host, too large, invalid ...).
   rejected,
 
-  /// Netzfehler oder Zeitueberschreitung.
+  /// Network error or timeout.
   failed,
 }
 
-/// Holt die Senderliste beim Start von der festen Adresse `STATIONS_URL`
-/// (zur Bauzeit gesetzt) und wendet sie an, wenn sie die Pruefung besteht.
+/// Fetches the station list at startup from the fixed address `STATIONS_URL`
+/// (set at build time) and applies it if it passes validation.
 ///
-/// Sicherheit:
-/// - Nur https, Host exakt der konfigurierte, keine Weiterleitungen (auch
-///   nicht auf denselben Host; die Datei liegt fest unter der Adresse).
+/// Security:
+/// - https only, host exactly the configured one, no redirects (not even to
+///   the same host; the file lives at a fixed address).
 ///   Single exception: a `github.com` release download may redirect once to
 ///   the release asset host ([releaseRedirectTarget]).
-/// - Groesse vor (Content-Length) und beim Lesen (gestreamt) begrenzt.
-/// - Nur YAML/JSON/Text (Content-Type), strenges Schema ([parseStationsConfig]).
-/// - Ungueltige oder leere Listen werden nie uebernommen; die bisherige
-///   Liste bleibt.
+/// - Size limited before (Content-Length) and while reading (streamed).
+/// - YAML/JSON/text only (Content-Type), strict schema
+///   ([parseStationsConfig]).
+/// - Invalid or empty lists are never applied; the previous list stays.
 /// - The SHA-256 of the file must match its line in `SHA256SUMS.txt` from
 ///   the same directory (for a release: the same release). Missing list,
 ///   missing line or mismatch: rejected, the previous list stays.
-/// - Streams laufen immer ueber `stream.laut.fm/<kuerzel>`; die Datei kann
-///   keine Stream-Adressen setzen.
+/// - Streams always go through `stream.laut.fm/<kuerzel>`; the file cannot
+///   set stream addresses.
 ///
-/// Speichern: die zuletzt gueltige Fassung (mit ETag) nur nach bestaetigtem
-/// Speicher-Hinweis, wie der Cover-Cache ([PrefsStore.writeStationsCache]).
+/// Storage: the last valid version (with ETag) only after confirmed storage
+/// consent, like the cover cache ([PrefsStore.writeStationsCache]).
 class StationsUpdater {
   StationsUpdater({
     required this.url,
@@ -76,11 +76,11 @@ class StationsUpdater {
     this.timeout = const Duration(seconds: 10),
   }) : _conditional = conditionalHeaders ?? !kIsWeb;
 
-  /// Feste Adresse oder null (dann kein Netzabruf).
+  /// Fixed address or null (then no network fetch).
   final Uri? url;
 
-  /// Gespeicherte Fassungen gelten nur fuer dieselbe App-Version; nach einem
-  /// Update ist die mitgelieferte Datei mindestens so aktuell.
+  /// Stored versions only apply to the same app version; after an update the
+  /// bundled file is at least as current.
   final String appVersion;
   final Duration timeout;
 
@@ -88,11 +88,11 @@ class StationsUpdater {
   final http.Client? _client;
   final bool _conditional;
 
-  /// ETag der aktuell angewendeten Fassung (aus dem Speicher).
+  /// ETag of the currently applied version (from storage).
   String? _etag;
 
-  /// Prueft `STATIONS_URL`: nur https, mit Host, ohne Zugangsdaten,
-  /// Fragment oder fremden Port. Sonst null (kein Abruf).
+  /// Validates `STATIONS_URL`: https only, with a host, without credentials,
+  /// fragment or foreign port. Otherwise null (no fetch).
   static Uri? parseUrl(String raw) {
     final value = raw.trim();
     if (value.isEmpty) return null;
@@ -103,14 +103,14 @@ class StationsUpdater {
         uri.userInfo.isNotEmpty ||
         uri.hasFragment ||
         (uri.hasPort && uri.port != 443)) {
-      logError('STATIONS_URL ungueltig, Senderliste wird nicht nachgeladen');
+      logError('STATIONS_URL invalid, station list will not be reloaded');
       return null;
     }
     return uri;
   }
 
-  /// Wendet die zuletzt gueltig nachgeladene Fassung aus dem Speicher an.
-  /// Synchron und ohne Netz (main(), vor dem ersten Bild).
+  /// Applies the last validly reloaded version from storage. Synchronous and
+  /// without network (main(), before the first frame).
   bool applyCached() {
     final target = url;
     if (target == null) return false;
@@ -138,7 +138,7 @@ class StationsUpdater {
     }
   }
 
-  /// Holt die aktuelle Fassung im Hintergrund. Wirft nie.
+  /// Fetches the current version in the background. Never throws.
   Future<StationsUpdateOutcome> refresh() async {
     final target = url;
     if (target == null) return StationsUpdateOutcome.disabled;
@@ -148,7 +148,7 @@ class StationsUpdater {
     } on TimeoutException {
       return StationsUpdateOutcome.failed;
     } on Object catch (e) {
-      logError('Senderliste nicht nachgeladen', e);
+      logError('Station list not reloaded', e);
       return StationsUpdateOutcome.failed;
     } finally {
       if (_client == null) client.close();
@@ -184,17 +184,17 @@ class StationsUpdater {
     final reason = rejectReason(response, target, requested: hop);
     if (reason != null) {
       await _discard(response);
-      logError('Senderliste verworfen: $reason');
+      logError('Station list discarded: $reason');
       return StationsUpdateOutcome.rejected;
     }
     final bytes = await readLimited(response.stream, stationsConfigMaxBytes);
     if (bytes == null) {
-      logError('Senderliste verworfen: groesser als erlaubt');
+      logError('Station list discarded: larger than allowed');
       return StationsUpdateOutcome.rejected;
     }
     final checksum = await _verifyChecksum(client, target, bytes);
     if (checksum != null) {
-      logError('Senderliste verworfen: $checksum');
+      logError('Station list discarded: $checksum');
       return StationsUpdateOutcome.rejected;
     }
     final result = parseStationsConfigBytes(
@@ -202,7 +202,7 @@ class StationsUpdater {
       knownLogoAssets: bundledStationLogoAssets,
     );
     if (!result.ok) {
-      logError('Senderliste verworfen: ${result.errors.take(3).join('; ')}');
+      logError('Station list discarded: ${result.errors.take(3).join('; ')}');
       return StationsUpdateOutcome.rejected;
     }
     final changed = applyStations(
@@ -262,18 +262,18 @@ class StationsUpdater {
     final reason = rejectReason(response, sumsUrl, requested: hop);
     if (reason != null) {
       await _discard(response);
-      return 'Pruefsumme nicht abrufbar ($reason)';
+      return 'checksum not retrievable ($reason)';
     }
     final raw = await readLimited(response.stream, checksumsMaxBytes);
-    if (raw == null) return 'Pruefsummenliste zu gross';
+    if (raw == null) return 'checksum list too large';
     final name = target.pathSegments.isEmpty ? '' : target.pathSegments.last;
     final expected = expectedChecksum(
       utf8.decode(raw, allowMalformed: true),
       name,
     );
-    if (expected == null) return 'keine Pruefsumme fuer $name';
+    if (expected == null) return 'no checksum for $name';
     final actual = sha256.convert(bytes).toString();
-    return actual == expected ? null : 'Pruefsumme stimmt nicht';
+    return actual == expected ? null : 'checksum mismatch';
   }
 
   /// Hex SHA-256 for [fileName] from `sha256sum` output (`<hex>  <name>` or
@@ -289,7 +289,7 @@ class StationsUpdater {
     return null;
   }
 
-  /// Grund zum Verwerfen einer Antwort, sonst null.
+  /// Reason for discarding a response, otherwise null.
   @visibleForTesting
   static String? rejectReason(
     http.BaseResponse response,
@@ -297,10 +297,10 @@ class StationsUpdater {
     Uri? requested,
   }) {
     final status = response.statusCode;
-    if (status >= 300 && status < 400) return 'Weiterleitung ($status)';
-    if (status != 200) return 'Status $status';
-    // Plattformen, die Weiterleitungen selbst folgen (Browser), melden die
-    // endgueltige Adresse: sie muss die konfigurierte sein.
+    if (status >= 300 && status < 400) return 'redirect ($status)';
+    if (status != 200) return 'status $status';
+    // Platforms that follow redirects themselves (browsers) report the final
+    // address: it must be the configured one.
     bool isReleaseHost(Uri uri) =>
         _isGitHub(target) &&
         uri.scheme == 'https' &&
@@ -312,13 +312,13 @@ class StationsUpdater {
       fromReleaseHost = isReleaseHost(finalUrl);
       if (finalUrl.scheme != 'https' ||
           (host != target.host.toLowerCase() && !fromReleaseHost)) {
-        return 'fremder Host';
+        return 'foreign host';
       }
     }
     final length = response.contentLength;
-    if (length != null && length > stationsConfigMaxBytes) return 'zu gross';
+    if (length != null && length > stationsConfigMaxBytes) return 'too large';
     final type = (response.headers['content-type'] ?? '').toLowerCase();
-    // YAML (oder JSON als Teilmenge); manche Server liefern text/plain.
+    // YAML (or JSON as a subset); some servers deliver text/plain.
     // The release asset host serves every asset as octet-stream; the strict
     // schema check below still applies.
     final allowed = <String>[
@@ -327,7 +327,7 @@ class StationsUpdater {
       'text/plain',
       if (fromReleaseHost) 'application/octet-stream',
     ];
-    if (!allowed.any(type.contains)) return 'kein YAML/JSON ($type)';
+    if (!allowed.any(type.contains)) return 'not YAML/JSON ($type)';
     return null;
   }
 
@@ -364,7 +364,7 @@ class StationsUpdater {
     return next;
   }
 
-  /// Liest hoechstens [limit] Bytes; mehr bricht ab und liefert null.
+  /// Reads at most [limit] bytes; more aborts and returns null.
   @visibleForTesting
   static Future<List<int>?> readLimited(Stream<List<int>> stream, int limit) {
     final completer = Completer<List<int>?>();
@@ -393,7 +393,7 @@ class StationsUpdater {
     try {
       await response.stream.listen(null).cancel();
     } on Object {
-      // Nichts zu tun.
+      // Nothing to do.
     }
   }
 }

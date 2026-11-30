@@ -1,7 +1,7 @@
 part of 'stations_config.dart';
 
 // ---------------------------------------------------------------------------
-// Pruefung der Inhalte
+// Validation of the contents
 // ---------------------------------------------------------------------------
 
 class _Validator {
@@ -28,7 +28,7 @@ class _Validator {
     'aktiv',
   };
 
-  /// Unbekannte Felder sind fast immer Tippfehler ("nmae" statt "name").
+  /// Unknown fields are almost always typos ("nmae" instead of "name").
   void _unknownKeys(Map<String, _Node> map, Set<String> allowed, String where) {
     for (final entry in map.entries) {
       if (allowed.contains(entry.key)) continue;
@@ -38,16 +38,16 @@ class _Validator {
         orElse: () => '',
       );
       _error(
-        '$where: Das Feld "${entry.key}" kennt die App nicht.'
-        '${guess.isEmpty ? '' : ' Meintest du "$guess"?'}'
-        ' Erlaubt sind: ${allowed.join(', ')}.',
+        '$where: The app does not know the field "${entry.key}".'
+        '${guess.isEmpty ? '' : ' Did you mean "$guess"?'}'
+        ' Allowed fields: ${allowed.join(', ')}.',
         entry.value.line,
       );
     }
   }
 
-  /// Gleiche Buchstaben in anderer Reihenfolge oder gleich lang mit
-  /// hoechstens zwei abweichenden Zeichen.
+  /// Same letters in a different order, or the same length with at most two
+  /// differing characters.
   static bool _close(String a, String b) {
     if ((a.split('')..sort()).join() == (b.split('')..sort()).join()) {
       return true;
@@ -64,39 +64,39 @@ class _Validator {
     final top = root.object;
     if (top == null) {
       _error(
-        'Die Datei muss oben die Felder schemaVersion und sender enthalten.',
+        'The file must contain the top-level fields schemaVersion and sender.',
         root.line,
       );
       return _result(const <StationConfigEntry>[]);
     }
-    _unknownKeys(top, _topKeys, 'Die Datei');
+    _unknownKeys(top, _topKeys, 'The file');
     final version = top['schemaVersion'];
     if (version == null) {
-      _error('"schemaVersion" fehlt. Trage "schemaVersion": 1 ein.', root.line);
+      _error('"schemaVersion" is missing. Add "schemaVersion": 1.', root.line);
     } else if (version.value != stationsConfigSchemaVersion) {
       _error(
-        '"schemaVersion" muss $stationsConfigSchemaVersion sein. '
-        'Eine andere Fassung kennt die App nicht.',
+        '"schemaVersion" must be $stationsConfigSchemaVersion. '
+        'The app does not know any other version.',
         version.line,
       );
     }
     final list = top['sender'];
     if (list == null) {
-      _error('Die Liste "sender" fehlt.', root.line);
+      _error('The list "sender" is missing.', root.line);
       return _result(const <StationConfigEntry>[]);
     }
     final items = list.array;
     if (items == null) {
       _error(
-        '"sender" muss eine Liste sein: jeder Sender beginnt mit "- ".',
+        '"sender" must be a list: each station starts with "- ".',
         list.line,
       );
       return _result(const <StationConfigEntry>[]);
     }
     if (items.length > stationsConfigMaxStations) {
       _error(
-        'Es sind ${items.length} Sender eingetragen, erlaubt sind höchstens '
-        '$stationsConfigMaxStations.',
+        '${items.length} stations are listed, at most '
+        '$stationsConfigMaxStations are allowed.',
         list.line,
       );
       return _result(const <StationConfigEntry>[]);
@@ -109,8 +109,8 @@ class _Validator {
       final before = seen[entry.slug];
       if (before != null) {
         _error(
-          'Das Kürzel "${entry.slug}" steht schon in Zeile $before. '
-          'Jeder Sender darf nur einmal vorkommen.',
+          'The slug "${entry.slug}" already appears on line $before. '
+          'Each station may appear only once.',
           entry.line ?? items[i].line,
         );
         continue;
@@ -120,8 +120,7 @@ class _Validator {
     }
     if (_errors.isEmpty && !entries.any((e) => e.active)) {
       _error(
-        'Es ist kein Sender aktiv. Mindestens ein Sender muss angezeigt '
-        'werden.',
+        'No station is active. At least one station must be shown.',
         list.line,
       );
     }
@@ -141,20 +140,20 @@ class _Validator {
     final map = node.object;
     if (map == null) {
       _error(
-        'Sender $number muss Felder wie kuerzel und name enthalten.',
+        'Station $number must contain fields such as kuerzel and name.',
         node.line,
       );
       return null;
     }
     final before = _errors.length;
-    _unknownKeys(map, _entryKeys, 'Sender $number');
+    _unknownKeys(map, _entryKeys, 'Station $number');
 
     final slug = _string(map, 'kuerzel', node, number);
     if (slug != null && !stationSlugPattern.hasMatch(slug.value as String)) {
       _error(
-        '"kuerzel" darf nur Kleinbuchstaben (a-z), Ziffern, "_" und "-" '
-        'enthalten und höchstens 64 Zeichen lang sein, z. B. "linefmrap". '
-        'Es ist das Kürzel aus der laut.fm-Adresse.',
+        '"kuerzel" may only contain lowercase letters (a-z), digits, "_" and '
+        '"-" and be at most 64 characters long, e.g. "linefmrap". '
+        'It is the slug from the laut.fm address.',
         slug.line,
       );
     }
@@ -164,11 +163,11 @@ class _Validator {
     if (nameNode != null) {
       name = cleanStationName(nameNode.value as String);
       if (name.isEmpty) {
-        _error('"name" ist leer. Trage den Sendernamen ein.', nameNode.line);
+        _error('"name" is empty. Enter the station name.', nameNode.line);
       } else if (name.runes.length > stationNameMaxLength) {
         _error(
-          '"name" ist zu lang (${name.runes.length} Zeichen, erlaubt sind '
-          '$stationNameMaxLength).',
+          '"name" is too long (${name.runes.length} characters, '
+          '$stationNameMaxLength allowed).',
           nameNode.line,
         );
       }
@@ -178,8 +177,8 @@ class _Validator {
     if (colorNode != null &&
         !_colorPattern.hasMatch(colorNode.value as String)) {
       _error(
-        'Farbe muss wie #4B4B7D aussehen: # und genau sechs Zeichen aus '
-        '0-9 und A-F.',
+        'The color must look like #4B4B7D: # and exactly six characters from '
+        '0-9 and A-F.',
         colorNode.line,
       );
     }
@@ -195,21 +194,21 @@ class _Validator {
     if (assetNode != null && assetNode.value != null) {
       final value = assetNode.value;
       if (value is! String) {
-        _error('"logoDatei" muss in Anführungszeichen stehen.', assetNode.line);
+        _error('"logoDatei" must be in quotation marks.', assetNode.line);
       } else if (value.isEmpty) {
-        // Leer = kein mitgeliefertes Logo.
+        // Empty = no bundled logo.
       } else if (!stationLogoAssetPattern.hasMatch(value)) {
         _error(
-          '"logoDatei" muss wie "assets/images/stations/main.png" aussehen. '
-          'Für neue Sender diese Zeile weglassen und nur "logo" angeben.',
+          '"logoDatei" must look like "assets/images/stations/main.png". '
+          'For new stations, leave this line out and give only "logo".',
           assetNode.line,
         );
       } else if (_knownLogoAssets != null &&
           !_knownLogoAssets.contains(value)) {
         _notes.add(
           StationsConfigIssue(
-            '"logoDatei" $value bringt diese App-Version nicht mit; '
-            'sie zeigt das Logo von der Adresse.',
+            'This app version does not bundle "logoDatei" $value; '
+            'it shows the logo from the address.',
             line: assetNode.line,
           ),
         );
@@ -226,8 +225,8 @@ class _Validator {
         active = value;
       } else {
         _error(
-          '"aktiv" darf nur true (anzeigen) oder false (ausblenden) sein, '
-          'ohne Anführungszeichen.',
+          '"aktiv" may only be true (show) or false (hide), without '
+          'quotation marks.',
           activeNode.line,
         );
       }
@@ -255,67 +254,64 @@ class _Validator {
   _Node? _string(Map<String, _Node> map, String key, _Node owner, int number) {
     final node = map[key];
     if (node == null) {
-      _error('Bei Sender $number fehlt "$key".${_example(key)}', owner.line);
+      _error('Station $number is missing "$key".${_example(key)}', owner.line);
       return null;
     }
     if (node.value is! String) {
-      _error(
-        '"$key" muss in Anführungszeichen stehen.${_example(key)}',
-        node.line,
-      );
+      _error('"$key" must be in quotation marks.${_example(key)}', node.line);
       return null;
     }
     return node;
   }
 
   static String _example(String key) => switch (key) {
-    'kuerzel' => ' Beispiel: "kuerzel": "linefmrap"',
-    'name' => ' Beispiel: "name": "LineFM +RAP"',
-    'farbe' => ' Beispiel: "farbe": "#FF0084"',
-    'logo' => ' Beispiel: "logo": "https://cdn.linefm.de/images/icons/rap.png"',
+    'kuerzel' => ' Example: "kuerzel": "linefmrap"',
+    'name' => ' Example: "name": "LineFM +RAP"',
+    'farbe' => ' Example: "farbe": "#FF0084"',
+    'logo' => ' Example: "logo": "https://cdn.linefm.de/images/icons/rap.png"',
     _ => '',
   };
 }
 
-/// Anzeigename als reiner Text: Steuer- und Richtungszeichen raus, Leerraum
-/// zusammengefasst, Raender abgeschnitten.
+/// Display name as plain text: control and direction characters removed,
+/// whitespace collapsed, edges trimmed.
 String cleanStationName(String raw) =>
     raw.replaceAll(_unsafeChars, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
 
-/// null, wenn die Logo-Adresse erlaubt ist, sonst die Meldung.
+/// null if the logo address is allowed, otherwise the message.
 String? logoUrlProblem(String value) {
-  const hosts = 'cdn.linefm.de oder assets.laut.fm';
-  if (value.isEmpty) return '"logo" ist leer. Trage die Adresse des Logos ein.';
+  const hosts = 'cdn.linefm.de or assets.laut.fm';
+  if (value.isEmpty) return '"logo" is empty. Enter the address of the logo.';
   if (value.length > stationLogoUrlMaxLength) {
-    return '"logo" ist zu lang (höchstens $stationLogoUrlMaxLength Zeichen).';
+    return '"logo" is too long (at most $stationLogoUrlMaxLength characters).';
   }
   final uri = Uri.tryParse(value);
   if (uri == null || !uri.isAbsolute) {
-    return '"logo" ist keine gültige Adresse. Sie muss mit https:// beginnen.';
+    return '"logo" is not a valid address. It must start with https://.';
   }
   if (uri.scheme != 'https') {
-    return '"logo" muss mit https:// beginnen.';
+    return '"logo" must start with https://.';
   }
   if (uri.userInfo.isNotEmpty || (uri.hasPort && uri.port != 443)) {
-    return '"logo" darf keinen Benutzernamen und keinen Port enthalten.';
+    return '"logo" must not contain a user name or a port.';
   }
   if (!stationLogoHosts.contains(uri.host.toLowerCase())) {
-    return '"logo" muss auf $hosts liegen (gefunden: ${uri.host}).';
+    return '"logo" must be hosted on $hosts (found: ${uri.host}).';
   }
   if (uri.path.isEmpty || uri.path == '/') {
-    return '"logo" muss auf eine Bilddatei zeigen.';
+    return '"logo" must point to an image file.';
   }
   return null;
 }
 
 // ---------------------------------------------------------------------------
-// YAML in Knoten mit Zeilennummern
+// YAML into nodes with line numbers
 // ---------------------------------------------------------------------------
 //
-// Die Datei ist YAML mit Kommentaren (JSON ist gueltiges YAML und wird
-// ebenfalls angenommen). package:yaml liefert Zeilen und meldet doppelte
-// Schluessel. Gegen aufgeblaehte Dateien (Anker/Aliase, "billion laughs")
-// begrenzt die Umwandlung Tiefe und Knotenzahl.
+// The file is YAML with comments (JSON is valid YAML and is accepted too).
+// package:yaml provides lines and reports duplicate keys. Against bloated
+// files (anchors/aliases, "billion laughs") the conversion limits depth and
+// node count.
 
 class _Node {
   _Node(this.value, this.line, {this.object, this.array});
@@ -343,9 +339,9 @@ _Node _readYaml(String text) {
   } on YamlException catch (e) {
     final span = e.span;
     throw _ParseError(
-      'Die Datei ist kein gueltiges YAML: ${e.message}. Haeufige Ursachen: '
-      'falsche Einrueckung (immer zwei Leerzeichen, keine Tabs) oder eine '
-      'Farbe ohne Anfuehrungszeichen ("#4B4B7D").',
+      'The file is not valid YAML: ${e.message}. Common causes: '
+      'wrong indentation (always two spaces, no tabs) or a color without '
+      'quotation marks ("#4B4B7D").',
       span == null ? null : span.start.line + 1,
     );
   }
@@ -353,7 +349,7 @@ _Node _readYaml(String text) {
   _Node convert(YamlNode node, int depth) {
     if (++count > _maxNodes || depth > _maxDepth) {
       throw _ParseError(
-        'Die Datei ist zu tief verschachtelt oder zu gross.',
+        'The file is nested too deeply or is too large.',
         node.span.start.line + 1,
       );
     }
@@ -364,7 +360,7 @@ _Node _readYaml(String text) {
         final key = entry.key;
         final keyValue = key is YamlNode ? key.value : key;
         if (keyValue is! String) {
-          throw _ParseError('Feldnamen muessen Text sein.', line);
+          throw _ParseError('Field names must be text.', line);
         }
         map[keyValue] = convert(entry.value, depth + 1);
       }

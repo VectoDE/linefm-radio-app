@@ -1,7 +1,7 @@
-// Sichert die Store-Metadaten: docs/STORE-TEXTE.md ist die Quelle,
-// fastlane/metadata/ ist abgeleitet. Der Test prueft Zeichenlimits von Google
-// Play und App Store, Vollstaendigkeit in Deutsch und Englisch und dass beide
-// Seiten uebereinstimmen. Die Limits stehen mit Quelle im Kopf von
+// Secures the store metadata: docs/STORE-LISTINGS.md is the source,
+// fastlane/metadata/ is derived. The test checks character limits of Google
+// Play and App Store, completeness in German and English and that both
+// sides match. The limits are listed with their source in the head of
 // tool/store_metadata.dart.
 import 'dart:io';
 
@@ -10,16 +10,16 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/store_metadata.dart';
 
 void main() {
-  final String markdown = File('docs/STORE-TEXTE.md')
+  final String markdown = File('docs/STORE-LISTINGS.md')
       .readAsStringSync()
       .replaceAll('\r\n', '\n');
 
-  group('echtes Repository', () {
-    test('Metadaten sind vollstaendig, innerhalb der Limits und aktuell', () {
+  group('real repository', () {
+    test('metadata is complete, within the limits and up to date', () {
       expect(checkRepo('.'), isEmpty);
     });
 
-    test('beide Sprachen haben dieselben Dateien', () {
+    test('both languages have the same files', () {
       final Map<String, String> files = parseStoreTexts(markdown);
       Set<String> names(String locale) => files.keys
           .where(
@@ -31,7 +31,7 @@ void main() {
       expect(names('de-DE'), isNotEmpty);
     });
 
-    test('Google-Play-Limits: 30, 80, 4000 Zeichen', () {
+    test('Google Play limits: 30, 80, 4000 characters', () {
       final Map<String, String> files = parseStoreTexts(markdown);
       for (final String loc in <String>['de-DE', 'en-US']) {
         expect(
@@ -49,30 +49,27 @@ void main() {
       }
     });
 
-    test(
-      'App-Store-Limits: Name und Untertitel 30, Schluesselwoerter 100 Bytes',
-      () {
-        final Map<String, String> files = parseStoreTexts(markdown);
-        for (final String loc in <String>['de-DE', 'en-US']) {
-          expect(
-            charCount(files['$loc/name.txt']!.trim()),
-            lessThanOrEqualTo(30),
-          );
-          expect(
-            charCount(files['$loc/subtitle.txt']!.trim()),
-            lessThanOrEqualTo(30),
-          );
-          expect(
-            files['$loc/keywords.txt']!.trim().codeUnits.length,
-            lessThanOrEqualTo(100),
-          );
-        }
-      },
-    );
+    test('App Store limits: name and subtitle 30, keywords 100 bytes', () {
+      final Map<String, String> files = parseStoreTexts(markdown);
+      for (final String loc in <String>['de-DE', 'en-US']) {
+        expect(
+          charCount(files['$loc/name.txt']!.trim()),
+          lessThanOrEqualTo(30),
+        );
+        expect(
+          charCount(files['$loc/subtitle.txt']!.trim()),
+          lessThanOrEqualTo(30),
+        );
+        expect(
+          files['$loc/keywords.txt']!.trim().codeUnits.length,
+          lessThanOrEqualTo(100),
+        );
+      }
+    });
   });
 
-  group('Pruefungen greifen', () {
-    test('zu langer Titel wird gemeldet', () {
+  group('checks take effect', () {
+    test('too long title is reported', () {
       final Map<String, String> files = parseStoreTexts(markdown);
       files['android/de-DE/title.txt'] = '${'x' * 31}\n';
       expect(
@@ -81,17 +78,17 @@ void main() {
       );
     });
 
-    test('Schluesselwoerter zaehlen in Bytes', () {
+    test('keywords count in bytes', () {
       final Map<String, String> files = parseStoreTexts(markdown);
-      // 51 Umlaute = 102 Bytes, aber nur 51 Zeichen.
-      files['de-DE/keywords.txt'] = '${'ä' * 51}\n';
+      // 51 umlauts = 102 bytes, but only 51 characters.
+      files['de-DE/keywords.txt'] = '${'ä' * 51}\n'; // english-code: allow
       expect(
         checkLimits(files),
         contains(contains('keywords.txt has 102 bytes')),
       );
     });
 
-    test('Abweichung zwischen Quelle und Datei wird gemeldet', () {
+    test('deviation between source and file is reported', () {
       final Map<String, String> expected = parseStoreTexts(markdown);
       final Map<String, String> actual = Map<String, String>.of(expected)
         ..['de-DE/name.txt'] = 'Anderer Name\n'
@@ -103,15 +100,15 @@ void main() {
       expect(problems, contains(contains('de-DE/zusatz.txt is unknown')));
     });
 
-    test('fehlende Sprache in der Quelle wird gemeldet', () {
-      final String ohneEnglisch = markdown.replaceFirst(
+    test('missing language in the source is reported', () {
+      final String withoutEnglish = markdown.replaceFirst(
         '### English\n\n**Title**',
         '### Francais\n\n**Title**',
       );
-      expect(() => parseStoreTexts(ohneEnglisch), throwsFormatException);
+      expect(() => parseStoreTexts(withoutEnglish), throwsFormatException);
     });
 
-    test('falsche Zeichenzahl in der Quelle wird gemeldet', () {
+    test('wrong character count in the source is reported', () {
       final String falsch = markdown.replaceFirst(
         '(12 von 30 Zeichen)',
         '(13 von 30 Zeichen)',
@@ -123,7 +120,7 @@ void main() {
       expect(problems, contains(contains('states 13 characters, counted 12')));
     });
 
-    test('Platzhalter und Nicht-https-Adressen werden gemeldet', () {
+    test('placeholders and non-https addresses are reported', () {
       final Map<String, String> files = parseStoreTexts(markdown);
       files['de-DE/privacy_url.txt'] = 'http://example.org/x\n';
       files['en-US/name.txt'] = '{{NAME}}\n';

@@ -48,41 +48,44 @@ void main() {
         periodicTimer: sched.periodic,
       );
 
-  test('Start: alle Sender, Verlauf mit LIVE ohne Duplikat, Hoerer', () async {
-    final r = repo();
-    List<StationLive>? stations;
-    List<HistoryEntry>? history;
-    int? listeners;
-    Track? track;
-    final subs = <StreamSubscription<Object?>>[
-      r.watchStations().listen((v) => stations = v),
-      r.watchHistory(main).listen((v) => history = v),
-      r.watchListeners(main).listen((v) => listeners = v),
-      r.watchTrack(main).listen((v) => track = v),
-    ];
-    await settle();
+  test(
+    'start: all stations, history with LIVE without duplicate, listeners',
+    () async {
+      final r = repo();
+      List<StationLive>? stations;
+      List<HistoryEntry>? history;
+      int? listeners;
+      Track? track;
+      final subs = <StreamSubscription<Object?>>[
+        r.watchStations().listen((v) => stations = v),
+        r.watchHistory(main).listen((v) => history = v),
+        r.watchListeners(main).listen((v) => listeners = v),
+        r.watchTrack(main).listen((v) => track = v),
+      ];
+      await settle();
 
-    expect(stations!.map((s) => s.track?.title), <String>[
-      for (final s in stationsCatalog) '${s.slug}-1',
-    ]);
-    expect(history!.first.isLive, isTrue);
-    expect(history!.first.track.title, 'linefm-1');
-    expect(history!.where((h) => h.track.title == 'linefm-1'), hasLength(1));
-    expect(history!.skip(1), hasLength(10));
-    expect(listeners, 7);
-    expect(socket.connects, 1);
-    // Cover fuer die aktive Station mit Prioritaet.
-    expect(artwork.lookups, contains('linefm-1:true'));
-    expect(track!.artworkUrl, 'https://cover/linefm-1.jpg');
+      expect(stations!.map((s) => s.track?.title), <String>[
+        for (final s in stationsCatalog) '${s.slug}-1',
+      ]);
+      expect(history!.first.isLive, isTrue);
+      expect(history!.first.track.title, 'linefm-1');
+      expect(history!.where((h) => h.track.title == 'linefm-1'), hasLength(1));
+      expect(history!.skip(1), hasLength(10));
+      expect(listeners, 7);
+      expect(socket.connects, 1);
+      // Cover for the active station with priority.
+      expect(artwork.lookups, contains('linefm-1:true'));
+      expect(track!.artworkUrl, 'https://cover/linefm-1.jpg');
 
-    for (final s in subs) {
-      await s.cancel();
-    }
-    r.dispose();
-    expect(socket.closes, 1);
-  });
+      for (final s in subs) {
+        await s.cancel();
+      }
+      r.dispose();
+      expect(socket.closes, 1);
+    },
+  );
 
-  test('Start: jede Adresse nur einmal, auch bei Vordergrund-Wechsel und '
+  test('start: each address only once, even on foreground switch and '
       'Stationswechsel', () async {
     final r = repo();
     final subs = <StreamSubscription<Object?>>[
@@ -92,8 +95,8 @@ void main() {
       r.watchTrack(main).listen((_) {}),
     ];
     await settle();
-    // Typische Ausloeser direkt nach dem Start: Fenster verliert/erhaelt den
-    // Fokus (AppLifecycle), Stationswechsel durch Link oder gemerkte Station.
+    // Typical triggers right after start: window loses/gains
+    // focus (AppLifecycle), station switch by link or remembered station.
     r.setForeground(value: false);
     r.setForeground(value: true);
     r.setActiveStation(rap);
@@ -108,14 +111,14 @@ void main() {
     expect(count('last:linefmrap'), 1);
     expect(count('listeners:linefmrap'), 1);
 
-    // Nach dem Mindestabstand wird wieder abgerufen.
+    // After the minimum interval it fetches again.
     clock.advance(const Duration(seconds: 6));
     r.setForeground(value: false);
     r.setForeground(value: true);
     await settle();
     expect(count('current:linefm'), 2);
 
-    // Pull-to-refresh umgeht den Abstand.
+    // Pull-to-refresh bypasses the interval.
     await r.refresh();
     expect(count('current:linefm'), 3);
 
@@ -125,11 +128,11 @@ void main() {
     r.dispose();
   });
 
-  test('ends_at-Timer: Abruf bei ends_at + 3 s, Grenzen 10 s/10 min', () async {
+  test('ends_at timer: fetch at ends_at + 3 s, limits 10 s/10 min', () async {
     final r = repo();
     final sub = r.watchTrack(main).listen((_) {});
     await settle();
-    // Song endet bei t0+180 s, jetzt t0+30 s -> 153 s.
+    // Song ends at t0+180 s, now t0+30 s -> 153 s.
     expect(r.lastEndsAtDelay, const Duration(seconds: 153));
 
     api.current['linefm'] = song('linefm-2', startMin: 3);
@@ -137,13 +140,13 @@ void main() {
     await sched.advance(const Duration(seconds: 153));
     expect(api.calls, contains('current:linefm'));
 
-    // Ende in der Vergangenheit -> Minimum 10 s.
+    // End in the past -> minimum 10 s.
     api.current['linefm'] = song('linefm-3', startMin: 4);
     clock.advance(const Duration(minutes: 10));
     await r.refresh();
     expect(r.lastEndsAtDelay, const Duration(seconds: 10));
 
-    // Live-Sendung ohne Ende -> 30 s.
+    // Live show without end -> 30 s.
     api.current['linefm'] = song('live', startMin: 12, lengthSec: null);
     await r.refresh();
     expect(r.lastEndsAtDelay, const Duration(seconds: 30));
@@ -158,7 +161,7 @@ void main() {
     r.dispose();
   });
 
-  test('WebSocket-Wechsel: sofort, angekuendigte erst zum Start', () async {
+  test('WebSocket change: immediately, announced ones only at start', () async {
     final r = repo();
     final titles = <String?>[];
     final sub = r.watchTrack(rap).listen((t) => titles.add(t?.title));
@@ -171,7 +174,7 @@ void main() {
     await settle();
     expect(titles.last, 'jetzt');
 
-    // laut.fm kuendigt Wechsel ca. 7 s vor started_at an.
+    // laut.fm announces changes about 7 s before started_at.
     final announced = Track(
       artist: 'Artist',
       title: 'gleich',
@@ -185,7 +188,7 @@ void main() {
     await sched.advance(const Duration(seconds: 7));
     expect(titles.last, 'gleich');
 
-    // Veraltete Antwort (frueherer Start) wird ignoriert.
+    // Stale response (earlier start) is ignored.
     socket.controller.add(
       SongChange(stationSlug: 'linefmrap', track: song('alt', startMin: -5)),
     );
@@ -196,7 +199,7 @@ void main() {
     r.dispose();
   });
 
-  test('Neuer Titel der aktiven Station rutscht in den Verlauf', () async {
+  test('new title of the active station moves into the history', () async {
     final r = repo();
     List<HistoryEntry>? history;
     final sub = r.watchHistory(main).listen((h) => history = h);
@@ -213,22 +216,25 @@ void main() {
     r.dispose();
   });
 
-  test('Polling 60 s im Vordergrund: alle Sender + aktive Details', () async {
-    final r = repo();
-    final sub = r.watchStations().listen((_) {});
-    await settle();
-    api.calls.clear();
-    await sched.advance(const Duration(seconds: 60));
-    for (final s in stationsCatalog) {
-      expect(api.calls, contains('current:${s.slug}'));
-    }
-    expect(api.calls, contains('last:linefm'));
-    expect(api.calls, contains('listeners:linefm'));
-    await sub.cancel();
-    r.dispose();
-  });
+  test(
+    'polling 60 s in the foreground: all stations + active details',
+    () async {
+      final r = repo();
+      final sub = r.watchStations().listen((_) {});
+      await settle();
+      api.calls.clear();
+      await sched.advance(const Duration(seconds: 60));
+      for (final s in stationsCatalog) {
+        expect(api.calls, contains('current:${s.slug}'));
+      }
+      expect(api.calls, contains('last:linefm'));
+      expect(api.calls, contains('listeners:linefm'));
+      await sub.cancel();
+      r.dispose();
+    },
+  );
 
-  test('Hintergrund ohne Wiedergabe: nichts laeuft, WS zu', () async {
+  test('background without playback: nothing runs, WS closed', () async {
     final r = repo();
     final sub = r.watchStations().listen((_) {});
     await settle();
@@ -238,7 +244,7 @@ void main() {
     await sched.advance(const Duration(minutes: 5));
     expect(api.calls, isEmpty);
 
-    // Hintergrund mit Wiedergabe: nur aktive Station.
+    // Background with playback: only the active station.
     r.setPlaying(value: true);
     expect(socket.connects, 2);
     await sched.advance(const Duration(seconds: 60));
@@ -249,11 +255,11 @@ void main() {
     r.dispose();
   });
 
-  test('Stationswechsel laedt Details der neuen Station', () async {
+  test('station switch loads details of the new station', () async {
     final r = repo();
     final sub = r.watchStations().listen((_) {});
     await settle();
-    // Nach dem Mindestabstand (sonst waere der Titel noch frisch genug).
+    // After the minimum interval (otherwise the title would still be fresh enough).
     clock.advance(const Duration(seconds: 6));
     api.calls.clear();
     r.setActiveStation(rap);
@@ -270,7 +276,7 @@ void main() {
     r.dispose();
   });
 
-  test('Offline-Status und Erholung', () async {
+  test('offline status and recovery', () async {
     api.offline = true;
     final r = repo();
     final online = <bool>[];

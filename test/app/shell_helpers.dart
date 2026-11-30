@@ -6,13 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 const noAutoplay = AppSettings(autoplay: false);
 
-/// Knopf mit [QuietTooltip] (der Material-Finder `byTooltip` kennt nur
-/// Tooltips mit Semantik).
+/// Button with [QuietTooltip] (the Material finder `byTooltip` only knows
+/// tooltips with semantics).
 Finder byQuietTooltip(String message) =>
     find.byWidgetPredicate((w) => w is QuietTooltip && w.message == message);
 
-/// Drueckt [count] mal (Shift+)Tab und liefert je Schritt den Shell-Bereich
-/// des fokussierten Elements (1 Header ... 5 Navigation, 0 ausserhalb).
+/// Presses (Shift+)Tab [count] times and returns the shell area per step
+/// of the focused element (1 header ... 5 navigation, 0 outside).
 Future<List<int>> tabRegions(
   WidgetTester tester,
   LogicalKeyboardKey key,
@@ -30,7 +30,7 @@ Future<List<int>> tabRegions(
   return regions;
 }
 
-/// Aeusserste [FocusTraversalOrder] ueber [context] = Bereich der Shell.
+/// Outermost [FocusTraversalOrder] above [context] = shell area.
 int regionOf(BuildContext? context) {
   if (context == null) return 0;
   var region = 0;
@@ -45,7 +45,7 @@ int regionOf(BuildContext? context) {
   return region;
 }
 
-/// Erster Durchlauf bis zum Umbruch (Bereich faellt bzw. steigt wieder).
+/// First pass up to the wrap (area drops or rises again).
 List<int> untilWrap(List<int> regions, {bool reverse = false}) {
   final out = <int>[];
   for (final r in regions) {

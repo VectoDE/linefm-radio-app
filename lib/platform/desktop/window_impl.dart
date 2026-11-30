@@ -1,5 +1,5 @@
-// window_manager 0.7 bietet die bisherige API nur noch ueber `legacy.dart`
-// an (als veraltet markiert); die native API hat keinen Close-Abfang.
+// window_manager 0.7 only offers the previous API via `legacy.dart`
+// (marked as deprecated); the native API has no close interception.
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
@@ -13,26 +13,26 @@ import 'package:linefm_radio/platform/desktop/window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/legacy.dart';
 
-/// Fenstertitel wie in der Web-App (und im Windows-Runner fuer die
-/// Einzelinstanz-Suche; dort identisch halten).
+/// Window title as in the web app (and in the Windows runner for the
+/// single-instance lookup; keep it identical there).
 const String desktopWindowTitle = 'LINEFM | Radio';
 
-/// Mini-Fenster (Spec 4.3).
+/// Mini window size.
 const Size miniWindowSize = Size(360, 120);
 
-/// Mindestgroesse des normalen Fensters (Kompakt-Layout, Spec 4.3).
+/// Minimum size of the normal window (compact layout).
 const Size normalWindowMinimum = Size(360, 520);
 
 const Size _defaultWindowSize = Size(1280, 720);
 
-// Schluessel ausserhalb von `PrefsKeys`, damit die Einwilligungslogik der
-// App unberuehrt bleibt; geschrieben wird nur mit Speicher-Bestaetigung.
+// Keys outside `PrefsKeys`, so the app's consent logic is left untouched;
+// values are written only with storage consent.
 const String _consentKey = PrefsKeys.storageConsent;
 const String _closeToTrayKey = PrefsKeys.closeToTray;
 const String _windowKey = PrefsKeys.desktopWindow;
 const String _miniKey = PrefsKeys.desktopMini;
 
-/// Fenster-Umsetzung mit window_manager.
+/// Window implementation using window_manager.
 class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
   WindowManagerDesktopWindow(this._prefs);
 
@@ -48,7 +48,7 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
 
   bool get _consent => _prefs?.getBool(_consentKey) ?? false;
 
-  /// Liest die gemerkten Werte (nur mit Speicher-Bestaetigung).
+  /// Reads the remembered values (only with storage consent).
   static bool readCloseToTray(SharedPreferences? prefs) {
     if (prefs == null || !(prefs.getBool(_consentKey) ?? false)) return true;
     return prefs.getBool(_closeToTrayKey) ?? true;
@@ -71,8 +71,8 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
     return (position: Offset(x, y), onTop: parts[2] != '0');
   }
 
-  /// Titel, Mindestgroesse und gemerkte Groesse/Position setzen. Laeuft vor
-  /// `runApp`, das Fenster wird erst mit dem ersten Frame sichtbar.
+  /// Sets the title, minimum size and remembered size/position. Runs before
+  /// `runApp`; the window only becomes visible with the first frame.
   Future<void> init({required bool closeToTray}) async {
     await _wm.ensureInitialized();
     _wm.addListener(this);
@@ -98,32 +98,33 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
     }
   }
 
-  /// true, wenn die Systemleiste ausgeblendet ist und die App ihre eigene
-  /// zeichnet (`DesktopTitleBar`).
+  /// true if the system bar is hidden and the app draws its own
+  /// (`DesktopTitleBar`).
   bool get customTitleBar => _customTitleBar;
 
-  /// Blendet die Titelleiste des Systems aus. Windows behaelt Rahmen,
-  /// Schatten, runde Ecken (Windows 11), Systemmenue und Andocken (nativeapi
-  /// laesst WS_CAPTION stehen und gibt nur das obere Band dem Inhalt),
-  /// macOS die Ampel-Schaltflaechen, Linux verliert die GTK-Dekoration.
-  /// Schlaegt das fehl, bleibt die Systemleiste und die App zeichnet keine.
+  /// Hides the system title bar. Windows keeps the frame, shadow, rounded
+  /// corners (Windows 11), system menu and snapping (nativeapi leaves
+  /// WS_CAPTION in place and only gives the top band to the content), macOS
+  /// keeps the traffic-light buttons, Linux loses the GTK decoration. If this
+  /// fails, the system bar stays and the app draws none.
   Future<void> _hideSystemTitleBar() async {
     try {
       await _applyHiddenTitleBar();
       _customTitleBar = true;
     } on Object catch (e) {
-      logInfo('Eigene Titelleiste nicht moeglich: $e');
+      logInfo('Custom title bar not possible: $e');
       _customTitleBar = false;
     }
   }
 
   Future<void> _applyHiddenTitleBar() => _wm.setTitleBarStyle(
     TitleBarStyle.hidden,
-    // Windows: haelt WS_SYSMENU (Alt+Leertaste, Snap-Layouts), macOS: Ampeln.
+    // Windows: keeps WS_SYSMENU (Alt+Space, snap layouts), macOS: traffic
+    // lights.
     windowButtonVisibility: !Platform.isLinux,
   );
 
-  /// Aktuell maximiert (Startzustand der eigenen Leiste).
+  /// Currently maximised (initial state of the custom bar).
   Future<bool> isMaximized() => _wm.isMaximized();
 
   @override
@@ -157,7 +158,7 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
   @override
   Future<void> enterMini({required bool alwaysOnTop}) async {
     if (_mini) return;
-    // Normales Fenster merken, bevor das Mini-Fenster die Werte aendert.
+    // Remember the normal window before the mini window changes the values.
     _saveTimer?.cancel();
     final bounds = await _currentNormalBounds();
     _normalBounds = bounds;
@@ -188,8 +189,8 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
     await _saveMini(onTop: await _wm.isAlwaysOnTop());
     _mini = false;
     await _wm.setAlwaysOnTop(alwaysOnTop);
-    // Zurueck zur eigenen Leiste; setAsFrameless des
-    // Mini-Fensters hebt erst der neue Stil auf.
+    // Back to the custom bar; the mini window's setAsFrameless is only
+    // undone by the new style.
     if (_customTitleBar) {
       await _applyHiddenTitleBar();
     } else {
@@ -235,7 +236,7 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
   @override
   void onWindowUnmaximize() => _scheduleSave();
 
-  // ---------------------------------------------------------- Speichern
+  // ---------------------------------------------------------- Saving
 
   void _scheduleSave() {
     _saveTimer?.cancel();
@@ -254,12 +255,12 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
       _normalBounds = bounds;
       await _saveNormal(bounds);
     } on Object catch (e) {
-      logInfo('Fensterposition nicht gespeichert: $e');
+      logInfo('Window position not saved: $e');
     }
   }
 
-  /// Bei maximiertem Fenster bleibt die letzte normale Geometrie erhalten,
-  /// das Maximieren wird nur als Kennzeichen gemerkt.
+  /// While the window is maximised the last normal geometry is kept; maximising
+  /// is only remembered as a flag.
   Future<SavedBounds> _currentNormalBounds() async {
     final maximized = await _wm.isMaximized();
     if (maximized && _normalBounds != null) {

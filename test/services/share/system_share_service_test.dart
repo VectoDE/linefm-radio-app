@@ -103,8 +103,8 @@ void main() {
     feedback = <ShareFeedback>[];
   });
 
-  group('Links', () {
-    test('Web-Link und App-Link eines Senders', () {
+  group('links', () {
+    test('web link and app link of a station', () {
       expect(
         ShareLinks.stationUrl('https://app.linefm.de/', _station),
         'https://app.linefm.de/?station=linefm',
@@ -116,8 +116,8 @@ void main() {
     });
   });
 
-  group('Song teilen', () {
-    test('Text im Wortlaut mit Link auf den Sender', () async {
+  group('share song', () {
+    test('text wording with a link to the station', () async {
       await service().shareSong(_station, _track);
       expect(backend.texts, hasLength(1));
       expect(
@@ -128,12 +128,12 @@ void main() {
       expect(feedback, isEmpty);
     });
 
-    test('englischer Text', () async {
+    test('English text', () async {
       await service(lang: 'en').shareSong(_station, _track);
       expect(backend.texts.single, startsWith('I’m listening to “Waterfall”'));
     });
 
-    test('Web ohne Web Share API: Zwischenablage mit Hinweis', () async {
+    test('web without Web Share API: clipboard with notice', () async {
       backend = _Backend(isWeb: true, textStatus: ShareStatus.unavailable);
       await service().shareSong(_station, _track);
       expect(backend.clipboard, hasLength(1));
@@ -141,7 +141,7 @@ void main() {
       expect(feedback.single.kind, ShareFeedbackKind.copied);
     });
 
-    test('Linux: kein Teilen, direkt Zwischenablage', () async {
+    test('Linux: no sharing, clipboard directly', () async {
       backend = _Backend(platform: TargetPlatform.linux);
       await service().shareText('Hallo');
       expect(backend.texts, isEmpty);
@@ -149,7 +149,7 @@ void main() {
       expect(feedback.single.kind, ShareFeedbackKind.copied);
     });
 
-    test('abgebrochen: keine Meldung, keine Zwischenablage', () async {
+    test('cancelled: no message, no clipboard', () async {
       backend = _Backend(textStatus: ShareStatus.dismissed);
       await service().shareText('Hallo');
       expect(backend.clipboard, isEmpty);
@@ -157,13 +157,13 @@ void main() {
     });
   });
 
-  group('Favoriten-Export', () {
-    test('Android: CSV als Datei ueber das Teilen-Menue', () async {
+  group('favorites export', () {
+    test('Android: CSV as a file via the share menu', () async {
       await service().exportFavorites(_favorites, ExportFormat.csv);
       final (name, bytes, mime) = backend.files.single;
       expect(name, 'linefm-favoriten.csv');
       expect(mime, 'text/csv');
-      // UTF-8-BOM, damit Excel Umlaute richtig liest.
+      // UTF-8 BOM so that Excel reads umlauts correctly.
       expect(bytes.sublist(0, 3), <int>[0xEF, 0xBB, 0xBF]);
       final text = utf8.decode(bytes.sublist(3));
       expect(text.split('\r\n').first, 'Titel;Künstler;Sender;Gemerkt am');
@@ -171,7 +171,7 @@ void main() {
       expect(text, contains('2026-11-18 21:05'));
     });
 
-    test('englische Spaltenkoepfe und Dateiname', () async {
+    test('English column headers and file name', () async {
       await service(lang: 'en').exportFavorites(_favorites, ExportFormat.csv);
       expect(backend.files.single.$1, 'linefm-favorites.csv');
       expect(
@@ -180,7 +180,7 @@ void main() {
       );
     });
 
-    test('Text-Export als .txt-Datei', () async {
+    test('text export as a .txt file', () async {
       await service().exportFavorites(_favorites, ExportFormat.text);
       final (name, bytes, mime) = backend.files.single;
       expect(name, 'linefm-favoriten.txt');
@@ -191,7 +191,7 @@ void main() {
       );
     });
 
-    test('Web: Download statt Teilen-Menue', () async {
+    test('web: download instead of share menu', () async {
       backend = _Backend(isWeb: true);
       await service().exportFavorites(_favorites, ExportFormat.csv);
       expect(backend.files, isEmpty);
@@ -201,7 +201,7 @@ void main() {
       expect(feedback, isEmpty);
     });
 
-    test('Linux: Download-Ordner mit Pfad-Hinweis', () async {
+    test('Linux: download folder with path hint', () async {
       backend = _Backend(platform: TargetPlatform.linux);
       await service().exportFavorites(_favorites, ExportFormat.csv);
       expect(backend.files, isEmpty);
@@ -210,7 +210,7 @@ void main() {
       expect(feedback.single.path, '/home/u/Downloads/linefm-favoriten.csv');
     });
 
-    test('Windows: Teilen nicht verfuegbar -> Download-Ordner', () async {
+    test('Windows: sharing not available -> download folder', () async {
       backend = _Backend(
         platform: TargetPlatform.windows,
         fileStatus: ShareStatus.unavailable,
@@ -221,7 +221,7 @@ void main() {
       expect(feedback.single.kind, ShareFeedbackKind.savedTo);
     });
 
-    test('Android: Teilen nicht verfuegbar -> Fehler an den Aufrufer', () {
+    test('Android: sharing not available -> error to the caller', () {
       backend = _Backend(fileStatus: ShareStatus.unavailable);
       expect(
         service().exportFavorites(_favorites, ExportFormat.csv),
@@ -230,13 +230,13 @@ void main() {
     });
   });
 
-  group('Links oeffnen', () {
-    test('oeffnet extern', () async {
+  group('open links', () {
+    test('opens externally', () async {
       await service().openUrl(Uri.parse('https://open.spotify.com/search/x'));
       expect(backend.launched.single.host, 'open.spotify.com');
     });
 
-    test('Fehlschlag wirft', () {
+    test('failure throws', () {
       backend = _Backend(launchOk: false);
       expect(
         service().openUrl(Uri.parse('https://music.youtube.com/search?q=x')),

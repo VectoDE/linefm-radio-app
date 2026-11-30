@@ -16,19 +16,19 @@ import 'history_favorites_helpers.dart';
 void main() {
   group('formatClock', () {
     const en = DefaultMaterialLocalizations();
-    test('24-Stunden-Einstellung: HH:mm mit fuehrender Null', () {
+    test('24-hour setting: HH:mm with leading zero', () {
       String f(DateTime t) => formatClock(t, en, alwaysUse24HourFormat: true);
       expect(f(DateTime(2026, 11, 18, 8, 7)), '08:07');
       expect(f(DateTime(2026, 11, 18, 21, 40)), '21:40');
       expect(f(DateTime(2026, 11, 18)), '00:00');
     });
-    test('Englisch ohne 24-Stunden-Einstellung: 12 Stunden', () {
+    test('English without 24-hour setting: 12 hours', () {
       expect(formatClock(DateTime(2026, 11, 18, 21, 40), en), '9:40 PM');
     });
   });
 
   group('HistoryScreen', () {
-    testWidgets('zeigt LIVE oben und Uhrzeit HH:mm je Eintrag', (tester) async {
+    testWidgets('shows LIVE on top and time HH:mm per entry', (tester) async {
       final ctx = await pumpScreen(tester, const HistoryScreen());
       expect(find.text('ZULETZT GESPIELT'), findsOneWidget);
       expect(find.text("I Was Lovin' You"), findsOneWidget);
@@ -38,7 +38,7 @@ void main() {
       expect(ctx.telemetry.screens, <String>['history']);
     });
 
-    testWidgets('Leerzustand', (tester) async {
+    testWidgets('empty state', (tester) async {
       await pumpScreen(
         tester,
         const HistoryScreen(),
@@ -47,7 +47,7 @@ void main() {
       expect(find.text('Noch keine Titel im Verlauf.'), findsOneWidget);
     });
 
-    testWidgets('Herz merkt Song, meldet Ereignis und nimmt ihn zurueck', (
+    testWidgets('heart saves song, reports event and takes it back', (
       tester,
     ) async {
       final ctx = await pumpScreen(tester, const HistoryScreen());
@@ -73,7 +73,7 @@ void main() {
       expect(ctx.telemetry.events, <String>['favorite_add', 'favorite_remove']);
     });
 
-    testWidgets('Screenreader-Label fasst Zeile zusammen', (tester) async {
+    testWidgets('screen reader label summarizes the row', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpScreen(tester, const HistoryScreen());
       expect(
@@ -87,9 +87,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Screenreader-Tap auf "Song merken" schaltet um', (
-      tester,
-    ) async {
+    testWidgets('screen reader tap on "Remember song" toggles', (tester) async {
       final handle = tester.ensureSemantics();
       final ctx = await pumpScreen(tester, const HistoryScreen());
       final heart = find.semantics.byLabel('Song merken').first;
@@ -106,7 +104,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Pull-to-refresh laedt nach', (tester) async {
+    testWidgets('pull-to-refresh reloads', (tester) async {
       final ctx = await pumpScreen(tester, const HistoryScreen());
       await tester.fling(
         find.text("I Was Lovin' You"),
@@ -117,13 +115,13 @@ void main() {
       expect(ctx.repo.refreshes, 1);
     });
 
-    testWidgets('Textskalierung 200 % ohne Layoutfehler', (tester) async {
+    testWidgets('text scaling 200 % without layout errors', (tester) async {
       await pumpScreen(tester, const HistoryScreen(), textScale: 2);
       expect(tester.takeException(), isNull);
       expect(find.text('21:02'), findsOneWidget);
     });
 
-    testWidgets('ohne Animationen erscheinen Zeilen sofort', (tester) async {
+    testWidgets('without animations rows appear immediately', (tester) async {
       await pumpScreen(tester, const HistoryScreen(), disableAnimations: true);
       expect(find.text('Waterfall'), findsOneWidget);
       expect(tester.hasRunningAnimations, isFalse);
@@ -131,14 +129,14 @@ void main() {
   });
 
   group('FavoritesScreen', () {
-    testWidgets('Leerzustand im Wortlaut, kein Export-Knopf', (tester) async {
+    testWidgets('empty state wording, no export button', (tester) async {
       final ctx = await pumpScreen(tester, const FavoritesScreen());
       expect(find.text('Noch keine Favoriten gespeichert.'), findsOneWidget);
       expect(action('Favoriten exportieren'), findsNothing);
       expect(ctx.telemetry.screens, <String>['favorites']);
     });
 
-    testWidgets('Leerzustand fuehrt mit "Sender entdecken" zu den Sendern', (
+    testWidgets('empty state leads to the stations via "Discover stations"', (
       tester,
     ) async {
       final ctx = await pumpScreen(tester, const FavoritesScreen());
@@ -149,7 +147,7 @@ void main() {
       expect(ctx.container.read(navigationProvider), AppScreen.stations);
     });
 
-    testWidgets('Liste, Entfernen mit Papierkorb, Ereignis', (tester) async {
+    testWidgets('list, removing with trash can, event', (tester) async {
       final ctx = await pumpScreen(
         tester,
         const FavoritesScreen(),
@@ -178,7 +176,7 @@ void main() {
       expect(find.text('Noch keine Favoriten gespeichert.'), findsOneWidget);
     });
 
-    testWidgets('Export: Auswahl CSV ruft Share-Service und meldet Ereignis', (
+    testWidgets('export: choosing CSV calls share service and reports event', (
       tester,
     ) async {
       final ctx = await pumpScreen(
@@ -199,7 +197,7 @@ void main() {
       expect(ctx.telemetry.events, <String>['export_favorites{format: csv}']);
     });
 
-    testWidgets('Export schlaegt fehl: Hinweis, kein Ereignis', (tester) async {
+    testWidgets('export fails: notice, no event', (tester) async {
       final ctx = await pumpScreen(
         tester,
         const FavoritesScreen(),
@@ -217,7 +215,7 @@ void main() {
       expect(ctx.telemetry.events, isEmpty);
     });
 
-    testWidgets('Export-Sheet abbrechen tut nichts', (tester) async {
+    testWidgets('cancelling the export sheet does nothing', (tester) async {
       final ctx = await pumpScreen(
         tester,
         const FavoritesScreen(),

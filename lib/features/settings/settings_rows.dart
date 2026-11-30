@@ -1,8 +1,8 @@
 part of 'settings_screen.dart';
 
-/// Auswahlzeile mit Segmenten (Darstellung, Sprache): Titel als Ueberschrift,
-/// optional eine Erklaerung, darunter die Segmente. Der Screenreader meldet
-/// je Segment Schaltflaeche und gewaehlten Zustand.
+/// Selection row with segments (appearance, language): title as heading,
+/// optionally an explanation, the segments below. The screen reader reports
+/// a button and the chosen state per segment.
 class _ChoiceRow<T> extends StatelessWidget {
   const _ChoiceRow({
     required this.title,
@@ -78,8 +78,8 @@ class _ChoiceRow<T> extends StatelessWidget {
             ],
             const SizedBox(height: LinefmSpace.md),
             LayoutBuilder(
-              // Zu schmal fuer drei Segmente nebeneinander (320 dp, grosse
-              // Schrift): untereinander statt Buchstabe fuer Buchstabe.
+              // Too narrow for three segments side by side (320 dp, large
+              // text): stacked instead of letter by letter.
               builder: (context, box) => SizedBox(
                 width: double.infinity,
                 child: SegmentedButton<T>(
@@ -101,8 +101,8 @@ class _ChoiceRow<T> extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Der Zustand "ausgewaehlt" steht im Label-Teil, damit er mit
-                  // in den Schaltflaechen-Knoten des Screenreaders faellt.
+                  // The "selected" state sits in the label part so that it falls into
+                  // the screen reader's button node.
                   segments: <ButtonSegment<T>>[
                     for (final s in segments)
                       ButtonSegment<T>(
@@ -128,7 +128,7 @@ class _ChoiceRow<T> extends StatelessWidget {
   }
 }
 
-/// Zeile "Wecker" mit naechster Weckzeit; oeffnet den Wecker-Screen.
+/// "Alarm" row with the next alarm time; opens the alarm screen.
 class _AlarmRow extends ConsumerWidget {
   const _AlarmRow();
 
@@ -148,7 +148,7 @@ class _AlarmRow extends ConsumerWidget {
   }
 }
 
-/// Zeile mit Titel, optionaler Beschreibung und Pfeil.
+/// Row with title, optional description and arrow.
 class _NavRow extends StatelessWidget {
   const _NavRow({required this.title, required this.onTap, this.subtitle});
 

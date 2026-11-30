@@ -21,19 +21,19 @@ import 'package:linefm_radio/services/share/share_service.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Ergebnis eines Teilen-Versuchs.
+/// Result of a share attempt.
 enum ShareStatus {
-  /// Teilen-Menue wurde bedient (oder Ergebnis unbekannt).
+  /// The share menu was used (or the result is unknown).
   shared,
 
-  /// Nutzer hat abgebrochen.
+  /// User cancelled.
   dismissed,
 
-  /// Auf diesem Geraet/Browser gibt es kein Teilen.
+  /// There is no sharing on this device/browser.
   unavailable,
 }
 
-/// Plattformzugriffe des Teilen-Dienstes; in Tests ersetzbar.
+/// Platform accesses of the share service; replaceable in tests.
 abstract interface class ShareBackend {
   bool get isWeb;
   TargetPlatform get platform;
@@ -44,16 +44,16 @@ abstract interface class ShareBackend {
 
   Future<void> copyToClipboard(String text);
 
-  /// Browser-Download (nur Web).
+  /// Browser download (web only).
   void download(String name, Uint8List bytes, String mime);
 
-  /// Datei in den Download-Ordner schreiben, liefert den Pfad.
+  /// Write the file to the downloads folder, returns the path.
   Future<String> saveToDownloads(String name, Uint8List bytes);
 
   Future<bool> launch(Uri uri);
 }
 
-/// Echte Plattformzugriffe: share_plus, Zwischenablage, url_launcher.
+/// Real platform accesses: share_plus, clipboard, url_launcher.
 class PluginShareBackend implements ShareBackend {
   const PluginShareBackend();
 
@@ -72,14 +72,14 @@ class PluginShareBackend implements ShareBackend {
   @override
   Future<ShareStatus> shareText(String text) async {
     try {
-      // Kein mailto-Ersatz: ohne Web Share API kopieren wir stattdessen.
+      // No mailto substitute: without the Web Share API we copy instead.
       return _map(
         await SharePlus.instance.share(
           ShareParams(text: text, mailToFallbackEnabled: false),
         ),
       );
     } on Object catch (e) {
-      logError('Teilen nicht verfuegbar', e);
+      logError('Sharing unavailable', e);
       return ShareStatus.unavailable;
     }
   }
@@ -101,7 +101,7 @@ class PluginShareBackend implements ShareBackend {
         ),
       );
     } on Object catch (e) {
-      logError('Datei teilen nicht verfuegbar', e);
+      logError('File sharing unavailable', e);
       return ShareStatus.unavailable;
     }
   }
@@ -123,19 +123,19 @@ class PluginShareBackend implements ShareBackend {
       launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-/// Teilen, Export und Links ueber die Systemfunktionen (Spec 2.2, Fussnote 10).
+/// Share, export and links via the system functions (spec 2.2, footnote 10).
 ///
-/// - Song/Sender teilen: Teilen-Menue (`share_plus`; Web: Web Share API).
-///   Gibt es kein Teilen (Linux, Browser ohne Web Share API), landet der Text
-///   in der Zwischenablage und die App meldet "In die Zwischenablage
-///   kopiert.".
-/// - Favoriten exportieren: CSV (UTF-8 mit BOM, Semikolon, oeffnet in Excel
-///   mit korrekten Umlauten) bzw. Textliste als DATEI. Android/iOS/macOS:
-///   Teilen-Menue. Windows: Teilen-Menue, sonst Download-Ordner. Linux:
-///   Download-Ordner mit Hinweis auf den Pfad. Web: Browser-Download.
-/// - Links: externe App bzw. neuer Browser-Tab; Fehlschlag wirft eine
-///   Ausnahme, damit der Aufrufer "Der Link konnte nicht geoeffnet werden."
-///   zeigen kann.
+/// - Share song/station: share menu (`share_plus`; web: Web Share API).
+///   If there is no sharing (Linux, browser without Web Share API), the text lands
+///   in the clipboard and the app reports "Copied to the
+///   clipboard.".
+/// - Export favorites: CSV (UTF-8 with BOM, semicolon, opens in Excel
+///   with correct umlauts) or text list as a FILE. Android/iOS/macOS:
+///   share menu. Windows: share menu, otherwise downloads folder. Linux:
+///   downloads folder with a hint of the path. Web: browser download.
+/// - Links: external app or new browser tab; failure throws an
+///   exception so that the caller can show
+///   "The link could not be opened.".
 class SystemShareService implements ShareService {
   SystemShareService({
     required this.webBaseUrl,
@@ -155,7 +155,7 @@ class SystemShareService implements ShareService {
   AppLocalizations get _l10n =>
       lookupAppLocalizations(Locale(_de ? 'de' : 'en'));
 
-  /// Link auf den Sender (gleiches Format wie "Sender teilen").
+  /// Link to the station (same format as "Share station").
   String stationUrl(Station station) =>
       ShareLinks.stationUrl(webBaseUrl, station);
 
@@ -171,7 +171,7 @@ class SystemShareService implements ShareService {
         ),
       );
     } on Object catch (e) {
-      logError('Song teilen', e);
+      logError('Share song', e);
       _feedback(const ShareFeedback(ShareFeedbackKind.failed));
     }
   }
@@ -216,13 +216,13 @@ class SystemShareService implements ShareService {
     if (_backend.platform != TargetPlatform.linux) {
       final status = await _backend.shareFile(bytes, name, mime);
       if (status != ShareStatus.unavailable) return;
-      if (!desktop) throw StateError('Teilen von Dateien nicht verfuegbar');
+      if (!desktop) throw StateError('Sharing files unavailable');
     }
     final path = await _backend.saveToDownloads(name, bytes);
     _feedback(ShareFeedback(ShareFeedbackKind.savedTo, path: path));
   }
 
-  /// `linefm-favoriten.csv` bzw. `linefm-favorites.txt`.
+  /// `linefm-favoriten.csv` or `linefm-favorites.txt`.
   static String exportFileName(ExportFormat format, {required bool de}) {
     final base = de ? 'linefm-favoriten' : 'linefm-favorites';
     return format == ExportFormat.csv ? '$base.csv' : '$base.txt';
@@ -231,9 +231,9 @@ class SystemShareService implements ShareService {
   @override
   Future<void> openUrl(Uri uri) async {
     if (!isAllowedExternalUri(uri)) {
-      throw StateError('Link nicht erlaubt: ${uri.scheme}://${uri.host}');
+      throw StateError('Link not allowed: ${uri.scheme}://${uri.host}');
     }
     final ok = await _backend.launch(uri);
-    if (!ok) throw StateError('Link konnte nicht geoeffnet werden: $uri');
+    if (!ok) throw StateError('Link could not be opened: $uri');
   }
 }

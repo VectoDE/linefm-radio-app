@@ -6,8 +6,8 @@ import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:smtc_windows/smtc_windows.dart';
 
-/// Windows/Linux: just_audio ueber media_kit (libmpv). Muss vor dem ersten
-/// AudioPlayer laufen. Android/iOS/macOS bleiben auf den nativen Backends.
+/// Windows/Linux: just_audio via media_kit (libmpv). Must run before the first
+/// AudioPlayer. Android/iOS/macOS stay on the native backends.
 void initNativeAudioBackend() {
   if (Platform.isWindows || Platform.isLinux) {
     JustAudioMediaKit.ensureInitialized();
@@ -15,9 +15,9 @@ void initNativeAudioBackend() {
   }
 }
 
-/// Windows: System Media Transport Controls (Medienflyout, Medientasten,
-/// Sperrbildschirm). audio_service hat unter Windows kein Backend.
-/// Linux braucht nichts: audio_service_mpris registriert sich selbst.
+/// Windows: System Media Transport Controls (media flyout, media keys,
+/// lock screen). audio_service has no backend on Windows.
+/// Linux needs nothing: audio_service_mpris registers itself.
 Future<Object?> attachDesktopMediaControls(AudioHandler handler) async {
   if (!Platform.isWindows) return null;
   try {
@@ -26,15 +26,15 @@ Future<Object?> attachDesktopMediaControls(AudioHandler handler) async {
     await bridge.start();
     return bridge;
   } on Object catch (e) {
-    // Fehlt die native Bibliothek (Build ohne Rust), laeuft die App ohne
-    // Medienflyout weiter.
-    logInfo('SMTC nicht verfuegbar: $e');
+    // If the native library is missing (build without Rust), the app keeps running without
+    // the media flyout.
+    logInfo('SMTC unavailable: $e');
     return null;
   }
 }
 
-/// Spiegelt den audio_service-Zustand in die Windows-SMTC und leitet
-/// Tastendruecke an den Handler weiter.
+/// Mirrors the audio_service state into the Windows SMTC and forwards
+/// key presses to the handler.
 class WindowsSmtcBridge {
   WindowsSmtcBridge(this._handler);
 
@@ -119,7 +119,7 @@ class WindowsSmtcBridge {
     try {
       await action();
     } on Object catch (e) {
-      logInfo('SMTC-Aktualisierung fehlgeschlagen: $e');
+      logInfo('SMTC update failed: $e');
     }
   }
 

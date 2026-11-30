@@ -15,16 +15,16 @@ import 'package:linefm_radio/services/alarm/alarm_permissions.dart';
 import 'package:linefm_radio/services/alarm/alarm_platform_factory.dart';
 import 'package:linefm_radio/services/sleep_timer/sleep_timer_service.dart';
 
-/// Provider-Overrides fuer Wecker und Sleeptimer (eingehaengt in
+/// Provider overrides for alarm and sleep timer (hooked into
 /// `productionOverrides`).
 ///
-/// Der Wecker-Koordinator wird beim App-Start von `AlarmBootstrap` einmal
-/// gelesen, damit er Termine plant und auf klingelnde Wecker reagiert, auch
-/// wenn der Nutzer den Wecker-Screen nie oeffnet.
+/// The alarm coordinator is read once by `AlarmBootstrap` at app start so that
+/// it schedules occurrences and reacts to ringing alarms, even
+/// if the user never opens the alarm screen.
 ///
-/// [window]: Fenster, das beim Klingeln nach vorn kommt (Standard: das
-/// Desktop-Fenster aus `DesktopController`). [platformFactory]: nur fuer
-/// Tests. [isAndroid]: erzwingt die Plattform fuer die Freigabepruefung (Tests).
+/// [window]: window that comes to the front when ringing (default: the
+/// desktop window from `DesktopController`). [platformFactory]: tests
+/// only. [isAndroid]: forces the platform for the permission check (tests).
 List<Override> alarmAndSleepOverrides({
   AlarmPermissionGateway permissions = const SystemAlarmPermissionGateway(),
   DesktopWindow? window,
@@ -98,10 +98,10 @@ List<Override> alarmAndSleepOverrides({
   }),
 ];
 
-/// Startet die Wecker-Plattform und plant alle Regeln. Schlaegt das
-/// fehl (Plugin, Freigabe), wird der Fehler geloggt statt als unbehandelter
-/// Zonen-Fehler zu enden, und es gibt genau einen zweiten Versuch nach
-/// [retryDelay]. Gibt `true` zurueck, wenn die Wecker geplant sind.
+/// Starts the alarm platform and schedules all rules. If this
+/// fails (plugin, permission), the error is logged instead of ending as an
+/// unhandled zone error, and there is exactly one second attempt after
+/// [retryDelay]. Returns `true` if the alarms are scheduled.
 Future<bool> initAndReschedule(
   DefaultAlarmCoordinator coordinator,
   List<AlarmRule> Function() rules, {
@@ -114,7 +114,7 @@ Future<bool> initAndReschedule(
       await coordinator.rescheduleAll(rules());
       return true;
     } on Object catch (e, stack) {
-      logError('Wecker nicht geplant (Versuch $attempt)', e, stack);
+      logError('Alarm not scheduled (attempt $attempt)', e, stack);
       if (attempt == 1) await sleep(retryDelay);
     }
   }

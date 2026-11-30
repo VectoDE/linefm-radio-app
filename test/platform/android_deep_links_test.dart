@@ -58,51 +58,48 @@ void main() {
     (_) {},
   );
 
-  test(
-    'Widget-Link beim Kaltstart fuehrt genau einmal zum Abspielen',
-    () async {
-      var initialCalls = 0;
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        if (call.method == 'getInitialLink') {
-          initialCalls++;
-          return widgetLink;
-        }
-        return null;
-      });
+  test('widget link on cold start leads to playing exactly once', () async {
+    var initialCalls = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'getInitialLink') {
+        initialCalls++;
+        return widgetLink;
+      }
+      return null;
+    });
 
-      // Wie main(): Links werden vor runApp gebunden, noch hoert niemand zu.
-      await bindAndroidDeepLinks(channel);
-      // Derselbe Link kommt kurz danach ein zweites Mal (onNewIntent bzw.
-      // Routeninformation) - der Duplikatfilter verwirft ihn.
-      await sendOnLink(widgetLink);
-      await DeepLinkObserver().didPushRouteInformation(
-        RouteInformation(uri: Uri.parse(widgetLink)),
-      );
-      // Zweites Binden (z. B. Hot Restart) fragt nicht erneut.
-      await bindAndroidDeepLinks(channel);
-      expect(initialCalls, 1);
+    // Like main(): links are bound before runApp, nobody is listening yet.
+    await bindAndroidDeepLinks(channel);
+    // The same link arrives a second time shortly after (onNewIntent or
+    // route information) - the duplicate filter discards it.
+    await sendOnLink(widgetLink);
+    await DeepLinkObserver().didPushRouteInformation(
+      RouteInformation(uri: Uri.parse(widgetLink)),
+    );
+    // Binding a second time (e.g. hot restart) does not ask again.
+    await bindAndroidDeepLinks(channel);
+    expect(initialCalls, 1);
 
-      final prefs = InMemoryPrefsStore();
-      await prefs.writeSettings(const AppSettings(autoplay: false));
-      final playback = _Playback();
-      final container = ProviderContainer(
-        overrides: [
-          prefsProvider.overrideWithValue(prefs),
-          playbackServiceProvider.overrideWithValue(playback),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.listen(playerControllerProvider, (_, _) {});
+    final prefs = InMemoryPrefsStore();
+    await prefs.writeSettings(const AppSettings(autoplay: false));
+    final playback = _Playback();
+    final container = ProviderContainer(
+      overrides: [
+        prefsProvider.overrideWithValue(prefs),
+        playbackServiceProvider.overrideWithValue(playback),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(playerControllerProvider, (_, _) {});
 
-      await container.read(playerControllerProvider).startup(web: false);
-      await _flush();
+    await container.read(playerControllerProvider).startup(web: false);
+    await _flush();
 
-      expect(playback.plays, <String>['linefmrap']);
-      expect(container.read(activeStationProvider).slug, 'linefmrap');
-    },
-  );
+    expect(playback.plays, <String>['linefmrap']);
+    expect(container.read(activeStationProvider).slug, 'linefmrap');
+  });
 
-  test('laufende App: onLink startet den Sender', () async {
+  test('running app: onLink starts the station', () async {
     messenger.setMockMethodCallHandler(channel, (call) async => null);
     await bindAndroidDeepLinks(channel);
 
@@ -116,7 +113,7 @@ void main() {
     expect(received, <Uri>[Uri.parse('https://app.linefm.de/?station=fobfm')]);
   });
 
-  test('fehlender Kanal (kein Android) bricht nichts', () async {
+  test('missing channel (no Android) breaks nothing', () async {
     await expectLater(bindAndroidDeepLinks(channel), completes);
   });
 }

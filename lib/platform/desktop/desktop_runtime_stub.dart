@@ -1,2 +1,2 @@
-/// Web: kein Tray, kein Mini-Fenster, keine globalen Kuerzel (Spec 2.2, Fussnote 8).
+/// Web: no tray, no mini window, no global shortcuts.
 Future<void> initDesktopRuntime() async {}

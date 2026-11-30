@@ -8,14 +8,14 @@ import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/services/telemetry/telemetry.dart';
 
-/// Umami (selbst gehostet oder Cloud) ueber `POST {UMAMI_URL}/api/send`
-/// (Spec 2.3).
+/// Umami (self-hosted or cloud) via `POST {UMAMI_URL}/api/send`
+/// (spec 2.3).
 ///
-/// Datensparsam: keine Cookies, keine Geraete- oder Nutzer-IDs. Ereignisse
-/// landen in einer Warteschlange (max. 50) und werden gebuendelt alle 30 s
-/// gesendet. Schlaegt der Versand fehl (offline), wird der Rest verworfen.
-/// Ohne Einwilligung ([setEnabled] mit `true`) wird nichts gespeichert und
-/// nichts gesendet.
+/// Data-minimal: no cookies, no device or user IDs. Events
+/// land in a queue (max. 50) and are sent bundled every 30 s.
+/// If sending fails (offline), the rest is discarded.
+/// Without consent ([setEnabled] with `true`) nothing is stored and
+/// nothing is sent.
 class UmamiSink implements AnalyticsSink {
   UmamiSink(
     this.config, {
@@ -46,7 +46,7 @@ class UmamiSink implements AnalyticsSink {
   bool _enabled = false;
   String _currentUrl = '/';
 
-  /// Anzahl wartender Ereignisse (fuer Tests).
+  /// Number of waiting events (for tests).
   @visibleForTesting
   int get pending => _queue.length;
 
@@ -102,14 +102,14 @@ class UmamiSink implements AnalyticsSink {
     });
   }
 
-  /// Sendet die Warteschlange. Fehler verwerfen den Rest (offline).
+  /// Sends the queue. Errors discard the rest (offline).
   Future<void> flush() async {
     if (!_enabled || _queue.isEmpty) return;
     final batch = List<Map<String, Object?>>.of(_queue);
     _queue.clear();
     final headers = <String, String>{'Content-Type': 'application/json'};
     final agent = _userAgent ?? _defaultUserAgent(config);
-    // Browser verbieten das Setzen des User-Agent-Headers.
+    // Browsers forbid setting the User-Agent header.
     if (!kIsWeb) headers['User-Agent'] = agent;
     for (final payload in batch) {
       try {
@@ -124,11 +124,11 @@ class UmamiSink implements AnalyticsSink {
             )
             .timeout(const Duration(seconds: 10));
         if (response.statusCode >= 400) {
-          logInfo('Umami: HTTP ${response.statusCode}, Rest verworfen');
+          logInfo('Umami: HTTP ${response.statusCode}, rest discarded');
           return;
         }
       } on Object catch (e) {
-        logInfo('Umami: Versand fehlgeschlagen ($e), Rest verworfen');
+        logInfo('Umami: send failed ($e), rest discarded');
         return;
       }
     }

@@ -17,7 +17,7 @@ name: Release
 # with its tag on the merged commit. Android (APK/AAB) must be signed: without the
 # upload key the release fails. Windows (EXE) and macOS (DMG) carry their platform
 # signature only when the signing secrets are set.
-# Verify: docs/RELEASE-VERIFIZIEREN.md.
+# Verify: docs/RELEASE-VERIFICATION.md.
 # After that the store workflows and the web deploy start, all only from 1.0.0 (no
 # prerelease). Every 0.x version and every rc goes out only as a GitHub prerelease.
 
@@ -159,7 +159,7 @@ jobs:
   # It creates the SBOM and SHA256SUMS.txt, attests the provenance (GitHub attestation,
   # Sigstore) and signs every release file plus SHA256SUMS.txt keyless with cosign.
   # The bundles (*.sigstore.json) go to "publish" as an artifact and end up as
-  # release assets on the release. Verify: docs/RELEASE-VERIFIZIEREN.md.
+  # release assets on the release. Verify: docs/RELEASE-VERIFICATION.md.
   sign:
     name: Checksums, attestation and signature
     needs: [version, build]
@@ -337,7 +337,7 @@ jobs:
               echo "Note: private repository, attestations only with GitHub Enterprise Cloud."
             fi
             echo ""
-            echo "Verify: docs/RELEASE-VERIFIZIEREN.md"
+            echo "Verify: docs/RELEASE-VERIFICATION.md"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Pass on signed files
@@ -485,7 +485,7 @@ jobs:
             echo "  --certificate-oidc-issuer https://token.actions.githubusercontent.com <datei>"
             echo '```'
             echo ""
-            echo "SBOM: *-sbom.spdx.json and *-sbom.cdx.json. All verification methods: docs/RELEASE-VERIFIZIEREN.md in the repository."
+            echo "SBOM: *-sbom.spdx.json and *-sbom.cdx.json. All verification methods: docs/RELEASE-VERIFICATION.md in the repository."
           } > "$notes"
           echo "NOTES_FILE=$notes" >> "$GITHUB_ENV"
 

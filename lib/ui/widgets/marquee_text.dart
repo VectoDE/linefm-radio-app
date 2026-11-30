@@ -4,15 +4,15 @@ import 'dart:math' as math;
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Lauftext wie `setMarqueeText` der Web-App.
+/// Marquee text like `setMarqueeText` of the web app.
 ///
-/// - Passt der Text in die Breite, steht er still (optional zentriert).
-/// - Nur bei Ueberlaenge laeuft er als Endlosband mit einer Kopie und
-///   [LinefmMetrics.marqueeGap] Abstand, ein Durchlauf dauert 18 s.
-/// - [enabled] false (Einstellung "Lauftext") oder System-Einstellung
-///   `disableAnimations` zeigen statisch mit Auslassungspunkten.
-/// - Das Band blendet an den Raendern weich aus, Screenreader lesen den Text
-///   genau einmal.
+/// - If the text fits the width, it stands still (optionally centered).
+/// - Only on overflow does it run as an endless band with one copy and
+///   [LinefmMetrics.marqueeGap] spacing, one pass takes 18 s.
+/// - [enabled] false (setting "Lauftext") or the system setting
+///   `disableAnimations` show it statically with an ellipsis.
+/// - The band fades out softly at the edges, screen readers read the text
+///   exactly once.
 class MarqueeText extends StatelessWidget {
   const MarqueeText(
     this.text, {
@@ -28,18 +28,18 @@ class MarqueeText extends StatelessWidget {
   final String text;
   final TextStyle? style;
 
-  /// Wert der Einstellung "Lauftext fuer lange Titel".
+  /// Value of the setting "Lauftext fuer lange Titel".
   final bool enabled;
 
-  /// Ausrichtung, solange der Text nicht ueberlaeuft.
+  /// Alignment as long as the text does not overflow.
   final TextAlign textAlign;
 
   final Duration loopDuration;
   final double gap;
 
-  /// Seitlicher Innenabstand nur fuer das laufende Band: Es blendet dann
-  /// innerhalb dieses Abstands aus statt an der Kante des Elternelements.
-  /// Text, der passt, nutzt weiter die volle Breite.
+  /// Side inset for the running band only: it then fades out within this
+  /// inset instead of at the edge of the parent.
+  /// Text that fits still uses the full width.
   final double bandInset;
 
   @override

@@ -45,13 +45,12 @@ import 'package:linefm_radio/services/widgets/home_widget_sync.dart';
 
 part 'providers_state.dart';
 
-// Zentrale Provider-Definitionen (Spec 3.4). Gemeinsame Datei: Besitz P01,
-// danach P11/P28. Aenderungswuensche anderer Pakete laufen ueber den Bericht.
+// Central provider definitions.
 //
 // Services without a safe built-in fallback throw until overridden; main()
 // sets the real ones via [productionOverrides], tests via test/support.
 
-// ---------------------------------------------------------------- Konfig/Kern
+// ---------------------------------------------------------------- Config/core
 
 final appConfigProvider = Provider<AppConfig>(
   (ref) => AppConfig.fromEnvironment(),
@@ -59,9 +58,9 @@ final appConfigProvider = Provider<AppConfig>(
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
 
-/// Wird in main() per Override gesetzt.
+/// Set via override in main().
 final prefsProvider = Provider<PrefsStore>(
-  (ref) => throw UnimplementedError('prefsProvider muss ueberschrieben werden'),
+  (ref) => throw UnimplementedError('prefsProvider must be overridden'),
 );
 
 final telemetryProvider = Provider<TelemetryHub>(
@@ -97,9 +96,9 @@ final nowPlayingRepositoryProvider = Provider<NowPlayingRepository>(
   ),
 );
 
-/// Bindet den Live-Daten-Motor an die App: gewaehlte Station und laufende
-/// Wiedergabe steuern Timer und Abrufe; `dispose` beendet Timer und
-/// WebSocket. Den Vordergrund meldet die Shell (`setForeground`).
+/// Binds the live data engine to the app: the selected station and current
+/// playback drive timers and fetches; `dispose` ends timers and the
+/// WebSocket. The shell reports the foreground state (`setForeground`).
 void bindNowPlayingRepository(Ref ref, NowPlayingRepository repo) {
   ref
     ..listen<Station>(
@@ -115,11 +114,10 @@ void bindNowPlayingRepository(Ref ref, NowPlayingRepository repo) {
     ..onDispose(repo.dispose);
 }
 
-/// Chromecast: echter Dienst, wenn [castBackend] (initCast) existiert, sonst
-/// [NoopCastService]. Bindet Übergabe lokal zu Cast, Titel-Metadaten und
-/// Lautstärke an die Wiedergabe. Wird beim ersten Lesen erzeugt (Cast-Knopf
-/// im Player); die Shell kann ihn für Sitzungen aus früheren Läufen früher
-/// lesen.
+/// Chromecast: real service if [castBackend] (initCast) exists, otherwise
+/// [NoopCastService]. Binds the handoff from local to cast, track metadata
+/// and volume to playback. Created on first read (cast button in the
+/// player); the shell may read it earlier for sessions from earlier runs.
 CastService createCastService(Ref ref) {
   final backend = castBackend;
   if (backend == null) return const NoopCastService();
@@ -139,7 +137,7 @@ CastService createCastService(Ref ref) {
   final subs = <StreamSubscription<Object?>>[
     service.states.listen((state) {
       handoff.onCastState(state);
-      // Player-Anzeige: laeuft ein Sender am Geraet, zeigt der Player "Stop".
+      // Player display: if a station plays on the device, the player shows "Stop".
       ref.read(castPlaybackProvider.notifier).set(state);
     }),
     playback.stateStream.listen(handoff.onLocalState),
@@ -158,10 +156,10 @@ CastService createCastService(Ref ref) {
   return service;
 }
 
-/// Letzter Zustand der Cast-Sitzung fuer die Player-Anzeige. Schreibt nur
-/// [createCastService]; ohne eigene Abhaengigkeiten, damit
-/// [playerStateProvider] ihn lesen kann, ohne einen Zyklus ueber den
-/// Live-Daten-Motor zu bilden.
+/// Last state of the cast session for the player display. Only
+/// [createCastService] writes it; it has no dependencies of its own, so
+/// [playerStateProvider] can read it without forming a cycle through the live
+/// data engine.
 class CastPlaybackNotifier extends Notifier<CastState> {
   @override
   CastState build() => const CastState();
@@ -174,22 +172,22 @@ final castPlaybackProvider = NotifierProvider<CastPlaybackNotifier, CastState>(
   CastPlaybackNotifier.new,
 );
 
-/// Zustand fuer die Anzeige: lokale Wiedergabe, bei laufender Cast-
-/// Wiedergabe (lokal still) "spielt" der Cast-Sender.
+/// State for the display: local playback; while cast playback is running
+/// (silent locally) the cast station counts as "playing".
 PlayerUiState mergeCastPlayback(PlayerUiState local, CastState cast) {
   if (!cast.isPlayingMedia || local.isPlaying || local.isBusy) return local;
   return local.copyWith(status: PlayerStatus.playing, station: cast.station);
 }
 
-/// Web: Hat der Nutzer schon mit der Seite interagiert? Ohne Interaktion
-/// blockieren Browser den Ton (Autoplay-Sperre). Ausserhalb des Webs immer
-/// `true`. Tests ueberschreiben die Pruefung.
+/// Web: has the user already interacted with the page? Without interaction
+/// browsers block audio (autoplay block). Always `true` outside the web.
+/// Tests override the check.
 final userActivationProvider = Provider<bool Function()>(
   (ref) => hasUserActivation,
 );
 
-/// Web: Ein Start wurde von der Autoplay-Sperre aufgehalten (Autoplay beim
-/// Start, Wecker, Link). Die Shell zeigt dann den Knopf "Radio starten".
+/// Web: a start was held back by the autoplay block (autoplay at startup,
+/// alarm, link). The shell then shows the "Radio starten" button.
 class AutoplayBlockedNotifier extends Notifier<bool> {
   @override
   bool build() => false;
@@ -237,7 +235,7 @@ final playerControllerProvider = Provider<PlayerController>(
   PlayerController.new,
 );
 
-// ------------------------------------------------------------ Live-Zustand
+// ------------------------------------------------------------ Live state
 
 final stationsProvider = StreamProvider<List<StationLive>>(
   (ref) => ref.watch(nowPlayingRepositoryProvider).watchStations(),
@@ -246,10 +244,9 @@ final stationsProvider = StreamProvider<List<StationLive>>(
 class ActiveStationNotifier extends Notifier<Station> {
   @override
   Station build() {
-    // Nachgeladene Senderliste: geaenderte Angaben des aktiven
-    // Senders (Name, Farbe, Logo) uebernehmen. Wurde er entfernt, bleibt er
-    // aktiv, bis der Nutzer wechselt; eine laufende Wiedergabe reisst nicht
-    // ab.
+    // Reloaded station list: adopt changed details of the active station
+    // (name, color, logo). If it was removed, it stays active until the user
+    // switches; running playback is not interrupted.
     ref.listen(stationsCatalogProvider, (_, next) {
       final updated = stationBySlug(state.slug);
       if (updated != null && !updated.sameAs(state)) state = updated;
@@ -273,7 +270,7 @@ final activeStationProvider = NotifierProvider<ActiveStationNotifier, Station>(
   ActiveStationNotifier.new,
 );
 
-/// Zustand des Players fuer die Anzeige (lokal plus Cast, siehe
+/// Player state for the display (local plus cast, see
 /// [mergeCastPlayback]).
 final playerStateProvider = StreamProvider<PlayerUiState>((ref) async* {
   final service = ref.watch(playbackServiceProvider);
@@ -294,14 +291,14 @@ final currentTrackProvider = Provider<AsyncValue<Track?>>((ref) {
       );
 });
 
-/// LIVE-Eintrag plus letzte Songs der gewaehlten Station, live aktualisiert.
+/// LIVE entry plus the latest songs of the selected station, updated live.
 final historyProvider = StreamProvider<List<HistoryEntry>>((ref) {
   final station = ref.watch(activeStationProvider);
   return ref.watch(nowPlayingRepositoryProvider).watchHistory(station);
 });
 
-/// Hoererzahl der aktiven Station; null (und kein Abruf), solange
-/// `showListenerCount` in config/features.yaml nicht true ist.
+/// Listener count of the active station; null (and no fetch) as long as
+/// `showListenerCount` in config/features.yaml is not true.
 final listenersProvider = StreamProvider<int?>((ref) {
   if (!ref.watch(appConfigProvider).showListenerCount) {
     return Stream<int?>.value(null);
@@ -310,7 +307,7 @@ final listenersProvider = StreamProvider<int?>((ref) {
   return ref.watch(nowPlayingRepositoryProvider).watchListeners(station);
 });
 
-/// `false`, solange laut.fm nicht erreichbar ist (Offline-Leiste).
+/// `false` while laut.fm is unreachable (offline bar).
 final onlineProvider = StreamProvider<bool>(
   (ref) => ref.watch(nowPlayingRepositoryProvider).watchOnline(),
 );
@@ -321,12 +318,12 @@ final navigationProvider = NotifierProvider<NavigationNotifier, AppScreen>(
   NavigationNotifier.new,
 );
 
-// ------------------------------------------------------------- Produktion
+// ------------------------------------------------------------- Production
 
-/// Echte Dienste fuer main(): laut.fm-REST mit Cache, iTunes-Cover mit
-/// persistentem Cache, Live-Daten-Motor (WebSocket nur mit `WS_ENABLED=true`,
-/// Standard aus, Entscheidung 50), System-Teilen. [httpClient] nur fuer
-/// Tests; ohne Angabe erzeugt jeder Dienst seinen eigenen Client.
+/// Real services for main(): laut.fm REST with cache, iTunes covers with a
+/// persistent cache, live data engine (WebSocket only with
+/// `WS_ENABLED=true`, off by default), system sharing. [httpClient] is for
+/// tests only; without it every service creates its own client.
 List<Override> productionOverrides({
   required AppConfig config,
   required PrefsStore prefs,
@@ -344,8 +341,8 @@ List<Override> productionOverrides({
     return api;
   }),
   artworkProvider.overrideWith((ref) {
-    // Schalter "Cover laden" aus: keine Anfrage an
-    // Apple, nur Cover aus der laut.fm-API, sonst Senderlogo.
+    // "Load covers" switch off: no request to Apple, only covers from the
+    // laut.fm API, otherwise the station logo.
     if (!ref.watch(settingsProvider.select((s) => s.loadArtwork))) {
       return const ApiCoverOnlyArtworkService();
     }
@@ -384,8 +381,7 @@ List<Override> productionOverrides({
   castServiceProvider.overrideWith(createCastService),
 ];
 
-/// Speicherfehler nicht verschlucken: loggen; die Daten bleiben im
-/// Speicher der laufenden App und werden beim naechsten Schreiben erneut
-/// gesichert.
+/// Do not swallow storage errors: log them; the data stays in memory of the
+/// running app and is saved again on the next write.
 void _logPrefsError(Object error, StackTrace stack) =>
-    logError('Speichern fehlgeschlagen', error, stack);
+    logError('Saving failed', error, stack);

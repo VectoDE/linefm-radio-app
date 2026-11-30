@@ -1,7 +1,7 @@
 // Generates and checks the fastlane-compatible metadata structure under
-// fastlane/metadata/ from docs/STORE-TEXTE.md.
+// fastlane/metadata/ from docs/STORE-LISTINGS.md.
 //
-// The single source of truth is docs/STORE-TEXTE.md (that is where
+// The single source of truth is docs/STORE-LISTINGS.md (that is where
 // LineFM Studios reads and approves the texts). The files under fastlane/metadata/ are
 // derived and are never edited by hand. fastlane itself is not
 // installed, the structure only follows its file names (supply for Google
@@ -13,7 +13,7 @@
 //   dart tool/store_metadata.dart --write    regenerate the files
 //
 // Checking means: character limits met, German and English complete,
-// every file equal to the text from STORE-TEXTE.md, no unknown files.
+// every file equal to the text from STORE-LISTINGS.md, no unknown files.
 //
 // Limits (as queried on 2026-11-21):
 //   Google Play: title 30, short description 80, description 4000 characters
@@ -41,14 +41,14 @@ class MetadataField {
   /// Path relative to the language folder.
   final String file;
 
-  /// Bold labels in STORE-TEXTE.md (German and English).
+  /// Bold labels in STORE-LISTINGS.md (German and English).
   final Set<String> labels;
   final int? maxChars;
   final int? maxBytes;
   final bool required;
 }
 
-/// Section in STORE-TEXTE.md with target folder.
+/// Section in STORE-LISTINGS.md with target folder.
 class MetadataTarget {
   const MetadataTarget(this.heading, this.outDir, this.fields);
 
@@ -114,7 +114,7 @@ const List<MetadataTarget> targets = <MetadataTarget>[
   ]),
 ];
 
-/// Reads STORE-TEXTE.md and returns path (relative to fastlane/metadata) ->
+/// Reads STORE-LISTINGS.md and returns path (relative to fastlane/metadata) ->
 /// content. Throws [FormatException] if a section or field is missing.
 Map<String, String> parseStoreTexts(String markdown) {
   final List<String> lines = const LineSplitter().convert(markdown);
@@ -249,7 +249,7 @@ List<String> checkLimits(Map<String, String> files) {
   return problems;
 }
 
-/// Checks whether the character counts stated in STORE-TEXTE.md are correct, e.g.
+/// Checks whether the character counts stated in STORE-LISTINGS.md are correct, e.g.
 /// "(12 von 30 Zeichen)" or "(1158 of 4000 characters)".
 List<String> checkStatedCounts(String markdown, Map<String, String> files) {
   final List<String> problems = <String>[];
@@ -275,7 +275,7 @@ List<String> checkStatedCounts(String markdown, Map<String, String> files) {
         final int actual = charCount(text.trim());
         if (actual != int.parse(m.group(2)!)) {
           problems.add(
-            'STORE-TEXTE.md ($lang, ${m.group(1)}): states ${m.group(2)} '
+            'STORE-LISTINGS.md ($lang, ${m.group(1)}): states ${m.group(2)} '
             'characters, counted $actual',
           );
         }
@@ -302,7 +302,7 @@ Map<String, String> readMetadataDir(Directory metadataDir) {
   return out;
 }
 
-/// Compares expected (from STORE-TEXTE.md) and actual (on disk).
+/// Compares expected (from STORE-LISTINGS.md) and actual (on disk).
 List<String> checkInSync(
   Map<String, String> expected,
   Map<String, String> actual,
@@ -313,12 +313,14 @@ List<String> checkInSync(
     if (have == null) {
       problems.add('fastlane/metadata/${e.key} is missing');
     } else if (have != e.value) {
-      problems.add('fastlane/metadata/${e.key} differs from STORE-TEXTE.md');
+      problems.add('fastlane/metadata/${e.key} differs from STORE-LISTINGS.md');
     }
   }
   for (final String k in actual.keys) {
     if (!expected.containsKey(k)) {
-      problems.add('fastlane/metadata/$k is unknown (not in STORE-TEXTE.md)');
+      problems.add(
+        'fastlane/metadata/$k is unknown (not in STORE-LISTINGS.md)',
+      );
     }
   }
   return problems;
@@ -326,12 +328,12 @@ List<String> checkInSync(
 
 /// Overall check for the repo under [root].
 List<String> checkRepo(String root) {
-  final String md = File('$root/docs/STORE-TEXTE.md').readAsStringSync();
+  final String md = File('$root/docs/STORE-LISTINGS.md').readAsStringSync();
   final Map<String, String> expected;
   try {
     expected = parseStoreTexts(md.replaceAll('\r\n', '\n'));
   } on FormatException catch (e) {
-    return <String>['STORE-TEXTE.md: ${e.message}'];
+    return <String>['STORE-LISTINGS.md: ${e.message}'];
   }
   return <String>[
     ...checkLimits(expected),
@@ -347,7 +349,7 @@ void main(List<String> args) {
   final bool write = args.contains('--write');
   const String root = '.';
   if (write) {
-    final String md = File('$root/docs/STORE-TEXTE.md')
+    final String md = File('$root/docs/STORE-LISTINGS.md')
         .readAsStringSync()
         .replaceAll('\r\n', '\n');
     final Map<String, String> expected = parseStoreTexts(md);

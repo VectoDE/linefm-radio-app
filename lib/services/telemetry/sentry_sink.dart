@@ -12,11 +12,11 @@ typedef SentryInitFn = Future<void> Function(
 typedef SentryCaptureFn = Future<void> Function(Object error, StackTrace stack);
 typedef SentryCloseFn = Future<void> Function();
 
-/// GlitchTip oder Sentry ueber sentry_flutter (Spec 2.3, gleiches Protokoll,
-/// ein DSN).
+/// GlitchTip or Sentry via sentry_flutter (spec 2.3, same protocol,
+/// one DSN).
 ///
-/// Das SDK wird erst nach Einwilligung gestartet (`setEnabled(true)`) und
-/// bei Widerruf wieder beendet. Ohne Einwilligung passiert nichts.
+/// The SDK is started only after consent (`setEnabled(true)`) and
+/// ended again on revocation. Without consent nothing happens.
 class SentrySink implements CrashSink {
   SentrySink(
     this.config, {
@@ -39,7 +39,7 @@ class SentrySink implements CrashSink {
     await Sentry.captureException(error, stackTrace: stack);
   }
 
-  /// Startet das SDK. Wird nur nach Einwilligung aufgerufen; idempotent.
+  /// Starts the SDK. Called only after consent; idempotent.
   @override
   Future<void> init() async {
     if (_sdkReady) return;
@@ -47,7 +47,7 @@ class SentrySink implements CrashSink {
     _sdkReady = true;
   }
 
-  /// Datenschutz-Optionen (oeffentlich fuer Tests).
+  /// Privacy options (public for tests).
   void configureOptions(SentryFlutterOptions options) {
     options
       ..dsn = config.sentryDsn
@@ -149,7 +149,7 @@ class SentrySink implements CrashSink {
     bool fatal = false,
   }) async {
     if (!_enabled || !_sdkReady) {
-      logInfo('Fehler (lokal, keine Einwilligung): $error');
+      logInfo('Error (local, no consent): $error');
       return;
     }
     await _capture(error, stack);

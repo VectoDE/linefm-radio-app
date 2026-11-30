@@ -18,7 +18,7 @@ LineFM Studios, [legal form], represented by [name], [address], [register court 
 
 (1) The Developer has developed the software "LINEFM Radio" (a radio app for Android, iOS, web, Windows, macOS and Linux), including source code, object code, build and configuration files, documentation and the graphics created by the Developer (hereinafter "Software"). The decisive state is that of the repository [repository URL] at commit [commit identifier] of [date], and later versions that the Developer makes available to LineFM.
 
-(2) Components of third parties (open-source libraries, fonts, station logos, streams, trademarks) are not subject matter of this agreement. Only the licenses and permissions of the respective rights holders apply to them (see `docs/LIZENZEN-DRITTE.md`).
+(2) Components of third parties (open-source libraries, fonts, station logos, streams, trademarks) are not subject matter of this agreement. Only the licenses and permissions of the respective rights holders apply to them (see `docs/THIRD-PARTY-LICENSES.md`).
 
 ## Section 2 Copyright
 

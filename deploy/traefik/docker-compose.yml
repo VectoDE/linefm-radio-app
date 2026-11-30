@@ -1,6 +1,6 @@
-# Traefik-Variante: nginx-Container hinter einem bestehenden Traefik (v3).
-# Start: cp .env.example .env && docker compose up -d --build   (im Ordner deploy/traefik)
-# Voraussetzung: build/web und build/hosting liegen im Repo-Wurzelordner (Postbuild gelaufen).
+# Traefik variant: nginx container behind an existing Traefik (v3).
+# Start: cp .env.example .env && docker compose up -d --build   (in the deploy/traefik folder)
+# Requires: build/web and build/hosting in the repository root (postbuild has run).
 name: linefm-app
 
 services:
@@ -32,7 +32,7 @@ services:
       traefik.http.routers.linefm-app.middlewares: linefm-compress
       traefik.http.routers.linefm-app.service: linefm-app
       traefik.http.services.linefm-app.loadbalancer.server.port: "8080"
-      # Kompression. nginx komprimiert bereits (gzip); Traefik laesst bereits kodierte Antworten unveraendert.
+      # Compression. nginx already compresses (gzip); Traefik leaves already encoded responses unchanged.
       traefik.http.middlewares.linefm-compress.compress: "true"
       # HTTP -> HTTPS
       traefik.http.routers.linefm-app-http.rule: Host(`${APP_HOST:-app.linefm.de}`)

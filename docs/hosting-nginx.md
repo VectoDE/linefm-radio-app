@@ -1,6 +1,6 @@
 # Hosting auf Ubuntu/Debian mit nginx
 
-Für einen eigenen Server mit nativ installiertem nginx. Überblick und Cache-Regeln: [hosting-uebersicht.md](hosting-uebersicht.md).
+Für einen eigenen Server mit nativ installiertem nginx. Überblick und Cache-Regeln: [hosting-overview.md](hosting-overview.md).
 
 ## Dateien
 

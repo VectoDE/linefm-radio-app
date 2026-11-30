@@ -27,14 +27,14 @@ class _Platform implements AlarmPlatform {
   @override
   bool get ringsItself => true;
 
-  /// Anzahl der Aufrufe von init, die noch fehlschlagen sollen.
+  /// Number of init calls that should still fail.
   int initFailures = 0;
 
   @override
   Future<void> init() async {
     if (initFailures > 0) {
       initFailures--;
-      throw StateError('Plugin nicht bereit');
+      throw StateError('plugin not ready');
     }
   }
 
@@ -88,7 +88,7 @@ class _Gateway implements AlarmPermissionGateway {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Kaltstart: Koordinator wird gelesen, plant neu und lauscht', (
+  testWidgets('cold start: coordinator is read, reschedules and listens', (
     tester,
   ) async {
     final platform = _Platform();
@@ -130,11 +130,11 @@ void main() {
 
     expect(platform.scheduled.map((r) => r.id), <String>[
       'r1',
-    ], reason: 'rescheduleAll beim Kaltstart');
-    expect(platform.controller.hasListener, isTrue, reason: 'rings-Listener');
+    ], reason: 'rescheduleAll on cold start');
+    expect(platform.controller.hasListener, isTrue, reason: 'rings listener');
     expect(container.read(alarmPermissionStatusProvider).exactOk, isFalse);
 
-    // Rueckkehr aus den Systemeinstellungen: Freigabe erteilt, neu planen.
+    // Return from system settings: permission granted, reschedule.
     gateway.exact = true;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
@@ -142,8 +142,8 @@ void main() {
     expect(platform.scheduled, hasLength(2));
     expect(container.read(alarmPermissionStatusProvider).exactOk, isTrue);
 
-    // Zeitzonenwechsel im Hintergrund: Merkzeichen gesetzt, beim naechsten
-    // Oeffnen wird neu geplant und das Merkzeichen geloescht.
+    // Time zone change in the background: marker set, on the next
+    // open it reschedules and the marker is cleared.
     gateway.timeChanged = true;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -170,7 +170,7 @@ void main() {
           rules: () => <AlarmRule>[rule],
         );
 
-    test('Fehler beim Start: geloggt, zweiter Versuch plant', () async {
+    test('error on start: logged, second attempt schedules', () async {
       final platform = _Platform()..initFailures = 1;
       final waits = <Duration>[];
       final ok = await initAndReschedule(
@@ -183,7 +183,7 @@ void main() {
       expect(platform.scheduled.map((r) => r.id), <String>['r1']);
     });
 
-    test('zweimal Fehler: false, kein unbehandelter Fehler', () async {
+    test('error twice: false, no unhandled error', () async {
       final platform = _Platform()..initFailures = 2;
       final ok = await initAndReschedule(
         coordinator(platform),

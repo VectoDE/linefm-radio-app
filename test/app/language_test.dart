@@ -38,15 +38,15 @@ Future<void> _openSettings(WidgetTester tester, AppHost host) async {
 void main() {
   tearDown(() => appLanguageOverride = null);
 
-  group('ARB-Dateien', () {
-    test('Deutsch und Englisch haben dieselben Schluessel', () {
+  group('ARB files', () {
+    test('German and English have the same keys', () {
       final de = _keys('app_de.arb');
       final en = _keys('app_en.arb');
-      expect(de.difference(en), isEmpty, reason: 'fehlt in app_en.arb');
-      expect(en.difference(de), isEmpty, reason: 'fehlt in app_de.arb');
+      expect(de.difference(en), isEmpty, reason: 'missing in app_en.arb');
+      expect(en.difference(de), isEmpty, reason: 'missing in app_de.arb');
     });
 
-    test('Platzhalter stimmen in beiden Sprachen ueberein', () {
+    test('placeholders match in both languages', () {
       final de = jsonDecode(
         File('lib/l10n/app_de.arb').readAsStringSync(),
       ) as Map<String, dynamic>;
@@ -63,13 +63,13 @@ void main() {
             .allMatches('${en[key]}')
             .map((m) => m.group(1))
             .toSet();
-        expect(b, a, reason: 'Platzhalter in $key');
+        expect(b, a, reason: 'placeholders in $key');
       }
     });
   });
 
-  group('Sprachwahl (Modell)', () {
-    test('Standard ist Systemsprache; JSON-Rundlauf und Tippfehler', () {
+  group('language choice (model)', () {
+    test('default is system language; JSON round trip and typos', () {
       expect(const AppSettings().language, AppLanguage.system);
       final en = const AppSettings().copyWith(language: AppLanguage.en);
       expect(AppSettings.fromJson(en.toJson()).language, AppLanguage.en);
@@ -84,7 +84,7 @@ void main() {
       expect(AppSettings.fromJson(null).language, AppLanguage.system);
     });
 
-    test('Rangfolge: URL vor Wahl vor System', () {
+    test('precedence: URL before choice before system', () {
       expect(
         chooseLocale(urlLocale: const Locale('de'), language: AppLanguage.en),
         const Locale('de'),
@@ -94,7 +94,7 @@ void main() {
       expect(chooseLocale(language: AppLanguage.system), isNull);
     });
 
-    test('Wahl bleibt nach Neustart des Providers, Loeschen setzt zurueck', () {
+    test('choice survives provider restart, clearing resets it', () {
       final prefs = InMemoryPrefsStore();
       ProviderContainer open() => ProviderContainer(
         overrides: [
@@ -113,14 +113,14 @@ void main() {
       final second = open();
       expect(second.read(settingsProvider).language, AppLanguage.en);
 
-      // "Speicher loeschen": zurueck auf die Systemsprache.
+      // "Clear storage": back to the system language.
       prefs.clearAll();
       second.invalidate(settingsProvider);
       expect(second.read(settingsProvider).language, AppLanguage.system);
       second.dispose();
     });
 
-    test('Texte ohne BuildContext folgen der gewaehlten Sprache', () {
+    test('texts without BuildContext follow the chosen language', () {
       appLanguageOverride = 'de';
       expect(systemLocalizations().settingsTitle, 'Einstellungen');
       appLanguageOverride = 'en';
@@ -130,8 +130,8 @@ void main() {
     });
   });
 
-  group('Sprachwahl (App)', () {
-    testWidgets('Systemsprache Deutsch, Englisch und Rueckfall Englisch', (
+  group('language choice (app)', () {
+    testWidgets('system language German, English and fallback English', (
       tester,
     ) async {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -152,41 +152,42 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Wechsel wirkt sofort, auch gegen ?lang= der Adresse', (
-      tester,
-    ) async {
-      addTearDown(tester.platformDispatcher.clearAllTestValues);
-      tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
-      final host = AppHost(settings: _noAutoplay);
-      useSize(tester, 600, 2600);
-      // Adresse verlangt Deutsch: schlaegt die Systemsprache.
-      await pumpApp(tester, host);
-      host.container.read(navigationProvider.notifier).go(AppScreen.settings);
-      await settleApp(tester);
-      expect(find.text('Sprache'), findsOneWidget);
+    testWidgets(
+      'switch takes effect immediately, even against ?lang= in the URL',
+      (tester) async {
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
+        final host = AppHost(settings: _noAutoplay);
+        useSize(tester, 600, 2600);
+        // The address demands German: it beats the system language.
+        await pumpApp(tester, host);
+        host.container.read(navigationProvider.notifier).go(AppScreen.settings);
+        await settleApp(tester);
+        expect(find.text('Sprache'), findsOneWidget);
 
-      await tester.tap(find.text('English'));
-      await settleApp(tester);
-      expect(find.text('Language'), findsOneWidget);
-      expect(host.container.read(settingsProvider).language, AppLanguage.en);
-      expect(appLanguageOverride, 'en');
-      // Gespeichert.
-      expect(host.prefs.readSettings().language, AppLanguage.en);
+        await tester.tap(find.text('English'));
+        await settleApp(tester);
+        expect(find.text('Language'), findsOneWidget);
+        expect(host.container.read(settingsProvider).language, AppLanguage.en);
+        expect(appLanguageOverride, 'en');
+        // Saved.
+        expect(host.prefs.readSettings().language, AppLanguage.en);
 
-      await tester.tap(find.text('Deutsch'));
-      await settleApp(tester);
-      expect(find.text('Sprache'), findsOneWidget);
-      expect(appLanguageOverride, 'de');
+        await tester.tap(find.text('Deutsch'));
+        await settleApp(tester);
+        expect(find.text('Sprache'), findsOneWidget);
+        expect(appLanguageOverride, 'de');
 
-      await tester.tap(find.text('Systemsprache'));
-      await settleApp(tester);
-      // Systemsprache der Testumgebung ist Englisch.
-      expect(find.text('Language'), findsOneWidget);
-      expect(appLanguageOverride, isNull);
-      await disposeApp(tester, host);
-    });
+        await tester.tap(find.text('Systemsprache'));
+        await settleApp(tester);
+        // The system language of the test environment is English.
+        expect(find.text('Language'), findsOneWidget);
+        expect(appLanguageOverride, isNull);
+        await disposeApp(tester, host);
+      },
+    );
 
-    testWidgets('Gespeicherte Wahl gilt beim Start vor der Systemsprache', (
+    testWidgets('stored choice applies at start before the system language', (
       tester,
     ) async {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -199,7 +200,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Semantik: Schaltflaechen mit Auswahlzustand, Eigennamen', (
+    testWidgets('semantics: buttons with selection state, proper names', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -233,11 +234,9 @@ void main() {
     });
   });
 
-  group('Navigation bleibt beim Sprachwechsel gleich breit', () {
+  group('navigation keeps the same width when switching language', () {
     for (final width in <double>[1280, 1600]) {
-      testWidgets('Seitenleiste bei $width dp: Deutsch = Englisch', (
-        tester,
-      ) async {
+      testWidgets('side rail at $width dp: German = English', (tester) async {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
         final host = AppHost(settings: _noAutoplay);
@@ -260,7 +259,7 @@ void main() {
         expect(en, de);
         expect(railEn, railDe);
         expect(de, LinefmMetrics.railWidth);
-        // Lange Beschriftung bleibt fuer den Screenreader vollstaendig.
+        // The long label stays complete for the screen reader.
         await tester.tap(find.text('Deutsch'));
         await settleApp(tester);
         expect(
@@ -272,9 +271,7 @@ void main() {
       });
     }
 
-    testWidgets('Untere Leiste bei 390 dp: Wechsel ohne Sprung', (
-      tester,
-    ) async {
+    testWidgets('bottom bar at 390 dp: switch without a jump', (tester) async {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
       final host = AppHost(settings: _noAutoplay);

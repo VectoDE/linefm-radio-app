@@ -1,6 +1,6 @@
 # Setup guide for LineFM Studios (English)
 
-This page is the English counterpart of the passages added to the German setup guide [EINRICHTUNG.md](../EINRICHTUNG.md). The German guide is the complete and authoritative version with all steps, numbering and checkboxes. This page covers the introduction, the first day, the extra explanations and the glossary entries. Step numbers (1.1, 1.2, 1.7, ...) refer to the German guide.
+This page is the English counterpart of the passages added to the German setup guide [SETUP.md](../SETUP.md). The German guide is the complete and authoritative version with all steps, numbering and checkboxes. This page covers the introduction, the first day, the extra explanations and the glossary entries. Step numbers (1.1, 1.2, 1.7, ...) refer to the German guide.
 
 ## Introduction
 

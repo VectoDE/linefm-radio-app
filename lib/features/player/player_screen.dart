@@ -22,13 +22,13 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/widgets/named_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Player-Screen der App. Liest die Provider, uebergibt Daten und Texte an
-/// [PlayerView] und verdrahtet die Aktionen ([PlayerActions]).
+/// Player screen of the app. Reads the providers, passes data and texts to
+/// [PlayerView] and wires up the actions ([PlayerActions]).
 ///
-/// - Handy/Tablet hochkant: eigener Screen unter dem Shell-Header, [embedded]
-///   ist `false`, der obere Abstand haelt den Header frei.
-/// - Breite Layouts (ab 840 dp): feste Spalte rechts. Dort setzt die Shell
-///   [embedded] auf `true` (ohne Angabe gilt: Fensterklasse `expanded`).
+/// - Phone/tablet in portrait: own screen under the shell header, [embedded]
+///   is `false`, the top inset keeps the header clear.
+/// - Wide layouts (from 840 dp): fixed column on the right. There the shell sets
+///   [embedded] to `true` (without a value: window class `expanded`).
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({
     super.key,
@@ -37,11 +37,11 @@ class PlayerScreen extends ConsumerStatefulWidget {
     this.bottomInset,
   });
 
-  /// `null`: automatisch nach Fensterklasse.
+  /// `null`: automatic by window class.
   final bool? embedded;
 
-  /// Abstaende fuer Header und Navigation. `null`: Standard (Header-Hoehe
-  /// plus Statusleiste, Navigationshoehe plus Gestenleiste).
+  /// Insets for header and navigation. `null`: default (header height
+  /// plus status bar, navigation height plus gesture bar).
   final double? topInset;
   final double? bottomInset;
 
@@ -55,8 +55,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       (defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.macOS);
 
-  /// Sleeptimer direkt aus dem Player: dieselbe Auswahl wie in den
-  /// Einstellungen, als Sheet.
+  /// Sleep timer directly from the player: the same selection as in the
+  /// settings, as a sheet.
   Future<void> _openSleepTimer(BuildContext context) {
     final c = context.linefm;
     return showModalBottomSheet<void>(
@@ -122,8 +122,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  /// Rueckfall, wenn iTunes keinen Treffer (und damit keinen Direktlink)
-  /// liefert.
+  /// Fallback if iTunes returns no hit
+  /// (and thus no direct link).
   static Uri _appleSearch(Track track) => Uri.https(
     'music.apple.com',
     '/search',

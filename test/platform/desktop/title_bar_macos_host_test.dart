@@ -14,7 +14,7 @@ import 'title_bar_helpers.dart';
 
 void main() {
   group('DesktopTitleBar macOS', () {
-    testWidgets('keine eigenen Knoepfe, Platz fuer die Ampeln', (tester) async {
+    testWidgets('no own buttons, room for the traffic lights', (tester) async {
       final caption = FakeCaption(CaptionStyle.macos);
       await tester.pumpWidget(buildBar(caption));
 
@@ -31,15 +31,15 @@ void main() {
     });
   });
 
-  group('Kontrast (WCAG AA)', () {
-    test('Name, gedaempfter Name und Symbole in Dunkel und Hell', () {
+  group('contrast (WCAG AA)', () {
+    test('name, muted name and icons in dark and light', () {
       for (final c in <LinefmColors>[LinefmColors.dark, LinefmColors.light]) {
         expect(Contrast.ratio(c.text, c.background), greaterThan(7));
         expect(
           Contrast.ratio(c.muted, c.background),
           greaterThanOrEqualTo(Contrast.aaText),
         );
-        // Symbol auf Hover- und Druckflaeche.
+        // Icon on hover and press surface.
         for (final alpha in <double>[0.08, 0.12]) {
           final hover = Color.alphaBlend(
             c.text.withValues(alpha: alpha),
@@ -70,7 +70,7 @@ void main() {
     });
   });
 
-  group('DesktopHost mit eigener Leiste', () {
+  group('DesktopHost with its own bar', () {
     late FakeCaption caption;
     late FakeWindow window;
     final desktop = DesktopController.instance;
@@ -93,7 +93,7 @@ void main() {
         ..alwaysOnTop.value = false;
     });
 
-    testWidgets('Leiste ueber der App, Inhalt darunter, Mini ohne Leiste', (
+    testWidgets('bar above the app, content below, mini without a bar', (
       tester,
     ) async {
       useSize(tester, 1280, 720);
@@ -102,7 +102,7 @@ void main() {
 
       expect(find.byType(DesktopTitleBar), findsOneWidget);
       expect(tester.getTopLeft(find.byType(DesktopTitleBar)).dy, 0);
-      // Der App-Header beginnt unter der Leiste, nichts liegt darunter.
+      // The app header starts below the bar, nothing lies beneath it.
       final header = find.bySemanticsLabel('LINEFM');
       expect(
         tester.getTopLeft(header.first).dy,
@@ -110,13 +110,13 @@ void main() {
       );
       expect(caption.resizeEnabled.last, isTrue);
 
-      // Maximiert: keine Griffe, Baum der App bleibt.
+      // Maximized: no handles, the app tree stays.
       caption.state.value = const WindowFrameState(maximized: true);
       await tester.pump();
       expect(caption.resizeEnabled.last, isFalse);
       expect(find.byType(CaptionButton), findsNWidgets(3));
 
-      // Mini-Fenster: nur das Mini-Fenster, keine zweite Leiste.
+      // Mini window: only the mini window, no second bar.
       await desktop.enterMini();
       await settleApp(tester);
       expect(window.calls, contains('enterMini'));
@@ -131,25 +131,27 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Tab bleibt im Inhalt, die Leiste steht nie davor', (
+    testWidgets('Tab stays in the content, the bar never comes first', (
       tester,
     ) async {
       useSize(tester, 1280, 720);
       final host = AppHost(settings: noAutoplay);
       await pumpApp(tester, host);
 
-      // Wie bei nativen Titelleisten: Tab laeuft durch die App, ohne in die
+      // As with native title bars: Tab runs through the app without entering the
       // Leiste zu springen (Fenster-Aktionen per Tastatur: Systemmenue).
       for (var i = 0; i < 60; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
         expect(FocusManager.instance.primaryFocus, isNotNull);
-        expect(focusInBar(), isFalse, reason: 'Schritt $i');
+        expect(focusInBar(), isFalse, reason: 'step $i');
       }
       await disposeApp(tester, host);
     });
 
-    testWidgets('Ohne eigene Leiste bleibt alles wie bisher', (tester) async {
+    testWidgets('without an own bar everything stays as before', (
+      tester,
+    ) async {
       desktop.caption = NoopWindowCaptionControls();
       useSize(tester, 1280, 720);
       final host = AppHost(settings: noAutoplay);

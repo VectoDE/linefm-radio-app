@@ -16,23 +16,21 @@ import 'app_host.dart';
 import 'shell_helpers.dart';
 
 void main() {
-  group('Sprache', () {
-    test('?lang= setzt die Sprache, sonst System', () {
+  group('language', () {
+    test('?lang= sets the language, otherwise system', () {
       expect(localeFromQuery(Uri.parse('/?lang=en')), const Locale('en'));
       expect(localeFromQuery(Uri.parse('/?lang=de')), const Locale('de'));
       expect(localeFromQuery(Uri.parse('/?lang=fr')), isNull);
       expect(localeFromQuery(Uri.parse('/')), isNull);
     });
 
-    test('Deutsch bleibt Deutsch, alles andere Englisch', () {
+    test('German stays German, everything else English', () {
       expect(resolveAppLocale(const Locale('de', 'AT')), const Locale('de'));
       expect(resolveAppLocale(const Locale('fr')), const Locale('en'));
       expect(resolveAppLocale(null), const Locale('en'));
     });
 
-    testWidgets('?lang=en schaltet die Oberflaeche auf Englisch', (
-      tester,
-    ) async {
+    testWidgets('?lang=en switches the UI to English', (tester) async {
       useSize(tester, 390, 844);
       final host = AppHost(settings: noAutoplay);
       await pumpApp(tester, host, uri: Uri.parse('https://x/?lang=en'));
@@ -42,8 +40,8 @@ void main() {
     });
   });
 
-  group('Handy', () {
-    testWidgets('Header, Navigation, Mini-Player und Speicher-Hinweis', (
+  group('phone', () {
+    testWidgets('header, navigation, mini player and storage notice', (
       tester,
     ) async {
       useSize(tester, 390, 844);
@@ -69,7 +67,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Sender waehlen: Player zeigt Titel aus der Fake-API', (
+    testWidgets('choose station: player shows title from the fake API', (
       tester,
     ) async {
       useSize(tester, 390, 844);
@@ -85,15 +83,13 @@ void main() {
       expect(find.byType(MiniPlayer), findsNothing);
       expect(host.playback.state.isPlaying, isTrue);
       expect(host.active.slug, 'linefmrap');
-      // Genau ein play-Ereignis (keine Doppelmeldung aus Liste + Controller).
+      // Exactly one play event (no double report from list + controller).
       expect(host.sink.names.where((n) => n == 'play'), hasLength(1));
       expect(host.sink.events, contains('screen:player'));
       await disposeApp(tester, host);
     });
 
-    testWidgets('Navigation und Zurueck fuehren zu den Stationen', (
-      tester,
-    ) async {
+    testWidgets('navigation and back lead to the stations', (tester) async {
       useSize(tester, 390, 844);
       final host = AppHost(settings: noAutoplay);
       await pumpApp(tester, host);
@@ -101,7 +97,7 @@ void main() {
       await tester.tap(find.text('VERLAUF'));
       await settleApp(tester);
       expect(find.text('ZULETZT GESPIELT'), findsOneWidget);
-      // Verlauf meldet sich selbst, die Shell nicht doppelt.
+      // History reports itself, the shell does not report twice.
       expect(
         host.sink.events.where((e) => e == 'screen:history'),
         hasLength(1),
@@ -122,7 +118,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Einstellungen-Knopf: Rolle, Label einmal, Semantik-Tap', (
+    testWidgets('settings button: role, label once, semantics tap', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -130,7 +126,7 @@ void main() {
       final host = AppHost(settings: noAutoplay);
       await pumpApp(tester, host);
 
-      // Genau ein Knoten mit dem Label (Blase ohne eigenen Knoten).
+      // Exactly one node with the label (bubble without its own node).
       expect(find.semantics.byLabel('Einstellungen'), findsOneWidget);
       final data = tester
           .getSemantics(find.bySemanticsLabel('Einstellungen'))
@@ -145,9 +141,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Untere Leiste: Semantik-Tap wechselt die Ansicht', (
-      tester,
-    ) async {
+    testWidgets('bottom bar: semantics tap switches the view', (tester) async {
       final handle = tester.ensureSemantics();
       useSize(tester, 390, 844);
       final host = AppHost(settings: noAutoplay);
@@ -170,9 +164,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Vorhersagbares Zurueck (Android) fuehrt wie Zurueck', (
-      tester,
-    ) async {
+    testWidgets('predictive back (Android) behaves like back', (tester) async {
       useSize(tester, 390, 844);
       final host = AppHost(settings: noAutoplay);
       await pumpApp(tester, host);
@@ -192,7 +184,7 @@ void main() {
       await settleApp(tester);
       expect(host.container.read(navigationProvider), AppScreen.history);
 
-      // Wie OnBackInvokedCallback mit enableOnBackInvokedCallback="true".
+      // Like OnBackInvokedCallback with enableOnBackInvokedCallback="true".
       await gesture('startBackGesture', <String, Object?>{
         'touchOffset': <double>[5, 400],
         'progress': 0.0,
@@ -206,7 +198,7 @@ void main() {
       await gesture('commitBackGesture');
       expect(host.container.read(navigationProvider), AppScreen.stations);
 
-      // Abgebrochene Geste aendert nichts.
+      // A cancelled gesture changes nothing.
       await tester.tap(find.text('VERLAUF'));
       await settleApp(tester);
       await gesture('startBackGesture', <String, Object?>{
@@ -219,9 +211,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Offline-Leiste, wenn laut.fm nicht erreichbar ist', (
-      tester,
-    ) async {
+    testWidgets('offline bar when laut.fm is not reachable', (tester) async {
       useSize(tester, 390, 844);
       final host = AppHost(
         settings: noAutoplay,
@@ -235,7 +225,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Autoplay startet die letzte Station', (tester) async {
+    testWidgets('autoplay starts the last station', (tester) async {
       useSize(tester, 390, 844);
       final host = AppHost();
       await host.prefs.writeLastStation('linefmlofi');
@@ -262,7 +252,7 @@ void main() {
       await disposeApp(tester, host);
     });
 
-    testWidgets('Tastenkuerzel: Ziffer startet Sender, Leertaste stoppt', (
+    testWidgets('keyboard shortcuts: digit starts station, space stops', (
       tester,
     ) async {
       useSize(tester, 390, 844);

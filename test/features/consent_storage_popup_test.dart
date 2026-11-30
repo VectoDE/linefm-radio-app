@@ -12,7 +12,7 @@ import 'consent_storage_helpers.dart';
 import 'feature_host.dart';
 
 void main() {
-  group('Speicher-Hinweis als Popup (App und Desktop)', () {
+  group('storage notice as a popup (app and desktop)', () {
     Future<void> pumpGate(WidgetTester tester, FeatureHost host) async {
       await tester.pumpWidget(
         host.app(const TelemetryConsentGate(child: Text('App'))),
@@ -39,7 +39,7 @@ void main() {
       );
     });
 
-    testWidgets('erscheint auf jeder Nicht-Web-Plattform mit Titel und Text', (
+    testWidgets('appears on every non-web platform with title and text', (
       tester,
     ) async {
       for (final p in TargetPlatform.values) {
@@ -62,12 +62,12 @@ void main() {
       }
     });
 
-    testWidgets('Browser: kein Popup', (tester) async {
+    testWidgets('browser: no popup', (tester) async {
       await pumpGate(tester, FeatureHost(platform: web));
       expect(find.byType(AlertDialog), findsNothing);
     });
 
-    testWidgets('Verstanden schliesst und merkt dauerhaft', (tester) async {
+    testWidgets('Understood closes and remembers permanently', (tester) async {
       final host = FeatureHost();
       await pumpGate(tester, host);
       await tester.tap(find.text('Verstanden'));
@@ -75,15 +75,13 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(host.prefs.storageConsent, isTrue);
 
-      // Neuer Start mit denselben Einstellungen: kein Popup mehr.
+      // New start with the same settings: no popup anymore.
       final again = FeatureHost(prefs: host.prefs);
       await pumpGate(tester, again);
       expect(find.byType(AlertDialog), findsNothing);
     });
 
-    testWidgets('Tipp daneben, Esc und Zurueck schliessen nicht', (
-      tester,
-    ) async {
+    testWidgets('tap outside, Esc and back do not close', (tester) async {
       final host = FeatureHost();
       await pumpGate(tester, host);
 
@@ -95,7 +93,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(StorageNoticeDialog), findsOneWidget);
 
-      // Android-Zurueck und Vorschau-Geste landen in maybePop.
+      // Android back and the preview gesture end up in maybePop.
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       await navigator.maybePop();
       await tester.pumpAndSettle();
@@ -103,7 +101,7 @@ void main() {
       expect(host.prefs.storageConsent, isFalse);
     });
 
-    testWidgets('Datenschutz oeffnet die Seite, der Hinweis bleibt offen', (
+    testWidgets('privacy opens the page, the notice stays open', (
       tester,
     ) async {
       final host = FeatureHost(
@@ -123,12 +121,10 @@ void main() {
       expect(host.prefs.storageConsent, isFalse);
     });
 
-    testWidgets('Reihenfolge: erst Speicher-Hinweis, dann Einwilligung', (
-      tester,
-    ) async {
+    testWidgets('order: first storage notice, then consent', (tester) async {
       final host = FeatureHost(config: telemetryConfig);
       await pumpGate(tester, host);
-      // Nur ein Dialog zur Zeit.
+      // Only one dialog at a time.
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.byType(StorageNoticeDialog), findsOneWidget);
       expect(find.text('Statistik und Fehlerberichte'), findsNothing);
@@ -146,7 +142,7 @@ void main() {
       expect(host.prefs.readTelemetryConsent(), isTrue);
     });
 
-    testWidgets('Speicher loeschen: Popup erscheint erneut', (tester) async {
+    testWidgets('clear storage: popup appears again', (tester) async {
       final host = FeatureHost();
       await host.prefs.setStorageConsent(value: true);
       late WidgetRef captured;
@@ -171,7 +167,7 @@ void main() {
       expect(host.prefs.storageConsent, isFalse);
     });
 
-    testWidgets('bedienbar bei 200 % Schrift, Ziele mindestens 48 dp', (
+    testWidgets('usable at 200 % font size, targets at least 48 dp', (
       tester,
     ) async {
       useSize(tester, 320, 480);
@@ -196,7 +192,7 @@ void main() {
       expect(tester.getSize(privacy).height, greaterThanOrEqualTo(48));
     });
 
-    testWidgets('Dialog hat Rolle und Namen', (tester) async {
+    testWidgets('dialog has role and name', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpGate(tester, FeatureHost());
       SemanticsData? role;

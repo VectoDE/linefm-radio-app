@@ -1,7 +1,7 @@
 // Keyboard shortcuts of the app shell, run with the Linux target platform so
 // the Linux desktop build (Ctrl instead of Cmd, no media keys) is covered in
 // CI without a display server. A real Linux session adds the window manager
-// and input method; that part stays a manual check in docs/GERAETETESTS.md.
+// and input method; that part stays a manual check in docs/DEVICE-TESTS.md.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/navigation.dart';

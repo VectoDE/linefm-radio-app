@@ -1,6 +1,6 @@
 # Release flow
 
-From a change to the download. Checking the files: [Verify release files](../RELEASE-VERIFIZIEREN.md) (German). Store flows in detail: [Store pipelines](../stores-pipelines.md) (German).
+From a change to the download. Checking the files: [Verify release files](../RELEASE-VERIFICATION.md) (German). Store flows in detail: [Store pipelines](../stores-pipelines.md) (German).
 
 ```mermaid
 flowchart LR

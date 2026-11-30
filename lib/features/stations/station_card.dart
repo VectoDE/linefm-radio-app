@@ -11,18 +11,18 @@ import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:linefm_radio/ui/widgets/station_art.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Karte eines Senders (`.station-card` der Web-App).
+/// Card of a station (`.station-card` of the web app).
 ///
-/// - [grid] false: Zeile fuer Handy (Logo 72, mind. 90 hoch).
-/// - [grid] true: Kachel ab 600 dp (Logo 76 oben mittig, mind. 196 hoch,
-///   Name und Ticker zentriert).
-/// - Verlauf 285 Grad aus 20 % Senderfarbe in `surface`, Rahmen 2 dp in
-///   `background`, aktiv oder beim Ueberfahren in Senderfarbe (bei
-///   Kontrastmangel aufgehellt, siehe `StationStyle.border`).
-/// - Auf der aktiven Karte zeigen drei Balken, dass gespielt wird.
-/// - Mit [onToggleFavorite] steht oben rechts ein Stern: Antippen merkt den
-///   Sender als Favoriten-Sender oder entfernt ihn. Fuer
-///   Screenreader ist das eine eigene Aktion der Karte ([favoriteLabel]).
+/// - [grid] false: row for phones (logo 72, at least 90 high).
+/// - [grid] true: tile from 600 dp (logo 76 top centre, at least 196 high,
+///   name and ticker centred).
+/// - Gradient of 285 degrees from 20 % station colour into `surface`, border 2 dp in
+///   `background`, in the station colour when active or hovered (lightened
+///   if contrast is lacking, see `StationStyle.border`).
+/// - On the active card three bars show that it is playing.
+/// - With [onToggleFavorite] a star sits at the top right: tapping remembers the
+///   station as a favorite station or removes it. For
+///   screen readers this is its own action of the card ([favoriteLabel]).
 class StationCard extends StatefulWidget {
   const StationCard({
     super.key,
@@ -43,32 +43,32 @@ class StationCard extends StatefulWidget {
 
   final Station station;
 
-  /// Ticker "Artist - Titel", leer solange unbekannt.
+  /// Ticker "Artist - Title", empty as long as unknown.
   final String ticker;
 
-  /// Beschriftung fuer Screenreader (lokalisiert vom Aufrufer).
+  /// Label for screen readers (localized by the caller).
   final String semanticLabel;
 
   final bool active;
   final bool playing;
   final bool grid;
 
-  /// Einstellung "Lauftext".
+  /// "Marquee" setting.
   final bool marquee;
 
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
-  /// Beschriftung der Long-Press-Aktion fuer Screenreader.
+  /// Label of the long-press action for screen readers.
   final String? longPressLabel;
 
-  /// Sender ist als Favoriten-Sender gemerkt (Stern gefuellt).
+  /// Station is remembered as a favorite station (star filled).
   final bool favorite;
 
-  /// Stern angetippt. Ohne Rueckruf zeigt die Karte keinen Stern.
+  /// Star tapped. Without a callback the card shows no star.
   final VoidCallback? onToggleFavorite;
 
-  /// Tooltip und Screenreader-Aktion des Sterns ("… merken"/"… entfernen").
+  /// Tooltip and screen reader action of the star ("... remember"/"... remove").
   final String? favoriteLabel;
 
   @override
@@ -83,8 +83,8 @@ class _StationCardState extends State<StationCard> {
     final colors = context.linefm;
     final station = widget.station;
     final accent = StationStyle.border(station.color, colors);
-    // Rahmen nur fuer den aktiven Sender; Hover hebt die Karte mit Schatten
-    // an, damit nie zwei Karten ausgewaehlt wirken.
+    // Border only for the active station; hover raises the card with a shadow
+    // so that never two cards look selected.
     final hovered = _hover && !widget.active;
     final radius = BorderRadius.circular(LinefmMetrics.radiusCard);
     final grid = widget.grid;
@@ -205,7 +205,7 @@ class _StationCardState extends State<StationCard> {
                       padding: EdgeInsets.fromLTRB(
                         grid ? LinefmSpace.lg : LinefmSpace.md,
                         grid ? LinefmSpace.lg : LinefmSpace.md,
-                        // Platz fuer den Stern neben dem Lauftext.
+                        // Space for the star next to the marquee text.
                         hasStar && !grid
                             ? 50
                             : (grid ? LinefmSpace.lg : LinefmSpace.md),
@@ -233,9 +233,9 @@ class _StationCardState extends State<StationCard> {
       ),
     );
     if (onToggleFavorite == null) return card;
-    // Der Stern liegt neben (nicht in) dem Karten-Knoten: eigener, benannter
-    // Schalter fuer Tastatur und Screenreader. Die Aktion der Karte
-    // bleibt zusaetzlich fuer Wisch-Navigation.
+    // The star sits next to (not inside) the card node: own, named
+    // switch for keyboard and screen reader. The card action
+    // additionally stays for swipe navigation.
     return Stack(
       children: <Widget>[
         card,
@@ -255,8 +255,8 @@ class _StationCardState extends State<StationCard> {
   }
 }
 
-/// Stern der Favoriten-Sender: Schalter mit eigenem Namen ("… merken" /
-/// "… entfernen") und 48 dp Zielgroesse.
+/// Star of the favorite stations: switch with its own name ("... remember" /
+/// "... remove") and 48 dp target size.
 class _FavoriteStar extends StatelessWidget {
   const _FavoriteStar({
     required this.favorite,
@@ -274,9 +274,9 @@ class _FavoriteStar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Eigener Knoten (container), sonst wandert "toggled" in den Eltern-
-    // knoten und axe meldet einen Schalter um Karte und Stern
-    // (nested-interactive). Fokussierbar wie alle Knoepfe.
+    // Own node (container), otherwise "toggled" moves into the parent
+    // node and axe reports a switch around card and star
+    // (nested-interactive). Focusable like all buttons.
     return SemanticFocus(
       builder: (_, focused, onFocus, child) => Semantics(
         container: true,
@@ -320,7 +320,7 @@ class _FavoriteStar extends StatelessWidget {
   }
 }
 
-/// Drei Balken im Wechsel, still bei `disableAnimations`.
+/// Three bars alternating, still with `disableAnimations`.
 class _PlayingBars extends StatefulWidget {
   const _PlayingBars({required this.color});
 
@@ -382,7 +382,7 @@ class _PlayingBarsState extends State<_PlayingBars>
     );
   }
 
-  /// Sinus 0 bis 1.
+  /// Sine 0 to 1.
   double _wave(double t) {
     final x = (t % 1) * 2;
     return x < 1 ? x : 2 - x;

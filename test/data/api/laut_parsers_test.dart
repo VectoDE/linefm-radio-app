@@ -19,18 +19,18 @@ Object? _fixture(String name) =>
 
 void main() {
   group('parseTime', () {
-    test('laut.fm-Format mit Offset', () {
+    test('laut.fm format with offset', () {
       final t = LautParsers.parseTime('2026-11-18 21:07:16 +0100')!;
       expect(t.toUtc(), DateTime.utc(2026, 11, 18, 20, 7, 16));
       expect(t.isUtc, isFalse);
     });
 
-    test('laut.fm-Format mit negativem Offset und Doppelpunkt', () {
+    test('laut.fm format with negative offset and colon', () {
       final t = LautParsers.parseTime('2026-03-29 01:59:59 -05:30')!;
       expect(t.toUtc(), DateTime.utc(2026, 3, 29, 7, 29, 59));
     });
 
-    test('ISO-8601 mit Z und mit Offset', () {
+    test('ISO-8601 with Z and with offset', () {
       expect(
         LautParsers.parseTime('2026-11-18T20:07:16Z')!.toUtc(),
         DateTime.utc(2026, 11, 18, 20, 7, 16),
@@ -41,14 +41,14 @@ void main() {
       );
     });
 
-    test('unbrauchbare Werte -> null', () {
+    test('unusable values -> null', () {
       for (final v in <Object?>[null, '', '  ', 'gestern', 42, <String>[]]) {
         expect(LautParsers.parseTime(v), isNull, reason: '$v');
       }
     });
   });
 
-  group('parseSong mit echten Fixtures', () {
+  group('parseSong with real fixtures', () {
     for (final slug in _slugs) {
       test('$slug current_song', () {
         final song = LautParsers.parseSongDetail(
@@ -58,7 +58,7 @@ void main() {
         expect(song.track.title, isNotEmpty);
         expect(song.track.startedAt, isNotNull);
         if (song.isLive) {
-          // Live: Platzhalter-Ende (started_at + 60 s) wird verworfen.
+          // Live: placeholder end (started_at + 60 s) is discarded.
           expect(song.track.endsAt, isNull);
           expect(song.track.album, isNull);
         } else {
@@ -66,7 +66,7 @@ void main() {
         }
       });
 
-      test('$slug last_songs liefert genau 10', () {
+      test('$slug last_songs returns exactly 10', () {
         final list = LautParsers.parseSongList(
           _fixture('${slug}_last_songs.json'),
         );
@@ -74,7 +74,7 @@ void main() {
         expect(list.every((t) => t.title.isNotEmpty), isTrue);
       });
 
-      test('$slug listeners und stream_url', () {
+      test('$slug listeners and stream_url', () {
         expect(
           LautParsers.parseListeners(_fixture('${slug}_listeners.json')),
           isNotNull,
@@ -86,7 +86,7 @@ void main() {
       });
     }
 
-    test('linefm ist live (Fixture vom 18.11.2026)', () {
+    test('linefm is live (fixture from 18.11.2026)', () {
       final song = LautParsers.parseSongDetail(
         _fixture('linefm_current_song.json'),
       )!;
@@ -96,7 +96,7 @@ void main() {
       expect(song.length, isNull);
     });
 
-    test('linefmrap mit Album und Laenge', () {
+    test('linefmrap with album and length', () {
       final song = LautParsers.parseSongDetail(
         _fixture('linefmrap_current_song.json'),
       )!;
@@ -107,21 +107,21 @@ void main() {
         song.track.endsAt!.difference(song.track.startedAt!),
         const Duration(minutes: 3, seconds: 57),
       );
-      // artist.image ist ein Kuenstlerfoto, kein Cover.
+      // artist.image is an artist photo, not a cover.
       expect(song.track.artworkUrl, isNull);
     });
 
-    test('Live-Eintrag in last_songs behaelt das korrigierte Ende', () {
+    test('live entry in last_songs keeps the corrected end', () {
       final list = LautParsers.parseSongList(
         _fixture('linefm_last_songs.json'),
       );
-      // Eintrag 1 ist bereits beendet und hat die echte Laenge.
+      // Entry 1 has already ended and has the real length.
       expect(list[1].endsAt, isNotNull);
     });
   });
 
-  group('parseSong tolerant wie normalizeTrack', () {
-    test('artist als String, Rueckfall artist_name/performer', () {
+  group('parseSong tolerant like normalizeTrack', () {
+    test('artist as String, fallback artist_name/performer', () {
       expect(
         LautParsers.parseSong(<String, Object?>{'artist': 'A', 'title': 'T'})!
             .artist,
@@ -143,7 +143,7 @@ void main() {
       expect(p.title, 'N');
     });
 
-    test('Cover-Felder in Reihenfolge der Web-App', () {
+    test('cover fields in the order of the web app', () {
       expect(
         LautParsers.parseSong(<String, Object?>{
           'title': 'T',
@@ -168,7 +168,7 @@ void main() {
       );
     });
 
-    test('leere oder kaputte Daten -> null statt Absturz', () {
+    test('empty or broken data -> null instead of a crash', () {
       for (final v in <Object?>[
         null,
         'x',
@@ -191,7 +191,7 @@ void main() {
       expect(t.album, isNull);
     });
 
-    test('Listen ueberspringen kaputte Eintraege', () {
+    test('lists skip broken entries', () {
       expect(
         LautParsers.parseSongList(<Object?>[
           null,
@@ -203,7 +203,7 @@ void main() {
       expect(LautParsers.parseSongList(<String, Object?>{}), isEmpty);
     });
 
-    test('listeners und stream_url tolerant', () {
+    test('listeners and stream_url tolerant', () {
       expect(LautParsers.parseListeners(3), 3);
       expect(LautParsers.parseListeners('4'), 4);
       expect(LautParsers.parseListeners(-1), isNull);
@@ -253,10 +253,10 @@ void main() {
     });
   });
 
-  group('WebSocket-Frame (JSONL)', () {
+  group('WebSocket frame (JSONL)', () {
     final ours = _slugs.toSet();
 
-    test('echter Frame ohne unsere Sender -> leer', () {
+    test('real frame without our stations -> empty', () {
       final frame = File('test/fixtures/laut/ws_frame_sample.jsonl')
           .readAsStringSync();
       expect(frame.split('\n').where((l) => l.isNotEmpty), hasLength(3));
@@ -269,7 +269,7 @@ void main() {
       );
     });
 
-    test('filtert auf unsere Slugs, Live-Kennung bleibt erhalten', () {
+    test('filters to our slugs, live marker is kept', () {
       final frame = File('test/fixtures/laut/ws_ours.jsonl')
           .readAsLinesSync()
           .map((l) => l.substring(l.indexOf(' ') + 1))
@@ -290,14 +290,14 @@ void main() {
   });
 
   group('parseSchedule', () {
-    test('alle Sender-Fixtures ergeben gueltige Bloecke', () {
+    test('all station fixtures yield valid blocks', () {
       for (final slug in _slugs) {
         final raw = File('test/fixtures/laut/${slug}_schedule.json')
             .readAsStringSync();
         final json = raw.trim().isEmpty ? null : jsonDecode(raw);
         final slots = LautParsers.parseSchedule(json);
         if (slug == 'fobfm') {
-          expect(slots, isEmpty, reason: 'leerer Body');
+          expect(slots, isEmpty, reason: 'empty body');
           continue;
         }
         expect(slots, isNotEmpty, reason: slug);
@@ -308,7 +308,7 @@ void main() {
       }
     });
 
-    test('Rap-Plan: Felder und Mitternachtsblock', () {
+    test('rap plan: fields and midnight block', () {
       final slots = LautParsers.parseSchedule(
         _fixture('linefmrap_schedule.json'),
       );
@@ -327,13 +327,13 @@ void main() {
       expect(overnight.endHour, 11);
     });
 
-    test('Rund-um-die-Uhr-Sender: end_time null', () {
+    test('round-the-clock station: end_time null', () {
       final slots = LautParsers.parseSchedule(_fixture('linefm_schedule.json'));
       expect(slots, hasLength(1));
       expect(slots.single.endHour, isNull);
     });
 
-    test('kaputte Eintraege werden toleriert', () {
+    test('broken entries are tolerated', () {
       final slots = LautParsers.parseSchedule(<Object?>[
         null,
         'x',
@@ -363,7 +363,7 @@ void main() {
       expect(d.shuffled, isNull);
     });
 
-    test('Nicht-Liste -> leer', () {
+    test('non-list -> empty', () {
       for (final v in <Object?>[null, 1, 'x', <String, Object?>{}]) {
         expect(LautParsers.parseSchedule(v), isEmpty);
       }

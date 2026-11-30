@@ -2,10 +2,10 @@ part of 'audio_handler.dart';
 
 /// Browse tree notifications and recent-station bookkeeping.
 extension _AudioHandlerBrowse on LinefmAudioHandler {
-  /// Gemerkter Titel der Station, aber nur, solange er laut `endsAt` noch
-  /// laeuft. Ein abgelaufener Titel (z. B. Wechsel per Medientaste auf einen
-  /// lange nicht gewaehlten Sender) wird nicht gezeigt; die App meldet den
-  /// aktuellen nach.
+  /// Remembered title of the station, but only as long as it is still
+  /// running according to `endsAt`. An expired title (e.g. switch via media key to a
+  /// station not chosen for a long time) is not shown; the app reports the
+  /// current one afterwards.
   Track? _knownTrack(Station station) {
     final track = _tracks[station.slug];
     final endsAt = track?.endsAt;
@@ -19,8 +19,8 @@ extension _AudioHandlerBrowse on LinefmAudioHandler {
     _notifyBrowseChanged(BrowseTree.recentId);
   }
 
-  /// Meldet Android Auto ueber [subscribeToChildren], dass sich ein Ordner
-  /// geaendert hat; audio_service ruft dann `notifyChildrenChanged` auf.
+  /// Tells Android Auto via [subscribeToChildren] that a folder
+  /// has changed; audio_service then calls `notifyChildrenChanged`.
   void _notifyBrowseChanged(String parentMediaId) {
     final subject = _childrenSubjects[parentMediaId];
     if (subject != null && !subject.isClosed) {

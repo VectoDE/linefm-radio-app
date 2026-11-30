@@ -5,24 +5,24 @@ import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/clock.dart';
 import 'package:linefm_radio/core/net/capped_get.dart';
 
-/// In-Memory-HTTP-Cache fuer api.laut.fm (Spec 3.3).
+/// In-memory HTTP cache for api.laut.fm.
 ///
-/// Gemessenes Verhalten von api.laut.fm (18.11.2026):
+/// Measured behaviour of api.laut.fm (2026-11-18):
 /// - `current_song`/`last_songs`: `Cache-Control: public, must-revalidate`
-///   OHNE `max-age`, dafuer `Expires` (bei `current_song` = Songende) und
-///   `Date`. Frische deshalb aus `Expires - Date`.
+///   WITHOUT `max-age`, but with `Expires` (for `current_song` = end of the
+///   song) and `Date`. Freshness is therefore taken from `Expires - Date`.
 /// - `station`, `listeners`: `max-age=N` plus `Age`.
-/// - Schwache `ETag`s; `If-None-Match` liefert `304` (station, listeners),
-///   `If-Modified-Since` liefert nie `304`, wird aber zusaetzlich gesendet,
-///   falls laut.fm das spaeter auswertet.
-/// - CORS erlaubt nur `If-Modified-Since` als Anfrage-Header. Auf Web setzt
-///   der Cache deshalb keine Bedingungs-Header (sonst Preflight bzw.
-///   CORS-Fehler); dort uebernimmt der Browser-Cache die Revalidierung.
+/// - Weak `ETag`s; `If-None-Match` yields `304` (station, listeners),
+///   `If-Modified-Since` never yields `304` but is sent as well in case
+///   laut.fm evaluates it later.
+/// - CORS only allows `If-Modified-Since` as a request header. On web the
+///   cache therefore sets no conditional headers (otherwise preflight or a
+///   CORS error); the browser cache handles revalidation there.
 ///
-/// Gleiche URL in Arbeit -> selbes Future (Deduplizierung). Bei
-/// Netzwerkfehlern wird ein vorhandener (auch veralteter) Eintrag geliefert;
-/// er traegt dann den Header [staleHeader]. Jede Anfrage bricht nach
-/// [timeout] ab und zaehlt dann als Netzwerkfehler.
+/// Same URL in flight -> same Future (deduplication). On network errors an
+/// existing (even stale) entry is returned; it then carries the header
+/// [staleHeader]. Every request aborts after [timeout] and then counts as a
+/// network error.
 class HttpCache {
   HttpCache({
     http.Client? client,
@@ -32,14 +32,14 @@ class HttpCache {
   }) : _client = client ?? http.Client(),
        _conditional = conditionalHeaders ?? !kIsWeb;
 
-  /// Markiert eine Antwort, die wegen eines Netzwerkfehlers aus dem
-  /// veralteten Cache kommt.
+  /// Marks a response that comes from the stale cache because of a network
+  /// error.
   static const String staleHeader = 'x-linefm-stale';
 
-  /// Markiert eine Antwort, die ohne Netzwerkzugriff aus dem Cache kommt.
+  /// Marks a response that comes from the cache without network access.
   static const String cacheHeader = 'x-linefm-cache';
 
-  /// Hoechstdauer einer Anfrage.
+  /// Maximum duration of a request.
   final Duration timeout;
 
   final http.Client _client;
@@ -49,7 +49,7 @@ class HttpCache {
   final Map<Uri, Future<http.Response>> _inFlight =
       <Uri, Future<http.Response>>{};
 
-  /// Anzahl der echten Netzwerkanfragen (fuer Tests und Diagnose).
+  /// Number of real network requests (for tests and diagnostics).
   int networkRequests = 0;
 
   Future<http.Response> get(Uri uri) {
@@ -62,8 +62,8 @@ class HttpCache {
     }
     final running = _inFlight[uri];
     if (running != null) return running;
-    // Block-Rumpf: remove() liefert dieses Future zurueck; als Rueckgabewert
-    // von whenComplete wuerde es auf sich selbst warten (Deadlock).
+    // Block body: remove() returns this Future; as the return value of
+    // whenComplete it would wait for itself (deadlock).
     final future = _fetch(uri, entry).whenComplete(() {
       _inFlight.remove(uri);
     });
@@ -71,7 +71,7 @@ class HttpCache {
     return future;
   }
 
-  /// Verwirft alle Eintraege (z. B. nach "Speicher loeschen").
+  /// Discards all entries (e.g. after "clear storage").
   void clear() => _entries.clear();
 
   void close() => _client.close();
@@ -130,8 +130,8 @@ class HttpCache {
   static bool _noStore(Map<String, String> headers) =>
       (headers['cache-control'] ?? '').toLowerCase().contains('no-store');
 
-  /// Frische nach RFC 9111: `max-age - Age`, sonst `Expires - Date`,
-  /// sonst sofort veraltet. Header-Namen in Kleinschreibung (package:http).
+  /// Freshness per RFC 9111: `max-age - Age`, otherwise `Expires - Date`,
+  /// otherwise stale immediately. Header names in lowercase (package:http).
   static DateTime freshUntil(Map<String, String> headers, DateTime receivedAt) {
     final cacheControl = (headers['cache-control'] ?? '').toLowerCase();
     if (cacheControl.contains('no-cache') ||
@@ -174,8 +174,8 @@ class HttpCache {
     r'(\d{1,2})[ -]([A-Za-z]{3})[ -](\d{2,4}) (\d{2}):(\d{2}):(\d{2}) GMT',
   );
 
-  /// HTTP-Datum (RFC 9110 IMF-fixdate, auch RFC 850), ohne dart:io,
-  /// damit der Code auf Web laeuft.
+  /// HTTP date (RFC 9110 IMF-fixdate, also RFC 850), without dart:io so the
+  /// code runs on web.
   static DateTime? parseHttpDate(String? value) {
     if (value == null) return null;
     final m = _imfDate.firstMatch(value);

@@ -44,7 +44,7 @@ void main() {
     LinefmColors.dark,
   );
 
-  testWidgets('Hover hebt die Karte an, Rahmen bleibt dem aktiven Sender', (
+  testWidgets('hover lifts the card, border stays on the active station', (
     tester,
   ) async {
     await _pump(tester, active: false);
@@ -61,7 +61,7 @@ void main() {
     expect((hovered.border! as Border).top.color, isNot(accent));
   });
 
-  testWidgets('Aktiver Sender: Rahmen in Senderfarbe, kein Schatten', (
+  testWidgets('active station: border in station color, no shadow', (
     tester,
   ) async {
     await _pump(tester, active: true);

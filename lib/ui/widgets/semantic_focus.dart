@@ -1,23 +1,22 @@
 import 'package:flutter/widgets.dart';
 
-/// Baut einen eigenen Semantik-Knoten fuer ein Bedienelement, dessen
-/// Kinder per `excludeSemantics` ausgeblendet sind (Karte, Play-Knopf,
-/// Mini-Player, Links), und reicht dabei den Tastaturfokus weiter.
+/// Builds its own semantics node for a control whose children are hidden
+/// via `excludeSemantics` (card, play button, mini player, links), and passes
+/// the keyboard focus on.
 ///
-/// `excludeSemantics` entfernt auch das Fokus-Flag des inneren InkWell. Ohne
-/// Ausgleich bekommt das Element im Web kein `tabindex`, und das DOM folgt
-/// dem Flutter-Fokus nicht (Screenreader bleiben stehen). Der
-/// [builder] erhaelt deshalb:
+/// `excludeSemantics` also removes the focus flag of the inner InkWell.
+/// Without compensation the element gets no `tabindex` on the web, and the
+/// DOM does not follow the Flutter focus (screen readers get stuck). The
+/// [builder] therefore receives:
 ///
-/// - `focused`: Ein Element im Teilbaum hat den Tastaturfokus. In
-///   `Semantics(focused: ...)` gesetzt, verschiebt Flutter Web den DOM-Fokus
-///   auf diesen Knoten.
-/// - `onFocus`: Fuer `Semantics(onFocus: ...)`. Setzt der Screenreader oder
-///   der Browser den Fokus auf den Knoten, bekommt ihn das erste fokussierbare
-///   Element im Teilbaum.
-/// - `child`: der Teilbaum, umschlossen von einem Beobachter des Fokus.
+/// - `focused`: an element in the subtree has keyboard focus. Set in
+///   `Semantics(focused: ...)`, Flutter Web moves the DOM focus to this node.
+/// - `onFocus`: for `Semantics(onFocus: ...)`. If the screen reader or the
+///   browser sets the focus on the node, the first focusable element in the
+///   subtree receives it.
+/// - `child`: the subtree, wrapped in a focus observer.
 ///
-/// Die Semantik selbst setzt der Aufrufer, zusammen mit `focusable: true`.
+/// The caller sets the semantics itself, together with `focusable: true`.
 class SemanticFocus extends StatefulWidget {
   const SemanticFocus({super.key, required this.builder, required this.child});
 

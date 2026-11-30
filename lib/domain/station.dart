@@ -1,7 +1,7 @@
 import 'dart:ui' show Color;
 
-/// Ein Sender. Die Liste kommt aus config/stations.yaml,
-/// siehe `stationsCatalog`.
+/// A station. The list comes from config/stations.yaml,
+/// see `stationsCatalog`.
 class Station {
   const Station({
     required this.slug,
@@ -11,28 +11,28 @@ class Station {
     this.logoAsset,
   });
 
-  /// Kuerzel bei laut.fm und zugleich die stabile Kennung: Favoriten,
-  /// Wecker, "zuletzt gehoert", Deep Links und Auto-Menue speichern nur das
-  /// Kuerzel.
+  /// Slug at laut.fm and at the same time the stable identifier: favorites,
+  /// alarms, "last listened", deep links and the car menu store only the
+  /// slug.
   final String slug;
   final String displayName;
   final Color color;
 
-  /// Logo im Netz (Auto-Menue, Cast, Benachrichtigung, Senderliste fuer
-  /// Sender ohne mitgeliefertes Logo).
+  /// Logo on the network (car menu, cast, notification, station list for
+  /// stations without a bundled logo).
   final String logoUrl;
 
-  /// Mitgeliefertes Logo; null bei Sendern, die erst nachgeladen wurden.
+  /// Bundled logo; null for stations that were only loaded later.
   final String? logoAsset;
 
-  /// Stabile Kennung, gleich dem Kuerzel. Fruehere Versionen fuehrten
-  /// laufende Nummern, gespeichert wurde aber immer nur das Kuerzel.
+  /// Stable identifier, equal to the slug. Earlier versions carried running
+  /// numbers, but only the slug was ever stored.
   String get id => slug;
 
-  /// Stream-Adresse, aus dem Kuerzel abgeleitet (nicht frei eintragbar).
+  /// Stream address derived from the slug (not freely configurable).
   String get fallbackStreamUrl => 'https://stream.laut.fm/$slug';
 
-  /// Gleiche Angaben (fuer den Vergleich zweier Senderlisten).
+  /// Same details (for comparing two station lists).
   bool sameAs(Station other) =>
       other.slug == slug &&
       other.displayName == displayName &&
@@ -40,8 +40,8 @@ class Station {
       other.logoUrl == logoUrl &&
       other.logoAsset == logoAsset;
 
-  /// Gleich ist ein Sender mit gleichem Kuerzel, auch wenn eine nachgeladene
-  /// Liste Name oder Farbe geaendert hat.
+  /// Stations are equal when the slug matches, even if a reloaded list
+  /// changed the name or color.
   @override
   bool operator ==(Object other) => other is Station && other.slug == slug;
 

@@ -11,7 +11,7 @@ import 'package:linefm_radio/platform/desktop/mini_window.dart';
 import 'package:linefm_radio/platform/desktop/title_bar.dart';
 import 'package:linefm_radio/platform/desktop/window_caption.dart';
 
-/// [DesktopActions] auf Basis der Riverpod-Provider.
+/// [DesktopActions] based on the Riverpod providers.
 class ProviderDesktopActions implements DesktopActions {
   ProviderDesktopActions(this._ref);
 
@@ -61,13 +61,13 @@ class ProviderDesktopActions implements DesktopActions {
   }
 }
 
-/// Bindet die Desktop-Extras an die App: Wiedergabe-Aktionen fuer Tray und
-/// Tastenkuerzel, "Beim Schliessen im Tray weiterlaufen" aus den
-/// Einstellungen, Tray-Menue-Aktualisierung und das Mini-Fenster.
+/// Binds the desktop extras to the app: playback actions for tray and
+/// shortcuts, "keep running in the tray on close" from the settings, tray
+/// menu refreshes and the mini window.
 ///
-/// Einbau: `MaterialApp(builder: (context, child) => DesktopHost(child:
-/// child ?? const SizedBox.shrink()))`. Auf Web und Mobil reicht der Host
-/// das Kind unveraendert durch.
+/// Usage: `MaterialApp(builder: (context, child) => DesktopHost(child:
+/// child ?? const SizedBox.shrink()))`. On web and mobile the host passes
+/// the child through unchanged.
 class DesktopHost extends ConsumerStatefulWidget {
   const DesktopHost({super.key, required this.child});
 
@@ -125,9 +125,9 @@ class _DesktopHostState extends ConsumerState<DesktopHost> {
         return Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            // Die App bleibt im Mini-Modus erhalten (Navigation, Zustand),
-            // wird aber nicht gezeichnet und bekommt ihre letzte normale
-            // Groesse, damit das kleine Fenster kein Layout erzwingt.
+            // The app is kept alive in mini mode (navigation, state) but not
+            // painted, and it keeps its last normal size so the small window
+            // does not force a layout.
             Offstage(
               offstage: mini,
               child: TickerMode(
@@ -158,16 +158,15 @@ class _DesktopHostState extends ConsumerState<DesktopHost> {
     );
   }
 
-  /// Eigene Titelleiste ueber der App. Der Baum um [app] bleibt
-  /// in jedem Zustand gleich (Leiste nur ein-/ausgeblendet, Griffe nur
-  /// abgeschaltet), damit Navigator und App-Zustand nie neu entstehen.
+  /// Custom title bar above the app. The tree around [app] stays the same in
+  /// every state (bar only shown/hidden, handles only disabled), so the
+  /// navigator and app state are never recreated.
   ///
-  /// Tastatur: Tab bleibt wie bei nativen Titelleisten im Inhalt (der
-  /// Navigator haelt den Fokus in seinem Bereich), die Leiste steht also nie
-  /// vor dem Hauptinhalt. Fenster-Aktionen per Tastatur laufen wie bisher
-  /// ueber das System: Alt+Leertaste (Windows, auch Linux-Fenstermanager),
-  /// Win+Pfeil, Alt+F4. Screenreader erreichen die Schaltflaechen ueber ihre
-  /// Semantik.
+  /// Keyboard: as with native title bars, Tab stays in the content (the
+  /// navigator keeps focus within its area), so the bar is never in front of
+  /// the main content. Window actions by keyboard go through the system as
+  /// before: Alt+Space (Windows, also Linux window managers), Win+Arrow,
+  /// Alt+F4. Screen readers reach the buttons through their semantics.
   Widget _framed({required bool mini, required Widget app}) {
     final caption = _desktop.caption;
     if (caption.style == CaptionStyle.none) return app;
@@ -177,8 +176,8 @@ class _DesktopHostState extends ConsumerState<DesktopHost> {
         final normal = !state.maximized && !state.fullScreen && !mini;
         return caption.resizeArea(
           enabled: normal,
-          // Eigenes Overlay fuer die Hinweisblasen der Leiste (sie liegt
-          // ueber dem Navigator der App).
+          // Own overlay for the bar's tooltips (it sits above the app's
+          // navigator).
           Overlay.wrap(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

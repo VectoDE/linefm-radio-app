@@ -57,7 +57,7 @@ TELEMETRY_PROVIDERS = frozenset({"umami", "sentry", "firebase"})
 STRICT_FILES = (
     "SECURITY.md",
     "CODE_OF_CONDUCT.md",
-    "docs/BARRIEREFREIHEIT.md",
+    "docs/ACCESSIBILITY.md",
     "web/.well-known/security.txt",
 )
 
@@ -237,7 +237,7 @@ def main(argv: list[str]) -> int:
             print(f"  {p}", file=sys.stderr)
         print(
             "Set the values in the variable LEGAL_VALUES_JSON or fill in the files in "
-            "the repo (see docs/EINRICHTUNG.md).",
+            "the repo (see docs/SETUP.md).",
             file=sys.stderr,
         )
         return 1

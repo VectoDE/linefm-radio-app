@@ -13,7 +13,7 @@
 #       fetch + verify for each version (default: every version in the pins).
 #
 # The identity defaults to the release workflow on main (see
-# docs/RELEASE-VERIFIZIEREN.md). The asset directory is read only.
+# docs/RELEASE-VERIFICATION.md). The asset directory is read only.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

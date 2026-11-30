@@ -1,9 +1,9 @@
 @Tags(<String>['golden'])
 library;
 
-// Bildvergleich der Kernkomponenten in Dark und Hell. Referenzbilder
-// entstehen auf dem CI-Runner, siehe test/golden_support.dart und
-// docs/ENTWICKLUNG.md ("Goldens aktualisieren").
+// Image comparison of the core components in dark and light. Reference images
+// are created on the CI runner, see test/golden_support.dart and
+// docs/DEVELOPMENT.md ("Goldens aktualisieren").
 import 'dart:async' show unawaited;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -34,8 +34,8 @@ import '../support/in_memory_prefs_store.dart';
 
 const Size _phone = Size(390, 844);
 
-/// Sender ohne ladbares Logo: das Kuerzel bleibt sichtbar, das Bild
-/// (asynchron dekodiert) kann das Ergebnis nicht beeinflussen.
+/// Station without a loadable logo: the abbreviation stays visible, the image
+/// (decoded asynchronously) cannot affect the result.
 Station _plain(Station s) => Station(
   slug: s.slug,
   displayName: s.displayName,
@@ -49,8 +49,8 @@ Future<void> _matches(String name, Brightness brightness) => expectLater(
   matchesGoldenFile('goldens/${name}_${variant(brightness)}.png'),
 );
 
-/// Feste Einstellungen (Lauftext aus: statisch) und Favoriten in den Fake-Speicher
-/// des [Harness] schreiben, bevor das erste Widget liest.
+/// Fixed settings (marquee off: static) and favorites written into the fake storage
+/// of the [Harness] before the first widget reads.
 Future<void> _seed(Harness h, {int favorites = 0}) async {
   final prefs = h.container.read(prefsProvider) as InMemoryPrefsStore;
   await prefs.writeSettings(const AppSettings(marquee: false));
@@ -73,7 +73,7 @@ void main() {
     final mode = variant(brightness);
 
     group('Golden $mode', () {
-      testWidgets('Stationskarte: Zeile, aktiv mit Favorit, Kachel', (
+      testWidgets('station card: row, active with favorite, tile', (
         tester,
       ) async {
         ignoreDelegateWarning();
@@ -132,7 +132,7 @@ void main() {
         await _matches('station_card', brightness);
       });
 
-      testWidgets('Play-Knopf: Start, Verbinden, Stop', (tester) async {
+      testWidgets('play button: start, connecting, stop', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(300, 110));
         await tester.pumpWidget(
@@ -173,7 +173,7 @@ void main() {
         await _matches('mini_player', brightness);
       });
 
-      testWidgets('Player-Ansicht', (tester) async {
+      testWidgets('player view', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, _phone);
         await tester.pumpWidget(
@@ -213,7 +213,7 @@ void main() {
         await _matches('player_view', brightness);
       });
 
-      testWidgets('Favoriten-Herz mit Zaehler-Badge', (tester) async {
+      testWidgets('favorites heart with counter badge', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(220, 80));
         final h = Harness(brightness: brightness);
@@ -226,9 +226,7 @@ void main() {
         await _matches('favorites_header_button', brightness);
       });
 
-      testWidgets('Einstellungs-Schalter: an, aus, deaktiviert', (
-        tester,
-      ) async {
+      testWidgets('settings switch: on, off, disabled', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(390, 340));
         await tester.pumpWidget(
@@ -266,9 +264,7 @@ void main() {
         await _matches('settings_switch', brightness);
       });
 
-      testWidgets('Knoepfe: gefuellt, Umriss, Text, deaktiviert', (
-        tester,
-      ) async {
+      testWidgets('buttons: filled, outline, text, disabled', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(390, 240));
         await tester.pumpWidget(
@@ -313,7 +309,7 @@ void main() {
         await _matches('buttons', brightness);
       });
 
-      testWidgets('Abschnittsueberschrift mit Aktion', (tester) async {
+      testWidgets('section heading with action', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, const Size(390, 150));
         await tester.pumpWidget(
@@ -335,7 +331,7 @@ void main() {
         await _matches('section_heading', brightness);
       });
 
-      testWidgets('Dialog: Einwilligung', (tester) async {
+      testWidgets('dialog: consent', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, _phone);
         final h = Harness(brightness: brightness);
@@ -349,7 +345,7 @@ void main() {
         await _matches('consent_dialog', brightness);
       });
 
-      testWidgets('Sheet: Song oeffnen in', (tester) async {
+      testWidgets('sheet: open song in', (tester) async {
         ignoreDelegateWarning();
         useGoldenSize(tester, _phone);
         final h = Harness(brightness: brightness);

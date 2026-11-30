@@ -11,8 +11,8 @@ const PlatformInfo web = PlatformInfo(
   platform: TargetPlatform.windows,
 );
 
-/// Host mit bereits bestaetigtem Speicher-Hinweis: die Einwilligungs-Tests
-/// sollen nicht vom Popup des Speicher-Hinweises (App) verdeckt werden.
+/// Host with an already acknowledged storage notice: the consent tests
+/// should not be covered by the popup of the storage notice (app).
 FeatureHost confirmedHost({
   AppConfig config = const AppConfig(),
   LegalAssetLoader? legalLoader,

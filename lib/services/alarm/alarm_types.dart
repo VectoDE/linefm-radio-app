@@ -1,100 +1,100 @@
 part of 'alarm_coordinator.dart';
 
-/// Ein klingelnder Wecker. [ruleId] kann das Suffix [snoozeSuffix] tragen
-/// (Schlummer-Wiederholung).
+/// A ringing alarm. [ruleId] can carry the suffix [snoozeSuffix]
+/// (snooze repeat).
 class AlarmRing {
   const AlarmRing({required this.ruleId, this.handle, this.at});
 
   final String ruleId;
 
-  /// Plattform-Kennung (Android: Alarm-ID), nur fuer [AlarmPlatform.silence].
+  /// Platform identifier (Android: alarm ID), only for [AlarmPlatform.silence].
   final int? handle;
 
-  /// Klingelzeitpunkt; unterscheidet Wiederholungen (Schlummern) desselben
-  /// Alarms von erneut gemeldeten Ereignissen.
+  /// Ring time; distinguishes repeats (snoozing) of the same
+  /// alarm from events reported again.
   final DateTime? at;
 
-  /// Schluessel gegen doppelte Verarbeitung.
+  /// Key against duplicate processing.
   String get key =>
       '$ruleId@${handle ?? ''}@${at?.millisecondsSinceEpoch ?? ''}';
 
   bool get isSnoozeRing => ruleId.endsWith(snoozeSuffix);
 
-  /// Regel-ID ohne Schlummer-Suffix.
+  /// Rule ID without snooze suffix.
   String get baseRuleId => baseRuleIdOf(ruleId);
 }
 
-/// Anhang an die Regel-ID fuer die Schlummer-Wiederholung.
+/// Suffix appended to the rule ID for the snooze repeat.
 const String snoozeSuffix = '~snooze';
 
 String baseRuleIdOf(String ruleId) => ruleId.endsWith(snoozeSuffix)
     ? ruleId.substring(0, ruleId.length - snoozeSuffix.length)
     : ruleId;
 
-/// Zustand eines klingelnden Alarms nach Sicht der Plattform.
+/// State of a ringing alarm from the platform's point of view.
 enum AlarmRingState {
-  /// Der Weckton laeuft noch.
+  /// The alarm tone is still playing.
   ringing,
 
-  /// Der Nutzer hat ueber die System-Benachrichtigung geschlummert.
+  /// The user snoozed via the system notification.
   snoozed,
 
-  /// Beendet (gestoppt oder entfernt).
+  /// Ended (stopped or removed).
   ended,
 }
 
-/// Plattformabhaengige Wecker-Ausfuehrung (alarm_android, alarm_ios,
+/// Platform-dependent alarm implementation (alarm_android, alarm_ios,
 /// alarm_inapp).
 abstract interface class AlarmPlatform {
-  /// Meldet jeden klingelnden Wecker, solange die App laeuft (Android,
-  /// Desktop, Web). iOS meldet nichts; dort startet das Antippen der
-  /// Mitteilung den Sender ueber den Deep Link `linefm://play?station=`.
+  /// Reports every ringing alarm as long as the app is running (Android,
+  /// desktop, web). iOS reports nothing; there tapping the
+  /// notification starts the station via the deep link `linefm://play?station=`.
   Stream<AlarmRing> get rings;
 
-  /// Spielt die Plattform selbst einen Weckton (Android: Systemton)? Sonst
-  /// braucht der Koordinator bei fehlendem Stream einen Ersatzton.
+  /// Does the platform itself play an alarm tone (Android: system tone)? Otherwise
+  /// the coordinator needs a fallback tone if there is no stream.
   bool get ringsItself;
 
   Future<void> init();
 
-  /// Ersetzt alle geplanten Termine der Regel durch die kommenden. Bei einer
-  /// ausgeschalteten Regel entfallen alle kuenftigen Termine; ein klingelnder
-  /// oder nativ geschlummerter Alarm bleibt unberuehrt (kein stilles
-  /// Verschlafen).
+  /// Replaces all scheduled occurrences of the rule with the upcoming ones. For a
+  /// disabled rule all future occurrences are dropped; a ringing
+  /// or natively snoozed alarm stays untouched (no silent
+  /// oversleeping).
   Future<void> schedule(AlarmRule rule);
 
-  /// Entfernt alle Termine der Regel (auch Schlummer, auch einen laufenden
-  /// Ton). Nur fuer geloeschte Regeln.
+  /// Removes all occurrences of the rule (also snooze, also a running
+  /// tone). Only for deleted rules.
   Future<void> cancel(String ruleId);
 
-  /// Entfernt alle Termine, deren Regel nicht in [knownRuleIds] steht
-  /// (Schlummer-IDs zaehlen zur Basisregel). Raeumt Reste nach Loeschen und
-  /// "Speicher loeschen" auf, auch nach einem Kaltstart.
+  /// Removes all occurrences whose rule is not in [knownRuleIds]
+  /// (snooze IDs count towards the base rule). Cleans up leftovers after deleting and
+  /// "Clear storage", also after a cold start.
   Future<void> removeOrphans(Set<String> knownRuleIds);
 
-  /// Aktueller Zustand eines gemeldeten Klingelns.
+  /// Current state of a reported ring.
   Future<AlarmRingState> ringState(AlarmRing ring);
 
-  /// Beendet den Weckton, sobald der Sender laeuft (Android: Systemton;
-  /// sonst nichts zu tun). Stoppt nur, solange der Alarm wirklich klingelt.
+  /// Ends the alarm tone as soon as the station is running (Android: system tone;
+  /// otherwise nothing to do). Stops only while the alarm is really ringing.
   Future<void> silence(AlarmRing ring);
 
   Future<void> dispose();
 }
 
-/// Was die Oberflaeche beim Klingeln zeigt (Banner mit Schlummern/Aus).
+/// What the UI shows when ringing (banner with snooze/off).
 class AlarmRinging {
   const AlarmRinging({required this.ruleId, required this.station});
 
-  /// Basis-Regel-ID.
+  /// Base rule ID.
   final String ruleId;
   final Station station;
 }
 
-/// Koordiniert Regeln, Plattform und Sendestart.
+/// Coordinates rules, platform and station start.
 abstract interface class AlarmCoordinator {
-  /// Klingelnder Wecker, solange der Nutzer nicht geschlummert oder
-  /// ausgeschaltet hat; `null` sonst.
+  /// Ringing alarm as long as the user has not snoozed or
+  /// switched off; `null` otherwise.
   ValueListenable<AlarmRinging?> get ringing;
 
   Future<void> rescheduleAll(List<AlarmRule> rules);

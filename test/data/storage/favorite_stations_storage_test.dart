@@ -11,8 +11,8 @@ Future<SharedPrefsStore> _open([Map<String, Object> initial = const {}]) {
 }
 
 void main() {
-  group('Favoriten-Sender im Speicher (Speicher-Hinweis-Regel)', () {
-    test('ohne Bestaetigung wird nichts geschrieben', () async {
+  group('favorite stations in storage (storage notice rule)', () {
+    test('nothing is written without consent', () async {
       final s = await _open();
       await s.writeFavoriteStations(<String>{'linefm'});
       expect(s.readFavoriteStations(), isEmpty);
@@ -20,7 +20,7 @@ void main() {
       expect(prefs.get(PrefsKeys.favoriteStations), isNull);
     });
 
-    test('mit Bestaetigung gespeichert und nach Neustart gelesen', () async {
+    test('saved with consent and read after restart', () async {
       final s = await _open();
       await s.setStorageConsent(value: true);
       await s.writeFavoriteStations(<String>{'fobfm', 'linefmrap'});
@@ -28,7 +28,7 @@ void main() {
       expect(reopened.readFavoriteStations(), <String>{'linefmrap', 'fobfm'});
     });
 
-    test('eigener Schluessel, Song-Favoriten bleiben unberuehrt', () async {
+    test('own key, song favorites stay untouched', () async {
       final s = await _open();
       await s.setStorageConsent(value: true);
       final song = Favorite(
@@ -48,7 +48,7 @@ void main() {
     });
 
     test(
-      'Speicher loeschen und Widerruf entfernen die Favoriten-Sender',
+      'clearing storage and revoking remove the favorite stations',
       () async {
         final s = await _open();
         await s.setStorageConsent(value: true);
@@ -62,7 +62,7 @@ void main() {
       },
     );
 
-    test('Start ohne Bestaetigung raeumt Altdaten weg', () async {
+    test('start without consent clears old data', () async {
       final s = await _open(<String, Object>{
         PrefsKeys.favoriteStations: '["linefm"]',
       });
@@ -71,7 +71,7 @@ void main() {
       expect(prefs.get(PrefsKeys.favoriteStations), isNull);
     });
 
-    test('InMemoryPrefsStore verhaelt sich gleich bei clearAll', () async {
+    test('InMemoryPrefsStore behaves the same on clearAll', () async {
       final s = InMemoryPrefsStore();
       await s.writeFavoriteStations(<String>{'linefm'});
       expect(s.readFavoriteStations(), <String>{'linefm'});

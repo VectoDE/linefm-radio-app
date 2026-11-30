@@ -1,13 +1,13 @@
-// Gegenpruefung der Einrichtungsliste: Jeder Platzhalter, den der
-// Betreiber fuellen muss, und jedes Secret bzw. jede Variable, die ein Workflow
-// liest, steht in docs/EINRICHTUNG.md. Faellt etwas Neues dazu, schlaegt dieser
-// Test fehl, bis die Liste nachgezogen ist.
+// Counter-check of the setup list: every placeholder the
+// operator has to fill, and every secret or variable a workflow
+// reads, is listed in docs/SETUP.md. If something new is added, this
+// test fails until the list is brought up to date.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Ordner und Dateien, in denen Betreiber-Platzhalter `{{NAME}}` stehen koennen.
+/// Folders and files in which operator placeholders `{{NAME}}` may occur.
 const List<String> placeholderRoots = <String>[
   'assets',
   'web',
@@ -18,7 +18,7 @@ const List<String> placeholderRoots = <String>[
   'CONTRIBUTING.md',
   'SUPPORT.md',
   'README.md',
-  'docs/BARRIEREFREIHEIT.md',
+  'docs/ACCESSIBILITY.md',
 ];
 
 const Set<String> _textExtensions = <String>{
@@ -43,7 +43,7 @@ const Set<String> _textExtensions = <String>{
 final RegExp placeholderPattern = RegExp(r'\{\{\s*([A-Z][A-Z0-9_]*)\s*\}\}');
 final RegExp _secretOrVar = RegExp(r'\b(?:secrets|vars)\.([A-Z][A-Z0-9_]+)');
 
-/// Von GitHub selbst bereitgestellt, nichts einzurichten.
+/// Provided by GitHub itself, nothing to set up.
 const Set<String> builtInSecrets = <String>{'GITHUB_TOKEN'};
 
 bool _isText(String path) {
@@ -66,7 +66,7 @@ Iterable<File> _files(String root) sync* {
   }
 }
 
-/// Alle Platzhalter-Namen mit der ersten Fundstelle.
+/// All placeholder names with the first occurrence.
 Map<String, String> collectPlaceholders() {
   final found = <String, String>{};
   for (final root in placeholderRoots) {
@@ -75,7 +75,7 @@ Map<String, String> collectPlaceholders() {
       try {
         text = f.readAsStringSync();
       } on FileSystemException {
-        continue; // keine UTF-8-Datei
+        continue; // not a UTF-8 file
       }
       for (final m in placeholderPattern.allMatches(text)) {
         found.putIfAbsent(m.group(1)!, () => f.path.replaceAll('\\', '/'));
@@ -92,11 +92,11 @@ Map<String, String> collectPlaceholders() {
   return found;
 }
 
-/// Ausdruecke `${{ ... }}`, auch ueber mehrere Zeilen.
+/// Expressions `${{ ... }}`, also across several lines.
 final RegExp _expression = RegExp(r'\$\{\{([\s\S]*?)\}\}');
 
-/// `secrets.*`/`vars.*` aus allen `${{ ... }}`-Ausdruecken in [text], je Name
-/// die Zeile (1-basiert) des ersten Vorkommens.
+/// `secrets.*`/`vars.*` from all `${{ ... }}` expressions in [text], per name
+/// the line (1-based) of the first occurrence.
 Map<String, int> secretsAndVarsIn(String text) {
   final found = <String, int>{};
   for (final e in _expression.allMatches(text)) {
@@ -114,8 +114,8 @@ Map<String, int> secretsAndVarsIn(String text) {
   return found;
 }
 
-/// Alle `secrets.*`/`vars.*` aus `${{ ... }}`-Ausdruecken der Workflows und
-/// lokalen Actions, mit der ersten Fundstelle.
+/// All `secrets.*`/`vars.*` from `${{ ... }}` expressions of the workflows and
+/// local actions, with the first occurrence.
 Map<String, String> collectSecretsAndVars() {
   final found = <String, String>{};
   for (final f in _files('.github')) {
@@ -127,37 +127,37 @@ Map<String, String> collectSecretsAndVars() {
   return found;
 }
 
-/// Ist [name] in [doc] genannt (`NAME` in Backticks oder als `{{NAME}}`)?
+/// Is [name] mentioned in [doc] (`NAME` in backticks or as `{{NAME}}`)?
 bool mentioned(String doc, String name) =>
     doc.contains('`$name`') || doc.contains('{{$name}}');
 
 void main() {
-  final doc = File('docs/EINRICHTUNG.md').readAsStringSync();
+  final doc = File('docs/SETUP.md').readAsStringSync();
 
-  test('Sammler finden etwas (Schutz gegen leere Suche)', () {
+  test('collectors find something (guard against an empty search)', () {
     expect(collectPlaceholders(), contains('BETREIBER_NAME'));
     expect(collectSecretsAndVars(), contains('PLAY_SERVICE_ACCOUNT_JSON'));
     expect(collectSecretsAndVars(), contains('GTM_ID'));
     expect(collectSecretsAndVars(), contains('GPG_PRIVATE_KEY'));
   });
 
-  test('jeder Platzhalter steht in docs/EINRICHTUNG.md', () {
+  test('every placeholder is in docs/SETUP.md', () {
     final missing = <String>[
       for (final e in collectPlaceholders().entries)
         if (!mentioned(doc, e.key)) '{{${e.key}}} (${e.value})',
     ]..sort();
-    expect(missing, isEmpty, reason: 'in EINRICHTUNG.md nachtragen');
+    expect(missing, isEmpty, reason: 'add to SETUP.md');
   });
 
-  test('jedes Secret und jede Variable steht in docs/EINRICHTUNG.md', () {
+  test('every secret and every variable is in docs/SETUP.md', () {
     final missing = <String>[
       for (final e in collectSecretsAndVars().entries)
         if (!mentioned(doc, e.key)) '${e.key} (${e.value})',
     ]..sort();
-    expect(missing, isEmpty, reason: 'in EINRICHTUNG.md nachtragen');
+    expect(missing, isEmpty, reason: 'add to SETUP.md');
   });
 
-  test('kein offener Sicherheitskontakt-Platzhalter mehr', () {
+  test('no open security contact placeholder anymore', () {
     for (final path in <String>[
       'SECURITY.md',
       'CODE_OF_CONDUCT.md',
@@ -177,7 +177,7 @@ void main() {
     );
   });
 
-  test('Erkennung: Muster und Hilfsfunktionen', () {
+  test('detection: patterns and helper functions', () {
     expect(
       placeholderPattern.allMatches('a {{X_1}} b {{ Y }}').map((m) => m[1]),
       <String>['X_1', 'Y'],
@@ -185,7 +185,7 @@ void main() {
     expect(mentioned('Trag `FOO` ein', 'FOO'), isTrue);
     expect(mentioned('{{BAR}} fuellen', 'BAR'), isTrue);
     expect(mentioned('FOOBAR', 'FOO'), isFalse);
-    // Auch mehrzeilige Ausdruecke.
+    // Also multi-line expressions.
     expect(
       secretsAndVarsIn(
         'a: 1\n'

@@ -1,6 +1,6 @@
-/// Speicherschluessel. Die ersten sechs entsprechen den Schluesseln der
-/// Web-App (nur Namen, die Werte sind hier typisiert), `shared_preferences`
-/// stellt auf Web/Native ein eigenes Praefix (`flutter.`) davor.
+/// Storage keys. The first six match the keys of the web app (names only,
+/// the values are typed here); `shared_preferences` puts its own prefix
+/// (`flutter.`) in front on web and native.
 abstract final class PrefsKeys {
   static const String favorites = 'linefm-favorites';
   static const String volume = 'linefm-volume';
@@ -13,8 +13,8 @@ abstract final class PrefsKeys {
   static const String closeToTray = 'linefm-setting-close-to-tray';
   static const String themeMode = 'linefm-setting-theme';
 
-  /// Cover von Apple laden und Ein-Zeichen-Kuerzel. Gibt es
-  /// in der Web-App nicht.
+  /// Load covers from Apple and single-character slug. Not in the web
+  /// app.
   static const String loadArtwork = 'linefm-setting-artwork';
   static const String keyboardShortcuts = 'linefm-setting-shortcuts';
 
@@ -36,23 +36,23 @@ abstract final class PrefsKeys {
   static const String telemetryConsent = 'linefm-telemetry-consent';
   static const String coverCache = 'linefm-cover-cache';
 
-  /// Zuletzt gueltig nachgeladene Senderliste.
+  /// Last validly reloaded station list.
   static const String stationsCache = 'linefm-stations-cache';
 
   /// Last track and history per station (offline display).
   static const String liveCache = 'linefm-live-cache';
 
-  /// Favoriten-Sender. Gibt es in der Web-App nicht.
+  /// Favorite stations. Not in the web app.
   static const String favoriteStations = 'linefm-favorite-stations';
 
-  /// Fenstergroesse/-position und Mini-Fenster (Desktop).
+  /// Window size/position and mini window (desktop).
   static const String desktopWindow = 'linefm-desktop-window';
   static const String desktopMini = 'linefm-desktop-mini';
 
-  /// Datenschutz-Praeferenzen, die auch ohne Speicher-Bestaetigung bleiben
-  /// (technisch notwendig): "Cover laden: aus" muss beim naechsten
-  /// Start gelten, sonst ginge wieder eine Anfrage an Apple raus. Gespeichert
-  /// wird nur das "aus"; "an" ist der Standard und entfernt den Eintrag.
+  /// Privacy preferences that stay even without storage consent
+  /// (technically necessary): "load covers: off" must apply at the next
+  /// start, otherwise a request to Apple would go out again. Only "off" is
+  /// stored; "on" is the default and removes the entry.
   static const List<String> privacyPreferences = <String>[loadArtwork];
 
   /// Explicit user choice that is stored right away, even without the
@@ -64,7 +64,7 @@ abstract final class PrefsKeys {
     preloadStreams,
   ];
 
-  /// Alle Daten-Schluessel, also alles ausser der Speicher-Bestaetigung.
+  /// All data keys, i.e. everything except the storage consent.
   static const List<String> data = <String>[
     favorites,
     favoriteStations,

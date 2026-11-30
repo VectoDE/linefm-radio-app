@@ -2,26 +2,26 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 
-/// Vereinfachte Sicht auf den Player-Zustand fuer Live-Radio.
+/// Simplified view of the player state for live radio.
 enum RadioSignal {
-  /// Kein Stream geladen (nach Stop).
+  /// No stream loaded (after stop).
   idle,
 
-  /// Verbindet oder puffert.
+  /// Connecting or buffering.
   buffering,
 
-  /// Ton laeuft.
+  /// Sound is playing.
   playing,
 
-  /// Stream wurde vom Server beendet (bei Live-Radio = Verbindung weg).
+  /// Stream was ended by the server (for live radio = connection lost).
   ended,
 
-  /// Fehler beim Laden oder waehrend der Wiedergabe.
+  /// Error while loading or during playback.
   error,
 }
 
-/// Schmale Huelle um den eigentlichen Player, damit der Audio-Handler
-/// ohne Plattformkanaele testbar bleibt.
+/// Thin wrapper around the actual player so that the audio handler
+/// stays testable without platform channels.
 abstract interface class RadioPlayer {
   Stream<RadioSignal> get signals;
 
@@ -36,24 +36,24 @@ abstract interface class RadioPlayer {
   /// end of playback.
   Future<void> play();
 
-  /// Gibt den Stream frei (Live-Radio: Stop statt Pause).
+  /// Releases the stream (live radio: stop instead of pause).
   Future<void> stop();
 
-  /// 0.0 bis 1.0 auf Player-Ebene.
+  /// 0.0 to 1.0 at player level.
   Future<void> setVolume(double volume);
 
   Future<void> dispose();
 }
 
-/// [RadioPlayer] auf Basis von just_audio. Unter Windows/Linux greift
-/// automatisch just_audio_media_kit (siehe audio_backend.dart).
+/// [RadioPlayer] based on just_audio. On Windows/Linux
+/// just_audio_media_kit takes over automatically (see audio_backend.dart).
 class JustAudioRadioPlayer implements RadioPlayer {
   JustAudioRadioPlayer({AudioPlayer? player})
     : _player =
           player ??
           AudioPlayer(
-            // Unterbrechungen (Anrufe, Ansagen) behandelt der Handler selbst,
-            // weil Live-Radio nach einer Pause neu verbinden muss.
+            // Interruptions (calls, announcements) are handled by the handler itself,
+            // because live radio has to reconnect after a pause.
             handleInterruptions: false,
           ) {
     _stateSub = _player.playerStateStream.listen(
@@ -77,7 +77,7 @@ class JustAudioRadioPlayer implements RadioPlayer {
   Stream<RadioSignal> get signals => _signals.stream;
 
   void _emit(RadioSignal signal) {
-    // Fehler immer melden, sonst nur Wechsel.
+    // Always report errors, otherwise only changes.
     if (signal == _last && signal != RadioSignal.error) return;
     _last = signal;
     if (!_signals.isClosed) _signals.add(signal);

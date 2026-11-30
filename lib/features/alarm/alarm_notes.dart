@@ -36,8 +36,8 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Dauerhafter Hinweis auf eine fehlende Systemfreigabe mit Knopf in die
-/// passende Systemeinstellung.
+/// Persistent notice about a missing system permission with a button to the
+/// matching system setting.
 class _PermissionNote extends StatelessWidget {
   const _PermissionNote({
     required this.text,

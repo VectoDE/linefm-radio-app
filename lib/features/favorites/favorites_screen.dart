@@ -20,9 +20,9 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Screen "Favoriten": gemerkte Songs (neueste zuerst) mit Papierkorb zum
-/// Entfernen, Import und Export (CSV/Text) und Leerzustand. Meldet
-/// `screen_favorites`, `favorite_remove` und `export_favorites`.
+/// Screen "Favorites": saved songs (newest first) with a trash can to
+/// remove, import and export (CSV/text) and an empty state. Reports
+/// `screen_favorites`, `favorite_remove` and `export_favorites`.
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
 
@@ -37,12 +37,12 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     unawaited(ref.read(telemetryProvider).screen('favorites'));
   }
 
-  /// Entfernt sofort und bietet 5 s lang "Rueckgaengig" an.
+  /// Removes immediately and offers "Undo" for 5 s.
   void _removeWithUndo(Favorite favorite, int index) {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final expanded = WindowClass.of(context) == WindowClass.expanded;
-    // Kompakt: ueber Mini-Player und Navigation, nicht darauf.
+    // Compact: above the mini player and navigation, not behind them.
     final bottom = expanded
         ? 16.0
         : MediaQuery.paddingOf(context).bottom + LinefmMetrics.navHeight + 102;
@@ -117,7 +117,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   }
 }
 
-/// Leerzustand: Symbol, Hinweis und der Weg zurueck zu den Sendern.
+/// Empty state: icon, hint and the way back to the stations.
 class _FavoritesEmpty extends StatelessWidget {
   const _FavoritesEmpty({
     required this.message,
@@ -165,9 +165,9 @@ class _FavoritesEmpty extends StatelessWidget {
   }
 }
 
-/// Zeile mit Papierkorb. Beim Entfernen faehrt die Zeile in 180 ms zu und
-/// blendet aus, danach wird der Favorit gespeichert geloescht (bei
-/// `disableAnimations` sofort).
+/// Row with a trash can. On removal the row collapses in 180 ms and
+/// fades out, then the favorite is deleted from storage (immediately with
+/// `disableAnimations`).
 class _FavoriteRow extends StatefulWidget {
   const _FavoriteRow({
     required this.favorite,
@@ -212,8 +212,8 @@ class _FavoriteRowState extends State<_FavoriteRow>
   @override
   Widget build(BuildContext context) {
     final favorite = widget.favorite;
-    // Sender nicht mehr in der Liste: neutraler Platzhalter
-    // statt eines falschen Senders; der Favorit bleibt erhalten.
+    // Station no longer in the list: neutral placeholder
+    // instead of a wrong station; the favorite is kept.
     final Station station =
         stationBySlug(favorite.stationSlug) ??
         unknownStation(favorite.stationSlug, logoUrl: favorite.stationLogoUrl);

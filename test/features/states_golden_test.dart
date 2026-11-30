@@ -4,7 +4,7 @@ library;
 // Goldens for states that the other golden tests do not cover: history with
 // load error, empty and loading, the alarm screen (empty and with rules) and
 // settings, each in dark and light. Reference images are created on the CI
-// runner only, see docs/ENTWICKLUNG.md ("Goldens aktualisieren").
+// runner only, see docs/DEVELOPMENT.md ("Goldens aktualisieren").
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';

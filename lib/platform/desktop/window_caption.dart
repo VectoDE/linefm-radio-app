@@ -1,22 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Welche Titelleiste die App selbst zeichnet.
+/// Which title bar the app draws itself.
 enum CaptionStyle {
-  /// Keine eigene Leiste: Web, Mobil, Tests ohne Desktop-Umsetzung oder
-  /// Desktop, wenn das Ausblenden der Systemleiste fehlschlug. Dann bleibt
-  /// die Leiste des Betriebssystems stehen.
+  /// No custom bar: web, mobile, tests without a desktop implementation, or
+  /// desktop when hiding the system bar failed. The operating system's bar
+  /// then stays.
   none,
 
-  /// Windows und Linux: Logo, Name und eigene Schaltflaechen Minimieren,
-  /// Maximieren/Wiederherstellen, Schliessen rechts.
+  /// Windows and Linux: logo, name and custom minimise, maximise/restore and
+  /// close buttons on the right.
   buttons,
 
-  /// macOS: Logo und Name, die Ampel-Schaltflaechen links bleiben nativ.
+  /// macOS: logo and name; the traffic-light buttons on the left stay
+  /// native.
   macos,
 }
 
-/// Fensterzustand, den die Titelleiste darstellt.
+/// Window state shown by the title bar.
 @immutable
 class WindowFrameState {
   const WindowFrameState({
@@ -27,10 +28,10 @@ class WindowFrameState {
 
   final bool maximized;
 
-  /// Fenster hat den Fokus des Systems (sonst gedaempfte Leiste).
+  /// The window has system focus (otherwise the bar is dimmed).
   final bool active;
 
-  /// Vollbild: keine Leiste, wie bei nativen Fenstern.
+  /// Full screen: no bar, as with native windows.
   final bool fullScreen;
 
   WindowFrameState copyWith({
@@ -59,9 +60,9 @@ class WindowFrameState {
       'fullScreen: $fullScreen)';
 }
 
-/// Was die eigene Titelleiste vom Fenster braucht. Die Umsetzung mit
-/// window_manager liegt in `window_caption_impl.dart` (nur Desktop); dieses
-/// Interface ist plattformneutral, damit Tests mit Fakes arbeiten.
+/// What the custom title bar needs from the window. The implementation using
+/// window_manager lives in `window_caption_impl.dart` (desktop only); this
+/// interface is platform-neutral so tests can work with fakes.
 abstract interface class WindowCaptionControls {
   CaptionStyle get style;
 
@@ -69,30 +70,30 @@ abstract interface class WindowCaptionControls {
 
   Future<void> minimize();
 
-  /// Maximiert bzw. stellt die vorige Groesse wieder her.
+  /// Maximises or restores the previous size.
   Future<void> toggleMaximize();
 
-  /// Wie die Schliessen-Schaltflaeche des Systems: Je nach Einstellung
-  /// verschwindet das Fenster im Tray oder die App endet
+  /// Like the system's close button: depending on the setting, the window
+  /// disappears into the tray or the app ends
   /// (`WindowManagerDesktopWindow.onWindowClose`).
   Future<void> close();
 
-  /// Zieh-Flaeche: Ziehen verschiebt das Fenster (Andocken inklusive),
-  /// Doppelklick wie in der Systemleiste, Rechtsklick oeffnet das
-  /// Systemmenue (Windows, Linux).
+  /// Drag area: dragging moves the window (snapping included), double-click
+  /// as in the system bar, right-click opens the system menu (Windows,
+  /// Linux).
   Widget dragArea(Widget child);
 
-  /// Meldet die eigene Maximieren-Schaltflaeche dem System (Windows 11:
-  /// Snap-Layouts beim Ueberfahren).
+  /// Reports the custom maximise button to the system (Windows 11: snap
+  /// layouts on hover).
   Widget maximizeButtonArea(Widget child);
 
-  /// Griffe zur Groessenaenderung an Kanten und Ecken, wo das System sie
-  /// ohne Rahmen nicht selbst stellt (Linux). [enabled] false (maximiert,
-  /// Vollbild, Mini-Fenster) schaltet sie ab, ohne den Baum zu aendern.
+  /// Resize handles on edges and corners, where the system does not provide
+  /// them itself without a frame (Linux). [enabled] false (maximised, full
+  /// screen, mini window) turns them off without changing the tree.
   Widget resizeArea(Widget child, {required bool enabled});
 }
 
-/// Standard ausserhalb des Desktops: keine eigene Leiste.
+/// Default outside the desktop: no custom bar.
 class NoopWindowCaptionControls implements WindowCaptionControls {
   NoopWindowCaptionControls();
 

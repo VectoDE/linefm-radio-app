@@ -3,7 +3,7 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/widgets/linefm_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ein Eintrag im "Song oeffnen in ..."-Sheet.
+/// An entry in the "Open song in ..." sheet.
 class MusicLinkItem {
   const MusicLinkItem({
     required this.key,
@@ -12,15 +12,15 @@ class MusicLinkItem {
     required this.onOpen,
   });
 
-  /// Stabiler Schluessel (Tests): `apple`, `spotify`, `youtube`.
+  /// Stable key (tests): `apple`, `spotify`, `youtube`.
   final String key;
   final String label;
   final FaIconData icon;
   final Future<void> Function() onOpen;
 }
 
-/// Inhalt des Sheets: Titel plus eine Zeile je Musikdienst. Rein
-/// darstellend, die Texte kommen vom Aufrufer.
+/// Content of the sheet: title plus one row per music service. Purely
+/// presentational, the texts come from the caller.
 class MusicLinksSheet extends StatelessWidget {
   const MusicLinksSheet({
     super.key,
@@ -32,8 +32,8 @@ class MusicLinksSheet extends StatelessWidget {
   final String title;
   final List<MusicLinkItem> items;
 
-  /// Wird mit dem gewaehlten Eintrag aufgerufen (der Aufrufer schliesst das
-  /// Sheet und oeffnet den Link).
+  /// Called with the chosen entry (the caller closes the
+  /// sheet and opens the link).
   final void Function(MusicLinkItem item) onSelected;
 
   @override
@@ -55,7 +55,7 @@ class MusicLinksSheet extends StatelessWidget {
   );
 }
 
-/// Zeigt das Sheet. Der Aufrufer faengt Fehler in [MusicLinkItem.onOpen].
+/// Shows the sheet. The caller catches errors in [MusicLinkItem.onOpen].
 Future<void> showMusicLinksSheet(
   BuildContext context, {
   required String title,

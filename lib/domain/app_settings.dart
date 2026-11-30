@@ -1,9 +1,9 @@
-/// Darstellungsmodus (Spec 4.2 Nr. 11).
+/// Appearance mode.
 enum AppThemeMode { system, light, dark }
 
-/// App-Sprache: Systemsprache (Rueckfall Englisch) oder fest Deutsch bzw.
-/// Englisch. Die App hat genau diese zwei Sprachen (dokumentierte Ausnahme
-/// vom 31-Locales-Hausstandard, Entscheidung des Inhabers).
+/// App language: system language (fallback English) or fixed German or
+/// English. The app has exactly these two languages (documented exception to
+/// the 31-locales house standard, chosen by the owner).
 enum AppLanguage {
   system(null),
   de('de'),
@@ -11,7 +11,7 @@ enum AppLanguage {
 
   const AppLanguage(this.code);
 
-  /// Sprachcode (`de`, `en`); `null` bei [system].
+  /// Language code (`de`, `en`); `null` for [system].
   final String? code;
 }
 
@@ -28,7 +28,7 @@ enum CoverCacheLimit {
   int get bytes => megabytes * 1024 * 1024;
 }
 
-/// Persistierte Einstellungen (Spec 3.4 settingsProvider).
+/// Persisted settings (settingsProvider).
 class AppSettings {
   const AppSettings({
     this.marquee = true,
@@ -45,7 +45,7 @@ class AppSettings {
     this.skippedUpdateVersion = '',
   });
 
-  /// Tolerant: fehlende oder falsch typisierte Felder erhalten den Standard.
+  /// Tolerant: missing or wrongly typed fields get the default.
   factory AppSettings.fromJson(Object? json) {
     const defaults = AppSettings();
     if (json is! Map) return defaults;
@@ -86,27 +86,27 @@ class AppSettings {
     );
   }
 
-  /// Lauftext fuer lange Titel.
+  /// Scrolling text for long titles.
   final bool marquee;
 
-  /// Lautstaerke merken.
+  /// Remember the volume.
   final bool rememberVolume;
 
-  /// Autoplay beim Start.
+  /// Autoplay at startup.
   final bool autoplay;
 
-  /// Beim Schliessen im Tray weiterlaufen (nur Desktop).
+  /// Keep running in the tray on close (desktop only).
   final bool closeToTray;
   final AppThemeMode themeMode;
 
-  /// Cover ueber die iTunes-Suche von Apple laden. Aus: keine Anfrage
-  /// an Apple, der Player zeigt das Senderlogo.
+  /// Load covers through Apple's iTunes search. Off: no request to Apple,
+  /// the player shows the station logo.
   final bool loadArtwork;
 
-  /// Ein-Zeichen-Tastenkuerzel (F, S, 1-6) aktiv (WCAG 2.1.4).
+  /// Single-character keyboard shortcuts (F, S, 1-6) enabled (WCAG 2.1.4).
   final bool keyboardShortcuts;
 
-  /// Gewaehlte App-Sprache; [AppLanguage.system] folgt dem Geraet.
+  /// Chosen app language; [AppLanguage.system] follows the device.
   final AppLanguage language;
 
   /// Size limit of the on-device cover cache; lowering it trims at once.

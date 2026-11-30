@@ -13,7 +13,7 @@ name: Accessibility
 # on the 4-core runner roughly double plus installation; plus the second
 # web build with test IDs for the Google network check, hence 40 minutes.
 # What axe does not find (screen reader flow, keyboard traps, comprehensibility)
-# remains manual work, see docs/BARRIEREFREIHEIT.md.
+# remains manual work, see docs/ACCESSIBILITY.md.
 
 on:
   pull_request:

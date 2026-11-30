@@ -4,14 +4,14 @@ import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/platform/deep_links.dart';
 
-/// Entfernte Sender: Favoriten, Wecker und Deep Links auf einen
-/// Sender, der nicht mehr in der Liste steht, fuehren zu keinem Fehler.
+/// Removed stations: favorites, alarms and deep links pointing to a
+/// station that is no longer in the list cause no error.
 void main() {
   late List<Station> original;
 
   setUp(() {
     original = List.of(stationsCatalog);
-    // "fobfm" aus der Liste nehmen, als haette der Betreiber ihn entfernt.
+    // Take "fobfm" out of the list, as if the operator had removed it.
     setStationsForTest(<Station>[
       for (final s in stationsCatalog)
         if (s.slug != 'fobfm') s,
@@ -21,7 +21,7 @@ void main() {
 
   tearDown(() => setStationsForTest(original));
 
-  test('Favorit bleibt gespeichert, wird aber nicht angezeigt', () {
+  test('favorite stays saved but is not shown', () {
     final slugs = FavoriteStationsLogic.decode('["linefm","fobfm"]');
     expect(slugs, containsAll(<String>['linefm', 'fobfm']));
     expect(FavoriteStationsLogic.stations(slugs).map((s) => s.slug), <String>[
@@ -30,19 +30,19 @@ void main() {
     expect(FavoriteStationsLogic.encode(slugs), '["linefm","fobfm"]');
   });
 
-  test('kaputte Eintraege im Speicher fallen weg', () {
+  test('broken entries in storage drop out', () {
     expect(FavoriteStationsLogic.decode('["../x", 3, "linefm"]'), <String>{
       'linefm',
     });
     expect(FavoriteStationsLogic.decode('kein json'), isEmpty);
   });
 
-  test('Wecker auf entfernten Sender weckt mit dem ersten Sender', () {
+  test('alarm on a removed station wakes with the first station', () {
     expect(alarmStationFor('fobfm').slug, stationsCatalog.first.slug);
     expect(alarmStationFor('linefmrap').slug, 'linefmrap');
   });
 
-  test('Deep Link auf entfernten Sender: Hinweis statt Wiedergabe', () async {
+  test('deep link to a removed station: notice instead of playback', () async {
     final played = <Uri>[];
     final unavailable = <String>[];
     final a = DeepLinks.stream.listen(played.add);
@@ -56,7 +56,7 @@ void main() {
     await b.cancel();
   });
 
-  test('Platzhalter fuer gespeicherte Songs eines entfernten Senders', () {
+  test('placeholder for saved songs of a removed station', () {
     final s = unknownStation('fobfm');
     expect(s.displayName, 'fobfm');
     expect(stationBySlug('fobfm'), isNull);

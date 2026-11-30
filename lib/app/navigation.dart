@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Bereiche der App. Stationen, Player, Verlauf, Favoriten und Einstellungen
-/// zeigt die Shell selbst; Wecker und Recht sind eigene Routen
-/// (`openAlarm`, `openLegal`), die die Shell oeffnet, wenn
-/// jemand dorthin navigiert.
+/// Areas of the app. The shell itself shows stations, player, history,
+/// favorites and settings; alarm and legal are separate routes (`openAlarm`,
+/// `openLegal`) that the shell opens when someone navigates there.
 enum AppScreen {
   stations,
   player,
@@ -13,10 +12,10 @@ enum AppScreen {
   alarm,
   legal;
 
-  /// Wird in der Shell als Inhalt gezeigt (statt als eigene Route).
+  /// Shown as content in the shell (instead of as its own route).
   bool get isShellScreen => index <= AppScreen.settings.index;
 
-  /// Name fuer `screen_<name>`. Verlauf und Favoriten melden sich selbst.
+  /// Name for `screen_<name>`. History and favorites report themselves.
   String get telemetryName => name;
 }
 
@@ -26,8 +25,8 @@ class NavigationNotifier extends Notifier<AppScreen> {
 
   void go(AppScreen screen) => state = screen;
 
-  /// Zurueck (Android-Zurueck, Esc): von jedem Bereich zu den Stationen.
-  /// `false`, wenn schon die Stationen offen sind (App darf schliessen).
+  /// Back (Android back, Esc): from any area to the stations.
+  /// `false` if the stations are already open (the app may close).
   bool back() {
     if (state == AppScreen.stations) return false;
     state = AppScreen.stations;

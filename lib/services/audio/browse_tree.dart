@@ -7,15 +7,15 @@ import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 
-/// Liefert das Bild eines Senders im Auto-Menue.
+/// Returns the image of a station in the car menu.
 typedef StationArtUri = Uri Function(Station station);
 
-/// Ordner des Auto-Menues (Android Auto und CarPlay, Entscheidung 49).
+/// Folder of the car menu (Android Auto and CarPlay, decision 49).
 enum AutoMenuSection { favoriteStations, stations, recent }
 
-/// Ein Ordner des Auto-Menues mit seinen Sendern. Plattformneutral, damit
-/// Android Auto ([BrowseTree.children]) und CarPlay (Kanal
-/// `de.linefm.app/carplay`) dieselben drei Eintraege zeigen.
+/// A folder of the car menu with its stations. Platform-neutral, so that
+/// Android Auto ([BrowseTree.children]) and CarPlay (channel
+/// `de.linefm.app/carplay`) show the same three entries.
 class AutoMenuFolder {
   const AutoMenuFolder({
     required this.section,
@@ -27,14 +27,14 @@ class AutoMenuFolder {
   final String title;
   final List<Station> stations;
 
-  /// Knoten-ID im Browse-Tree.
+  /// Node ID in the browse tree.
   String get id => switch (section) {
     AutoMenuSection.favoriteStations => BrowseTree.favoriteStationsId,
     AutoMenuSection.stations => BrowseTree.stationsId,
     AutoMenuSection.recent => BrowseTree.recentId,
   };
 
-  /// Fuer den CarPlay-Kanal: `{id, title, stations: [{id, slug, title,
+  /// For the CarPlay channel: `{id, title, stations: [{id, slug, title,
   /// logoAsset, logoUrl}]}`.
   Map<String, Object> toJson() => <String, Object>{
     'id': id,
@@ -52,7 +52,7 @@ class AutoMenuFolder {
   };
 }
 
-/// Ordnernamen des Auto-Menues (lokalisiert vom Aufrufer).
+/// Folder names of the car menu (localized by the caller).
 class AutoMenuTitles {
   const AutoMenuTitles({
     required this.favoriteStations,
@@ -60,7 +60,7 @@ class AutoMenuTitles {
     required this.recent,
   });
 
-  /// Titel aus den ARB-Dateien.
+  /// Titles from the ARB files.
   factory AutoMenuTitles.fromLocalizations(AppLocalizations l10n) =>
       AutoMenuTitles(
         favoriteStations: l10n.browseFavoriteStations,
@@ -68,7 +68,7 @@ class AutoMenuTitles {
         recent: l10n.browseRecent,
       );
 
-  /// Ohne Angabe des Aufrufers: Deutsch (Hauptsprache der App).
+  /// Without the caller's input: German (main language of the app).
   factory AutoMenuTitles.fallback() => AutoMenuTitles.fromLocalizations(
     lookupAppLocalizations(const Locale('de')),
   );
@@ -78,9 +78,9 @@ class AutoMenuTitles {
   final String recent;
 }
 
-/// Android-Auto-Browse-Tree (Spec 2.2): Die Wurzel zeigt immer
-/// drei Ordner in fester Reihenfolge: Favoriten-Sender, Sender, Zuletzt
-/// gehoert. Dazu Suche im Sendernamen.
+/// Android Auto browse tree (spec 2.2): the root always shows
+/// three folders in a fixed order: favorite stations, stations, recently
+/// heard. Plus search in the station name.
 class BrowseTree {
   const BrowseTree._();
 
@@ -88,12 +88,12 @@ class BrowseTree {
   static const String favoriteStationsId = 'favorite_stations';
   static const String stationsId = 'stations';
 
-  /// Entspricht [AudioService.recentRootId]: Android nutzt denselben Knoten
-  /// fuer "Zuletzt gespielt" (Fortsetzen nach Neustart).
+  /// Corresponds to [AudioService.recentRootId]: Android uses the same node
+  /// for "Recently played" (resume after restart).
   static const String recentId = AudioService.recentRootId;
 
-  /// Inhaltsstil-Hinweise fuer Android Auto (androidx.media.utils
-  /// `MediaConstants`): 1 = Liste, 2 = Raster.
+  /// Content style hints for Android Auto (androidx.media.utils
+  /// `MediaConstants`): 1 = list, 2 = grid.
   static const String contentStylePlayableHint =
       'android.media.browse.CONTENT_STYLE_PLAYABLE_HINT';
   static const String contentStyleBrowsableHint =
@@ -115,31 +115,31 @@ class BrowseTree {
   };
   static const int contentStyleGrid = 2;
 
-  /// Paket der App fuer `android.resource://`-Bilder.
+  /// Package of the app for `android.resource://` images.
   static const String androidPackage = 'de.linefm.app';
 
-  /// Senderlogo als gebuendelte Android-Ressource. Android Auto zeigt im
-  /// Menue nur lokale Bilder (`content://` oder `android.resource://`), keine
-  /// Web-Adressen. Die Drawables `auto_station_<slug>` liegen in
-  /// `android/app/src/main/res/drawable-nodpi/` und sind in `keep.xml` vor dem
-  /// Ressourcen-Schrumpfen geschuetzt.
+  /// Station logo as a bundled Android resource. Android Auto shows only
+  /// local images in the menu (`content://` or `android.resource://`), no
+  /// web addresses. The drawables `auto_station_<slug>` live in
+  /// `android/app/src/main/res/drawable-nodpi/` and are protected in `keep.xml` from
+  /// resource shrinking.
   static Uri androidResourceArt(Station station) => Uri.parse(
     'android.resource://$androidPackage/drawable/${androidDrawableName(station)}',
   );
 
-  /// Name des Drawables eines Senders (nur Kleinbuchstaben und Ziffern).
-  /// Sender ohne mitgeliefertes Logo (erst nachgeladen) zeigen
-  /// das LINEFM-Logo wie das Homescreen-Widget; Android Auto kann keine
-  /// Bilder aus dem Netz anzeigen.
+  /// Name of the drawable of a station (lowercase letters and digits only).
+  /// Stations without a bundled logo (loaded later) show
+  /// the LINEFM logo like the home screen widget; Android Auto cannot show
+  /// images from the network.
   static String androidDrawableName(Station station) =>
       hasNativeStationLogo(station)
       ? 'auto_station_${station.slug.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '')}'
       : fallbackDrawableName;
 
-  /// Ersatz-Drawable fuer Sender ohne eigenes Logo.
+  /// Fallback drawable for stations without their own logo.
   static const String fallbackDrawableName = 'auto_station_linefm';
 
-  /// Senderlogo aus dem Netz (iOS, Web, Benachrichtigung).
+  /// Station logo from the network (iOS, web, notification).
   static Uri remoteArt(Station station) => Uri.parse(station.logoUrl);
 
   /// Station art for the media session. On the web the bundled logo from the
@@ -154,8 +154,8 @@ class BrowseTree {
     return remoteArt(station);
   }
 
-  /// Die drei Ordner des Auto-Menues. [favorites] sind die gemerkten Sender
-  /// (Reihenfolge der Senderliste), [recent] die zuletzt gehoerte Station.
+  /// The three folders of the car menu. [favorites] are the remembered stations
+  /// (order of the station list), [recent] the last heard station.
   static List<AutoMenuFolder> menu({
     List<Station> favorites = const <Station>[],
     Station? recent,
@@ -181,7 +181,7 @@ class BrowseTree {
     ];
   }
 
-  /// Kinder eines Knotens. Unbekannte Knoten liefern eine leere Liste.
+  /// Children of a node. Unknown nodes return an empty list.
   static List<MediaItem> children(
     String parentId, {
     List<Station> favorites = const <Station>[],
@@ -203,7 +203,7 @@ class BrowseTree {
     return const <MediaItem>[];
   }
 
-  /// Ordner-Eintrag (nicht abspielbar); Sender darin als Raster.
+  /// Folder entry (not playable); stations in it as a grid.
   static MediaItem folderItem(AutoMenuFolder folder) => MediaItem(
     id: folder.id,
     title: folder.title,
@@ -214,8 +214,8 @@ class BrowseTree {
     },
   );
 
-  /// Sender, deren Name oder Slug [query] enthaelt (Gross-/Kleinschreibung
-  /// egal, "LineFM +" wird bei Bedarf ignoriert). Leere Suche = alle.
+  /// Stations whose name or slug contains [query] (case
+  /// insensitive, "LineFM +" is ignored if needed). Empty search = all.
   static List<MediaItem> search(
     String query, {
     StationArtUri art = remoteArt,
@@ -235,8 +235,8 @@ class BrowseTree {
     ];
   }
 
-  /// MediaItem einer Station, optional mit aktuellem Titel. Ohne Cover des
-  /// Titels zeigt [art] das Senderbild (Standard: Logo aus dem Netz).
+  /// MediaItem of a station, optionally with the current title. Without a cover of the
+  /// title, [art] shows the station image (default: logo from the network).
   static MediaItem stationItem(Station station, {Track? track, Uri? art}) {
     final hasTrack =
         track != null && (track.title.isNotEmpty || track.artist.isNotEmpty);

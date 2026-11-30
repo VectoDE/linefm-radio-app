@@ -16,7 +16,7 @@ import 'alarm_services_helpers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // Mittwoch, 18.11.2026, 06:00.
+  // Wednesday, 18.11.2026, 06:00.
   final t0 = DateTime(2026, 11, 18, 6);
 
   group('IosAlarmPlatform', () {
@@ -37,7 +37,7 @@ void main() {
           .setMockMethodCallHandler(channel, null);
     });
 
-    test('schedule schickt Zeit, Wochentage, Texte und Deep Link', () async {
+    test('schedule sends time, weekdays, texts and deep link', () async {
       final p = IosAlarmPlatform(texts: AlarmTexts.german);
       await p.schedule(rule(weekdays: <int>{5, 1}, hour: 6, minute: 45));
       expect(calls.map((c) => c.method), <String>[
@@ -55,14 +55,14 @@ void main() {
       expect(args['title'], 'LINEFM Wecker');
     });
 
-    test('deaktivierte Regel und cancel entfernen die Mitteilungen', () async {
+    test('disabled rule and cancel remove the notifications', () async {
       final p = IosAlarmPlatform();
       await p.schedule(rule(enabled: false));
       expect(calls.single.method, 'cancel');
       expect((calls.single.arguments as Map)['id'], '1700000000000000');
     });
 
-    test('fehlender nativer Kanal wirft nicht', () async {
+    test('missing native channel does not throw', () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
       final p = IosAlarmPlatform();
@@ -71,7 +71,7 @@ void main() {
     });
   });
 
-  group('Befunde der Review', () {
+  group('review findings', () {
     late FakePlatform platform;
     late FakeClock clock;
     late List<AlarmRule> ruleList;
@@ -104,7 +104,7 @@ void main() {
       beep: () async => beeps++,
     );
 
-    test('2: geloeschte Regel wird samt Schlummer abgemeldet', () async {
+    test('2: deleted rule is unregistered together with snooze', () async {
       final c = build(Playback());
       await c.rescheduleAll(<AlarmRule>[rule(id: 'a'), rule(id: 'b')]);
       platform.cancelled.clear();
@@ -114,7 +114,7 @@ void main() {
       await c.dispose();
     });
 
-    test('2: Speicher loeschen (leere Liste) meldet alles ab', () async {
+    test('2: clear storage (empty list) unregisters everything', () async {
       final c = build(Playback());
       await c.rescheduleAll(<AlarmRule>[rule(id: 'a')]);
       platform.cancelled.clear();
@@ -124,7 +124,7 @@ void main() {
       await c.dispose();
     });
 
-    test('3: offline klingelt der Ton weiter, kein cancel', () async {
+    test('3: offline the tone keeps ringing, no cancel', () async {
       final c = build(Playback(autoPlay: false));
       await c.handleRing(AlarmRing(ruleId: ruleList.first.id, handle: 1));
       expect(platform.silenced, isEmpty);
@@ -133,41 +133,38 @@ void main() {
       await c.dispose();
     });
 
-    test(
-      '4: verpasster Einmal-Wecker wird deaktiviert statt verschoben',
-      () async {
-        final missed = rule().copyWith(firesAt: DateTime(2026, 11, 18, 5));
-        final c = build(Playback());
-        await c.rescheduleAll(<AlarmRule>[missed]);
-        expect(fired.single.enabled, isFalse);
-        expect(platform.scheduled, isEmpty);
-        expect(AlarmSchedule.nextOccurrence(missed, t0), isNull);
-        await c.dispose();
-      },
-    );
+    test('4: missed one-off alarm is disabled instead of postponed', () async {
+      final missed = rule().copyWith(firesAt: DateTime(2026, 11, 18, 5));
+      final c = build(Playback());
+      await c.rescheduleAll(<AlarmRule>[missed]);
+      expect(fired.single.enabled, isFalse);
+      expect(platform.scheduled, isEmpty);
+      expect(AlarmSchedule.nextOccurrence(missed, t0), isNull);
+      await c.dispose();
+    });
 
-    test('4: firesAt wird beim Einschalten gesetzt, bei Aenderung neu', () {
+    test('4: firesAt is set when switching on, anew on change', () {
       final created = AlarmSchedule.withFiresAt(
         <AlarmRule>[rule()],
         const <AlarmRule>[],
         t0,
       );
       expect(created.single.firesAt, DateTime(2026, 11, 18, 7));
-      // Unveraendert: bleibt, auch wenn die Zeit weitergelaufen ist.
+      // Unchanged: stays, even if the time has moved on.
       final later = AlarmSchedule.withFiresAt(
         created,
         created,
         DateTime(2026, 11, 18, 8),
       );
       expect(later.single.firesAt, DateTime(2026, 11, 18, 7));
-      // Neue Uhrzeit: neuer Termin.
+      // New time: new appointment.
       final moved = AlarmSchedule.withFiresAt(
         <AlarmRule>[created.single.copyWith(hour: 9)],
         created,
         t0,
       );
       expect(moved.single.firesAt, DateTime(2026, 11, 18, 9));
-      // Wiederkehrend: kein fester Termin.
+      // Recurring: no fixed appointment.
       final repeating = AlarmSchedule.withFiresAt(
         <AlarmRule>[
           created.single.copyWith(weekdays: <int>{1}),
@@ -182,16 +179,20 @@ void main() {
       );
     });
 
-    test('5: laufender anderer Sender zaehlt nicht als Start', () async {
+    test('5: another running station does not count as start', () async {
       final playback = Playback(autoPlay: false);
       await playback.playingOther();
       final c = build(playback);
       await c.handleRing(AlarmRing(ruleId: ruleList.first.id, handle: 1));
-      expect(platform.silenced, isEmpty, reason: 'Ziel-Sender spielt nicht');
+      expect(
+        platform.silenced,
+        isEmpty,
+        reason: 'target station is not playing',
+      );
       await c.dispose();
     });
 
-    test('6: nativ geschlummert: Radio aus, Termin bleibt', () async {
+    test('6: natively snoozed: radio off, appointment stays', () async {
       platform.state = AlarmRingState.snoozed;
       final playback = Playback();
       final c = build(playback, streamTimeout: const Duration(seconds: 5));
@@ -202,7 +203,7 @@ void main() {
       await c.dispose();
     });
 
-    test('6: Klingeln zeigt das Banner, Aus raeumt es weg', () async {
+    test('6: ringing shows the banner, off clears it', () async {
       final c = build(Playback());
       await c.handleRing(AlarmRing(ruleId: ruleList.first.id, handle: 1));
       expect(c.ringing.value?.ruleId, ruleList.first.id);
@@ -211,7 +212,7 @@ void main() {
       await c.dispose();
     });
 
-    test('B: Schlummern waehrend des Sendestarts stoppt das Radio', () async {
+    test('B: snoozing during the station start stops the radio', () async {
       final playback = Playback();
       final gate = Completer<void>();
       final c = build(
@@ -231,7 +232,7 @@ void main() {
       expect(
         playback.volumes.every((v) => v <= 0.2),
         isTrue,
-        reason: 'keine Rampe nach Schlummern',
+        reason: 'no ramp after snoozing',
       );
       expect(
         platform.scheduled.any((r) => r.id.endsWith(snoozeSuffix)),
@@ -240,24 +241,21 @@ void main() {
       await c.dispose();
     });
 
-    test(
-      'B: Schlummern waehrend des Wartens: kein Piepton (Desktop)',
-      () async {
-        platform.itself = false;
-        final c = build(Playback(autoPlay: false));
-        final pending = c.handleRing(
-          AlarmRing(ruleId: ruleList.first.id, handle: 1),
-        );
-        await Future<void>.delayed(Duration.zero);
-        await c.snooze(ruleList.first.id);
-        await pending;
-        expect(beeps, 0);
-        expect(c.ringing.value, isNull);
-        await c.dispose();
-      },
-    );
+    test('B: snoozing while waiting: no beep (desktop)', () async {
+      platform.itself = false;
+      final c = build(Playback(autoPlay: false));
+      final pending = c.handleRing(
+        AlarmRing(ruleId: ruleList.first.id, handle: 1),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await c.snooze(ruleList.first.id);
+      await pending;
+      expect(beeps, 0);
+      expect(c.ringing.value, isNull);
+      await c.dispose();
+    });
 
-    test('B: Aus waehrend des Wartens: kein Piepton, Banner weg', () async {
+    test('B: off while waiting: no beep, banner gone', () async {
       platform.itself = false;
       final c = build(Playback(autoPlay: false));
       final pending = c.handleRing(
@@ -271,19 +269,19 @@ void main() {
       await c.dispose();
     });
 
-    test('C: nach Neustart bleibt der Schlummer-Termin bei aus', () async {
+    test('C: after restart the snooze appointment stays on off', () async {
       final c1 = build(Playback());
       await c1.rescheduleAll(<AlarmRule>[rule()]);
       await c1.dispose();
       platform.cancelled.clear();
-      // Prozess-Neustart: neuer Koordinator ohne Vorzustand.
+      // Process restart: new coordinator without prior state.
       final c2 = build(Playback());
       await c2.rescheduleAll(<AlarmRule>[rule(enabled: false)]);
       expect(platform.cancelled, isEmpty);
       await c2.dispose();
     });
 
-    test('C: Nutzer schaltet aus: Schlummer-Termin entfaellt', () async {
+    test('C: user switches off: snooze appointment is dropped', () async {
       final c = build(Playback());
       await c.rescheduleAll(<AlarmRule>[rule()]);
       await c.rescheduleAll(<AlarmRule>[rule(enabled: false)]);
@@ -292,7 +290,7 @@ void main() {
     });
 
     test(
-      'D: ohne Stream bleiben Banner und Piepton ueber das Timeout',
+      'D: without a stream banner and beep stay beyond the timeout',
       () async {
         platform.itself = false;
         final c = build(
@@ -309,7 +307,7 @@ void main() {
       },
     );
 
-    test('D: laeuft der Stream, blendet sich das Banner aus', () async {
+    test('D: when the stream runs, the banner hides', () async {
       final c = build(
         Playback(),
         bannerTimeout: const Duration(milliseconds: 40),
@@ -321,7 +319,7 @@ void main() {
       await c.dispose();
     });
 
-    test('13: dispose des Koordinators entsorgt die Plattform', () async {
+    test('13: dispose of the coordinator disposes the platform', () async {
       final c = build(Playback());
       await c.dispose();
       expect(platform.disposed, isTrue);

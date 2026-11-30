@@ -27,7 +27,7 @@ void main() {
     _fav('fobfm', 'Band', 'Live - Remix'),
   ];
 
-  group('Rundreise Export -> Import', () {
+  group('round trip export -> import', () {
     for (final labels in <FavoritesExportLabels>[
       FavoritesExportLabels.de,
       FavoritesExportLabels.en,
@@ -44,13 +44,17 @@ void main() {
         expect(result.favorites[0].artist, 'Artist; A');
         expect(result.favorites[0].title, 'Song "One"');
         expect(result.favorites[0].savedAt, saved);
-        expect(result.favorites[1].title, '=SUM(A1)', reason: 'Formelschutz');
+        expect(
+          result.favorites[1].title,
+          '=SUM(A1)',
+          reason: 'formula protection',
+        );
         expect(result.favorites[2].savedAt, isNull);
         expect(result.favorites[2].stationLogoUrl, isNotNull);
       });
     }
 
-    test('Textliste', () {
+    test('text list', () {
       final text = FavoritesExport.build(list, ExportFormat.text);
       final result = FavoritesImport.parse(text);
       expect(result.skipped, 0);
@@ -59,7 +63,7 @@ void main() {
       expect(result.favorites[2].title, 'Live - Remix');
     });
 
-    test('Zeilenumbruch in einem CSV-Feld', () {
+    test('line break in a CSV field', () {
       final csv = FavoritesExport.build(<Favorite>[
         _fav('linefm', 'A', 'Zeile 1\nZeile 2'),
       ], ExportFormat.csv);
@@ -69,7 +73,7 @@ void main() {
   });
 
   group('robust', () {
-    test('unbekannter Sender und leerer Titel werden uebersprungen', () {
+    test('unknown station and empty title are skipped', () {
       const csv =
           'Titel;Künstler;Sender;Gemerkt am\r\n'
           'Song;A;Unbekannt FM;\r\n'
@@ -78,16 +82,16 @@ void main() {
       final result = FavoritesImport.parse(csv);
       expect(result.skipped, 2);
       expect(result.favorites.single.stationSlug, 'linefmlofi');
-      expect(result.favorites.single.savedAt, isNull, reason: '30. Februar');
+      expect(result.favorites.single.savedAt, isNull, reason: 'February 30');
     });
 
-    test('Doppelte in der Datei zaehlen einmal', () {
+    test('duplicates in the file count once', () {
       const text = 'A - Song (LineFM +RAP)\na - SONG (LineFM +RAP)\n';
       final result = FavoritesImport.parse(text);
       expect(result.favorites, hasLength(1));
     });
 
-    test('fremde Datei: FormatException', () {
+    test('foreign file: FormatException', () {
       expect(
         () => FavoritesImport.parse('hallo welt\nnoch eine zeile'),
         throwsFormatException,
@@ -97,7 +101,7 @@ void main() {
   });
 
   group('merge', () {
-    test('vorhandene vorn, neue dahinter, Doppelte einmal', () {
+    test('existing first, new behind, duplicates once', () {
       final existing = <Favorite>[
         _fav('linefm', 'Artist; A', 'Song "One"', artwork: 'https://c/x.jpg'),
       ];
@@ -105,10 +109,10 @@ void main() {
       expect(merged.added, 2);
       expect(merged.favorites, hasLength(3));
       expect(merged.favorites.first.artworkUrl, 'https://c/x.jpg');
-      expect(merged.favorites.first.savedAt, saved, reason: 'Datum ergaenzt');
+      expect(merged.favorites.first.savedAt, saved, reason: 'date filled in');
     });
 
-    test('nichts Neues: added 0', () {
+    test('nothing new: added 0', () {
       final merged = FavoritesImport.merge(list, list);
       expect(merged.added, 0);
       expect(merged.favorites, hasLength(3));

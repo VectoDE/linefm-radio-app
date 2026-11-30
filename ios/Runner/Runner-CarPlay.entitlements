@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <!--
-	Entitlements mit CarPlay (Build-Einstellung CARPLAY_ENABLED = YES).
-	Erst nutzen, wenn Apple das CarPlay-Audio-Entitlement fuer die App-ID
-	de.linefm.app freigegeben hat und das Provisioning-Profil es enthaelt
-	(Entscheidung 21). Sonst schlaegt die Signatur fehl.
-	Inhalt sonst identisch mit Runner.entitlements.
+	Entitlements with CarPlay (build setting CARPLAY_ENABLED = YES).
+	Only use once Apple has granted the CarPlay audio entitlement for the app ID
+	de.linefm.app and the provisioning profile contains it
+	(decision 21). Otherwise signing fails.
+	Content otherwise identical to Runner.entitlements.
 -->
 <dict>
 	<key>com.apple.developer.carplay-audio</key>

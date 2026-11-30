@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: weder Cloud-Sicherung noch Geraete-Umzug.
-     Einwilligung und Speicher-Hinweis gelten je Geraet; Favoriten lassen sich
-     ueber den CSV-Export umziehen. Aeltere Versionen: allowBackup="false". -->
+<!-- Android 12+: neither cloud backup nor device transfer.
+     Consent and storage notice apply per device; favorites can be moved
+     via the CSV export. Older versions: allowBackup="false". -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

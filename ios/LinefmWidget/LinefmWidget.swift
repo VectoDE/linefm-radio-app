@@ -2,11 +2,11 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-/// Homescreen-Widget (Spec 2.2): Senderlogo bzw. Cover, Sender,
-/// Titel und Kuenstler. Daten schreibt die App ueber home_widget in die App
-/// Group (`lib/services/widgets/home_widget_sync.dart`, `HomeWidgetKeys`).
-/// Antippen oeffnet `linefm://play?station=<slug>`.
-/// Interaktiver Play-Knopf (iOS 17 `AudioPlaybackIntent`) ist v2.
+/// Home screen widget (spec 2.2): station logo or cover, station,
+/// title and artist. The app writes the data into the app group through
+/// home_widget (`lib/services/widgets/home_widget_sync.dart`, `HomeWidgetKeys`).
+/// Tapping opens `linefm://play?station=<slug>`.
+/// An interactive play button (iOS 17 `AudioPlaybackIntent`) is v2.
 
 struct LinefmProvider: TimelineProvider {
   func placeholder(in context: Context) -> LinefmEntry { .placeholder }
@@ -16,8 +16,8 @@ struct LinefmProvider: TimelineProvider {
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<LinefmEntry>) -> Void) {
-    // Die App stoesst Aktualisierungen an (WidgetCenter ueber home_widget);
-    // zusaetzlich alle 30 Minuten neu lesen.
+    // The app triggers updates (WidgetCenter through home_widget);
+    // additionally re-read every 30 minutes.
     let now = Date()
     let next = now.addingTimeInterval(30 * 60)
     completion(Timeline(entries: [.load(date: now)], policy: .after(next)))

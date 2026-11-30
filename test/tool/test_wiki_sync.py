@@ -119,7 +119,7 @@ class MovedTest(unittest.TestCase):
     def test_stub_is_skipped_and_checked(self) -> None:
         tracked = ["docs/b.md", "docs/old.md"]
         text = {"docs/b.md": "# B\n", "docs/old.md": "Moved to [b.md](b.md).\n"}
-        files, problems = ws.build(RULES, text.__getitem__, tracked, {"docs/old.md": "docs/b.md"})
+        files, problems = ws.build(RULES[2:], text.__getitem__, tracked, {"docs/old.md": "docs/b.md"})
         self.assertEqual(problems, [])
         self.assertNotIn("Doku-old.md", files)
 

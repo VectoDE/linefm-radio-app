@@ -219,7 +219,7 @@ jobs:
       # The proprietary app may only ship LGPL builds of libmpv and FFmpeg.
       # Unpack the snap and read the build configuration embedded in the
       # libraries; fails on any GPL part (tool/check_native_lgpl.py).
-      - name: Check libmpv and FFmpeg are LGPL
+      - name: Check libmpv and FFmpeg are LGPL and the snap has no updater
         env:
           SNAP_FILE: ${{ steps.build.outputs.snap }}
         run: |
@@ -230,6 +230,7 @@ jobs:
           fi
           unsquashfs -q -d "$RUNNER_TEMP/snap-root" "$SNAP_FILE"
           python3 -I tool/check_native_lgpl.py "$RUNNER_TEMP/snap-root"
+          python3 -I tool/check_store_updater.py "$RUNNER_TEMP/snap-root"
 
       - name: Store snap as artifact
         if: ${{ inputs.build_only || github.event_name == 'pull_request' }}

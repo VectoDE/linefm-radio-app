@@ -102,7 +102,7 @@ void main() {
           expect(
             Contrast.ratio(c.text, s.value),
             greaterThanOrEqualTo(Contrast.aaaText),
-            reason: 'text auf ${s.key}',
+            reason: 'text on ${s.key}',
           );
         }
       });
@@ -119,7 +119,7 @@ void main() {
           expect(
             Contrast.ratio(c.muted, s.value),
             greaterThanOrEqualTo(Contrast.aaText),
-            reason: 'muted auf ${s.key}',
+            reason: 'muted on ${s.key}',
           );
         }
       });
@@ -240,12 +240,12 @@ void main() {
           expect(
             Contrast.ratio(top, g.colors[0]),
             greaterThanOrEqualTo(Contrast.aaText),
-            reason: '${s.slug} oben',
+            reason: '${s.slug} top',
           );
           expect(
             Contrast.ratio(mid, g.colors[1]),
             greaterThanOrEqualTo(Contrast.aaText),
-            reason: '${s.slug} Mitte',
+            reason: '${s.slug} middle',
           );
           // The lower gradient ends in the background; text there is `text`.
           expect(

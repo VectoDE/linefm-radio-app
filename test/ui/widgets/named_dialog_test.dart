@@ -18,7 +18,7 @@ Widget _app(Future<Object?> Function(BuildContext) open) => MaterialApp(
   ),
 );
 
-/// Semantik-Knoten mit [label] und Rolle [role] (oder null).
+/// Semantics node with [label] and role [role] (or null).
 SemanticsNode? _find(WidgetTester tester, String label, SemanticsRole role) {
   SemanticsNode? hit;
   bool visit(SemanticsNode node) {
@@ -38,7 +38,7 @@ SemanticsNode? _find(WidgetTester tester, String label, SemanticsRole role) {
 }
 
 void main() {
-  testWidgets('Bottom-Sheet bekommt Rolle dialog mit Namen (R4-D)', (
+  testWidgets('bottom sheet gets role dialog with a name (R4-D)', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -62,9 +62,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('TimePicker mit NamedDialog hat einen Namen (R4-D)', (
-    tester,
-  ) async {
+  testWidgets('TimePicker with NamedDialog has a name (R4-D)', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       _app(
@@ -88,9 +86,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Dialoge bleiben auf breitem Fenster hoechstens 560 breit', (
-    tester,
-  ) async {
+  testWidgets('dialogs stay at most 560 wide on a wide window', (tester) async {
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -113,8 +109,8 @@ void main() {
     await tester.tap(find.text('oeffnen'));
     await tester.pumpAndSettle();
 
-    // Gemessen wird die sichtbare Flaeche (Material), nicht der Dialog-Rahmen,
-    // der das ganze Fenster belegt.
+    // What is measured is the visible surface (Material), not the dialog frame,
+    // which occupies the whole window.
     final width = tester
         .getSize(
           find

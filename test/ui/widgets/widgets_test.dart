@@ -39,7 +39,7 @@ Widget host(
 
 void main() {
   group('stationInitials', () {
-    test('wie Web-App: ohne LineFM und +, 3 Zeichen, gross', () {
+    test('like the web app: without LineFM and +, 3 characters, uppercase', () {
       expect(stationInitials('LineFM +MAIN'), 'MAI');
       expect(stationInitials('LineFM +RAP'), 'RAP');
       expect(stationInitials('Radio3FM'), 'RAD');
@@ -52,14 +52,14 @@ void main() {
     const long =
         'Ein sehr langer Songtitel der garantiert nicht in die Zeile passt';
 
-    testWidgets('kurzer Text steht still', (tester) async {
+    testWidgets('short text stands still', (tester) async {
       await tester.pumpWidget(host(const MarqueeText('Kurz')));
       expect(find.text('Kurz'), findsOneWidget);
-      // Kein Band: keine Animation laeuft.
+      // No band: no animation runs.
       expect(tester.hasRunningAnimations, isFalse);
     });
 
-    testWidgets('langer Text laeuft als Band mit Duplikat', (tester) async {
+    testWidgets('long text runs as a band with a duplicate', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(host(const MarqueeText(long), width: 120));
       await tester.pump();
@@ -72,7 +72,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('enabled=false: statisch mit Ellipse', (tester) async {
+    testWidgets('enabled=false: static with ellipsis', (tester) async {
       await tester.pumpWidget(
         host(const MarqueeText(long, enabled: false), width: 120),
       );
@@ -80,7 +80,7 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
-    testWidgets('disableAnimations: statisch', (tester) async {
+    testWidgets('disableAnimations: static', (tester) async {
       await tester.pumpWidget(
         host(const MarqueeText(long), width: 120, disableAnimations: true),
       );
@@ -90,7 +90,7 @@ void main() {
   });
 
   group('VolumeSteps', () {
-    testWidgets('10 Stufen, Slider-Semantik und Wert', (tester) async {
+    testWidgets('10 steps, slider semantics and value', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         host(
@@ -112,7 +112,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Tippen oben = 100 %, unten = 10 %', (tester) async {
+    testWidgets('tap at the top = 100 %, bottom = 10 %', (tester) async {
       double? last;
       await tester.pumpWidget(
         host(VolumeSteps(volume: 0.5, onChanged: (v) => last = v)),
@@ -124,7 +124,7 @@ void main() {
       expect(last, 0.1);
     });
 
-    testWidgets('Pfeiltasten aendern in 10er-Schritten', (tester) async {
+    testWidgets('arrow keys change in steps of 10', (tester) async {
       double? last;
       await tester.pumpWidget(
         host(VolumeSteps(volume: 0.5, onChanged: (v) => last = v)),
@@ -137,7 +137,7 @@ void main() {
       expect(last, closeTo(0.1, 1e-9));
     });
 
-    test('Stufe wird auf 1 bis 10 begrenzt', () {
+    test('level is clamped to 1 to 10', () {
       expect(VolumeSteps.volumeForLevel(0), 0.1);
       expect(VolumeSteps.volumeForLevel(11), 1.0);
       expect(VolumeSteps(volume: 0.04, onChanged: (_) {}).level, 1);
@@ -146,7 +146,7 @@ void main() {
   });
 
   group('SettingsSwitch', () {
-    testWidgets('Tippen schaltet, Semantik toggled', (tester) async {
+    testWidgets('tap toggles, semantics toggled', (tester) async {
       final handle = tester.ensureSemantics();
       var value = false;
       await tester.pumpWidget(
@@ -178,7 +178,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('onChanged null: nicht schaltbar', (tester) async {
+    testWidgets('onChanged null: not switchable', (tester) async {
       await tester.pumpWidget(
         host(
           const SettingsSwitch(
@@ -196,7 +196,7 @@ void main() {
   });
 
   group('PlayButton', () {
-    testWidgets('idle ruft onPressed, Label Play', (tester) async {
+    testWidgets('idle calls onPressed, label Play', (tester) async {
       final handle = tester.ensureSemantics();
       var taps = 0;
       await tester.pumpWidget(
@@ -217,7 +217,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('connecting: Spinner, kein Tap', (tester) async {
+    testWidgets('connecting: Spinner, no tap', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         host(
@@ -230,7 +230,7 @@ void main() {
       expect(taps, 0);
     });
 
-    testWidgets('playing zeigt Stop-Label', (tester) async {
+    testWidgets('playing shows the stop label', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         host(
@@ -249,9 +249,7 @@ void main() {
     });
   });
 
-  testWidgets('SectionHeading: Grossbuchstaben und Ueberschrift', (
-    tester,
-  ) async {
+  testWidgets('SectionHeading: uppercase and heading', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(host(const SectionHeading('Alle Sender')));
     expect(find.text('ALLE SENDER'), findsOneWidget);
@@ -266,7 +264,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('StationArt zeigt Kuerzel ohne Logo-Asset', (tester) async {
+  testWidgets('StationArt shows abbreviation without logo asset', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(StationArt(station: stationsCatalog.first, size: 48)),
     );

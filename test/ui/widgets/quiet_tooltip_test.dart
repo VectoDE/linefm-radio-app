@@ -34,7 +34,7 @@ int _nodeCount(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('Hover zeigt die Blase, ohne neuen Semantik-Knoten', (
+  testWidgets('hover shows the bubble, without a new semantics node', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -50,14 +50,14 @@ void main() {
 
     // Blase sichtbar ...
     expect(find.text('Einstellungen'), findsOneWidget);
-    // Ohne Material im Overlay keine gelbe Warn-Unterstreichung.
+    // Without Material in the overlay no yellow warning underline.
     expect(
       DefaultTextStyle.of(tester.element(find.text('Einstellungen')))
           .style
           .decoration,
       TextDecoration.none,
     );
-    // ... aber kein Knoten dazu (kein OverlayPortal, kein aria-owns im Web).
+    // ... but no node for it (no OverlayPortal, no aria-owns on the web).
     expect(_nodeCount(tester), before);
     expect(find.bySemanticsLabel('Einstellungen'), findsOneWidget);
 
@@ -67,7 +67,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Langdruck zeigt die Blase kurz, Tippen bleibt Tippen', (
+  testWidgets('long press shows the bubble briefly, tap stays a tap', (
     tester,
   ) async {
     var taps = 0;
@@ -98,7 +98,7 @@ void main() {
     expect(find.text('Löschen'), findsNothing);
   });
 
-  testWidgets('Leere Meldung: keine Blase', (tester) async {
+  testWidgets('empty message: no bubble', (tester) async {
     await tester.pumpWidget(_app(message: ''));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
@@ -118,7 +118,7 @@ void main() {
       return mouse;
     }
 
-    testWidgets('Escape schliesst die Blase', (tester) async {
+    testWidgets('Escape closes the bubble', (tester) async {
       await tester.pumpWidget(_app());
       await hover(tester);
       expect(find.text('Einstellungen'), findsOneWidget);
@@ -127,9 +127,7 @@ void main() {
       expect(find.text('Einstellungen'), findsNothing);
     });
 
-    testWidgets('Blase bleibt, solange der Zeiger auf ihr liegt', (
-      tester,
-    ) async {
+    testWidgets('bubble stays as long as the pointer is on it', (tester) async {
       await tester.pumpWidget(_app());
       final mouse = await hover(tester);
       final bubble = tester.getCenter(find.text('Einstellungen'));
@@ -141,7 +139,7 @@ void main() {
       expect(find.text('Einstellungen'), findsNothing);
     });
 
-    testWidgets('Tastaturfokus zeigt die Blase, ohne Semantik-Knoten', (
+    testWidgets('keyboard focus shows the bubble, without a semantics node', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -160,7 +158,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
       expect(find.text('Einstellungen'), findsNothing);
-      // Escape bewegt den Fokus nicht.
+      // Escape does not move the focus.
       expect(
         FocusManager.instance.primaryFocus?.context
             ?.findAncestorWidgetOfExactType<IconButton>(),
@@ -171,7 +169,7 @@ void main() {
   });
 
   group('R4-G', () {
-    testWidgets('Meldungswechsel leer/voll behaelt den Fokus des Kindes', (
+    testWidgets('message change empty/full keeps the child focus', (
       tester,
     ) async {
       final node = FocusNode(debugLabel: 'kind');
@@ -197,12 +195,12 @@ void main() {
       final before = tester.element(find.byType(IconButton));
       await tester.pumpWidget(build('Auf Geraet uebertragen'));
       expect(node.hasFocus, isTrue);
-      // Gleiches Element: das Kind wurde nicht neu eingehaengt.
+      // Same element: the child was not re-attached.
       expect(tester.element(find.byType(IconButton)), same(before));
       expect(find.byType(Focus), findsWidgets);
     });
 
-    testWidgets('Escape ohne sichtbare Blase wird nicht abgefangen', (
+    testWidgets('Escape without a visible bubble is not intercepted', (
       tester,
     ) async {
       var seen = 0;
@@ -236,7 +234,7 @@ void main() {
       expect(seen, 1);
     });
 
-    testWidgets('Blase blendet ein, bei reduzierter Bewegung sofort', (
+    testWidgets('bubble fades in, immediately with reduced motion', (
       tester,
     ) async {
       Future<double> opacityAfterHover({required bool reduce}) async {

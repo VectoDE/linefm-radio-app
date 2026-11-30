@@ -96,7 +96,7 @@ class InMemoryPrefsStore implements PrefsStore {
     _favorites = <Favorite>[];
     _favoriteStations = const <String>{};
     _volume = null;
-    // "Cover laden: aus" bleibt (wie SharedPrefsStore).
+    // "Load cover: off" stays (like SharedPrefsStore).
     _settings = AppSettings(loadArtwork: _settings.loadArtwork);
     _lastStation = null;
     _alarms = <AlarmRule>[];

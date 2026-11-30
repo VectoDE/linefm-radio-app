@@ -32,7 +32,7 @@ void main() {
     root = Directory.systemTemp.createTempSync('legalcheck');
     for (final String lang in <String>['de', 'en']) {
       Directory('${root.path}/assets/legal/$lang').createSync(recursive: true);
-      for (final String kind in <String>['legal-notice', 'privacy']) {
+      for (final String kind in <String>['legal_notice', 'privacy']) {
         File('assets/legal/$lang/$kind.json')
             .copySync('${root.path}/assets/legal/$lang/$kind.json');
       }
@@ -102,7 +102,7 @@ void main() {
   }, skip: python == null ? 'kein Python' : false);
 
   test('unregistered placeholder is mandatory: exit 1', () {
-    final File f = File('${root.path}/assets/legal/de/legal-notice.json');
+    final File f = File('${root.path}/assets/legal/de/legal_notice.json');
     f.writeAsStringSync(
       f.readAsStringSync().replaceFirst('{{BETREIBER_NAME}}', '{{NEU_X}}'),
     );

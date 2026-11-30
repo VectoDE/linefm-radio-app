@@ -175,6 +175,7 @@ sed -E 's/^([A-Z0-9_]+)=$/\1=ci-placeholder/' "$root/deploy/telemetry/.env.examp
   cd "$root/deploy/telemetry"
   docker compose --env-file "$work/telemetry.env" -f compose.yml config --quiet
   merged="$(docker compose --env-file "$work/telemetry.env" -f compose.yml -f compose.traefik.yml config)"
+  # shellcheck disable=SC2016 # the backticks are literal Traefik rule syntax, not command substitution
   for needle in \
     'traefik.http.routers.umami-ingest.rule: Host(`statistik.example.org`) && Path(`/api/send`)' \
     'traefik.http.routers.umami.middlewares: umami-admin-only' \

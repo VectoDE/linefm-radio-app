@@ -215,7 +215,7 @@ case "$target" in
     # As in CI: start the tools outside the package, otherwise "dart run"
     # additionally builds the project's native asset hooks (on Linux that needs GTK).
     tmp="$(mktemp -d)"
-    cp tool/fetch_font_fallback.dart tool/web_postbuild.dart "$tmp/"
+    cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$tmp/"
     step "Fetching fallback fonts (needs internet)"
     dart run "$tmp/fetch_font_fallback.dart" build/web || fail "Fetching fallback fonts failed. Is the internet reachable?" 1
     step "Post-processing the web files"

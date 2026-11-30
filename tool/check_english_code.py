@@ -47,6 +47,9 @@ GERMAN_WORDS: set[str] = _ci.GERMAN_WORDS
 UMLAUT: re.Pattern[str] = _ci.UMLAUT
 WORD: re.Pattern[str] = _ci.WORD
 ALLOW_MARKER = "english-code: allow"
+# Upper-case technical terms that clash with German words (case-sensitive):
+# The ASN.1 binary encoding name used for keys and certificates.
+TECH_TERMS = re.compile(r"\bDER\b|_der\b|\.der\b")
 
 # Code scanned for German comments and identifiers.
 CODE_PREFIXES = ("lib/", "test/", "integration_test/", "tool/")
@@ -76,10 +79,8 @@ NAME_WORDS = GERMAN_WORDS | {
 # Paths that keep a German name on purpose.
 ALLOWED_PATHS = re.compile(
     r"^(?:"
-    # Public web paths and their page sources: target names not decided yet.
-    r"web/(?:lizenz|barrierefreiheit)/|tool/pages/(?:de|en)/(?:lizenz|barrierefreiheit)\.json$"
     # Store locale folders are named by the store (de-DE).
-    r"|fastlane/metadata/de-DE/"
+    r"fastlane/metadata/de-DE/"
     r")"
 )
 
@@ -147,7 +148,7 @@ def check_code(path: str, text: str) -> list[str]:
         code = (NATIVE_STRING if is_native(path) else STRING).sub("''", line)
         if path.endswith((".mjs", ".js")):
             code = JS_REGEX.sub(lambda m: m.group(1) + "/x/", code)
-        code = ALLOWED.sub(" ", CODE_SPAN.sub(" ", code))
+        code = ALLOWED.sub(" ", CODE_SPAN.sub(" ", TECH_TERMS.sub(" ", code)))
         if UMLAUT.search(code):
             found.append(f"{path}:{number}: [umlaut] {line.strip()[:120]}")
             continue

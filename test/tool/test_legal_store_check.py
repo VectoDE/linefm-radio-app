@@ -117,7 +117,7 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.run_fill(values), 1)
 
     def test_escaped_placeholder_is_found(self) -> None:
-        path = self.tmp / "assets/legal/de/legal-notice.json"
+        path = self.tmp / "assets/legal/de/legal_notice.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
         doc["blocks"].append({"type": "p", "text": "{{GANZ_NEU}}"})
         path.write_text(json.dumps(doc, ensure_ascii=True).replace("{{", "\\u007b\\u007b"), encoding="utf-8")

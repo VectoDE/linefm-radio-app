@@ -1181,7 +1181,7 @@ Quelle: [packaging/flathub/README.md](../packaging/flathub/README.md).
 - Pflege sichtbar halten: Flathub achtet auf nachvollziehbare Historie, echte Nutzung und sichtbare Pflege. Releases mit Datum in der Metainfo, Fragen der Betreuer zügig beantworten.
 - Verifizierungsweg: Die Verifizierung läuft über einen DNS-TXT-Eintrag `_flathub.linefm.de` (Entscheidung des Inhabers), nicht über die Datei unter `/.well-known/`. Die Datei würde die Hauptdomain statt `app.linefm.de` verlangen, die unser Web-Deploy nicht bedient.
 - Wenn es nicht klappt:
-  1. Flathub meldet "verification failed": Die Datei ist nicht unter genau dieser Adresse erreichbar oder enthält Leerzeichen. Mit dem Browser prüfen.
+  1. Flathub meldet "verification failed": Der TXT-Eintrag `_flathub.linefm.de` fehlt, steht in der falschen Zone oder enthält Anführungszeichen oder Leerzeichen im Token. Mit `dig +short TXT _flathub.linefm.de` prüfen, nach einer Änderung etwas warten und im Developer Portal erneut prüfen lassen. Die Datei `/.well-known/org.flathub.VerifiedApps.txt` ist nicht der gewählte Weg.
   2. Die App taucht im Portal nicht auf: Dort "Refresh" drücken.
   3. Der Linter (die automatische Formprüfung von Flathub) meldet Fehler: Die Meldung an den Entwickler schicken, er korrigiert die Metainfo (typische Meldungen in Anhang G, Abschnitt 8.1).
   4. Die Betreuer verlangen einen Bau aus dem Quelltext: Siehe "Hinweis zur Binärdatei" oben, dann mit dem Entwickler entscheiden.
@@ -1390,7 +1390,7 @@ Das gilt nur für die Web-Version. Alles ist aus, solange du keine Werte einträ
 - Wer: Betreiber legt das Konto an, Entwickler bindet das Badge ein.
 - Was: Kostenloses Unternehmenskonto bei Trustpilot (Bewertungsportal) anlegen, das Profil für die Domain beanspruchen und nur das kostenlose Widget (ein kleiner Bewertungskasten, bei Trustpilot "TrustBox" genannt) oder einen Link zum Profil einbinden. Kein bezahlter Tarif.
 - Wozu: Öffentliche Bewertungen als Vertrauenssignal.
-- Wo eintragen: GitHub-Variable `TRUST_TRUSTPILOT_URL` (Weg: Schritt 1.3): die Adresse der Profilseite, meist `https://de.trustpilot.com/review/<Domain>`. Öffne dein Profil im Browser und kopiere die Adresse aus der Adresszeile.
+- Wo eintragen: Datei `config/trustpilot.yaml` im Repository (Vorlage `config/trustpilot.example.yaml`, Beschreibung in [Konfiguration](CONFIGURATION.md#trustpilot)). `profileUrl` ist die Adresse der Profilseite, meist `https://de.trustpilot.com/review/<Domain>`; öffne dein Profil im Browser und kopiere die Adresse aus der Adresszeile. Für das Widget kommen `businessUnitId` und `templateId` aus dem erzeugten TrustBox-Code dazu. Die README-Badges setzt `python3 tool/trustpilot_readme.py --write`.
 - Woher: Ablauf:
   1. Unternehmenskonto mit Firmen-E-Mail anlegen: <https://business.trustpilot.com/signup>. Es ist ein anderes Konto als ein normales Bewerterprofil.
   2. Domain `linefm.de` angeben und das Profil beanspruchen. Trustpilot verlangt einen Nachweis, dass die Domain dir gehört, folge den Hinweisen am Bildschirm.
@@ -1399,7 +1399,7 @@ Das gilt nur für die Web-Version. Alles ist aus, solange du keine Werte einträ
   5. Regeln für Logo und Badge: <https://corporate.trustpilot.com/legal/for-businesses/legal-brand-guidelines> (abgerufen 26.11.2026). Ohne passenden Tarif darf der TrustScore (die Sternebewertung) nicht auf der eigenen Seite gezeigt werden, und manche Widgets gibt es nur in bezahlten Tarifen. Wähle deshalb nur ein Widget, das im Gratis-Konto frei verfügbar ist, sonst zeige nur einen Link zum Profil.
   6. Die Schritte zum Beanspruchen und zur Domainbestätigung zeigt dir Trustpilot am Bildschirm. Welche Widgets im Gratis-Tarif frei sind, siehst du bei der Auswahl. Zeige nur Dinge, die echt sind.
 - Prüfschritt: Das Profil ist im Business-Bereich sichtbar. Der Link oder das Widget in der Web-App öffnet das Profil.
-- Wenn es nicht klappt: Trustpilot bietet für das kostenlose Konto kein passendes Widget an oder verweigert die Sterne: Das ist eine Tarifsache, und wir buchen keinen bezahlten Tarif. Setze nur einen Textlink zum Profil. Existiert noch kein Profil mit Bewertungen, zeigst du nichts (Variable leer).
+- Wenn es nicht klappt: Trustpilot bietet für das kostenlose Konto kein passendes Widget an oder verweigert die Sterne: Das ist eine Tarifsache, und wir buchen keinen bezahlten Tarif. Setze nur einen Textlink zum Profil. Existiert noch kein Profil mit Bewertungen, zeigst du nichts (Datei `config/trustpilot.yaml` fehlt oder `profileUrl` leer).
 - [ ] erledigt
 
 ---
@@ -1630,7 +1630,7 @@ Die Angaben müssen zur Datenschutzerklärung passen. Im Zweifel anwaltlich prü
 - Wer: Betreiber gibt frei, Entwickler liefert das Bild.
 - Was: Das Bild freigeben, das erscheint, wenn jemand einen Link auf `app.linefm.de` teilt (Open-Graph-Bild: das Vorschaubild, das Messenger und soziale Netzwerke neben dem Link zeigen).
 - Wozu: Es ist das Erste, was viele von der Web-App sehen.
-- Wo eintragen: Freigabe schriftlich an den Entwickler, zum Beispiel per Mail "Vorschaubild freigegeben" mit Datum. Das Bild liegt im Repository unter `web/icons/og-image.png` und im Netz unter `https://app.linefm.de/icons/og-image.png`.
+- Wo eintragen: Freigabe schriftlich an den Entwickler, zum Beispiel per Mail "Vorschaubild freigegeben" mit Datum. Die Bilder liegen im Repository unter `web/social/` (je Seite und Sprache, Übersicht in [Vorschaubilder der Webseiten](de/web-images.md)), das Bild der Startseite im Netz unter `https://app.linefm.de/social/og-start-de.png`.
 - Woher: Der Entwickler zeigt dir das Bild.
 - Prüfschritt: Link auf `https://app.linefm.de/` in einen Messenger einfügen: Die Vorschau zeigt das freigegebene Bild.
 - Wenn es nicht klappt: Alte Vorschau erscheint: Messenger speichern Vorschauen zwischen. Ein paar Stunden warten oder mit einem anderen Dienst testen.
@@ -1914,12 +1914,12 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 ### 17.4 Barrierefreiheit (BFSG)
 
 - Wer: Betreiber entscheidet, Entwickler setzt um.
-- Was: Es gibt eine freiwillige Erklärung zur Barrierefreiheit als Seite `/barrierefreiheit/` (de und en) in der Web-App, Inhalt aus [ACCESSIBILITY.md](ACCESSIBILITY.md) (Schritt 3.2). Unabhängig davon klärst du mit dem Anwalt, ob das BFSG (Barrierefreiheitsstärkungsgesetz) Pflichten auslöst. Kleinstunternehmen mit Dienstleistungen sind ausgenommen (nach dem Gesetz: weniger als 10 Beschäftigte und höchstens 2 Millionen Euro Jahresumsatz oder Bilanzsumme). Ob das auf LineFM Studios zutrifft, entscheidet der Anwalt.
+- Was: Es gibt eine freiwillige Erklärung zur Barrierefreiheit als Seite `/accessibility/` (de und en) in der Web-App, Inhalt aus [ACCESSIBILITY.md](ACCESSIBILITY.md) (Schritt 3.2). Unabhängig davon klärst du mit dem Anwalt, ob das BFSG (Barrierefreiheitsstärkungsgesetz) Pflichten auslöst. Kleinstunternehmen mit Dienstleistungen sind ausgenommen (nach dem Gesetz: weniger als 10 Beschäftigte und höchstens 2 Millionen Euro Jahresumsatz oder Bilanzsumme). Ob das auf LineFM Studios zutrifft, entscheidet der Anwalt.
 - Wozu: Seit 28.06.2025 gelten die Anforderungen für bestimmte Dienstleistungen im elektronischen Geschäftsverkehr. Ob eine kostenlose Radio-App darunter fällt, ist eine Rechtsfrage.
-- Wo eintragen: Kontakt und Antwortfrist für Barrieren lieferst du (Anhang B), der Entwickler trägt sie in `docs/ACCESSIBILITY.md` ein. Die Seite `/barrierefreiheit/` baut der Entwickler und verlinkt sie im Fuß der Web-App und in der App unter "Über".
+- Wo eintragen: Kontakt und Antwortfrist für Barrieren lieferst du (Anhang B), der Entwickler trägt sie in `docs/ACCESSIBILITY.md` ein. Die Seite `/accessibility/` baut der Entwickler und verlinkt sie im Fuß der Web-App und in der App unter "Über".
 - Woher: Anwalt. Gesetzestext: <https://www.gesetze-im-internet.de/bfsg/>.
-- Prüfschritt: `https://app.linefm.de/barrierefreiheit/` und `/en/barrierefreiheit/` antworten mit 200 (der Statuscode für "Seite gefunden", der Entwickler prüft das) und zeigen keine Platzhalter in doppelten Klammern. Die BFSG-Einschätzung des Anwalts liegt schriftlich vor und bestätigt die freiwillige Erklärung.
-- Wenn es nicht klappt: Der Anwalt sieht Pflichten nach dem BFSG: Die freiwillige Erklärung reicht dann nicht, mit dem Entwickler einen Plan und eine Frist abstimmen. Die Seite `/barrierefreiheit/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum.
+- Prüfschritt: `https://app.linefm.de/accessibility/` und `/accessibility/en/` antworten mit 200 (der Statuscode für "Seite gefunden", der Entwickler prüft das) und zeigen keine Platzhalter in doppelten Klammern. Die BFSG-Einschätzung des Anwalts liegt schriftlich vor und bestätigt die freiwillige Erklärung.
+- Wenn es nicht klappt: Der Anwalt sieht Pflichten nach dem BFSG: Die freiwillige Erklärung reicht dann nicht, mit dem Entwickler einen Plan und eine Frist abstimmen. Die Seite `/accessibility/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum.
 - Nur für Nachfragen: Store-Regeln [W-06](STORE-POLICIES.de.md#w-06)
 - [ ] erledigt
 
@@ -1955,7 +1955,7 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 - Wozu: Als Händler braucht jede App einen Link zu Nutzungsbedingungen (Apple und Google, Schritt 17.5). Google zeigt ab 1. März 2027 den Link öffentlich.
 - Wo eintragen:
   1. Der Anwalt liefert den Text, du gibst ihn frei.
-  2. Der Entwickler legt die Seite an. Die Adresse folgt dem Muster der anderen Rechtsseiten (`/legal-notice/`, `/barrierefreiheit/`, `/lizenz/`). Die Adresse nennt dir der Entwickler, sobald die Seite erreichbar ist.
+  2. Der Entwickler legt die Seite an. Die Adresse folgt dem Muster der anderen Rechtsseiten (`/legal-notice/`, `/accessibility/`, `/license/`). Die Adresse nennt dir der Entwickler, sobald die Seite erreichbar ist.
   3. Du trägst die Adresse in App Store Connect und in der Play Console bei den Nutzungsbedingungen ein (Schritt 17.5).
 - Woher: Anwalt. Eine fertige Vorlage gibt es im Repository nicht.
 - Prüfschritt: Du öffnest die Adresse im Browser und siehst den freigegebenen Text ohne Platzhalter in doppelten Klammern, auf Deutsch und auf Englisch. Dieselbe Adresse steht in den Store-Konsolen.
@@ -2001,15 +2001,15 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 - Nur für Nachfragen: Store-Regeln [D-03](STORE-POLICIES.de.md#d-03), [G-02](STORE-POLICIES.de.md#g-02), [M-28](STORE-POLICIES.de.md#m-28)
 - [ ] erledigt
 
-### 17.9 Lizenzen und Seite /lizenz/
+### 17.9 Lizenzen und Seite /license/
 
 - Wer: Entwickler.
-- Was: Die Seite `/lizenz/` (de und en) in der Web-App nennt die Lizenz der App und alle Fremdlizenzen (libmpv und FFmpeg, zwei Abspiel-Bausteine in der App, und die Pakete aus [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)). Ihre URL steht in der Flathub-Metainfo und kann in den Store-Einträgen stehen.
+- Was: Die Seite `/license/` (de und en) in der Web-App nennt die Lizenz der App und alle Fremdlizenzen (libmpv und FFmpeg, zwei Abspiel-Bausteine in der App, und die Pakete aus [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)). Ihre URL steht in der Flathub-Metainfo und kann in den Store-Einträgen stehen.
 - Wozu: LGPL und GPL verlangen Lizenztext und Hinweis auf den Quellcode der Bibliotheken. Flathub prüft die Lizenz-URL.
 - Wo eintragen: nichts von Hand, die Seite kommt mit dem Web-Build. Du gibst den Wortlaut zur App-Lizenz frei (Schritt 2.5).
 - Woher: Repo.
-- Prüfschritt: `https://app.linefm.de/lizenz/` und `/en/lizenz/` antworten mit 200. In der App öffnet "Lizenzen" die Liste.
-- Wenn es nicht klappt: Die Seite `/lizenz/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum. Eine Lizenz fehlt in der Liste: Den Entwickler fragen, er ergänzt [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+- Prüfschritt: `https://app.linefm.de/license/` und `/license/en/` antworten mit 200. In der App öffnet "Lizenzen" die Liste.
+- Wenn es nicht klappt: Die Seite `/license/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum. Eine Lizenz fehlt in der Liste: Den Entwickler fragen, er ergänzt [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 - Nur für Nachfragen: Store-Regeln [F-07](STORE-POLICIES.de.md#f-07), [W-04](STORE-POLICIES.de.md#w-04)
 - [ ] vom Entwickler bestätigt
 
@@ -2207,14 +2207,14 @@ Das Betriebshandbuch mit Deploy, Rollback und Wiederherstellung ist [operations/
 | MSIX für den Store | signiert Microsoft selbst | entfällt | entfällt |
 | Entra-Client-Secret (`MS_STORE_CLIENT_SECRET`) | Einreichung beim Microsoft Store | neu erzeugen | maximal 24 Monate, Datum notieren |
 | Snap-Anmeldedaten (`SNAPCRAFT_STORE_CREDENTIALS`) | Upload Snap Store | neu exportieren | laut `snapcraft export-login` |
-| Updater-Schlüssel, noch nicht angelegt, siehe Text darunter (Ed25519 ist die Schlüsselart; Secret `UPDATER_ED25519_PRIVATE_KEY`, geplant in der Umgebung `release`) | signiert die Update-Hinweise der direkten Downloads (Installer, die du direkt von der GitHub-Releases-Seite lädst statt aus einem Store: Windows-Setup, macOS-DMG) | Nutzer der direkten Downloads bekommen keine Updates mehr bzw. müssen neu installieren | kein Ablauf |
+| Updater-Schlüssel (Ed25519; Secret `UPDATER_ED25519_PRIVATE_KEY` in der Umgebung `release`) | signiert `SHA256SUMS.txt` der Releases (Datei `SHA256SUMS.txt.sig`), die der Updater der direkten Downloads prüft (Installer, die du direkt von der GitHub-Releases-Seite lädst statt aus einem Store: Windows-Setup, macOS-DMG, Setup-AppImage) | Nutzer der direkten Downloads bekommen keine Updates mehr bzw. müssen neu installieren | kein Ablauf |
 | GPG-Schlüssel (optional) | `SHA256SUMS.txt.asc` | neuen Schlüssel veröffentlichen | laut Schlüssel |
 | SSH-Schlüssel für das Ausrollen | Web-Deploy | neu erzeugen, auf dem Server tauschen | kein Ablauf |
 
 - Wozu: Ein verlorener Schlüssel kann Updates für Wochen blockieren.
 - Wo eintragen: Passwortmanager und Offline-Kopie. In GitHub nur als Secret (Anhang A).
-  - Updater-Schlüssel, Stand heute: Stand 26.11.2026 liest keiner der Abläufe unter `.github/workflows/` das Secret `UPDATER_ED25519_PRIVATE_KEY`, und es gibt keine Umgebung `release` in den Abläufen. Lege den Schlüssel deshalb erst an, wenn der Entwickler den Update-Ablauf liefert.
-  - Wo er dann hinkommt: als Secret in eine geschützte Umgebung `release` ("Settings" > "Environments" > `release` > "Environment secrets", mit "Required reviewers"). Die Umgebung legt der Repo-Eigentümer an.
+  - Updater-Schlüssel: Der Job „Updater signature (Ed25519)“ in `release.yml` liest das Secret `UPDATER_ED25519_PRIVATE_KEY` aus der Umgebung `release`. Format: Base64 des rohen 32-Byte-Seeds. Befehle zum Anlegen, Prüfen und Wechseln: [desktop-updater.md](de/desktop-updater.md).
+  - Wo er liegt: als Secret in der geschützten Umgebung `release` ("Settings" > "Environments" > `release` > "Environment secrets", mit "Required reviewers"). Damit der Job läuft, muss die Umgebung Läufe vom Branch `main` zulassen ("Deployment branches and tags"); jeder Release-Lauf wartet dann auf die Freigabe eines Genehmigers.
   - Wer was macht: Die Schlüsselerzeugung ist ein Entwicklerschritt (Befehl, Sicherung, Einbau des öffentlichen Schlüssels in die App). Du bewahrst nur die Sicherung auf. LineFM Studios ist Eigentümer und verwahrt den privaten Schlüssel (Passwortmanager plus Offline-Kopie).
   - Wo er gilt: Der Updater ist nur in den direkten Downloads aktiv und in allen Store-Builds per Build-Schalter entfernt, eine automatische Prüfung erzwingt das.
   - Wechsel: Nur bei Verdacht auf Missbrauch. Dann erzeugt der Entwickler einen neuen Schlüssel, liefert eine App-Version aus, die übergangsweise beide öffentlichen Schlüssel annimmt, und löscht danach den alten. Ohne Verdacht ist kein regelmäßiger Wechsel vorgesehen.
@@ -2511,10 +2511,9 @@ Das ist eine Nachschlageliste. Du füllst sie nicht auf einmal aus, die Schritte
 | `FEATURES_JSON` | V | Funktionsschalter (`showListenerCount`), Standard alles aus, siehe [Konfiguration](CONFIGURATION.md) | z. B. `{"showListenerCount": true}` | 9.4 |
 | `GA4_MEASUREMENT_ID` | V | GA4 (Web) | analytics.google.com, Datenstreams | 10.2 |
 | `TRUST_GRIDINSOFT_URL` | V | Vertrauens-Badge | Profil bei Gridinsoft | 11.1 |
-| `TRUST_TRUSTPILOT_URL` | V | Vertrauens-Badge | Profil bei Trustpilot | 11.2 |
 | `GPG_PRIVATE_KEY` | S | Signierte Releases (optional) | `gpg --armor --export-secret-keys <ID>` | 12.2 |
 | `NVD_API_KEY` | S | OWASP dependency-check im Workflow `dast.yml` (optional, ohne Schlüssel wird der Job übersprungen) | kostenloser Schlüssel von nvd.nist.gov/developers/request-an-api-key | 12.5 |
-| `UPDATER_ED25519_PRIVATE_KEY` (noch nicht anlegen, Schritt 19.3) | S (Umgebung `release`) | Updater der direkten Downloads (Windows-Setup, macOS-DMG), nie in Store-Builds | selbst erzeugter Ed25519-Schlüssel, Befehl liefert der Entwickler | 19.3 |
+| `UPDATER_ED25519_PRIVATE_KEY` (Schritt 19.3) | S (Umgebung `release`) | signiert SHA256SUMS.txt für den Updater der direkten Downloads (Windows-Setup, macOS-DMG, Setup-AppImage), nie in Store-Builds | Base64 des 32-Byte-Ed25519-Seeds, Befehl in docs/de/desktop-updater.md | 19.3 |
 | `GPG_PASSPHRASE` | S | Signierte Releases (optional) | beim Erzeugen vergeben | 12.2 |
 | `SCORECARD_TOKEN` | S | OpenSSF Scorecard (optional) | GitHub, Fine-grained token | 12.3 |
 | `CODE_SCANNING_ENABLED` | V | CodeQL (optional, nur bei privatem Repository, heute nicht nötig) | `true` | 12.3 |
@@ -2563,7 +2562,7 @@ Zum Nachschlagen. So prüfst du einen Eintrag: Ablauf unter <https://github.com/
 |---|---|---|
 | Release | bei jeder Änderung auf `main` | Android-, Windows- und Apple-Signierschlüssel, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE` |
 | Build | als Teil von "Release" | `LEGAL_VALUES_JSON`, `FEATURES_JSON`, `WEB_BASE_URL`, Telemetrie-, Google- und Badge-Variablen, `ANDROID_CERT_SHA256`, `BUILD_NUMBER_OFFSET`, Signierschlüssel |
-| Pages | bei Änderungen an der App auf `main` | `LEGAL_VALUES_JSON`, `FEATURES_JSON`, `GTM_ID`, `GA4_MEASUREMENT_ID`, `GSC_VERIFICATION`, `UMAMI_URL`, `UMAMI_WEBSITE_ID`, `TRUST_GRIDINSOFT_URL`, `TRUST_TRUSTPILOT_URL`, `PAGESPEED_API_KEY` |
+| Pages | bei Änderungen an der App auf `main` | `LEGAL_VALUES_JSON`, `FEATURES_JSON`, `GTM_ID`, `GA4_MEASUREMENT_ID`, `GSC_VERIFICATION`, `UMAMI_URL`, `UMAMI_WEBSITE_ID`, `TRUST_GRIDINSOFT_URL`, `PAGESPEED_API_KEY` |
 | Store Google Play | ab 1.0.0 automatisch, sonst "Run workflow" | `PLAY_SERVICE_ACCOUNT_JSON` |
 | Store Microsoft | ab 1.0.0 automatisch, sonst "Run workflow" | `MS_STORE_TENANT_ID`, `MS_STORE_SELLER_ID`, `MS_STORE_CLIENT_ID`, `MS_STORE_CLIENT_SECRET`, `MS_STORE_PRODUCT_ID`, `MS_STORE_IDENTITY_NAME`, `MS_STORE_PUBLISHER`, `MS_STORE_PUBLISHER_DISPLAY_NAME` |
 | Store Snap | ab 1.0.0 automatisch, sonst "Run workflow" | `SNAPCRAFT_STORE_CREDENTIALS` |
@@ -2855,7 +2854,7 @@ Befehle für Base64 (eine Datei als lange Textzeile, für Secrets):
 - Linux und macOS: `base64 -w0 datei`
 - PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("datei"))`
 
-Umgebungen (Environments) in GitHub: Die Abläufe unter `.github/workflows/` nutzen genau zwei. `production` gehört zu `deploy-web.yml` (Genehmigung vor dem Ausrollen), sie legt der Repo-Eigentümer an (Details in Abschnitt 5.2). `github-pages` legt GitHub für die Entwicklerseite selbst an. Weitere Umgebungen, etwa für Stores, gibt es heute nicht, Store-Secrets sind normale Repo-Secrets. Eine dritte Umgebung `release` ist für später geplant (Schritt 19.3). Stand: 26.11.2026, geprüft per Suche nach `environment:` in den Abläufen.
+Umgebungen (Environments) in GitHub: Die Abläufe unter `.github/workflows/` nutzen genau drei. `production` gehört zu `deploy-web.yml` (Genehmigung vor dem Ausrollen), sie legt der Repo-Eigentümer an (Details in Abschnitt 5.2). `github-pages` legt GitHub für die Entwicklerseite selbst an. Weitere Umgebungen, etwa für Stores, gibt es heute nicht, Store-Secrets sind normale Repo-Secrets. `release` gehört zum Job „Updater signature (Ed25519)“ in `release.yml` (Secret `UPDATER_ED25519_PRIVATE_KEY`, Schritt 19.3). Stand: 30.11.2026, geprüft per Suche nach `environment:` in den Abläufen.
 
 #### 1.6 Fünf Entscheidungen vorab
 

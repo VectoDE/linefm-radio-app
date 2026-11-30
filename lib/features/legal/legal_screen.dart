@@ -97,7 +97,7 @@ class LegalScreen extends ConsumerWidget {
   /// under `/<kind>/`, English under `/<kind>/en/`.
   static String _webUrl(String base, LegalKind kind, String lang) {
     final root = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
-    return '$root/${kind.assetName}/${lang == 'de' ? '' : 'en/'}';
+    return '$root/${kind.webPath}/${lang == 'de' ? '' : 'en/'}';
   }
 }
 

@@ -57,6 +57,46 @@ class NotesTest(unittest.TestCase):
     def test_nothing_visible(self) -> None:
         self.assertIn("Keine", notes.render([{"number": 1, "title": "docs: x", "body": ""}]))
 
+    def test_previous_release_proposal_is_not_repeated(self) -> None:
+        # The proposal merged right before the previous release is stamped one
+        # second after that release's commit date, so a time filter still
+        # returns it. Selecting by merge commit must not.
+        prs = [
+            {"number": 295, "title": "feat(web): move legal pages", "body": "",
+             "mergeCommit": {"oid": "aaa"}},
+            {"number": 301, "title": "fix(ui): spacing", "body": "",
+             "mergeCommit": {"oid": "bbb"}},
+        ]
+        out = notes.render(prs, {"bbb"})
+        self.assertIn("spacing", out)
+        self.assertNotIn("legal pages", out)
+
+    def test_range_without_visible_proposal(self) -> None:
+        prs = [{"number": 295, "title": "feat: x", "body": "", "mergeCommit": {"oid": "aaa"}},
+               {"number": 7, "title": "feat: y", "body": "", "mergeCommit": None}]
+        self.assertIn("Keine", notes.render(prs, {"zzz"}))
+
+    def test_shas_file_via_main(self) -> None:
+        import contextlib
+        import io
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            prs_file = Path(tmp) / "prs.json"
+            shas_file = Path(tmp) / "shas.txt"
+            prs_file.write_text(json.dumps([
+                {"number": 1, "title": "feat: old", "body": "", "mergeCommit": {"oid": "a"}},
+                {"number": 2, "title": "feat: new", "body": "", "mergeCommit": {"oid": "b"}},
+            ]), encoding="utf-8")
+            shas_file.write_text("b\n\n", encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = notes.main(["x", str(prs_file), "--shas", str(shas_file)])
+        self.assertEqual(code, 0)
+        self.assertIn("new", buf.getvalue())
+        self.assertNotIn("old", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

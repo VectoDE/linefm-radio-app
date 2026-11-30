@@ -30,6 +30,24 @@ class ConsistencyTest(unittest.TestCase):
     def test_repository_is_consistent(self):
         self.assertEqual(hosting_check.consistency(REPO), [])
 
+    def test_missing_legacy_redirect_in_cloudflare_is_found(self):
+        self.edit("cloudflare/_redirects", "/lizenz /license/ 301", "")
+        errors = hosting_check.consistency(self.tmp)
+        self.assertTrue(any("Cloudflare _redirects" in e and "/lizenz" in e for e in errors), errors)
+
+    def test_missing_legacy_redirect_in_htaccess_is_found(self):
+        self.edit("plesk/.htaccess", "RewriteRule ^barrierefreiheit(?:/(.*))?$ /accessibility/$1 [R=301,L]", "")
+        errors = hosting_check.consistency(self.tmp)
+        self.assertTrue(any(".htaccess" in e and "barrierefreiheit" in e for e in errors), errors)
+
+    def test_missing_legacy_redirect_in_nginx_is_found(self):
+        self.edit("nginx/snippets/linefm-locations.conf", "return 301 /license/$1$is_args$args;", "return 404;")
+        errors = hosting_check.consistency(self.tmp)
+        self.assertTrue(any("nginx locations" in e and "/lizenz" in e for e in errors), errors)
+
+    def test_netlify_and_vercel_redirects_are_present(self):
+        self.assertEqual(hosting_check.redirect_errors(REPO), [])
+
     def test_csp_drift_in_cloudflare_is_found(self):
         self.edit("cloudflare/_headers", "frame-ancestors 'none'", "frame-ancestors 'self'")
         errors = hosting_check.consistency(self.tmp)

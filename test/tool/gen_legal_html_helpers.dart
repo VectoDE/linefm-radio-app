@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-Map<String, Object?> legalDoc(String lang, String kind) =>
-    jsonDecode(File('assets/legal/$lang/$kind.json').readAsStringSync())
-        as Map<String, Object?>;
+import '../../tool/gen_legal_html.dart' show legalAssetName;
+
+Map<String, Object?> legalDoc(String lang, String kind) => jsonDecode(
+  File('assets/legal/$lang/${legalAssetName(kind)}.json').readAsStringSync(),
+) as Map<String, Object?>;

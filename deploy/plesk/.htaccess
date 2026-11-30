@@ -28,7 +28,7 @@ FileETag MTime Size
     # time with the build nonce and SHA-256 hashes of the inline styles; tool/a11y/csp_check.mjs fails if it
     # is left in place. Trusted Types (require-trusted-types-for) are deliberately not set: Google Tag Manager
     # and gtag.js inject scripts without a Trusted Types policy (SECURITY.md).
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' __CSP_SCRIPT_EXTRA__; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.linefm.de https://*.mzstatic.com https://assets.laut.fm __CSP_IMG_EXTRA__; connect-src 'self' https://api.laut.fm wss://api.laut.fm https://itunes.apple.com https://*.mzstatic.com https://cdn.linefm.de https://assets.laut.fm __CSP_CONNECT_EXTRA__; media-src https://*.laut.fm blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' __CSP_SCRIPT_EXTRA__; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.linefm.de https://*.mzstatic.com https://assets.laut.fm __CSP_IMG_EXTRA__; connect-src 'self' https://api.laut.fm wss://api.laut.fm https://itunes.apple.com https://*.mzstatic.com https://cdn.linefm.de https://assets.laut.fm __CSP_CONNECT_EXTRA__; media-src https://*.laut.fm blob:; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' __CSP_FRAME_EXTRA__; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
     Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
@@ -81,6 +81,8 @@ FileETag MTime Size
     # Former German paths of the legal pages: permanent redirect to the English paths.
     RewriteRule ^impressum(?:/(.*))?$ /legal-notice/$1 [R=301,L]
     RewriteRule ^datenschutz(?:/(.*))?$ /privacy/$1 [R=301,L]
+    RewriteRule ^lizenz(?:/(.*))?$ /license/$1 [R=301,L]
+    RewriteRule ^barrierefreiheit(?:/(.*))?$ /accessibility/$1 [R=301,L]
     RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
     # Cloudflare-only files are not served here either (404 like nginx, no authorization error in the log).
     RewriteRule ^(_headers|_redirects)$ - [R=404,L]
@@ -89,6 +91,6 @@ FileETag MTime Size
     RewriteRule ^ - [L]
     RewriteRule \.[a-zA-Z0-9]{2,6}$ - [R=404,L]
     # Legal texts are separate static pages, no SPA fallback.
-    RewriteRule ^(legal-notice|privacy|lizenz|support|barrierefreiheit)(/|$) - [R=404,L]
+    RewriteRule ^(legal-notice|privacy|license|support|accessibility)(/|$) - [R=404,L]
     RewriteRule ^ index.html [L]
 </IfModule>

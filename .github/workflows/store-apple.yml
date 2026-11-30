@@ -228,7 +228,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       - name: Prepare signing
@@ -279,7 +278,9 @@ jobs:
           keydir="$HOME/.appstoreconnect/private_keys"
           mkdir -p "$keydir"
           printf '%s' "$ASC_KEY_P8" > "$keydir/AuthKey_${ASC_KEY_ID}.p8"
-          ipa="$(ls "$RUNNER_TEMP"/ipa/*.ipa | head -n1)"
+          ipas=("$RUNNER_TEMP"/ipa/*.ipa)
+          ipa="${ipas[0]}"
+          test -e "$ipa"
           xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "### Apple iOS" >> "$GITHUB_STEP_SUMMARY"
           echo "- $TAG uploaded to App Store Connect. Wait there for processing and TestFlight approval." >> "$GITHUB_STEP_SUMMARY"
@@ -371,7 +372,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       - name: Prepare signing
@@ -410,7 +410,9 @@ jobs:
           cp macos/Runner/Release.entitlements "$ent"
           "$PB" -c "Add :com.apple.application-identifier string ${TEAM_ID}.de.linefm.app" "$ent"
           "$PB" -c "Add :com.apple.developer.team-identifier string ${TEAM_ID}" "$ent"
-          profile="$(ls "$HOME"/Library/MobileDevice/Provisioning\ Profiles/*.provisionprofile | head -n1)"
+          profiles=("$HOME"/Library/MobileDevice/Provisioning\ Profiles/*.provisionprofile)
+          profile="${profiles[0]}"
+          test -e "$profile"
           cp "$profile" "$APP_PATH/Contents/embedded.provisionprofile"
           codesign --force --deep --timestamp --options runtime --entitlements "$ent" \
             --sign "Apple Distribution" "$APP_PATH"
@@ -454,8 +456,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

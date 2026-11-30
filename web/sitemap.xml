@@ -9,22 +9,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/"/>
   </url>
   <url>
-    <loc>https://app.linefm.de/lizenz/</loc>
+    <loc>https://app.linefm.de/license/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/lizenz/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/lizenz/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/lizenz/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/license/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/license/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/license/"/>
   </url>
   <url>
-    <loc>https://app.linefm.de/lizenz/en/</loc>
+    <loc>https://app.linefm.de/license/en/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/lizenz/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/lizenz/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/lizenz/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://app.linefm.de/license/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://app.linefm.de/license/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://app.linefm.de/license/"/>
   </url>
   <url>
     <loc>https://app.linefm.de/support/</loc>
@@ -46,5 +46,5 @@
   </url>
   <!-- lastmod setzt tool/web_postbuild.dart auf das Build-Datum. -->
   <!-- Englisch hat kein eigenes HTML (nur ?lang=en in der App), deshalb kein englischer Alternate-Eintrag. -->
-  <!-- /legal-notice/ und /privacy/ (de/en) tragen noindex und stehen deshalb bewusst nicht in der Sitemap. /lizenz/ und /support/ (de/en) stehen drin, ihre Seiten erzeugt tool/gen_legal_html.dart. /barrierefreiheit/ (de/en) nimmt der Generator erst auf, wenn alle Platzhalter gefuellt sind (gleiche Regel wie noindex). -->
+  <!-- /legal-notice/ und /privacy/ (de/en) tragen noindex und stehen deshalb bewusst nicht in der Sitemap. /license/ und /support/ (de/en) stehen drin, ihre Seiten erzeugt tool/gen_legal_html.dart. /accessibility/ (de/en) nimmt der Generator erst auf, wenn alle Platzhalter gefuellt sind (gleiche Regel wie noindex). -->
 </urlset>

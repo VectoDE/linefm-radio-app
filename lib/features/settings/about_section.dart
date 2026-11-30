@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
+import 'package:linefm_radio/features/consent/trustpilot_consent.dart';
 import 'package:linefm_radio/features/legal/external_link.dart';
 import 'package:linefm_radio/features/loader/made_by_credit.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
@@ -29,8 +30,10 @@ const String developerUrl = 'https://github.com/VectoDE';
 const String websiteUrl = 'https://linefm.de';
 
 /// "About" section at the end of the settings: version and build, the
-/// credits in their exact wording, open-source licences and, when their
-/// URLs are configured, the trust badges (Gridinsoft, Trustpilot).
+/// credits in their exact wording, open-source licences and, when configured,
+/// the trust links (Gridinsoft, "Rate LINEFM on Trustpilot" from
+/// config/trustpilot.yaml) and, in the web version after consent, the
+/// Trustpilot TrustBox.
 /// Website, imprint and privacy sit in the settings footer below.
 ///
 /// Credits: "Made by Tim Hauke with ♥", "Developed by Tim Hauke
@@ -103,11 +106,33 @@ class AboutSection extends ConsumerWidget {
               ],
             ),
           ],
+          // Only after the separate consent; before it just the link above.
+          if (ref.watch(trustpilotWidgetEnabledProvider) &&
+              ref.watch(trustpilotConsentProvider) == true) ...<Widget>[
+            const SizedBox(height: LinefmSpace.md),
+            SizedBox(
+              height: _trustBoxHeight,
+              child: ref
+                  .watch(trustpilotBridgeProvider)
+                  .buildBox(
+                    businessUnitId: config.trustpilotBusinessUnitId,
+                    templateId: config.trustpilotTemplateId,
+                    profileUrl: config.trustTrustpilotUrl,
+                    locale: Localizations.localeOf(context).languageCode == 'de'
+                        ? 'de-DE'
+                        : 'en-US',
+                    dark: Theme.of(context).brightness == Brightness.dark,
+                  ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
+
+/// Height reserved for the TrustBox; the operator picks the template.
+const double _trustBoxHeight = 150;
 
 /// "Made by Tim Hauke with ♥" as on the loading screen, the name is a link.
 class _MadeBy extends ConsumerWidget {

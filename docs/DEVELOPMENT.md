@@ -29,7 +29,7 @@ Die Version steht in `.fvmrc` (`3.50.0`). FVM liest die Datei, wenn du es nutzt 
 
 ### Copyright-Jahre: eine Quelle
 
-Das erste Jahr steht nur in `cmake/copyright-first-year.txt`. Windows (`cmake/copyright.cmake`), Web (`tool/web_postbuild.dart`) und macOS lesen es und hängen das Baujahr an (`2026` oder `2026-2027`). macOS bekommt die Jahre aus `Copyright.xcconfig`, die `dart tool/copyright_xcconfig.dart` vor jedem `flutter build macos` schreibt (nicht eingecheckt, `AppInfo.xcconfig` hat die Rückfallzeile mit dem ersten Jahr). `LICENSE` bleibt bewusst statisch beim ersten Jahr. `python3 tool/check_copyright.py` (CI, Job „Analyze“) schlägt fehl, wenn eine Stelle ein eigenes Jahr trägt oder ein macOS-Build den Generator auslässt. Neues Startjahr: nur die Textdatei und `LICENSE` ändern.
+Das erste Jahr und ob die Zeile bis zum Baujahr weiterläuft, stehen nur in `config/copyright.yaml` (ersatzweise `config/copyright.example.yaml`, siehe [Konfiguration](CONFIGURATION.md#copyright-zeile)). Windows (`cmake/copyright.cmake`), Web (`tool/web_postbuild.dart`) und macOS lesen sie und hängen bei `continuing: true` das Baujahr an (`2026` oder `2026-2027`). macOS bekommt die Jahre aus `Copyright.xcconfig`, die `dart tool/copyright_xcconfig.dart` vor jedem `flutter build macos` schreibt (nicht eingecheckt, `AppInfo.xcconfig` hat die Rückfallzeile mit dem ersten Jahr). `LICENSE` bleibt bewusst statisch beim ersten Jahr. `python3 tool/check_copyright.py` (CI, Job „Analyze“) schlägt fehl, wenn eine Stelle ein eigenes Jahr trägt oder ein macOS-Build den Generator auslässt. Neues Startjahr: nur `firstYear` und `LICENSE` ändern.
 
 ### Aufgaben-Starter: `tool/task.dart`
 
@@ -109,7 +109,8 @@ flutter run -d windows --dart-define-from-file=config/app.json
 | `UMAMI_URL`, `UMAMI_WEBSITE_ID`, `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `FIREBASE_*` | Telemetrie, siehe [telemetry.md](telemetry.md) |
 | `WS_ENABLED` | laut.fm-WebSocket, Standard `false` (siehe unten) |
 | `GSC_VERIFICATION` | Search-Console-Token für die Web-Version |
-| `TRUST_GRIDINSOFT_URL`, `TRUST_TRUSTPILOT_URL` | Links für Vertrauens-Badges, leer = kein Badge |
+| `TRUST_GRIDINSOFT_URL` | Link für das Gridinsoft-Badge, leer = kein Badge |
+| `TRUST_TRUSTPILOT_URL`, `TRUSTPILOT_BUSINESS_UNIT_ID`, `TRUSTPILOT_TEMPLATE_ID` | kommen aus `config/trustpilot.yaml` (nicht aus `app.yaml`), leer = Trustpilot aus, siehe [Konfiguration](CONFIGURATION.md#trustpilot) |
 
 Die Werte sind im Binary lesbar. Keine Geheimnisse hinein. Ohne Telemetrie-Werte sendet die App nichts.
 

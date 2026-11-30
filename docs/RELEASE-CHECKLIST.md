@@ -173,7 +173,7 @@ Stand: Die folgenden Tests sind noch **nicht** gelaufen. Bei der bisherigen Entw
 - [ ] Kurz- und Langbeschreibung auf Deutsch und Englisch gelesen und freigegeben (Entwürfe in [STORE-LISTINGS.md](STORE-LISTINGS.md)). Sie nennen nur, was die App wirklich kann. Plattform-Hinweise stimmen (kein CarPlay, solange Apple fehlt).
 - [ ] Keine Aussagen wie "offizielle App der RadioGruppe", wenn LineFM Studios das nicht bestätigt hat. Der Hinweis "LINEFM ist ein Angebot der RadioGruppe Deutschland im Auftrag der LINEFM Gruppe" entspricht der Web-App.
 - [ ] Screenshots zeigen die echte App und keine Fantasiedaten, nichts Fremdes (keine Cover von Dritten in Großansicht ohne Freigabe).
-- [ ] Altersangabe stimmt: 13+ in allen Stores, OARS Kraftausdrücke moderat (+RAP: Kraftausdrücke möglich).
+- [ ] Altersangabe stimmt: 13+ in allen Stores, OARS Kraftausdrücke moderat (+RAP: Kraftausdrücke möglich). Die Antworten je Store stehen in [STORE-POLICIES.de.md](STORE-POLICIES.de.md#antworten-zur-altersfreigabe-alle-stores).
 - [ ] Google Play: "Datensicherheit" und "App-Inhalte" zur Datenschutzerklärung passend ausgefüllt (siehe [SETUP.md](SETUP.md), Abschnitt 13.1).
 - [ ] Google Play: Erklärungen Gesundheit, Finanzen, Behörde, Nachrichten, Werbung und Werbe-ID jeweils "nein", Prüfhinweise ausgefüllt, Kontaktdaten per Code bestätigt (Schritte 6.1, 6.5, 6.13, [G-10](STORE-POLICIES.de.md#g-10), [G-35](STORE-POLICIES.de.md#g-35), [G-36](STORE-POLICIES.de.md#g-36), [G-37](STORE-POLICIES.de.md#g-37), [G-38](STORE-POLICIES.de.md#g-38), [G-39](STORE-POLICIES.de.md#g-39), [G-40](STORE-POLICIES.de.md#g-40), [G-53](STORE-POLICIES.de.md#g-53)).
 - [ ] Google Play: Vordergrunddienst-Erklärung mit Anwendungsfall und Video, Vollbild-Intent mit Nutzerabfrage ([G-43](STORE-POLICIES.de.md#g-43), [G-44](STORE-POLICIES.de.md#g-44)).
@@ -211,7 +211,7 @@ Die Schritte dazu stehen in [SETUP.md](SETUP.md), Abschnitte 17 bis 20. Die Stor
 - [ ] Markenlage LINEFM geprüft (Schritt 17.6).
 - [ ] laut.fm-Vereinbarung beim Kunden griffbereit, Hinweis für Prüfer in jeder Einreichung vermerkt (Schritt 17.7).
 - [ ] Schriftliche Freigaben Radio3FM und FobFM abgelegt (Schritt 17.8).
-- [ ] `/lizenz/` (de und en) erreichbar, Fremdlizenzen vollständig ([F-07](STORE-POLICIES.de.md#f-07), [W-04](STORE-POLICIES.de.md#w-04), Schritt 17.9).
+- [ ] `/license/` (de und en) erreichbar, Fremdlizenzen vollständig ([F-07](STORE-POLICIES.de.md#f-07), [W-04](STORE-POLICIES.de.md#w-04), Schritt 17.9).
 - [ ] Altersfreigabe überall 13+ (IARC bei Google und Microsoft), Zielgruppe 13+, OARS "Kraftausdrücke: moderat", keine Kinderzielgruppe ([G-19](STORE-POLICIES.de.md#g-19), [G-20](STORE-POLICIES.de.md#g-20), [A-17](STORE-POLICIES.de.md#a-17), [M-18](STORE-POLICIES.de.md#m-18), [F-10](STORE-POLICIES.de.md#f-10)).
 - [ ] Jugendschutz: Anwalt hat entschieden, ob ein Jugendschutzbeauftragter nach § 7 JMStV bestellt wird oder LineFM Studios der FSM beitritt (Schritt 17.10, [D-06](STORE-POLICIES.de.md#d-06), [D-07](STORE-POLICIES.de.md#d-07)).
 - [ ] GEMA/GVL: schriftliche Bestätigung von laut.fm liegt vor (Schritt 2.1).
@@ -219,7 +219,7 @@ Die Schritte dazu stehen in [SETUP.md](SETUP.md), Abschnitte 17 bis 20. Die Stor
 - [ ] Meldeweg für Datenpannen (72 Stunden) in INCIDENT.md eingetragen (Schritt 17.12).
 - [ ] Speicherdauern in Diensten, Datenschutzerklärung, Verzeichnis und Store-Formularen gleich (Schritt 17.13).
 - [ ] Externe Links (YouTube Music, Spotify, radiogruppe.de, laut.fm, iTunes, `cdn.linefm.de`) in der Datenschutzerklärung genannt (Schritt 17.2).
-- [ ] Freiwillige Erklärung zur Barrierefreiheit unter `/barrierefreiheit/` (de und en) erreichbar, Anwalt hat bestätigt (Schritt 17.4, [W-06](STORE-POLICIES.de.md#w-06)).
+- [ ] Freiwillige Erklärung zur Barrierefreiheit unter `/accessibility/` (de und en) erreichbar, Anwalt hat bestätigt (Schritt 17.4, [W-06](STORE-POLICIES.de.md#w-06)).
 
 ### E2. Konten, Kosten und Steuern
 

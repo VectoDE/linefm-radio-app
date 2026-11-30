@@ -938,6 +938,12 @@ abstract class AppLocalizations {
   /// **'Datenschutz'**
   String get footerPrivacy;
 
+  /// No description provided for @footerSupport.
+  ///
+  /// In de, this message translates to:
+  /// **'Hilfe und Support'**
+  String get footerSupport;
+
   /// No description provided for @footerAccessibility.
   ///
   /// In de, this message translates to:
@@ -1130,6 +1136,54 @@ abstract class AppLocalizations {
   /// **'Open-Source-Lizenzen'**
   String get aboutLicenses;
 
+  /// No description provided for @settingTrustpilotTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewertungen von Trustpilot anzeigen'**
+  String get settingTrustpilotTitle;
+
+  /// No description provided for @settingTrustpilotBodyOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlaubt. Die Web-Version zeigt das Bewertungs-Widget von Trustpilot. Du kannst das jederzeit widerrufen; die Seite lädt dann einmal neu.'**
+  String get settingTrustpilotBodyOn;
+
+  /// No description provided for @settingTrustpilotBodyOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht erlaubt. Die Seite lädt nichts von Trustpilot. Der Link zum Profil funktioniert trotzdem.'**
+  String get settingTrustpilotBodyOff;
+
+  /// No description provided for @trustpilotConsentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewertungen von Trustpilot'**
+  String get trustpilotConsentTitle;
+
+  /// No description provided for @trustpilotConsentIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir würden dir gern unsere Bewertungen bei Trustpilot direkt in der Web-Version zeigen. Dafür binden wir das Bewertungs-Widget (TrustBox) von Trustpilot ein.'**
+  String get trustpilotConsentIntro;
+
+  /// No description provided for @trustpilotConsentRecipient.
+  ///
+  /// In de, this message translates to:
+  /// **'Anbieter ist Trustpilot A/S (Kopenhagen, Dänemark). Beim Laden des Widgets erhält Trustpilot deine IP-Adresse und Angaben zu Browser und Gerät.'**
+  String get trustpilotConsentRecipient;
+
+  /// No description provided for @trustpilotConsentTransfer.
+  ///
+  /// In de, this message translates to:
+  /// **'Trustpilot kann Daten auch in Ländern außerhalb der EU verarbeiten. Einzelheiten stehen in der Datenschutzerklärung von Trustpilot.'**
+  String get trustpilotConsentTransfer;
+
+  /// No description provided for @trustpilotConsentOutro.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Frage ist freiwillig und getrennt von den anderen. Ohne deine Zustimmung lädt die Seite nichts von Trustpilot; ein einfacher Link zum Profil bleibt. Du kannst die Einwilligung jederzeit in den Einstellungen mit Wirkung für die Zukunft widerrufen.'**
+  String get trustpilotConsentOutro;
+
   /// No description provided for @trustGridinsoft.
   ///
   /// In de, this message translates to:
@@ -1139,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustTrustpilot.
   ///
   /// In de, this message translates to:
-  /// **'Bewertungen bei Trustpilot'**
+  /// **'LINEFM bei Trustpilot bewerten'**
   String get trustTrustpilot;
 
   /// No description provided for @alarmTitle.
@@ -1790,6 +1844,12 @@ abstract class AppLocalizations {
   /// **'Die neue Version hat keinen Installer für dieses System.'**
   String get updateFailedNoAsset;
 
+  /// No description provided for @updateFailedSignature.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Signatur der Prüfsummen fehlt oder stimmt nicht. Es wurde nichts installiert.'**
+  String get updateFailedSignature;
+
   /// No description provided for @updateFailedChecksumMissing.
   ///
   /// In de, this message translates to:
@@ -1861,6 +1921,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Releases auf GitHub öffnen'**
   String get updateOpenReleases;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Sendeplan'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zeiten kommen von laut.fm in der Zeit Europe/Berlin und sind auf deine Ortszeit umgerechnet.'**
+  String get scheduleHint;
+
+  /// No description provided for @scheduleLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Sendeplan wird geladen'**
+  String get scheduleLoading;
+
+  /// No description provided for @scheduleEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Sender gibt es keinen Sendeplan.'**
+  String get scheduleEmpty;
+
+  /// No description provided for @scheduleError.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Sendeplan konnte nicht geladen werden.'**
+  String get scheduleError;
+
+  /// No description provided for @scheduleRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut laden'**
+  String get scheduleRetry;
+
+  /// No description provided for @scheduleDayMon.
+  ///
+  /// In de, this message translates to:
+  /// **'Montag'**
+  String get scheduleDayMon;
+
+  /// No description provided for @scheduleDayTue.
+  ///
+  /// In de, this message translates to:
+  /// **'Dienstag'**
+  String get scheduleDayTue;
+
+  /// No description provided for @scheduleDayWed.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittwoch'**
+  String get scheduleDayWed;
+
+  /// No description provided for @scheduleDayThu.
+  ///
+  /// In de, this message translates to:
+  /// **'Donnerstag'**
+  String get scheduleDayThu;
+
+  /// No description provided for @scheduleDayFri.
+  ///
+  /// In de, this message translates to:
+  /// **'Freitag'**
+  String get scheduleDayFri;
+
+  /// No description provided for @scheduleDaySat.
+  ///
+  /// In de, this message translates to:
+  /// **'Samstag'**
+  String get scheduleDaySat;
+
+  /// No description provided for @scheduleDaySun.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonntag'**
+  String get scheduleDaySun;
+
+  /// No description provided for @scheduleEntryFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'{start} bis {end}'**
+  String scheduleEntryFrom(String start, String end);
+
+  /// No description provided for @scheduleEntryLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'{day}, {time}, {name}'**
+  String scheduleEntryLabel(String day, String time, String name);
 }
 
 class _AppLocalizationsDelegate

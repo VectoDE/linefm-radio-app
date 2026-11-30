@@ -115,7 +115,7 @@ runs:
         if [ "$platform" = windows ]; then
           root="$(cygpath -w "$root")"
           pub="$(cygpath -w "$pub")"
-          sep='\'
+          sep=\\
         else
           sep='/'
         fi

@@ -55,6 +55,7 @@ jobs:
           # helper that reads it from the environment, so it never appears in
           # a command line or in a derived value.
           git_wiki() {
+            # shellcheck disable=SC2016 # $GH_TOKEN must expand in git's helper shell, not here
             git -c credential.helper=               -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' "$@"
           }
           git_wiki clone --quiet "https://github.com/${REPO}.wiki.git" "$RUNNER_TEMP/wiki"
@@ -83,8 +84,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

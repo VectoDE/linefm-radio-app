@@ -205,12 +205,12 @@ const LEGAL = {
   '/privacy/': /^Datenschutzerklärung$/,
   '/legal-notice/en/': /^Imprint$/,
   '/privacy/en/': /^Privacy policy$/,
-  '/lizenz/': /^Lizenz$/,
-  '/lizenz/en/': /^License$/,
+  '/license/': /^Lizenz$/,
+  '/license/en/': /^License$/,
   '/support/': /^Hilfe und Support$/,
   '/support/en/': /^Help and support$/,
-  '/barrierefreiheit/': /^Erklärung zur Barrierefreiheit$/,
-  '/barrierefreiheit/en/': /^Accessibility statement$/,
+  '/accessibility/': /^Erklärung zur Barrierefreiheit$/,
+  '/accessibility/en/': /^Accessibility statement$/,
 };
 
 /**

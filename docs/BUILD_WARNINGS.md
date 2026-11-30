@@ -96,3 +96,18 @@ build, and the `RunnerTests` and `RunnerUITests` targets keep their own
 settings. This setting was added without a local build: the iOS compile check,
 the iOS accessibility audit and the macOS build decide. If one fails on a
 warning from our own code, fix the code; do not weaken the setting.
+
+## Tools that fail on their own warnings
+
+Besides the log gate, each tool that can turn its warnings into errors does so:
+
+| Tool | Setting |
+| --- | --- |
+| Dart analyzer | `flutter analyze --fatal-infos` |
+| Kotlin (Android app) | `allWarningsAsErrors = true` in `android/app/build.gradle.kts` |
+| Gradle | `org.gradle.warning.mode=all` in `android/gradle.properties`: every deprecation is printed and the build log gate fails on each one the allow-list does not name (`fail` would also stop on the plugin deprecations the app cannot remove) |
+| MSVC (Windows installer engine and UI) | `/W4 /WX` |
+| GCC/Clang (Linux installer UI) | `-Wall -Werror` |
+| CMake (Windows installer engine) | `-Werror=author -Werror=deprecated` |
+| zizmor | `persona: pedantic` in `supply-chain.yml`; every `permissions:` entry carries a comment that says why the job needs it |
+| actionlint | fails on any finding; shellcheck still runs with `--severity=warning` |

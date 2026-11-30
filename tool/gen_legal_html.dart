@@ -2,7 +2,7 @@
 // engines) from assets/legal/{de,en}/*.json.
 //
 // Usage (in the repo root):
-//   dart run tool/gen_legal_html.dart [--providers=umami,sentry,firebase,ga4]
+//   dart run tool/gen_legal_html.dart [--providers=umami,sentry,firebase,ga4,trustpilot,trustpilot-widget]
 //       [--values=legal_values.json] [--base-url=https://app.linefm.de]
 //       [--out=web] [--strict] [--fill-assets]
 //
@@ -25,8 +25,15 @@ import 'dart:io';
 const Set<String> telemetryProviders = <String>{'umami', 'sentry', 'firebase'};
 
 /// Further providers with their own consent that do not fall under
-/// `telemetry`: `ga4` = reach measurement with Google (GTM/GA4, web only).
-const Set<String> knownProviders = <String>{...telemetryProviders, 'ga4'};
+/// `telemetry`: `ga4` = reach measurement with Google (GTM/GA4, web only),
+/// `trustpilot` = profile link (config/trustpilot.yaml), `trustpilot-widget` =
+/// additionally the consent-gated TrustBox in the web version.
+const Set<String> knownProviders = <String>{
+  ...telemetryProviders,
+  'ga4',
+  'trustpilot',
+  'trustpilot-widget',
+};
 
 /// Loose placeholder pattern, character for character identical to
 /// `PLACEHOLDER_PATTERN` in tool/legal_store_check.py (a test compares
@@ -235,6 +242,8 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
     'descPrivacy': 'Datenschutzerklärung der LINEFM Radio App.',
     'updated': 'Stand',
     'nav': 'Rechtliches',
+    'locale': 'de_DE',
+    'imageAlt': 'LINEFM Radio, {label}. Sechs Sender. Ein Tipp. Jeder Bildschirm. Daneben die Logos der Sender.',
   },
   'en': <String, String>{
     'home': 'Open the app',
@@ -250,6 +259,8 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
     'descPrivacy': 'Privacy policy of the LINEFM Radio app.',
     'updated': 'As of',
     'nav': 'Legal',
+    'locale': 'en_US',
+    'imageAlt': 'LINEFM Radio, {label}. Six stations. One tap. Every screen. Next to it the station logos.',
   },
 };
 
@@ -257,15 +268,11 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
 const List<String> legalKinds = <String>['legal-notice', 'privacy'];
 
 /// Information pages without placeholders (tool/pages), indexable.
-const List<String> infoKinds = <String>[
-  'lizenz',
-  'support',
-  'barrierefreiheit',
-];
+const List<String> infoKinds = <String>['license', 'support', 'accessibility'];
 
 /// Information pages that still need a legal review: draft marker in the
 /// page, placeholders from the operator data, noindex while any is open.
-const List<String> draftInfoKinds = <String>['barrierefreiheit'];
+const List<String> draftInfoKinds = <String>['accessibility'];
 
 /// Sitemap with the draft info pages: entries of [draftInfoKinds] are listed
 /// only when [indexable] (no open placeholder, same rule as noindex).
@@ -309,8 +316,62 @@ String sitemapWithDraftPages(
 
 /// Source JSON of a page.
 String docPath(String kind, String lang) => legalKinds.contains(kind)
-    ? 'assets/legal/$lang/$kind.json'
+    ? 'assets/legal/$lang/${legalAssetName(kind)}.json'
     : 'tool/pages/$lang/$kind.json';
+
+/// File name (snake_case, without extension) of a legal text. The public
+/// web path (`legal-notice`) is stored in the `path` field of the JSON.
+String legalAssetName(String kind) => kind.replaceAll('-', '_');
+
+/// Navigation label key in [_ui] per page kind (also the label on the share image).
+const Map<String, String> _labelKey = <String, String>{
+  'legal-notice': 'imprint',
+  'privacy': 'privacy',
+  'license': 'license',
+  'support': 'support',
+  'accessibility': 'a11y',
+};
+
+/// Absolute URL of a share image rendered by tool/media/generate.mjs
+/// (`type` is `og` or `twitter`, files under web/social/).
+String socialImageUrl(String base, String type, String page, String lang) =>
+    '$base/social/$type-$page-$lang.png';
+
+/// Open Graph and Twitter card tags for one page. Image sizes match
+/// tool/media/social_images.json (Open Graph 1200x630, Twitter 1200x600).
+String socialMetaHtml({
+  required String kind,
+  required String lang,
+  required String base,
+  required String title,
+  required String desc,
+  required String selfUrl,
+}) {
+  final Map<String, String> ui = _ui[lang]!;
+  final String other = ui['switchLang']!;
+  final String label = ui[_labelKey[kind] ?? ''] ?? title;
+  final String alt = escapeHtml(ui['imageAlt']!.replaceAll('{label}', label));
+  final String og = escapeHtml(socialImageUrl(base, 'og', kind, lang));
+  final String tw = escapeHtml(socialImageUrl(base, 'twitter', kind, lang));
+  return '''<meta property="og:type" content="website">
+<meta property="og:site_name" content="${ui['siteName']}">
+<meta property="og:locale" content="${ui['locale']}">
+<meta property="og:locale:alternate" content="${_ui[other]!['locale']}">
+<meta property="og:url" content="${escapeHtml(selfUrl)}">
+<meta property="og:title" content="${escapeHtml(title)} | ${ui['siteName']}">
+<meta property="og:description" content="${escapeHtml(desc)}">
+<meta property="og:image" content="$og">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="$alt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)} | ${ui['siteName']}">
+<meta name="twitter:description" content="${escapeHtml(desc)}">
+<meta name="twitter:image" content="$tw">
+<meta name="twitter:image:alt" content="$alt">
+''';
+}
 
 /// Path of the page: de under /KIND/, en under /KIND/en/.
 String pagePath(String kind, String lang) =>
@@ -468,16 +529,16 @@ String renderPage(
 <link rel="alternate" hreflang="x-default" href="${escapeHtml(deUrl)}">
 <link rel="stylesheet" href="$css">
 <link rel="icon" type="image/png" sizes="48x48" href="$icon">
-$jsonLd</head>
+${socialMetaHtml(kind: kind, lang: lang, base: base, title: title, desc: desc, selfUrl: selfUrl)}$jsonLd</head>
 <body>
 ${isLegal || draftInfoKinds.contains(kind) ? '<!-- ENTWURF: Rechtstext muss vor Veroeffentlichung anwaltlich geprueft werden. -->\n' : ''}<header class="site-header">
 <a class="brand" href="${escapeHtml(base)}/">${ui['siteName']}</a>
 <nav aria-label="${ui['nav']}">
 <a href="${pagePath('legal-notice', lang)}"${kind == 'legal-notice' ? ' aria-current="page"' : ''}>${ui['imprint']}</a>
 <a href="${pagePath('privacy', lang)}"${kind == 'privacy' ? ' aria-current="page"' : ''}>${ui['privacy']}</a>
-<a href="${pagePath('lizenz', lang)}"${kind == 'lizenz' ? ' aria-current="page"' : ''}>${ui['license']}</a>
+<a href="${pagePath('license', lang)}"${kind == 'license' ? ' aria-current="page"' : ''}>${ui['license']}</a>
 <a href="${pagePath('support', lang)}"${kind == 'support' ? ' aria-current="page"' : ''}>${ui['support']}</a>
-<a href="${pagePath('barrierefreiheit', lang)}"${kind == 'barrierefreiheit' ? ' aria-current="page"' : ''}>${ui['a11y']}</a>
+<a href="${pagePath('accessibility', lang)}"${kind == 'accessibility' ? ' aria-current="page"' : ''}>${ui['a11y']}</a>
 <a href="${escapeHtml(switchUrl)}" hreflang="$other" lang="$other">${ui['switchLabel']}</a>
 </nav>
 </header>
@@ -597,6 +658,13 @@ Future<void> main(List<String> args) async {
   for (final String kind in <String>[...legalKinds, ...infoKinds]) {
     for (final String lang in <String>['de', 'en']) {
       final Map<String, Object?> doc = _readDoc(docPath(kind, lang));
+      if (legalKinds.contains(kind) && doc['path'] != kind) {
+        stderr.writeln(
+          'gen_legal_html: ERROR: ${docPath(kind, lang)} must carry "path": "$kind".',
+        );
+        exitCode = 2;
+        return;
+      }
       allOpen.addAll(openPlaceholders(doc, providers, values));
       final String dir = lang == 'de' ? '$out/$kind' : '$out/$kind/en';
       _write(
@@ -617,7 +685,7 @@ Future<void> main(List<String> args) async {
   if (args.contains('--fill-assets')) {
     for (final String lang in <String>['de', 'en']) {
       for (final String kind in <String>['legal-notice', 'privacy']) {
-        final File f = File('assets/legal/$lang/$kind.json');
+        final File f = File(docPath(kind, lang));
         f.writeAsStringSync(substituteJsonText(f.readAsStringSync(), values));
       }
     }

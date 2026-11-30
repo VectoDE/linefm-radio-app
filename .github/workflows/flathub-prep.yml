@@ -79,7 +79,9 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tarball="$(ls dist/*-linux-x64.tar.gz | head -n1)"
+          tarballs=(dist/*-linux-x64.tar.gz)
+          tarball="${tarballs[0]}"
+          test -e "$tarball"
           name="$(basename "$tarball")"
           sha="$(sha256sum "$tarball" | cut -d' ' -f1)"
           url="https://github.com/${REPO}/releases/download/${TAG}/${name}"
@@ -133,8 +135,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

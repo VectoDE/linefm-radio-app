@@ -45,6 +45,12 @@ jobs:
       - name: Branding
         run: python3 tool/check_branding.py
 
+      # README.md and README.en.md stay current: release badge, workflow badges
+      # that exist, links and screenshots that exist, a Stand date that is not
+      # older than the newest release in CHANGELOG.md.
+      - name: README is current
+        run: python3 tool/check_readme_fresh.py
+
       # Dart files under lib/ and test/ stay at 400 lines or fewer.
       - name: File length limit
         run: python3 tool/check_file_lines.py
@@ -69,6 +75,10 @@ jobs:
       # One copyright year source for web, Windows, macOS; LICENSE keeps the first year.
       - name: Copyright years
         run: python3 tool/check_copyright.py
+
+      # The README Trustpilot badge follows config/trustpilot.yaml (none without the file).
+      - name: README Trustpilot badge
+        run: python3 tool/trustpilot_readme.py
 
       # docs/CI.md holds Mermaid diagrams generated from the workflows; fail when stale or unparsable.
       - name: CI diagrams are current
@@ -136,7 +146,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: read
+      actions: read # download the coverage reference of the latest main run
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -225,7 +235,7 @@ jobs:
                && [ -f coverage/base/report/total.txt ]; then found="$id"; break; fi
           done
           if [ -z "$found" ]; then
-            echo "::notice::No coverage reference value found on main (only available after the first main run with this evaluation)."
+            echo "No coverage reference value found on main (only available after the first main run with this evaluation)."
             echo "**Coverage comparison:** no value on main, skipped. Current ${cur} %." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -450,14 +460,14 @@ jobs:
       - name: Self-host fallback fonts
         run: |
           # Noto fallback into build/web/assets/fonts/fallback/ (checksums from tool/font_fallback.lock.json).
-          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart "$RUNNER_TEMP/"
+          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
           dart run "$RUNNER_TEMP/fetch_font_fallback.dart" build/web --strict
 
       - name: Postbuild (if present)
         run: |
           if [ -f tool/web_postbuild.dart ]; then
             # Start outside the package (dart: imports only), otherwise "dart run" builds the native asset hooks (GTK).
-            cp tool/web_postbuild.dart "$RUNNER_TEMP/web_postbuild.dart"
+            cp tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
             dart run "$RUNNER_TEMP/web_postbuild.dart" build/web --no-precompress
           else
             echo "tool/web_postbuild.dart does not exist yet, step skipped." >> "$GITHUB_STEP_SUMMARY"
@@ -658,8 +668,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

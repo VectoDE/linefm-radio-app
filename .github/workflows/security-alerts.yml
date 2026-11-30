@@ -52,8 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      issues: write
-      security-events: read
+      issues: write # open, update and close alert tickets
+      security-events: read # read the code scanning alerts
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -82,10 +82,11 @@ jobs:
 
           # Regular operation: Code Scanning only. Dependabot and Secret Scanning
           # cannot be read with the Actions token and are not synced.
-          echo "::notice::Sync covers Code Scanning only. Dependabot and Secret Scanning alerts are reviewed in the repo's Security view (see SECURITY.md)."
+          echo "Sync covers Code Scanning only. Dependabot and Secret Scanning alerts are reviewed in the repo's Security view (see SECURITY.md)." | tee -a "$GITHUB_STEP_SUMMARY"
 
           # Existing tickets with the marker "<!-- sicherheitsfund:source:number -->".
           # The marker keeps its German key because existing tickets already carry it.
+          # shellcheck disable=SC2016 # the $m reference belongs to the jq program, not the shell
           gh issue list --repo "$REPO" --label "$LABEL" --state all --limit 1000 \
             --json number,state,body \
             --jq '.[] | (.body | capture("<!-- sicherheitsfund:(?<k>[a-z-]+):(?<n>[0-9]+) -->")?) as $m
@@ -135,6 +136,7 @@ jobs:
 
           # Parallel runs can both create the ticket for the same new alert. Keep
           # the lowest-numbered open ticket per alert and close the others.
+          # shellcheck disable=SC2016 # the $m reference belongs to the jq program, not the shell
           gh issue list --repo "$REPO" --label "$LABEL" --state open --limit 1000             --json number,body             --jq '.[] | (.body | capture("<!-- sicherheitsfund:(?<k>[a-z-]+):(?<n>[0-9]+) -->")?) as $m
                   | select($m != null) | [$m.k + ":" + $m.n, (.number|tostring)] | @tsv'             | sort -t$'	' -k1,1 -k2,2n > "$work/open-tickets.tsv"
           duplicates=0
@@ -161,8 +163,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

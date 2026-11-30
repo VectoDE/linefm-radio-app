@@ -6,7 +6,7 @@ Beide Ziele liefern die statische Web-Variante aus dem Ordner `build/web` aus. `
 
 ## Konfiguration rendern
 
-In den Dateien im Repo stehen Platzhalter (`__CSP_SCRIPT_EXTRA__`, `__CSP_IMG_EXTRA__`, `__CSP_CONNECT_EXTRA__` und die Hashes). Der Postbuild setzt die fertige CSP ein und legt die Kopien nach `build/hosting/`:
+In den Dateien im Repo stehen Platzhalter (`__CSP_SCRIPT_EXTRA__`, `__CSP_IMG_EXTRA__`, `__CSP_FRAME_EXTRA__`, `__CSP_CONNECT_EXTRA__` und die Hashes). Der Postbuild setzt die fertige CSP ein und legt die Kopien nach `build/hosting/`:
 
 ```bash
 flutter build web --release --wasm --no-web-resources-cdn \
@@ -55,7 +55,7 @@ Both targets serve the static web build from `build/web`. `netlify.toml` and `ve
 
 ### Render the configuration
 
-The files in the repo hold placeholders (`__CSP_SCRIPT_EXTRA__`, `__CSP_IMG_EXTRA__`, `__CSP_CONNECT_EXTRA__` and the hashes). The postbuild fills in the final CSP and writes copies to `build/hosting/`:
+The files in the repo hold placeholders (`__CSP_SCRIPT_EXTRA__`, `__CSP_IMG_EXTRA__`, `__CSP_FRAME_EXTRA__`, `__CSP_CONNECT_EXTRA__` and the hashes). The postbuild fills in the final CSP and writes copies to `build/hosting/`:
 
 ```bash
 flutter build web --release --wasm --no-web-resources-cdn \

@@ -6,10 +6,12 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/domain/favorites/favorites_logic.dart';
+import 'package:linefm_radio/domain/local_schedule.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/features/player/music_links_sheet.dart';
 import 'package:linefm_radio/features/player/player_actions.dart';
+import 'package:linefm_radio/features/player/player_schedule.dart';
 import 'package:linefm_radio/features/player/player_strings.dart';
 import 'package:linefm_radio/features/player/player_view.dart';
 import 'package:linefm_radio/features/settings/sleep_timer_row.dart';
@@ -159,6 +161,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           ),
         );
 
+    final scheduleAsync = ref.watch(stationScheduleProvider(station.slug));
+    final schedule = scheduleAsync.when(
+      data: (slots) => ScheduleViewData(
+        status: ScheduleStatus.ready,
+        entries: LocalSchedule.week(slots, ref.watch(clockProvider).now()),
+      ),
+      loading: () => const ScheduleViewData(),
+      error: (_, _) => const ScheduleViewData(status: ScheduleStatus.error),
+    );
+
     final embedded =
         widget.embedded ?? WindowClass.of(context) == WindowClass.expanded;
     final padding = MediaQuery.paddingOf(context);
@@ -178,6 +190,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         listeners: listeners,
         isFavorite: isFavorite,
         marquee: marquee,
+        schedule: schedule,
       ),
       strings: strings,
       embedded: embedded,
@@ -186,6 +199,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       onTogglePlayback: () => actions.togglePlayback().ignore(),
       onShuffle: () => actions.shuffle().ignore(),
       onRetry: () => actions.retry().ignore(),
+      onRetrySchedule: () =>
+          ref.invalidate(stationScheduleProvider(station.slug)),
       onToggleFavorite: () {
         if (track != null) actions.toggleFavorite(station, track);
       },

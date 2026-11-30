@@ -1,6 +1,8 @@
 /// Desktop updater core: lists the releases of this repository, picks the
 /// newest one for the chosen channel and downloads the installer with a size
-/// cap and a SHA-256 check against the release's SHA256SUMS.txt.
+/// cap and a SHA-256 check against the release's SHA256SUMS.txt. The
+/// checksum file is trusted only after its Ed25519 signature
+/// (SHA256SUMS.txt.sig) has been verified against the pinned public key.
 ///
 /// No personal data is sent: the requests carry only a generic user agent,
 /// no version, no device or user identifier.
@@ -10,45 +12,13 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart' as ed;
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/update/app_version.dart';
+import 'package:linefm_radio/core/update/update_failure.dart';
 import 'package:linefm_radio/core/update/update_policy.dart';
 
-/// Why an update step failed. Nothing is installed after any failure.
-enum UpdateFailure {
-  /// No connection, timeout or an HTTP error status.
-  network,
-
-  /// A host or address outside the allowed set (also in a redirect).
-  wrongHost,
-
-  /// A response larger than allowed or larger than announced.
-  tooLarge,
-
-  /// The API answer or the checksum file could not be read.
-  badResponse,
-
-  /// The release has no installer for this operating system.
-  noAsset,
-
-  /// SHA256SUMS.txt lists no hash for the installer.
-  checksumMissing,
-
-  /// The downloaded file does not match SHA256SUMS.txt.
-  checksumMismatch,
-
-  /// The installer could not be started.
-  launchFailed,
-}
-
-class UpdateException implements Exception {
-  const UpdateException(this.failure, [this.detail = '']);
-  final UpdateFailure failure;
-  final String detail;
-
-  @override
-  String toString() => 'UpdateException(${failure.name}: $detail)';
-}
+export 'package:linefm_radio/core/update/update_failure.dart';
 
 /// A file attached to a release.
 class ReleaseAsset {
@@ -93,11 +63,13 @@ class UpdateCandidate {
     required this.version,
     required this.installer,
     required this.checksums,
+    required this.signature,
   });
   final GithubRelease release;
   final SemVer version;
   final ReleaseAsset installer;
   final ReleaseAsset checksums;
+  final ReleaseAsset signature;
 }
 
 /// Where the downloaded bytes go. The io implementation writes a file in
@@ -114,11 +86,24 @@ abstract interface class DownloadSink {
 
 /// Talks to GitHub. The [http.Client] is injected so tests use fakes.
 class UpdateService {
-  UpdateService(this._client, {Uri? api, Duration? timeout})
-    : _api = api ?? releasesApiUri,
-      _timeout = timeout ?? const Duration(seconds: 30);
+  /// [publicKeys] are the raw 32-byte Ed25519 keys of which one must have
+  /// signed SHA256SUMS.txt; they default to the pinned release keys and are
+  /// only replaced in tests.
+  UpdateService(
+    this._client, {
+    Uri? api,
+    Duration? timeout,
+    List<List<int>>? publicKeys,
+  }) : _api = api ?? releasesApiUri,
+       _timeout = timeout ?? const Duration(seconds: 30),
+       _publicKeys =
+           publicKeys ??
+           <List<int>>[
+             for (final key in updateSigningPublicKeysBase64) base64Decode(key),
+           ];
 
   final http.Client _client;
+  final List<List<int>> _publicKeys;
   final Uri _api;
   final Duration _timeout;
 
@@ -211,6 +196,10 @@ class UpdateService {
     if (installer == null || sums == null) {
       throw UpdateException(UpdateFailure.noAsset, release.tag);
     }
+    final signature = release.asset(signatureFileName);
+    if (signature == null) {
+      throw UpdateException(UpdateFailure.signatureInvalid, release.tag);
+    }
     if (installer.size <= 0 || installer.size > maxInstallerBytes) {
       throw UpdateException(UpdateFailure.tooLarge, installer.name);
     }
@@ -219,11 +208,12 @@ class UpdateService {
       version: version,
       installer: installer,
       checksums: sums,
+      signature: signature,
     );
   }
 
   /// Downloads the installer into [sink] and checks it against
-  /// SHA256SUMS.txt. Returns the file path; on any failure the sink is
+  /// SHA256SUMS.txt after verifying the signature of that file. Returns the file path; on any failure the sink is
   /// discarded and an [UpdateException] is thrown.
   Future<String> download(
     UpdateCandidate candidate,
@@ -238,6 +228,7 @@ class UpdateService {
         allowRedirect: true,
         onChunk: sumBytes.addAll,
       );
+      await _verifySignature(candidate.signature, sumBytes);
       final String sumText;
       try {
         sumText = utf8.decode(sumBytes);
@@ -285,6 +276,43 @@ class UpdateService {
       await sink.discard();
       rethrow;
     }
+  }
+
+  /// Downloads the detached signature and verifies it over the exact bytes
+  /// of SHA256SUMS.txt against every pinned key. Transport problems keep
+  /// their own failure; a short, oversized or wrong signature throws
+  /// [UpdateFailure.signatureInvalid]. Nothing in the checksum file is read
+  /// before this passed.
+  Future<void> _verifySignature(ReleaseAsset asset, List<int> message) async {
+    final sig = <int>[];
+    await _get(
+      asset.url,
+      maxBytes: signatureBytes,
+      allowRedirect: true,
+      onChunk: sig.addAll,
+    );
+    if (sig.length != signatureBytes) {
+      throw UpdateException(
+        UpdateFailure.signatureInvalid,
+        'length ${sig.length}',
+      );
+    }
+    final algorithm = ed.Ed25519();
+    for (final key in _publicKeys) {
+      try {
+        final valid = await algorithm.verify(
+          message,
+          signature: ed.Signature(
+            sig,
+            publicKey: ed.SimplePublicKey(key, type: ed.KeyPairType.ed25519),
+          ),
+        );
+        if (valid) return;
+      } on Object {
+        // A malformed pinned key counts as "does not verify".
+      }
+    }
+    throw const UpdateException(UpdateFailure.signatureInvalid, 'mismatch');
   }
 
   /// GET with a byte cap. At most one redirect, and only from a release

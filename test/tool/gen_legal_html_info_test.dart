@@ -59,7 +59,7 @@ void main() {
 
     test('accessibility: draft, placeholders open, noindex, navigation', () {
       for (final String lang in <String>['de', 'en']) {
-        final String html = render('barrierefreiheit', lang);
+        final String html = render('accessibility', lang);
         expect(html, contains('ENTWURF'), reason: lang);
         expect(html, contains('noindex, nofollow'), reason: lang);
         expect(html, contains('<mark class="ph">{{BETREIBER_EMAIL}}</mark>'));
@@ -67,12 +67,12 @@ void main() {
         expect(html, contains('mlbf-barrierefrei.de'));
       }
       expect(
-        render('barrierefreiheit', 'en'),
+        render('accessibility', 'en'),
         contains(
-          '<link rel="canonical" href="https://app.linefm.de/barrierefreiheit/en/">',
+          '<link rel="canonical" href="https://app.linefm.de/accessibility/en/">',
         ),
       );
-      expect(render('lizenz', 'de'), contains('href="/barrierefreiheit/"'));
+      expect(render('license', 'de'), contains('href="/accessibility/"'));
     });
 
     test('sitemap lists draft pages only if indexable', () {
@@ -85,8 +85,8 @@ void main() {
         '2026-11-27',
         indexable: true,
       );
-      expect(on, contains('https://app.linefm.de/barrierefreiheit/en/</loc>'));
-      expect(on.indexOf('/barrierefreiheit/'), lessThan(on.indexOf('<!--')));
+      expect(on, contains('https://app.linefm.de/accessibility/en/</loc>'));
+      expect(on.indexOf('/accessibility/'), lessThan(on.indexOf('<!--')));
       expect(
         sitemapWithDraftPages(
           on,
@@ -100,7 +100,7 @@ void main() {
 
     test('--strict: operator placeholders of the page are mandatory', () {
       final Set<String> open = openPlaceholders(
-        _infoDoc('de', 'barrierefreiheit'),
+        _infoDoc('de', 'accessibility'),
         <String>{},
         const <String, String>{},
       );
@@ -158,11 +158,11 @@ void main() {
         values: const <String, String>{},
       );
       expect(imprint, isNot(contains('ld+json')));
-      for (final String html in <String>[imprint, render('lizenz', 'de')]) {
-        expect(html, contains('href="/lizenz/"'));
+      for (final String html in <String>[imprint, render('license', 'de')]) {
+        expect(html, contains('href="/license/"'));
         expect(html, contains('href="/support/"'));
       }
-      expect(render('lizenz', 'en'), contains('href="/support/en/"'));
+      expect(render('license', 'en'), contains('href="/support/en/"'));
     });
 
     test('support names the contact address as mailto', () {
@@ -176,7 +176,7 @@ void main() {
 
     test('license page names libmpv, FFmpeg and LGPL', () {
       for (final String lang in <String>['de', 'en']) {
-        final String html = render('lizenz', lang);
+        final String html = render('license', lang);
         expect(html, contains('libmpv'));
         expect(html, contains('FFmpeg'));
         expect(html, contains('LGPL'));

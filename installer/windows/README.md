@@ -16,7 +16,7 @@ setup.exe = [setup_stub.exe][Archiv][Fußzeile 64 Byte][Authenticode-Signatur]
 | Packer | `engine/src/packer` | `lfpack.exe`, nur Build: hängt App, Oberfläche, Lizenzen und `packaging/windows/installer.ini` als LZMS-Archiv mit SHA-256 je Datei und über das ganze Archiv an den Stub. |
 | Oberfläche | `../ui` (shared with macOS and Linux) | Flutter-App `linefm_setup.exe`: Schritte Willkommen, Lizenz, Optionen, Fortschritt, Fertig bzw. Bestätigen, Entfernen, Fertig. Deutsch/Englisch, Hell/Dunkel nach Windows, DPI pro Monitor, Tastatur, Screenreader, Kontrastmodus. |
 | Bau | `build.ps1` | `-Stage prepare` (Engine + Oberfläche), `-Stage pack` (setup.exe). |
-| Test | `test-installer.ps1` | Installation, Start, Update mit laufender App, Downgrade-Sperre, Oberfläche per UI Automation, Deinstallation, alle Benutzer. Läuft im Windows-Job von `build.yml`. |
+| Test | `test-installer.ps1` | Installation, Start, Update mit laufender App, Downgrade-Sperre, Oberfläche per UI Automation, komplette Installation über die echte Oberfläche (Autopilot `LF_SETUP_AUTOPILOT` wie unter macOS und Linux, ein Bild je Seite, feste Zeitgrenze gegen Hänger), Deinstallation, alle Benutzer. Läuft im Windows-Job von `build.yml`. |
 
 ### Ablauf mit Oberfläche
 

@@ -519,6 +519,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get footerPrivacy => 'Datenschutz';
 
   @override
+  String get footerSupport => 'Hilfe und Support';
+
+  @override
   String get footerAccessibility => 'Barrierefreiheit';
 
   @override
@@ -635,10 +638,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutLicenses => 'Open-Source-Lizenzen';
 
   @override
+  String get settingTrustpilotTitle => 'Bewertungen von Trustpilot anzeigen';
+
+  @override
+  String get settingTrustpilotBodyOn =>
+      'Erlaubt. Die Web-Version zeigt das Bewertungs-Widget von Trustpilot. Du kannst das jederzeit widerrufen; die Seite lädt dann einmal neu.';
+
+  @override
+  String get settingTrustpilotBodyOff =>
+      'Nicht erlaubt. Die Seite lädt nichts von Trustpilot. Der Link zum Profil funktioniert trotzdem.';
+
+  @override
+  String get trustpilotConsentTitle => 'Bewertungen von Trustpilot';
+
+  @override
+  String get trustpilotConsentIntro =>
+      'Wir würden dir gern unsere Bewertungen bei Trustpilot direkt in der Web-Version zeigen. Dafür binden wir das Bewertungs-Widget (TrustBox) von Trustpilot ein.';
+
+  @override
+  String get trustpilotConsentRecipient =>
+      'Anbieter ist Trustpilot A/S (Kopenhagen, Dänemark). Beim Laden des Widgets erhält Trustpilot deine IP-Adresse und Angaben zu Browser und Gerät.';
+
+  @override
+  String get trustpilotConsentTransfer =>
+      'Trustpilot kann Daten auch in Ländern außerhalb der EU verarbeiten. Einzelheiten stehen in der Datenschutzerklärung von Trustpilot.';
+
+  @override
+  String get trustpilotConsentOutro =>
+      'Diese Frage ist freiwillig und getrennt von den anderen. Ohne deine Zustimmung lädt die Seite nichts von Trustpilot; ein einfacher Link zum Profil bleibt. Du kannst die Einwilligung jederzeit in den Einstellungen mit Wirkung für die Zukunft widerrufen.';
+
+  @override
   String get trustGridinsoft => 'Website-Prüfung bei Gridinsoft';
 
   @override
-  String get trustTrustpilot => 'Bewertungen bei Trustpilot';
+  String get trustTrustpilot => 'LINEFM bei Trustpilot bewerten';
 
   @override
   String get alarmTitle => 'Wecker';
@@ -1021,6 +1054,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die neue Version hat keinen Installer für dieses System.';
 
   @override
+  String get updateFailedSignature =>
+      'Die Signatur der Prüfsummen fehlt oder stimmt nicht. Es wurde nichts installiert.';
+
+  @override
   String get updateFailedChecksumMissing =>
       'Für den Installer fehlt die Prüfsumme. Es wurde nichts installiert.';
 
@@ -1065,4 +1102,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updateOpenReleases => 'Releases auf GitHub öffnen';
+
+  @override
+  String get scheduleTitle => 'Sendeplan';
+
+  @override
+  String get scheduleHint =>
+      'Die Zeiten kommen von laut.fm in der Zeit Europe/Berlin und sind auf deine Ortszeit umgerechnet.';
+
+  @override
+  String get scheduleLoading => 'Sendeplan wird geladen';
+
+  @override
+  String get scheduleEmpty => 'Für diesen Sender gibt es keinen Sendeplan.';
+
+  @override
+  String get scheduleError => 'Der Sendeplan konnte nicht geladen werden.';
+
+  @override
+  String get scheduleRetry => 'Erneut laden';
+
+  @override
+  String get scheduleDayMon => 'Montag';
+
+  @override
+  String get scheduleDayTue => 'Dienstag';
+
+  @override
+  String get scheduleDayWed => 'Mittwoch';
+
+  @override
+  String get scheduleDayThu => 'Donnerstag';
+
+  @override
+  String get scheduleDayFri => 'Freitag';
+
+  @override
+  String get scheduleDaySat => 'Samstag';
+
+  @override
+  String get scheduleDaySun => 'Sonntag';
+
+  @override
+  String scheduleEntryFrom(String start, String end) {
+    return '$start bis $end';
+  }
+
+  @override
+  String scheduleEntryLabel(String day, String time, String name) {
+    return '$day, $time, $name';
+  }
 }

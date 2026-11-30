@@ -204,7 +204,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       - name: Build Windows
@@ -287,8 +286,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

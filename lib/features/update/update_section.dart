@@ -33,6 +33,7 @@ String updateStatusText(AppLocalizations l10n, UpdateState s) {
       UpdateFailure.tooLarge => l10n.updateFailedTooLarge,
       UpdateFailure.badResponse => l10n.updateFailedBadResponse,
       UpdateFailure.noAsset => l10n.updateFailedNoAsset,
+      UpdateFailure.signatureInvalid => l10n.updateFailedSignature,
       UpdateFailure.checksumMissing => l10n.updateFailedChecksumMissing,
       UpdateFailure.checksumMismatch => l10n.updateFailedChecksumMismatch,
       UpdateFailure.launchFailed => l10n.updateFailedLaunch,

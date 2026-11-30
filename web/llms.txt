@@ -24,9 +24,9 @@ Radio3FM und FobFM laufen ebenfalls in der App. Es sind Sender anderer Betreiber
 - [Website LINEFM](https://linefm.de): Informationen zu den Sendern
 - [Impressum](https://app.linefm.de/legal-notice/)
 - [Datenschutz](https://app.linefm.de/privacy/)
-- [Lizenz](https://app.linefm.de/lizenz/)
+- [Lizenz](https://app.linefm.de/license/)
 - [Hilfe und Support](https://app.linefm.de/support/)
-- [Barrierefreiheit](https://app.linefm.de/barrierefreiheit/)
+- [Barrierefreiheit](https://app.linefm.de/accessibility/)
 - [RadioGruppe Deutschland](https://radiogruppe.de)
 
 ## Hinweis für Crawler

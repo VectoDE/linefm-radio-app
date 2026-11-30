@@ -2,7 +2,8 @@
 """Generate Mermaid diagrams of the CI/CD pipeline from .github/workflows.
 
 The diagrams are written between markers into docs/CI.md (four views, German
-first, then English):
+first, then English). A compact overview of view a) is also written into
+README.md (German) and README.en.md (English):
 
   a) triggers -> workflows
   b) jobs per workflow with their order (needs), reusable calls and log gate
@@ -30,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_DIR = ROOT / ".github" / "workflows"
 CI_DOC = ROOT / "docs" / "CI.md"
+README_DOCS = {"de": ROOT / "README.md", "en": ROOT / "README.en.md"}
 
 
 # --------------------------------------------------------------------------
@@ -721,23 +723,39 @@ def render(ci_doc: str, wfs: list[Workflow]) -> str:
     return ci_doc
 
 
+def readme_block(wfs: list[Workflow], lang: str) -> str:
+    note = {
+        "de": "Welche Workflow-Datei bei welchem Auslöser läuft (Stern: nur bei passenden Pfaden). Details je Workflow, der Weg bis in die Stores und die Artefakte je Plattform stehen in [docs/CI.md](docs/CI.md).",
+        "en": "Which workflow file runs on which trigger (star: only when matching paths change). Details per workflow, the path to the stores and the artifacts per platform are in [docs/CI.md](docs/CI.md) (German, with an English part).",
+    }[lang]
+    return "\n".join([note, "", fence(view_triggers(wfs, lang, compact=True))])
+
+
+def render_readme(text: str, wfs: list[Workflow], lang: str) -> str:
+    return replace_between(text, "ci-diagrams:readme", readme_block(wfs, lang), README_DOCS[lang].name)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if generated sections are stale")
     args = parser.parse_args(argv)
     wfs = load_workflows()
     old = CI_DOC.read_text(encoding="utf-8") if CI_DOC.exists() else CI_DOC_TEMPLATE
-    new = render(old, wfs)
-    rel = CI_DOC.relative_to(ROOT).as_posix()
+    targets = [(CI_DOC, old, render(old, wfs))]
+    for lang, path in README_DOCS.items():
+        text = path.read_text(encoding="utf-8")
+        targets.append((path, text, render_readme(text, wfs, lang)))
+    stale = [(p, n) for p, o, n in targets if o != n or not p.exists()]
     if args.check:
-        if old != new or not CI_DOC.exists():
-            print(f"{rel} is stale; run: python3 tool/ci_diagrams.py", file=sys.stderr)
+        if stale:
+            names = ", ".join(p.relative_to(ROOT).as_posix() for p, _ in stale)
+            print(f"{names} stale; run: python3 tool/ci_diagrams.py", file=sys.stderr)
             return 1
         print("CI diagrams are up to date.")
         return 0
-    if old != new or not CI_DOC.exists():
-        CI_DOC.write_text(new, encoding="utf-8", newline="\n")
-        print(f"updated {rel}")
+    for path, new in stale:
+        path.write_text(new, encoding="utf-8", newline="\n")
+        print(f"updated {path.relative_to(ROOT).as_posix()}")
     return 0
 
 

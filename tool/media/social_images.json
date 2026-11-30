@@ -1,0 +1,42 @@
+{
+  "baseUrl": "https://app.linefm.de",
+  "outDir": "web/social",
+  "theme": "dark",
+  "sizes": {
+    "og": { "width": 1200, "height": 630 },
+    "twitter": { "width": 1200, "height": 600 }
+  },
+  "claim": {
+    "de": "Sechs Sender. Ein Tipp. Jeder Bildschirm.",
+    "en": "Six stations. One tap. Every screen."
+  },
+  "platforms": "Android · iOS · Windows · macOS · Linux · Web",
+  "pages": [
+    { "key": "start", "html": { "de": "web/index.html" }, "label": null },
+    {
+      "key": "legal-notice",
+      "html": { "de": "web/legal-notice/index.html", "en": "web/legal-notice/en/index.html" },
+      "label": { "de": "Impressum", "en": "Imprint" }
+    },
+    {
+      "key": "privacy",
+      "html": { "de": "web/privacy/index.html", "en": "web/privacy/en/index.html" },
+      "label": { "de": "Datenschutz", "en": "Privacy" }
+    },
+    {
+      "key": "license",
+      "html": { "de": "web/license/index.html", "en": "web/license/en/index.html" },
+      "label": { "de": "Lizenz", "en": "License" }
+    },
+    {
+      "key": "accessibility",
+      "html": { "de": "web/accessibility/index.html", "en": "web/accessibility/en/index.html" },
+      "label": { "de": "Barrierefreiheit", "en": "Accessibility" }
+    },
+    {
+      "key": "support",
+      "html": { "de": "web/support/index.html", "en": "web/support/en/index.html" },
+      "label": { "de": "Support", "en": "Support" }
+    }
+  ]
+}

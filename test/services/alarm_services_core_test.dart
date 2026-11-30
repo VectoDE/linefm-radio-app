@@ -49,6 +49,25 @@ void main() {
       },
     );
 
+    test(
+      'reboot only re-arms: a missed occurrence does not ring at boot',
+      () async {
+        await platform.schedule(rule(weekdays: <int>{1, 5}));
+        expect(api.alarms, isNotEmpty);
+        for (final a in api.alarms.values) {
+          expect(
+            a.androidStaleAfter,
+            AndroidAlarmPlatform.bootStaleAfter,
+            reason: 'boot must not start the media service for a due alarm',
+          );
+        }
+        expect(
+          AndroidAlarmPlatform.bootStaleAfter,
+          const Duration(seconds: 30),
+        );
+      },
+    );
+
     test('weekdays: appointments of the next 21 days, unique IDs', () async {
       // Mon and Fri
       await platform.schedule(rule(weekdays: <int>{1, 5}));

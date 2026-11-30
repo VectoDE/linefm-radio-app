@@ -1,11 +1,11 @@
 {
   "_comment": "Static pages checked by tool/perf/lighthouse_pages.mjs (performance.yml, slice lighthouse). noindex = the page carries robots noindex on purpose; only the is-crawlable audit may fail then.",
   "pages": [
-    { "path": "/lizenz/" },
-    { "path": "/lizenz/en/" },
+    { "path": "/license/" },
+    { "path": "/license/en/" },
     { "path": "/support/" },
     { "path": "/support/en/" },
-    { "path": "/barrierefreiheit/", "noindex": true },
-    { "path": "/barrierefreiheit/en/", "noindex": true }
+    { "path": "/accessibility/", "noindex": true },
+    { "path": "/accessibility/en/", "noindex": true }
   ]
 }

@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      issues: write
+      issues: write # label and comment
       pull-requests: write # label and comment
     steps:
       - name: Harden runner

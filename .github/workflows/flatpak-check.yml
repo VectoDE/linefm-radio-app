@@ -51,7 +51,10 @@ jobs:
       # Default build values (no config/app.json), like the snap fallback:
       # this job only checks packaging and licenses.
       - name: Build Linux
-        run: flutter build linux --release
+        run: flutter build linux --release --dart-define=UPDATER_ENABLED=false
+
+      - name: Check the bundle has no updater
+        run: python3 -I tool/check_store_updater.py build/linux/x64/release/bundle
 
       - name: Create tar.gz
         run: |
@@ -140,8 +143,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

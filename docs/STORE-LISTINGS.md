@@ -29,7 +29,7 @@ Regeln, an die sich die Texte halten:
 
 **Beschreibung** (1275 von 4000 Zeichen)
 
-> Hör LineFM +MAIN, +RAP, +GAMING und +LOFI live, dazu die Partnersender Radio3FM und FobFM. Ohne Konto, ohne Werbung, kostenlos.
+> Hör LINEFM +MAIN, +RAP, +GAMING und +LOFI live, dazu die Partnersender Radio3FM und FobFM. Ohne Konto, ohne Werbung, kostenlos.
 >
 > Was die App kann:
 >
@@ -65,7 +65,7 @@ Regeln, an die sich die Texte halten:
 
 **Description** (1227 of 4000 characters)
 
-> Listen to LineFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. No account, no ads, free.
+> Listen to LINEFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. No account, no ads, free.
 >
 > What the app does:
 >
@@ -93,7 +93,7 @@ Regeln, an die sich die Texte halten:
 
 ## App Store (Apple, Entwurf, noch nicht veröffentlicht)
 
-Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf iOS laufen und die oben schon für Android beschrieben sind. Android Auto, Chromecast und das Android-Widget fehlen deshalb. CarPlay, AirPlay, Widget und Wecker fehlen ebenfalls, bis ihre Wirkung auf iOS auf einem echten Gerät geprüft ist (siehe [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md)). Die Schlüsselwörter sind ein Vorschlag von uns und kommen nicht aus den Play-Texten: Sie wiederholen den App-Namen nicht und nennen keine fremden Marken. Die Support-URL zeigt vorläufig auf die Support-Seite im Repository. LineFM Studios kann sie vor der Abgabe durch eine eigene Adresse ersetzen.
+Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf iOS laufen und die oben schon für Android beschrieben sind. Android Auto, Chromecast und das Android-Widget fehlen deshalb. CarPlay, AirPlay, Widget und Wecker fehlen ebenfalls, bis ihre Wirkung auf iOS auf einem echten Gerät geprüft ist (siehe [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md)). Die Schlüsselwörter sind ein Vorschlag von uns und kommen nicht aus den Play-Texten: Sie wiederholen den App-Namen nicht und nennen keine fremden Marken. Die Support-URL zeigt auf die Support-Seite der Web-App (`/support/`, englisch `/support/en/`), die Kontaktadresse ist support@linefm.de.
 
 ### Deutsch
 
@@ -107,7 +107,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Beschreibung** (1053 von 4000 Zeichen)
 
-> Hör LineFM +MAIN, +RAP, +GAMING und +LOFI live, dazu die Partnersender Radio3FM und FobFM. Ohne Konto, ohne Werbung, kostenlos.
+> Hör LINEFM +MAIN, +RAP, +GAMING und +LOFI live, dazu die Partnersender Radio3FM und FobFM. Ohne Konto, ohne Werbung, kostenlos.
 >
 > Was die App kann:
 >
@@ -138,7 +138,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Support-URL**
 
-> https://github.com/VectoDE/linefm-radio-app/blob/main/SUPPORT.md
+> https://app.linefm.de/support/
 
 **Marketing-URL**
 
@@ -156,7 +156,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Description** (1005 of 4000 characters)
 
-> Listen to LineFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. No account, no ads, free.
+> Listen to LINEFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. No account, no ads, free.
 >
 > What the app does:
 >
@@ -187,7 +187,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Support URL**
 
-> https://github.com/VectoDE/linefm-radio-app/blob/main/SUPPORT.md
+> https://app.linefm.de/support/en/
 
 **Marketing URL**
 
@@ -209,7 +209,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Beschreibung**
 
-> Hör LineFM +MAIN, +RAP, +GAMING und +LOFI live, dazu die Partnersender Radio3FM und FobFM. Ohne Konto, ohne Werbung, kostenlos.
+> Hör LINEFM +MAIN, +RAP, +GAMING und +LOFI live, dazu die Partnersender Radio3FM und FobFM. Ohne Konto, ohne Werbung, kostenlos.
 >
 > Am Computer gibt es zusätzlich ein Symbol im Infobereich der Taskleiste (Tray), ein kleines Mini-Fenster, das im Vordergrund bleiben kann, Tastenkürzel und die Medientasten der Tastatur.
 >
@@ -235,7 +235,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Description**
 
-> Listen to LineFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. No account, no ads, free.
+> Listen to LINEFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. No account, no ads, free.
 >
 > On the desktop you also get a tray icon, a small mini window that can stay on top, keyboard shortcuts and your keyboard's media keys.
 >
@@ -261,7 +261,7 @@ Felder in `packaging/snap/snapcraft.yaml`: `summary` (höchstens 78 Zeichen) und
 
 **description**
 
-> Listen to LineFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. Favorites, history, sleep timer, radio alarm, tray icon, mini window and media keys. No account, no ads.
+> Listen to LINEFM +MAIN, +RAP, +GAMING and +LOFI live, plus the partner stations Radio3FM and FobFM. Favorites, history, sleep timer, radio alarm, tray icon, mini window and media keys. No account, no ads.
 >
 > Deutsch: LINEFM live hören, mit Favoriten, Verlauf, Sleeptimer und Radiowecker. Ohne Konto, ohne Werbung.
 >
@@ -298,7 +298,7 @@ Entscheidung des Inhabers: Altersfreigabe 13+ überall, Zielgruppe 13+, keine Ki
 | Flathub | `linux/de.linefm.app.metainfo.xml` | OARS 1.1, `language-profanity` = `moderate`, alle anderen Attribute leer |
 | Snap Store | – | Der Snap Store kennt keine Altersangabe |
 
-Ändern sich Inhalte oder Funktionen (zum Beispiel Chat oder Käufe), müssen Fragebögen neu eingereicht werden.
+Die ausführlichen Antworten je Store stehen in [STORE-POLICIES.de.md](STORE-POLICIES.de.md#antworten-zur-altersfreigabe-alle-stores). Ändern sich Inhalte oder Funktionen (zum Beispiel Chat oder Käufe), müssen Fragebögen neu eingereicht werden.
 
 ---
 

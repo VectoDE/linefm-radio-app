@@ -103,7 +103,7 @@ jobs:
       - name: Fallback fonts and postbuild
         run: |
           # Run outside the package (dart: imports only), as in ci.yml.
-          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart "$RUNNER_TEMP/"
+          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
           dart run "$RUNNER_TEMP/fetch_font_fallback.dart" build/web --strict
           dart run "$RUNNER_TEMP/web_postbuild.dart" build/web
 
@@ -170,9 +170,16 @@ jobs:
           set -euo pipefail
           mkdir -p tool/perf/out
           base=http://127.0.0.1:8080
-          wasm=$(cd build/web && ls main.*.dart.wasm | head -n1)
-          mjs=$(cd build/web && ls main.*.dart.mjs | head -n1)
-          skwasm=$(cd build/web && ls canvaskit/*/skwasm.wasm 2>/dev/null | head -n1 || true)
+          shopt -s nullglob
+          wasms=(build/web/main.*.dart.wasm)
+          mjss=(build/web/main.*.dart.mjs)
+          skwasms=(build/web/canvaskit/*/skwasm.wasm)
+          test "${#wasms[@]}" -gt 0
+          test "${#mjss[@]}" -gt 0
+          wasm="${wasms[0]#build/web/}"
+          mjs="${mjss[0]#build/web/}"
+          skwasm="${skwasms[0]:-}"
+          skwasm="${skwasm#build/web/}"
           {
             for path in / "/$wasm" "/$mjs" ${skwasm:+"/$skwasm"} /flutter_bootstrap.js /assets/FontManifest.json; do
               echo "### $path"
@@ -796,8 +803,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read
-      checks: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

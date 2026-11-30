@@ -5,6 +5,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/domain/favorites/favorite_stations_logic.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/station.dart';
@@ -41,10 +42,12 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     this.reconnectPolicy = const ReconnectPolicy(),
     this.minConnectDuration = Duration.zero,
     this.connectTimeout = const Duration(seconds: 20),
+    this.stallTimeout = const Duration(seconds: 15),
     StreamUrlResolver? streamUrlResolver,
   }) : _player = player ?? JustAudioRadioPlayer(),
        streamUrlResolver = streamUrlResolver ?? _fallbackStreamUrl {
     _signalSub = _player.signals.listen(_onSignal);
+    _progressSub = _player.progress.listen((_) => _onProgress());
     stationsCatalogListenable.addListener(stationsChanged);
     _publishPlaybackState();
   }
@@ -54,11 +57,16 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   final Duration minConnectDuration;
   final Duration connectTimeout;
 
+  /// Silence while "playing" (stuck buffering or no new data) before the
+  /// watchdog reconnects via [reconnectPolicy].
+  final Duration stallTimeout;
+
   /// Can be set by the app layer to use `stream_url` from the
   /// laut.fm API.
   StreamUrlResolver streamUrlResolver;
 
   late final StreamSubscription<RadioSignal> _signalSub;
+  late final StreamSubscription<void> _progressSub;
   final StreamController<PlayerUiState> _controller =
       StreamController<PlayerUiState>.broadcast();
   final List<StreamSubscription<Object?>> _sessionSubs =
@@ -88,6 +96,8 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   Timer? _reconnectTimer;
   Timer? _timeoutTimer;
   Timer? _minDurationTimer;
+  Timer? _stallTimer;
+  bool _progressSeen = false; // Backend reports data for this connection.
 
   bool _ducked = false;
   bool _resumeAfterInterruption = false;
@@ -156,6 +166,7 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     _desired = station;
     _setRecent(station);
     _reconnectAttempt = 0;
+    _progressSeen = false;
     _resumeAfterInterruption = false;
     _errorMessage = null;
     mediaItem.add(BrowseTree.stationItem(station, track: _knownTrack(station)));
@@ -218,6 +229,7 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     }
     stationsCatalogListenable.removeListener(stationsChanged);
     await _signalSub.cancel();
+    await _progressSub.cancel();
     await _controller.close();
     for (final subject in _childrenSubjects.values) {
       await subject.close();
@@ -302,14 +314,6 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   static Uri _browseArt(Station station) => _isAndroid
       ? BrowseTree.androidResourceArt(station)
       : BrowseTree.defaultArt(station);
-
-  static bool _sameStations(List<Station> a, List<Station> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
-  }
 
   final Map<String, BehaviorSubject<Map<String, dynamic>>> _childrenSubjects =
       <String, BehaviorSubject<Map<String, dynamic>>>{};

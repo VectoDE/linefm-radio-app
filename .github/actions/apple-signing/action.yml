@@ -66,7 +66,9 @@ runs:
           import_p12 "$INSTALLER_P12_BASE64" "$INSTALLER_P12_PASSWORD"
         fi
         security set-key-partition-list -S apple-tool:,apple: -k "$kcpw" "$kc" >/dev/null
-        security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+        existing=()
+        while read -r entry; do existing+=("$entry"); done < <(security list-keychains -d user | tr -d '"')
+        security list-keychains -d user -s "$kc" ${existing[@]+"${existing[@]}"}
         echo "keychain=$kc" >> "$GITHUB_OUTPUT"
 
     - name: Install profiles and write ExportOptions

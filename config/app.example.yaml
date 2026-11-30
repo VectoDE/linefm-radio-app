@@ -71,11 +71,6 @@ GA4_MEASUREMENT_ID: ""
 # Example: https://gridinsoft.com/online-virus-scanner/url/app-linefm-de
 TRUST_GRIDINSOFT_URL: ""
 
-# Profile link for the Trustpilot seal (only with a real listing).
-# Optional. Format: https URL. Default: empty (no seal).
-# Example: https://www.trustpilot.com/review/linefm.de
-TRUST_TRUSTPILOT_URL: ""
-
 # Fixed address from which the app reloads the station list at start.
 # Optional. Format: https URL without port, credentials and #.
 # Default: empty (only the bundled config/stations.yaml).

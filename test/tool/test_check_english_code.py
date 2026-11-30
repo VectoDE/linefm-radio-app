@@ -23,7 +23,7 @@ class NameTest(unittest.TestCase):
             self.assertEqual(len(cc.check_name(path)), 1, path)
 
     def test_english_and_allowed_names_pass(self) -> None:
-        for path in ("lib/features/player/player_screen.dart", "web/lizenz/index.html",
+        for path in ("lib/features/player/player_screen.dart", "web/license/index.html",
                      "fastlane/metadata/de-DE/title.txt"):
             self.assertEqual(cc.check_name(path), [], path)
 
@@ -37,6 +37,12 @@ class CodeTest(unittest.TestCase):
         line = "test('zeigt den Titel und das Cover', () {});\n"  # english-code: allow
         found = cc.check_code("test/a_test.dart", line)
         self.assertTrue(any("[test]" in f for f in found))
+
+    def test_upper_case_encoding_name_passes(self) -> None:
+        sample = "# PKCS#8 DER prefix\nhex_to_der x key.der\n"
+        self.assertEqual(cc.check_code("tool/a.sh", sample), [])
+        german = "# der Schluessel\n"  # english-code: allow
+        self.assertEqual(len(cc.check_code("tool/a.sh", german)), 1)
 
     def test_string_data_is_ignored(self) -> None:
         text = "expect(find.text('Sender und Favoriten'), findsOneWidget);\nconst t = '''\nNur für Tests\n''';\n"

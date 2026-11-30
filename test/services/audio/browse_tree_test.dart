@@ -19,6 +19,9 @@ class _SilentPlayer implements RadioPlayer {
   Stream<RadioSignal> get signals => _signals.stream;
 
   @override
+  Stream<void> get progress => const Stream<void>.empty();
+
+  @override
   Future<void> load(Uri url) async {}
 
   @override

@@ -24,4 +24,4 @@ flowchart TD
 
 ## What is sent after consent
 
-Events such as app start, screen views, playback with station and a rough listening time, favorites, sharing, export and stream errors. The IP address is always transmitted technically. The full list and the notes on the server log are in [Telemetry](../telemetry.md) (German). On the web, Google Analytics can be added, with separate consent.
+Events such as app start, screen views, playback with station and a rough listening time, favorites, sharing, export and stream errors. The IP address is always transmitted technically. The full list and the notes on the server log are in [Telemetry](../telemetry.md) (German). On the web, Google Analytics can be added, with separate consent. The same holds for the Trustpilot reviews widget, but only when `config/trustpilot.yaml` names a profile and the widget IDs ([Configuration: Trustpilot](configuration.md)); without that file nothing about Trustpilot is built or asked.

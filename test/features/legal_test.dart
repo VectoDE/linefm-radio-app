@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
@@ -100,14 +101,25 @@ void main() {
       expect(legalLanguageFor(const Locale('fr')), 'en');
     });
 
+    test('support page per language', () {
+      expect(
+        supportPageUrl('https://app.linefm.de', 'de'),
+        'https://app.linefm.de/support/',
+      );
+      expect(
+        supportPageUrl('https://example.org/', 'en'),
+        'https://example.org/support/en/',
+      );
+    });
+
     test('accessibility statement per language', () {
       expect(
         accessibilityStatementUrl('https://app.linefm.de', 'de'),
-        'https://app.linefm.de/barrierefreiheit/',
+        'https://app.linefm.de/accessibility/',
       );
       expect(
         accessibilityStatementUrl('https://example.org/', 'en'),
-        'https://example.org/barrierefreiheit/en/',
+        'https://example.org/accessibility/en/',
       );
     });
   });
@@ -159,6 +171,54 @@ void main() {
           expect(d.blocks.length, greaterThan(5), reason: '$kind $lang');
           expect(d.title, isNotEmpty);
         }
+      }
+    });
+    test(
+      'imprint states the draft marker and the attribution condition',
+      () async {
+        Future<String> disk(String path) => File(path).readAsString();
+        const Map<String, (String, String)> expected =
+            <String, (String, String)>{
+              'de': (
+                'ENTWURF',
+                'Nennung des Entwicklers Tim Hauke und mit einem Link',
+              ),
+              'en': (
+                'DRAFT',
+                'attribution to the developer, Tim Hauke, and a link',
+              ),
+            };
+        for (final MapEntry<String, (String, String)> e in expected.entries) {
+          final d = await loadLegalDocument(disk, LegalKind.imprint, e.key);
+          final List<String> texts = <String>[for (final b in d.blocks) b.text];
+          expect(
+            texts.any((t) => t.startsWith(e.value.$1)),
+            isTrue,
+            reason: 'draft marker ${e.key}',
+          );
+          final int at = texts.indexWhere((t) => t.contains(e.value.$2));
+          expect(at, isNonNegative, reason: 'attribution sentence ${e.key}');
+          final next = d.blocks[at + 1];
+          expect(next.type, LegalBlockType.link, reason: e.key);
+          expect(next.text, 'Tim Hauke');
+          expect(next.url, 'https://github.com/VectoDE');
+        }
+      },
+    );
+  });
+
+  group('legal asset files', () {
+    test('snake_case file names carry the public web path in "path"', () {
+      for (final LegalKind kind in LegalKind.values) {
+        expect(kind.assetName, matches(RegExp(r'^[a-z]+(_[a-z]+)*$')));
+        for (final String lang in <String>['de', 'en']) {
+          final Map<String, Object?> json = jsonDecode(
+            File('assets/legal/$lang/${kind.assetName}.json')
+                .readAsStringSync(),
+          ) as Map<String, Object?>;
+          expect(json['path'], kind.webPath, reason: '$lang/${kind.assetName}');
+        }
+        expect(kind.webUri.path, '/${kind.webPath}/');
       }
     });
   });

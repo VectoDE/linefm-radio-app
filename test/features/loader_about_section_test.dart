@@ -229,7 +229,7 @@ void main() {
       await tester.pumpWidget(FeatureHost().app(const SettingsScreen()));
       await tester.pumpAndSettle();
       expect(find.text('Website-Prüfung bei Gridinsoft'), findsNothing);
-      expect(find.text('Bewertungen bei Trustpilot'), findsNothing);
+      expect(find.text('LINEFM bei Trustpilot bewerten'), findsNothing);
 
       await tester.pumpWidget(
         FeatureHost(
@@ -241,7 +241,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Website-Prüfung bei Gridinsoft'), findsOneWidget);
-      expect(find.text('Bewertungen bei Trustpilot'), findsOneWidget);
+      expect(find.text('LINEFM bei Trustpilot bewerten'), findsOneWidget);
     });
   });
 }

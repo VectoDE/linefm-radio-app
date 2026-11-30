@@ -183,13 +183,8 @@ rs 192 web/icons/Icon-maskable-192.png   # Wortmarkenradius 28,5 % < 40 % Safe-Z
 rs 512 web/icons/Icon-maskable-512.png
 rs 180 web/icons/apple-touch-icon.png
 
-# OG image 1200x630: same area + diagonal, wordmark centred (height about 40 %).
-magick -size 1200x630 "xc:$C_RIGHT" -fill "$C_LEFT" \
-  -draw "polygon 0,0 $(awk 'BEGIN{printf "%.2f", 573}'),0 $(awk 'BEGIN{printf "%.2f", 573+0.1227*630}'),630 0,630" "$W/og_bg.png"
-magick "$W/alpha600.png" -crop 326x142+135+218 +repage -filter Lanczos -resize 640x \
-  -background black -gravity center -extent 1200x630 "$W/og_mask.png"
-magick -size 1200x630 xc:white "$W/og_mask.png" -alpha off -compose CopyOpacity -composite "$W/og_fg.png"
-magick "$W/og_bg.png" "$W/og_fg.png" -compose Over -composite -strip web/icons/og-image.png
+# Share images (Open Graph, Twitter) per page and language: tool/media/generate.mjs
+# renders them into web/social/.
 
 # 10. Social preview 1280x640: source is docs/assets/social-preview.svg, rendered with headless Edge
 # (command in the SVG header). Upload is only possible in the browser, by the owner.

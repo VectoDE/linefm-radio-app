@@ -8,6 +8,7 @@ import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/features/alarm/alarm_screen.dart';
 import 'package:linefm_radio/features/consent/cast_consent.dart';
 import 'package:linefm_radio/features/consent/google_consent.dart';
+import 'package:linefm_radio/features/consent/trustpilot_consent.dart';
 import 'package:linefm_radio/features/legal/external_link.dart';
 import 'package:linefm_radio/features/legal/legal_document.dart';
 import 'package:linefm_radio/features/legal/legal_screen.dart';
@@ -180,6 +181,16 @@ class SettingsScreen extends ConsumerWidget {
             value: ref.watch(googleConsentProvider) == true,
             onChanged: (v) =>
                 ref.read(googleConsentProvider.notifier).set(value: v),
+          ),
+        if (ref.watch(trustpilotWidgetEnabledProvider))
+          SettingsSwitch(
+            title: l10n.settingTrustpilotTitle,
+            subtitle: ref.watch(trustpilotConsentProvider) == true
+                ? l10n.settingTrustpilotBodyOn
+                : l10n.settingTrustpilotBodyOff,
+            value: ref.watch(trustpilotConsentProvider) == true,
+            onChanged: (v) =>
+                ref.read(trustpilotConsentProvider.notifier).set(value: v),
           ),
         // Native only: the web keeps covers in the browser HTTP cache.
         if (!kIsWeb)

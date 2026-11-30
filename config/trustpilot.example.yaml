@@ -1,0 +1,28 @@
+# Trustpilot (reviews). Everything is built in, but nothing shows until a real
+# profile is entered here. Without config/trustpilot.yaml, or with an empty
+# profileUrl, no Trustpilot element appears anywhere (web footer, web app,
+# settings, README badge, privacy policy and consent texts).
+# Usage: copy the file, save it as trustpilot.yaml, fill in the values. Unlike
+# the other real config files, trustpilot.yaml is committed to the repository
+# (it holds only public identifiers).
+# Read at build time (tool/check_config.dart --defines, write-config,
+# tool/web_postbuild.dart, tool/trustpilot_readme.py).
+# Guide: docs/CONFIGURATION.md
+
+# Public profile page of the business on Trustpilot. Switches everything on.
+# Plain link before consent, "rate us" entry in the settings, README badge.
+# Optional. Format: https URL on www.trustpilot.com or de.trustpilot.com,
+# path /review/<domain>. Default: empty (Trustpilot is off).
+# Example: "https://www.trustpilot.com/review/linefm.de"
+profileUrl: ""
+
+# Business unit ID of the profile, needed for the TrustBox widget.
+# Optional. Format: 24 hexadecimal characters (Trustpilot Business, Integrations,
+# TrustBox library). Default: empty (no widget, link only). Example: "5419b6a8b0d04a076446a9ad"
+businessUnitId: ""
+
+# Template ID of the chosen TrustBox widget. Pick one that the free plan
+# allows; the widget loads only after consent.
+# Optional. Format: 24 hexadecimal characters. Default: empty (no widget, link
+# only). Example: "5419b6a8b0d04a076446a9ad"
+templateId: ""

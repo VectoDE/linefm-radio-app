@@ -33,6 +33,11 @@ final String _releases = jsonEncode(<Object?>[
         'browser_download_url': '$_dl/SHA256SUMS.txt',
         'size': 100,
       },
+      <String, Object?>{
+        'name': 'SHA256SUMS.txt.sig',
+        'browser_download_url': '$_dl/SHA256SUMS.txt.sig',
+        'size': 64,
+      },
     ],
   },
 ]);

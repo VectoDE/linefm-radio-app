@@ -78,6 +78,7 @@ class ConfigTest(unittest.TestCase):
         (r / "config").mkdir()
         (r / "config/updater.example.yaml").write_text(example, encoding="utf-8")
         for rel in csu.BUILDING_STORE_WORKFLOWS:
+            (r / rel).parent.mkdir(parents=True, exist_ok=True)
             (r / rel).write_text(f"run: {workflow_line}\n", encoding="utf-8")
         return r
 
@@ -90,11 +91,24 @@ class ConfigTest(unittest.TestCase):
 
     def test_missing_off_switch_fails(self) -> None:
         r = self.repo("flutter build windows --release")
-        self.assertEqual(len(csu.check_config(r)), 2)
+        self.assertEqual(len(csu.check_config(r)), len(csu.BUILD_SWITCH_RULES) - 1)
 
     def test_enabled_in_store_workflow_fails(self) -> None:
         r = self.repo("flutter build ios --dart-define=UPDATER_ENABLED=true " + csu.OFF_SWITCH)
-        self.assertEqual(len(csu.check_config(r)), 2)
+        errors = csu.check_config(r)
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(all("enables UPDATER_ENABLED" in e for e in errors))
+
+    def test_direct_download_targets_may_omit_the_switch(self) -> None:
+        r = self.repo("flutter build windows " + csu.OFF_SWITCH)
+        (r / ".github/workflows/build.yml").write_text("run: flutter build macos --release\n", encoding="utf-8")
+        self.assertEqual(csu.check_config(r), [])
+
+    def test_android_and_web_builds_need_the_switch(self) -> None:
+        r = self.repo("flutter build windows " + csu.OFF_SWITCH)
+        for target in ("apk", "appbundle", "web", "ios"):
+            (r / ".github/workflows/build.yml").write_text(f"run: flutter build {target} --release\n", encoding="utf-8")
+            self.assertEqual(len(csu.check_config(r)), 1, target)
 
     def test_example_enabled_fails(self) -> None:
         r = self.repo("echo hi", example="enabled: true\n")

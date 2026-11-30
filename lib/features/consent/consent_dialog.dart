@@ -5,6 +5,7 @@ import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/features/consent/consent_dialog_frame.dart';
 import 'package:linefm_radio/features/consent/google_consent.dart';
+import 'package:linefm_radio/features/consent/trustpilot_consent.dart';
 import 'package:linefm_radio/features/settings/platform_info.dart';
 import 'package:linefm_radio/features/storage_notice/storage_notice_dialog.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
@@ -45,6 +46,8 @@ String telemetryConsentText(AppLocalizations l10n, AppConfig config) {
 /// 2. Consent dialog "Statistics and error reports".
 /// 3. Separately: "Reach measurement with Google" (web only with
 ///    GTM_ID/GA4_MEASUREMENT_ID).
+/// 4. Separately: "Reviews from Trustpilot" (web only with a profile and
+///    widget IDs in config/trustpilot.yaml).
 ///
 /// If "Clear storage" resets the confirmation, the popup appears
 /// again immediately (app and desktop).
@@ -118,10 +121,22 @@ class _TelemetryConsentGateState extends ConsumerState<TelemetryConsentGate> {
       configured: ref.read(googleAnalyticsEnabledProvider),
       decision: ref.read(googleConsentProvider),
     );
-    if (!askGoogle) return;
-    final google = await showGoogleConsentDialog(context);
-    if (google == null || !mounted) return;
-    ref.read(googleConsentProvider.notifier).set(value: google);
+    if (askGoogle) {
+      final google = await showGoogleConsentDialog(context);
+      if (!mounted) return;
+      if (google != null) {
+        ref.read(googleConsentProvider.notifier).set(value: google);
+      }
+    }
+    // Last, separately: reviews from Trustpilot (web only with widget IDs).
+    final askTrustpilot = shouldAskTrustpilotConsent(
+      configured: ref.read(trustpilotWidgetEnabledProvider),
+      decision: ref.read(trustpilotConsentProvider),
+    );
+    if (!askTrustpilot) return;
+    final trustpilot = await showTrustpilotConsentDialog(context);
+    if (trustpilot == null || !mounted) return;
+    ref.read(trustpilotConsentProvider.notifier).set(value: trustpilot);
   }
 
   @override

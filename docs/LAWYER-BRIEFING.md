@@ -24,7 +24,7 @@ Jeder Punkt nennt die Stelle, an der der heutige Text oder die Umsetzung steht.
 
 ### Impressum und Medienrecht
 
-1. Impressum nach § 5 DDG, Angaben nach § 18 Abs. 2 MStV und § 27a UStG. Texte: [assets/legal/de/legal-notice.json](../assets/legal/de/legal-notice.json) (verbindlich), [assets/legal/en/legal-notice.json](../assets/legal/en/legal-notice.json), Web: [web/legal-notice/index.html](../web/legal-notice/index.html). Die Platzhalter füllt LineFM Studios über [assets/legal/placeholders.json](../assets/legal/placeholders.json). Bis zur Prüfung zeigen App und Web oben den Hinweis „ENTWURF“.
+1. Impressum nach § 5 DDG, Angaben nach § 18 Abs. 2 MStV und § 27a UStG. Texte: [assets/legal/de/legal_notice.json](../assets/legal/de/legal_notice.json) (verbindlich), [assets/legal/en/legal_notice.json](../assets/legal/en/legal_notice.json), Web: [web/legal-notice/index.html](../web/legal-notice/index.html). Die Platzhalter füllt LineFM Studios über [assets/legal/placeholders.json](../assets/legal/placeholders.json). Bis zur Prüfung zeigen App und Web oben den Hinweis „ENTWURF“.
 2. MStV: Ist die App ein journalistisch-redaktionelles Telemedium im Sinne von § 18 Abs. 2 MStV, und wer ist verantwortlich? Zuständige Aufsicht (Landesmedienanstalt).
 3. Formulierung zu Anbieter und Entwickler im Abschnitt „Über diese App“ (Betreiber, RadioGruppe, LineFM Studios, Entwickler Tim Hauke).
 
@@ -37,6 +37,7 @@ Jeder Punkt nennt die Stelle, an der der heutige Text oder die Umsetzung steht.
 8. Speichern ohne Einwilligung nach § 25 Abs. 2 Nr. 2 TDDDG: gewählte App-Sprache, die Cast-Entscheidung und ein Opt-out (Telemetrie aus, Cover aus). Trägt die Begründung „unbedingt erforderlich“?
 9. Telemetrie: Umami und GlitchTip (selbst gehostet), Firebase, Sentry, alle optional. Einwilligungstexte, Empfänger, USA-Übermittlung (EU-US Data Privacy Framework) bei Google und Sentry, AVV je genutztem Dienst. Technik: [telemetry.md](telemetry.md), [adr/0006-swappable-telemetry-with-consent.md](adr/0006-swappable-telemetry-with-consent.md).
 10. GA4 in der Web-Version mit Consent Mode: Datenverarbeitungsbedingungen in der GA4-Verwaltung, Einwilligungstext. Einrichtung: [SETUP.md](SETUP.md), Schritte 2.4 und 10.2; Code: [web/analytics.js](../web/analytics.js).
+10a. Trustpilot (nur wenn `config/trustpilot.yaml` ein Profil nennt): Link „LINEFM bei Trustpilot bewerten“ (öffnet erst auf Tipp), in der Web-Version das Bewertungs-Widget nur nach Einwilligung (`localStorage` `linefm.trustpilot`, Widerruf mit Neuladen). Zu prüfen: Rechtsgrundlage und Einwilligungstext, Drittlandangabe (nur allgemein beschrieben), Rolle von Trustpilot A/S (Auftragsverarbeitung oder gemeinsame Verantwortung), Pflichtangaben im Text. Texte: `assets/legal/*/privacy.json` (Blöcke `trustpilot` und `trustpilot-widget`) und `lib/l10n` (`trustpilotConsent*`). Code: `lib/services/trustpilot/`.
 11. Werbe-ID (AD_ID) auf Android, die Play-Dienste-Bibliotheken (Cast, Firebase) einbringen können. Kommentar in `android/app/src/main/AndroidManifest.xml`.
 12. Store-Datenschutzangaben (Google Play Data safety, Apple Privacy Nutrition Label, Absturz- und Nutzungsdaten als „verknüpft“): [STORE-PRIVACY-DISCLOSURES.md](STORE-PRIVACY-DISCLOSURES.md).
 

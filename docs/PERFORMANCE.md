@@ -146,7 +146,9 @@ Grenzen heben nur mit Begründung in der Commit-Nachricht.
 | Profil | Performance | A11y / Best Practices / SEO | FCP, LCP, Speed Index | TBT | CLS |
 |---|---|---|---|---|---|
 | Mobil (simuliert) | ≥ 95 (gemessen 100) | je 100 | ≤ 1.000 ms (gemessen 863 ms, 832 – 890) | ≤ 200 ms (0) | ≤ 0,02 (0,008) |
-| Desktop | ≥ 95 (gemessen 100) | je 100 | FCP und Speed Index ≤ 275 ms, LCP ≤ 180 ms (gemessen 239 ms, 218 – 243) | ≤ 100 ms (0) | ≤ 0,02 (0,001) |
+| Desktop | ≥ 95 (gemessen 100) | je 100 | FCP und Speed Index ≤ 275 ms, LCP ≤ 260 ms (gemessen 239 ms, 218 – 243) | ≤ 100 ms (0) | ≤ 0,02 (0,001) |
+
+Desktop-LCP: Die frühere Grenze von 180 ms lag unter dem gemessenen Wert. Auf der statischen Hülle ist der Lighthouse-LCP gleich dem FCP, im Median rund 237 ms. Entscheidung des Inhabers vom 30.11.2026: Grenze 260 ms, knapp über den gemessenen Werten.
 
 Geprüft wird der Median; weniger als 3 erfolgreiche Läufe je Profil oder ein fehlender Wert gelten als Fehler. Die Prüflogik hat eigene Negativtests (`tool/perf/test/lighthouse_assert.test.mjs`, in `ci.yml` ausgeführt).
 
@@ -211,7 +213,7 @@ Lighthouse (je 5 Läufe, Median, gegen `tool/perf/lighthouse_thresholds.json`):
 | Profil | Performance | A11y / Best Practices / SEO | FCP = LCP = Speed Index | TBT | CLS |
 |---|---|---|---|---|---|
 | Mobil (simuliert) | 100 | 100 / 100 / 100 | 890 ms (851 ms – 1,41 s für LCP), Grenze 1.000 ms | 0 ms, Grenze 200 ms | 0,004, Grenze 0,02 |
-| Desktop | 100 | 100 / 100 / 100 | 237 ms (226 – 275 ms), Grenze 275 ms (LCP 180 ms) | 0 ms, Grenze 100 ms | 0,001, Grenze 0,02 |
+| Desktop | 100 | 100 / 100 / 100 | 237 ms (226 – 275 ms), Grenze 275 ms (LCP 260 ms) | 0 ms, Grenze 100 ms | 0,001, Grenze 0,02 |
 
 Alle Werte liegen innerhalb der Grenzen. Der mobile LCP-Ausreißer von 1,41 s (ein Lauf) liegt über der Grenze, geprüft wird der Median.
 

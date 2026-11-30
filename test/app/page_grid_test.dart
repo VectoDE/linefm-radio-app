@@ -54,7 +54,7 @@ void main() {
         // Compact: header and content both start at the window edge.
         if (width < 840) expect(wordmark, gutter);
         expect(stations.dx, wordmark);
-        // Lists are centred on wide windows; on a phone they share the edge,
+        // Every page starts at the header's edge on phones and wide windows;
         // and the heading row starts at the same height on every page.
         for (final p in positions.values) {
           if (width < 840) expect(p.dx, stations.dx);
@@ -66,38 +66,50 @@ void main() {
     }
   });
 
-  testWidgets('1920 dp: every page starts at the word mark, one max width', (
-    tester,
-  ) async {
-    useSize(tester, 1920, 1080);
-    final host = AppHost(settings: _noAutoplay);
-    await pumpApp(tester, host);
-    final wordmark = _wordmarkLeft(tester);
+  for (final width in <double>[1440, 1920]) {
+    testWidgets('$width dp: pages span the full width with equal side insets', (
+      tester,
+    ) async {
+      useSize(tester, width, 1080);
+      final host = AppHost(settings: _noAutoplay);
+      await pumpApp(tester, host);
+      final wordmark = _wordmarkLeft(tester);
 
-    for (final screen in <AppScreen>[
-      AppScreen.stations,
-      AppScreen.history,
-      AppScreen.favorites,
-      AppScreen.settings,
-    ]) {
-      host.container.read(navigationProvider.notifier).go(screen);
+      for (final screen in <AppScreen>[
+        AppScreen.stations,
+        AppScreen.history,
+        AppScreen.favorites,
+        AppScreen.settings,
+      ]) {
+        host.container.read(navigationProvider.notifier).go(screen);
+        await settleApp(tester);
+        expect(_heading(tester).dx, wordmark, reason: '$screen');
+        final heading = find.byType(SectionHeading).first;
+        final row = tester.getRect(heading);
+        final area = tester.getRect(
+          find.ancestor(of: heading, matching: find.byType(Scrollable)).first,
+        );
+        final left = row.left - area.left;
+        final right = area.right - row.right;
+        expect(left, PageInsets.expanded, reason: '$screen');
+        expect(right, closeTo(left, 0.5), reason: '$screen');
+      }
+
+      host.container.read(navigationProvider.notifier).go(AppScreen.stations);
       await settleApp(tester);
-      expect(_heading(tester).dx, wordmark, reason: '$screen');
-    }
-
-    host.container.read(navigationProvider.notifier).go(AppScreen.stations);
-    await settleApp(tester);
-    final cards = find.byType(StationCard);
-    var right = 0.0;
-    for (final e in cards.evaluate()) {
-      final rect = tester.getRect(find.byWidget(e.widget));
-      expect(rect.width, lessThanOrEqualTo(StationsScreen.maxCardWidth));
-      if (rect.right > right) right = rect.right;
-    }
-    expect(right - wordmark, lessThanOrEqualTo(PageInsets.maxContentWidth));
-    expect(tester.takeException(), isNull);
-    await disposeApp(tester, host);
-  });
+      final cards = find.byType(StationCard);
+      var right = 0.0;
+      for (final e in cards.evaluate()) {
+        final rect = tester.getRect(find.byWidget(e.widget));
+        expect(rect.width, lessThanOrEqualTo(StationsScreen.maxCardWidth));
+        if (rect.right > right) right = rect.right;
+      }
+      final area = tester.getRect(find.byType(Scrollable).first);
+      expect(area.right - right, closeTo(PageInsets.expanded, 0.5));
+      expect(tester.takeException(), isNull);
+      await disposeApp(tester, host);
+    });
+  }
 
   testWidgets('settings: section labels and switch rows share one edge', (
     tester,

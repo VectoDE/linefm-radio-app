@@ -28,20 +28,20 @@ class CastState {
     this.station,
   });
 
-  /// false auf Plattformen ohne Cast und ohne Google Play Services.
+  /// false on platforms without cast and without Google Play Services.
   final bool available;
   final List<CastDevice> devices;
   final CastDevice? connectedDevice;
 
-  /// Sitzung wird gerade aufgebaut.
+  /// Session is currently being established.
   final bool connecting;
 
-  /// Sender, der gerade auf dem Gerät läuft (übergeben und nicht gestoppt).
+  /// Station currently playing on the device (handed over and not stopped).
   final Station? station;
 
   bool get isCasting => connectedDevice != null;
 
-  /// Auf dem Gerät läuft ein Sender (Player zeigt „Stop“).
+  /// A station is playing on the device (the player shows "Stop").
   bool get isPlayingMedia => isCasting && station != null;
 
   @override
@@ -71,35 +71,35 @@ class CastState {
   }
 }
 
-/// Chromecast (Spec 2.2). Implementierung: `ChromeCastService`.
+/// Chromecast (spec 2.2). Implementation: `ChromeCastService`.
 abstract interface class CastService {
   CastState get state;
 
-  /// Liefert beim Abonnieren zuerst den aktuellen Zustand.
+  /// Delivers the current state first on subscribe.
   Stream<CastState> get states;
 
-  /// [activeScan]: aktive Suche, solange der Geräte-Dialog offen ist.
+  /// [activeScan]: active search while the device dialog is open.
   Future<void> startDiscovery({bool activeScan = false});
 
   Future<void> stopDiscovery();
 
-  /// Baut die Sitzung zum Gerät auf. Die Übergabe der Wiedergabe löst der
-  /// Zustandswechsel aus (siehe `CastHandoff`).
+  /// Establishes the session to the device. The handover of the playback is triggered by
+  /// the state change (see `CastHandoff`).
   Future<void> connect(CastDevice device);
 
   Future<void> disconnect();
 
-  /// Übergibt den Stream an die Cast-Sitzung.
+  /// Hands the stream over to the cast session.
   Future<void> cast(Station station, Track? track);
 
-  /// Zieht Titel/Künstler/Cover nach (Titelwechsel), ohne den Sender zu
-  /// wechseln.
+  /// Updates title/artist/cover (title change) without switching
+  /// the station.
   Future<void> updateTrack(Station station, Track? track);
 
-  /// Stoppt die Wiedergabe auf dem Gerät; die Sitzung bleibt bestehen.
+  /// Stops the playback on the device; the session stays.
   Future<void> stopMedia();
 
-  /// Lautstärke des Cast-Geräts, 0.0 bis 1.0.
+  /// Volume of the cast device, 0.0 to 1.0.
   Future<void> setVolume(double volume);
 
   Future<void> dispose();
@@ -142,26 +142,26 @@ class NoopCastService implements CastService {
   Future<void> dispose() async {}
 }
 
-/// Startet das Cast-SDK, erst beim ersten Tippen auf den Cast-Knopf,
-/// nicht beim App-Start: Vorher sendet das SDK nichts an Google. Ohne
-/// Cast-Unterstützung (Web, Desktop, fehlende Google Play Services) bleibt
-/// [castBackend] `null`. Mehrfachaufrufe teilen sich einen Start.
+/// Starts the cast SDK, only on the first tap on the cast button,
+/// not at app start: before that the SDK sends nothing to Google. Without
+/// cast support (web, desktop, missing Google Play Services)
+/// [castBackend] stays `null`. Repeated calls share one start.
 Future<void> initCast() => _castInit ??= () async {
   castBackend = await castBackendFactory();
 }();
 
-/// Erzeugt das Backend beim ersten Tippen; Tests setzen ein Fake.
+/// Creates the backend on the first tap; tests set a fake.
 @visibleForTesting
 Future<CastBackend?> Function() castBackendFactory = createPluginBackend;
 
 Future<void>? _castInit;
 
-/// Android und iOS (nicht Web): Plattformen, auf denen Cast gehen kann.
+/// Android and iOS (not web): platforms on which cast can work.
 bool castPlatformSupported() =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS);
 
-/// Nur fuer Tests: Start-Zustand zuruecksetzen.
+/// Only for tests: reset the start state.
 @visibleForTesting
 void resetCastInitForTest() => _castInit = null;

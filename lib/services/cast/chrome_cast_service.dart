@@ -6,14 +6,14 @@ import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/services/cast/cast_backend.dart';
 import 'package:linefm_radio/services/cast/cast_service.dart';
 
-/// Cast-Dienst über [CastBackend] (Default Media Receiver).
+/// Cast service via [CastBackend] (Default Media Receiver).
 ///
-/// - Zustand = Geräteliste + Sitzung des Backends.
-/// - [cast] lädt den MP3-Live-Stream samt Titel/Künstler/Cover. Der Default
-///   Media Receiver kennt kein Metadaten-Update ohne neues Laden; [updateTrack]
-///   lädt deshalb bei Titelwechsel neu (kurzes Neupuffern am Gerät).
-/// - Ladevorgänge laufen nacheinander; veraltete Aufträge (Sender oder Titel
-///   inzwischen geändert) werden verworfen.
+/// - State = device list + session of the backend.
+/// - [cast] loads the MP3 live stream including title/artist/cover. The Default
+///   Media Receiver knows no metadata update without reloading; [updateTrack]
+///   therefore reloads on a title change (short rebuffering on the device).
+/// - Loads run one after another; outdated requests (station or title
+///   changed in the meantime) are discarded.
 class ChromeCastService implements CastService {
   ChromeCastService({required this._backend, required this._resolveStreamUrl}) {
     _state = _compose();
@@ -42,7 +42,7 @@ class ChromeCastService implements CastService {
 
   @override
   Stream<CastState> get states {
-    // Aktueller Zustand zuerst, danach lückenlos die Änderungen.
+    // Current state first, then the changes without gaps.
     late final StreamController<CastState> out;
     StreamSubscription<CastState>? inner;
     out = StreamController<CastState>(
@@ -77,7 +77,7 @@ class ChromeCastService implements CastService {
 
   void _onLink(CastLinkState link) {
     if (link.link != CastLink.connected) {
-      // Sitzung weg: geladenes Medium und offene Wünsche vergessen.
+      // Session gone: forget the loaded medium and open requests.
       _desired = null;
       _castStation = null;
       _force = false;
@@ -91,7 +91,7 @@ class ChromeCastService implements CastService {
     try {
       await _backend.startDiscovery(activeScan: activeScan);
     } on Object catch (e) {
-      logError('Cast-Suche nicht gestartet', e);
+      logError('Cast search not started', e);
     }
   }
 
@@ -100,7 +100,7 @@ class ChromeCastService implements CastService {
     try {
       await _backend.stopDiscovery();
     } on Object catch (e) {
-      logError('Cast-Suche nicht beendet', e);
+      logError('Cast search not stopped', e);
     }
   }
 
@@ -109,7 +109,7 @@ class ChromeCastService implements CastService {
     if (_state.isCasting || _state.connecting) return;
     try {
       final started = await _backend.startSession(device);
-      if (!started) logError('Cast-Sitzung nicht gestartet', device.name);
+      if (!started) logError('Cast session not started', device.name);
     } on Object catch (e) {
       logError('Cast-Verbindung fehlgeschlagen', e);
     }
@@ -124,7 +124,7 @@ class ChromeCastService implements CastService {
     try {
       await _backend.endSession();
     } on Object catch (e) {
-      logError('Cast-Sitzung nicht beendet', e);
+      logError('Cast session not ended', e);
     }
   }
 
@@ -148,13 +148,13 @@ class ChromeCastService implements CastService {
     try {
       await _backend.stopMedia();
     } on Object catch (e) {
-      logError('Cast-Wiedergabe nicht gestoppt', e);
+      logError('Cast playback not stopped', e);
     }
   }
 
   @override
   Future<void> updateTrack(Station station, Track? track) {
-    // Nur nachziehen, wenn genau dieser Sender übergeben wurde.
+    // Only follow up if exactly this station was handed over.
     if (_castStation != station) return _running ?? Future<void>.value();
     _desired = (station, track);
     return _pump();
@@ -166,12 +166,12 @@ class ChromeCastService implements CastService {
     try {
       _backend.setVolume(volume.clamp(0.0, 1.0));
     } on Object catch (e) {
-      logError('Cast-Lautstärke nicht gesetzt', e);
+      logError('Cast volume not set', e);
     }
   }
 
-  /// Lädt nacheinander, bis der gewünschte Stand läuft; Zwischenstände
-  /// (schneller Titel- oder Senderwechsel) werden übersprungen.
+  /// Loads one after another until the desired state is playing; intermediate states
+  /// (quick title or station switch) are skipped.
   Future<void> _pump() => _running ??= _drain().whenComplete(() {
     _running = null;
   });
@@ -186,13 +186,13 @@ class ChromeCastService implements CastService {
       final (station, track) = wanted;
       try {
         final url = await _resolveStreamUrl(station);
-        // Während der Auflösung neu gewünscht oder Sitzung beendet.
+        // Newly requested during the resolution, or session ended.
         if (_desired != null) {
           _force = _force || force;
           continue;
         }
         if (_disposed || !_state.isCasting) return;
-        // Inzwischen gestoppt (stopMedia): nichts mehr laden.
+        // Stopped in the meantime (stopMedia): load nothing more.
         if (_castStation != station) continue;
         final media = buildCastMedia(station, track, url);
         if (!force && media == _loaded) continue;
@@ -200,7 +200,7 @@ class ChromeCastService implements CastService {
         await _backend.load(media);
       } on Object catch (e) {
         _loaded = null;
-        logError('Cast-Wiedergabe nicht gestartet', e);
+        logError('Cast playback not started', e);
         if (_desired != null) continue;
         return;
       }
@@ -219,8 +219,8 @@ class ChromeCastService implements CastService {
   }
 }
 
-/// Metadaten für den Receiver: Titel/Künstler/Cover des Songs, sonst Sender
-/// und Senderlogo. Nur https-Cover (Receiver und Mixed-Content).
+/// Metadata for the receiver: title/artist/cover of the song, otherwise station
+/// and station logo. https covers only (receiver and mixed content).
 CastMedia buildCastMedia(Station station, Track? track, Uri streamUrl) {
   Uri? https(String? value) {
     final uri = value == null ? null : Uri.tryParse(value);

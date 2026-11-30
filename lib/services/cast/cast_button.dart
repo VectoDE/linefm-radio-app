@@ -16,21 +16,21 @@ import 'package:linefm_radio/ui/widgets/quiet_tooltip.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Cast-Knopf im Player (Slot aus P13). Erscheint nur, wenn Cast verfügbar
-/// ist und Geräte gefunden wurden (oder schon gecastet wird). Auf Web und
-/// Desktop liefert der Dienst nie `available`, dort bleibt der Slot leer.
+/// Cast button in the player (slot from P13). Appears only if cast is available
+/// and devices were found (or casting is already running). On web and
+/// desktop the service never reports `available`, so the slot stays empty.
 ///
-/// Die Suche läuft, solange der Knopf im Baum steht, und endet danach (außer
-/// bei laufender Übertragung); das schont den Akku.
+/// The search runs as long as the button is in the tree and ends afterwards (except
+/// during an active transmission); this saves battery.
 ///
-/// Das Google-Cast-SDK startet erst beim ersten Tippen auf den Knopf:
-/// Vorher zeigt Android/iOS einen schlichten Cast-Knopf, und es geht keine
-/// Anfrage an Google. Erst danach sucht die App nach Geräten.
+/// The Google Cast SDK starts only on the first tap on the button:
+/// before that Android/iOS show a plain cast button, and no
+/// request goes to Google. Only afterwards does the app search for devices.
 ///
-/// Web (Chromium-Browser): Vor dem ersten Laden des Google-Cast-Skripts fragt
-/// ein Dialog nach der Einwilligung (web/cast.js). Ohne Zustimmung bleibt es
-/// beim schlichten Knopf, und nichts wird von Google geladen. Die Geräteauswahl
-/// zeigt danach der Browser selbst.
+/// Web (Chromium browsers): before the Google Cast script is loaded for the first time,
+/// a dialog asks for consent (web/cast.js). Without agreement it stays
+/// at the plain button, and nothing is loaded from Google. The device selection
+/// is then shown by the browser itself.
 class CastButton extends ConsumerStatefulWidget {
   const CastButton({super.key});
 
@@ -43,8 +43,8 @@ class _CastButtonState extends ConsumerState<CastButton> {
 
   bool _activating = false;
 
-  /// Plattform mit Cast-Unterstützung, SDK aber noch nicht gestartet (und
-  /// kein schon gestarteter Dienst, z. B. in Tests übergeben).
+  /// Platform with cast support, SDK not started yet (and
+  /// no already started service, e.g. passed in tests).
   bool get _dormant =>
       castBackend == null &&
       (castPlatformSupported() ||
@@ -52,7 +52,7 @@ class _CastButtonState extends ConsumerState<CastButton> {
       !_initialized &&
       ref.read(castServiceProvider) is NoopCastService;
 
-  /// SDK-Start in diesem Knopf schon versucht.
+  /// SDK start already attempted in this button.
   bool _initialized = false;
 
   @override
@@ -63,7 +63,7 @@ class _CastButtonState extends ConsumerState<CastButton> {
     unawaited(_service!.startDiscovery());
   }
 
-  /// Erstes Tippen: SDK starten, Dienst neu erzeugen, dann das Sheet.
+  /// First tap: start the SDK, recreate the service, then the sheet.
   Future<void> _activate() async {
     if (_activating) return;
     if (!await _ensureWebConsent()) return;
@@ -126,7 +126,7 @@ class _CastButtonState extends ConsumerState<CastButton> {
       label: AppLocalizations.of(context).castButton,
       builder: (_) => const CastSheet(),
     );
-    // Aktive Suche beenden, passive läuft weiter, solange der Knopf steht.
+    // End the active search, the passive one continues as long as the button exists.
     if (mounted) unawaited(service.startDiscovery());
   }
 
@@ -173,8 +173,8 @@ class _CastButtonState extends ConsumerState<CastButton> {
       colors,
       Theme.of(context).brightness,
     );
-    // QuietTooltip statt Tooltip: keine verwaiste aria-owns-Verknuepfung im
-    // Web (siehe QuietTooltip), Label traegt der Knopf selbst.
+    // QuietTooltip instead of Tooltip: no orphaned aria-owns link in
+    // the web (see QuietTooltip), the button itself carries the label.
     return QuietTooltip(
       message: label,
       child: SemanticFocus(
@@ -218,8 +218,8 @@ class _CastButtonState extends ConsumerState<CastButton> {
   }
 }
 
-/// Inhalt des Geräte-Sheets: Geräteliste, bei laufender Übertragung das
-/// verbundene Gerät mit "Übertragung beenden".
+/// Content of the device sheet: device list, during an active transmission the
+/// connected device with "Stop casting".
 class CastSheet extends ConsumerWidget {
   const CastSheet({super.key});
 

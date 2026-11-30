@@ -28,6 +28,7 @@ flowchart LR
   t_pr -.-> wf_load["Load test / load.yml"]
   t_pr -.-> wf_pages["Pages / pages.yml"]
   t_pr -.-> wf_performance["Performance / performance.yml"]
+  t_pr --> wf_pr_meta["PR title and release note / pr-meta.yml"]
   t_pr --> wf_semgrep["Semgrep / semgrep.yml"]
   t_pr --> wf_snyk["Snyk / snyk.yml"]
   t_pr --> wf_sonar["SonarCloud / sonar.yml"]
@@ -431,6 +432,13 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### PR title and release note (`pr-meta.yml`)
+
+```mermaid
+flowchart LR
+  j_check["Conventional title and release note"]
+```
+
 #### Release (`release.yml`)
 
 ```mermaid
@@ -703,7 +711,7 @@ Das Diagramm zeigt alle Workflows, die am Vorschlag laufen. Welche davon den Mer
 ```mermaid
 flowchart TD
   pr(["Änderungsvorschlag (pull_request)"])
-  pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
+  pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge in main"}}
   merge --> main["Läufe auf main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml"]
   merge --> r_start(["Release: release.yml"])
@@ -788,6 +796,7 @@ flowchart LR
   t_pr -.-> wf_load["Load test / load.yml"]
   t_pr -.-> wf_pages["Pages / pages.yml"]
   t_pr -.-> wf_performance["Performance / performance.yml"]
+  t_pr --> wf_pr_meta["PR title and release note / pr-meta.yml"]
   t_pr --> wf_semgrep["Semgrep / semgrep.yml"]
   t_pr --> wf_snyk["Snyk / snyk.yml"]
   t_pr --> wf_sonar["SonarCloud / sonar.yml"]
@@ -1191,6 +1200,13 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### PR title and release note (`pr-meta.yml`)
+
+```mermaid
+flowchart LR
+  j_check["Conventional title and release note"]
+```
+
 #### Release (`release.yml`)
 
 ```mermaid
@@ -1463,7 +1479,7 @@ The diagram shows every workflow that runs on the proposed change. The ruleset f
 ```mermaid
 flowchart TD
   pr(["Proposed change (pull_request)"])
-  pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
+  pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge into main"}}
   merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml"]
   merge --> r_start(["Release: release.yml"])

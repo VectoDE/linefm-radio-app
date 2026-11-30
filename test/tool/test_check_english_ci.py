@@ -36,7 +36,7 @@ class CheckTextTest(unittest.TestCase):
         self.assertEqual(ce.check_text(WF, "run: ls dist/ && undo && dieselengine"), [])
 
     def test_proper_names_are_allowed(self) -> None:
-        self.assertEqual(ce.check_text(WF, "- name: Build LineFM Studios app with tool/bauen.sh"), [])
+        self.assertEqual(ce.check_text(WF, "- name: Build LineFM Studios app with tool/build.sh"), [])
 
     def test_allow_marker(self) -> None:
         self.assertEqual(ce.check_text(WF, "TEXT='und nicht'  # english-ci: allow"), [])

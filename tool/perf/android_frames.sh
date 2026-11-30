@@ -15,7 +15,9 @@
 # before each gesture and dumped after it. tool/perf/sf_latency.mjs turns
 # the dumps of a phase into total frames, janky frames and the 50th/90th/
 # 95th/99th percentile frame time. The emulator renders with SwiftShader
-# (no GPU): values compare builds, they are not phone values.
+# (no GPU) and shows only a few frames per second: values compare builds,
+# they are not phone values. presentedFrames counts the buffers shown,
+# totalFrames the frame times that could be measured from them.
 # Navigation entries are found by their accessibility label through
 # `uiautomator dump`; without a hit the bottom row is tapped at four evenly
 # spaced points. Needs adb, jq, node, a booted emulator and the installed app.
@@ -78,6 +80,20 @@ nav_points() {
   for i in 0 1 2 3; do echo "$(((2 * i + 1) * width / 8)) $y"; done
 }
 
+# Taps "Got it" on the one-time storage notice. The dialog is modal: while
+# it is open, swipes and taps reach nothing and the app draws no frames.
+dismiss_notice() {
+  local xml b
+  xml="$(adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '\r' || true)"
+  b="$(printf '%s' "$xml" | grep -oE '(content-desc|text)="(Got it|Verstanden)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' |
+    sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | head -n 1 || true)"
+  [ -n "$b" ] || return 0
+  local x1 y1 x2 y2
+  read -r x1 y1 x2 y2 <<<"$b"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) </dev/null
+  sleep 2
+}
+
 # Name of the layer Flutter draws into: the SurfaceView of the activity,
 # not its background layer (the BLAST child where present). The name comes from the device and goes back
 # into the device shell, so only names of the expected form
@@ -113,14 +129,15 @@ gesture() {
   adb shell dumpsys SurfaceFlinger --latency "$q" | tr -d '\r'
 }
 
+# A fast swipe (fling) followed by the settle time of the scroll animation.
 swipe() {
-  adb shell input swipe "$cx" "$1" "$cx" "$2" 250
-  sleep 0.6
+  adb shell input swipe "$cx" "$1" "$cx" "$2" 300
+  sleep 2
 }
 
 tap() {
   adb shell input tap "$1" "$2"
-  sleep 1.2
+  sleep 3
 }
 
 results='[]'
@@ -131,9 +148,13 @@ for i in $(seq 1 "$runs"); do
   adb shell am start -W -n "$package/$package$activity" >/dev/null
   for _ in $(seq 1 200); do first_frame_seen && break; sleep 0.2; done
   sleep 5
+  dismiss_notice
 
   adb shell dumpsys SurfaceFlinger --list | tr -d '\r' >"$raw/$label-run$i-layers.txt"
   layer="$(surface_layer)"
+  # Evidence of what the measurement acts on: screen and view tree.
+  adb exec-out screencap -p >"$raw/$label-run$i-start.png" || true
+  adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '' >"$raw/$label-run$i-start.xml" || true
   if [ -z "$layer" ]; then
     echo "no valid SurfaceFlinger layer SurfaceView[$package/$package$activity] found" >&2
     exit 1
@@ -145,15 +166,19 @@ for i in $(seq 1 "$runs"); do
     scroll_dump+="$(gesture swipe $((height * 30 / 100)) $((height * 70 / 100)))"$'\n'
   done
   printf '%s' "$scroll_dump" >"$raw/$label-run$i-scroll.txt"
+  adb exec-out screencap -p >"$raw/$label-run$i-after-scroll.png" || true
   scroll="$(printf '%s' "$scroll_dump" | node "$here/sf_latency.mjs")"
 
   points="$(nav_points)"
+  printf '%s
+' "$points" >"$raw/$label-run$i-nav-points.txt"
   pages_dump=""
   while read -r x y; do
     [ -n "$x" ] || continue
     pages_dump+="$(gesture tap "$x" "$y" </dev/null)"$'\n'
   done <<<"$points"
   printf '%s' "$pages_dump" >"$raw/$label-run$i-pages.txt"
+  adb exec-out screencap -p >"$raw/$label-run$i-after-pages.png" || true
   pages="$(printf '%s' "$pages_dump" | node "$here/sf_latency.mjs")"
 
   echo "Run $i: scroll $scroll | page change $pages"

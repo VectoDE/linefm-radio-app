@@ -12,7 +12,7 @@ LINEFM Radio ist ein Projekt von [Tim Hauke](https://github.com/VectoDE) für Li
 
 1. Für jede Änderung gibt es ein Ticket mit einer Aufgabenliste (Checkboxen). Aufgaben werden erst abgehakt, wenn sie erledigt und geprüft sind.
 2. Branch pro Änderung, kurzer Name, zum Beispiel `fix-wecker-zeitzone`.
-3. Kleine, prüfbare Commits im Stil von Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
+3. Kleine, prüfbare Commits im Stil von Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`). Der Titel des Änderungsvorschlags folgt demselben Schema; bei `feat` und `fix` gehört ein Abschnitt `## Versionshinweis` auf Deutsch in die Beschreibung (CI-Prüfung `pr-meta.yml`).
 4. Änderungsvorschlag gegen `main`. Die Zuordnung zu Tickets steht in Commit-Texten, Branch-Namen und der Beschreibung des Vorschlags, nie in Dateien. `python3 tool/check_no_issue_refs.py` prüft das, die CI auch. Tickets werden nicht automatisch geschlossen.
 
 ## Vor jedem Änderungsvorschlag

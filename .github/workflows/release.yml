@@ -355,6 +355,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      pull-requests: read # merged change proposals for the German release notes
     env:
       TAG: ${{ needs.version.outputs.tag }}
     steps:
@@ -418,6 +419,22 @@ jobs:
           name: release-subjects
           path: ${{ runner.temp }}/subjects
 
+      # German user section: the "## Versionshinweis" texts of the change
+      # proposals merged since the last release (tool/release/release_notes_de.py).
+      - name: Write German release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST: ${{ needs.version.outputs.last }}
+        run: |
+          set -euo pipefail
+          search="base:main"
+          if [ -n "$LAST" ]; then
+            since="$(gh api "repos/$GITHUB_REPOSITORY/commits/$LAST" --jq .commit.committer.date)"
+            search="$search merged:>$since"
+          fi
+          gh pr list --repo "$GITHUB_REPOSITORY" --state merged --search "$search"             --limit 500 --json number,title,body > "$RUNNER_TEMP/prs.json"
+          python3 tool/release/release_notes_de.py "$RUNNER_TEMP/prs.json" > "$RUNNER_TEMP/notes-de.md"
+
       # English release notes from the commit titles of the changes since the last
       # release. Appended numbers from squash merges and references to tickets
       # or change proposals are removed: release notes only describe.
@@ -439,6 +456,10 @@ jobs:
             echo "LINEFM Radio $LABEL. $stufe"
             echo ""
             echo "Publisher: LineFM Studios. Manufacturer: Tim Hauke (VectoDE)."
+            echo ""
+            echo "### Release notes (German)"
+            echo ""
+            cat "$RUNNER_TEMP/notes-de.md"
             echo ""
             echo "### Changes"
             echo ""

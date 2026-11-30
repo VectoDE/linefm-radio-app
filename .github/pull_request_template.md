@@ -4,6 +4,12 @@
 
 Refs #
 
+## Versionshinweis
+
+<!-- Pflicht bei feat und fix: ein, zwei Sätze auf Deutsch für Nutzer, ohne
+     Fachbegriffe. Landet in den Release Notes. Titel nach Conventional Commits,
+     z. B. "fix(player): ...". -->
+
 ## Vorher / Nachher
 
 <!-- Was war vorher, was ist jetzt? Bei sichtbaren Änderungen Screenshots

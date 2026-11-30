@@ -12,6 +12,9 @@ on:
   pull_request:
     paths:
       - .github/workflows/dast.yml
+  # Every merge to main is scanned as well, not only once a week.
+  push:
+    branches: [main]
   schedule:
     - cron: "17 3 * * 2"
   workflow_dispatch:
@@ -140,11 +143,16 @@ jobs:
             exit 0
           fi
           real=0 fallback=0 gone=0 other=0
+          # Public pages listed in the sitemap (support, legal pages) are meant
+          # to serve content; nikto only flags their names.
+          curl -fsS "$base/sitemap.xml" | grep -oE '<loc>[^<]+</loc>' |
+            sed -E 's#<loc>https?://[^/]+##; s#</loc>##' > "$RUNNER_TEMP/public.txt" || true
           : > "$RUNNER_TEMP/triage.md"
           while IFS=$'\t' read -r id path msg; do
             case "$path" in
               ""|/|/robots.txt|/sitemap.xml) other=$((other + 1)); continue ;;
             esac
+            if grep -qxF "$path" "$RUNNER_TEMP/public.txt"; then other=$((other + 1)); continue; fi
             code=$(curl -sS -o "$RUNNER_TEMP/probe" -w '%{http_code}' "$base$path" || echo 000)
             if [ "$code" = 200 ] && cmp -s "$RUNNER_TEMP/probe" "$RUNNER_TEMP/index.html"; then
               fallback=$((fallback + 1))
@@ -156,7 +164,7 @@ jobs:
             fi
           done < <(jq -r '.. | objects | select(has("msg")) | [(.id // ""), (.url // ""), (.msg // "")] | @tsv' out/nikto.json)
           {
-            echo "**nikto triage:** $fallback single-page fallback (false positives), $gone not served, $other informational (start page, robots.txt, sitemap.xml), $real real"
+            echo "**nikto triage:** $fallback single-page fallback (false positives), $gone not served, $other informational (start page, robots.txt, sitemap.xml and the public pages it lists), $real real"
             echo "- Header \`x-server-env\` (id 999100) comes from \`wrangler pages dev\`, not from the deployed headers."
             cat "$RUNNER_TEMP/triage.md"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -243,10 +251,13 @@ jobs:
           # The bundled H2/Lucene call java.lang.foreign; without this flag the
           # JVM prints a restricted-method warning on every run.
           JAVA_OPTS: --enable-native-access=ALL-UNNAMED
+        # tool/pyright is excluded: its lock file has no node_modules here, so
+        # the Node analyzer only warns. supply-chain.yml (osv-scanner
+        # --recursive) covers that lock file.
         run: |
           mkdir -p out
           "$RUNNER_TEMP/dependency-check/bin/dependency-check.sh" --project linefm-radio \
-            --scan . --exclude '**/.git/**' --disableOssIndex \
+            --scan . --exclude '**/.git/**' --exclude '**/tool/pyright/**' --disableOssIndex \
             --nvdApiKey "$NVD_API_KEY" --format JSON --format HTML --out out \
             --data "$RUNNER_TEMP/dc-data"
 

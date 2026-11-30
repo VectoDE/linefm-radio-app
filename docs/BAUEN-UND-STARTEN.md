@@ -95,7 +95,7 @@ Die Versionsnummer steht in keiner Datei, `pubspec.yaml` trägt nur den Platzhal
 | nur noch diese Tickets offen, Version noch unter `0.9` | weiter 0.x (nächster Meilenstein oder Patch), Hinweis in der Zusammenfassung |
 | kein Ticket mehr offen, letzte Version ein Release-Kandidat | `1.0.0` |
 
-In 0.x gibt es keine Zusätze wie `-alpha` oder `-beta` mehr. Ein Release-Kandidat fällt nie zurück, auch wenn ein Ticket wieder aufgeht. Nach `1.0.0` richtet sich die nächste Nummer nach den Commit-Titeln (`fix:` ergibt 1.0.1, `feat:` 1.1.0, `feat!:` 2.0.0). Die Android-App zeigt die volle Version (zum Beispiel `1.0.0-rc.1`), die Build-Nummer für die Stores steigt mit jedem Lauf. Ein Release ohne Android-Upload-Schlüssel bricht ab, statt eine unsignierte APK zu veröffentlichen.
+In 0.x gibt es keine Zusätze wie `-alpha` oder `-beta` mehr. Ein Release-Kandidat fällt nie zurück, auch wenn ein Ticket wieder aufgeht. Nach `1.0.0` richtet sich die nächste Nummer nach den Commit-Titeln (`fix:` ergibt 1.0.1, `feat:` 1.1.0, `feat!:` zuerst 2.0.0-beta.1, weitere Läufe zählen die Beta hoch, bis nichts mehr offen ist, dann 2.0.0). Die Android-App zeigt die volle Version (zum Beispiel `1.0.0-rc.1`), die Build-Nummer für die Stores steigt mit jedem Lauf. Ein Release ohne Android-Upload-Schlüssel bricht ab, statt eine unsignierte APK zu veröffentlichen.
 
 Alle 0.x-Versionen und RC-Versionen sind GitHub-Vorabversionen und gehen in keinen Store. Der Updater einer 0.x-Installation bietet auch RC-Versionen an. Erst ab `1.0.0` laden die Store-Abläufe zu Google Play, Snap, Microsoft, Apple und Flathub hoch und die Web-Version wird aktualisiert, soweit eingerichtet. Der Windows-Installer kommt später dazu.
 
@@ -553,8 +553,8 @@ Statt der Befehle aus Teil B kannst du ein Skript starten. Es prüft die Vorauss
 
 | Skript | Für | Ziele |
 |---|---|---|
-| `tool\bauen.ps1` | Windows (PowerShell 5.1 oder neuer, ohne Zusatzmodule) | `windows`, `web`, `apk`, `aab` |
-| `tool/bauen.sh` | Linux und macOS (bash) | `linux`, `macos`, `web`, `apk`, `aab` |
+| `tool\build.ps1` | Windows (PowerShell 5.1 oder neuer, ohne Zusatzmodule) | `windows`, `web`, `apk`, `aab` |
+| `tool/build.sh` | Linux und macOS (bash) | `linux`, `macos`, `web`, `apk`, `aab` |
 
 Was geprüft wurde: Die Skripte starten in der CI im Workflow `Build scripts` (`build-scripts.yml`) und bauen dort die Web-Version auf Windows (mit Windows PowerShell 5.1) und auf Ubuntu. Die anderen Ziele (windows, apk, aab, linux, macos) wurden mit den Skripten nicht gebaut, nur ihre Eingabeprüfung wurde getestet. Die dahinterliegenden Befehle sind dieselben wie in Teil B.
 
@@ -563,19 +563,19 @@ Was geprüft wurde: Die Skripte starten in der CI im Workflow `Build scripts` (`
 Öffne PowerShell im Projektordner (im Explorer in den Ordner gehen, in die Adresszeile `powershell` tippen, Eingabetaste). Dann:
 
 ```powershell
-powershell -File tool\bauen.ps1 -Ziel windows
+powershell -File tool\build.ps1 -Target windows
 ```
 
-Nur bauen ist die Standardeinstellung. Mit `-Oeffnen` startet das Skript das Ergebnis danach:
+Nur bauen ist die Standardeinstellung. Mit `-Open` startet das Skript das Ergebnis danach:
 
 ```powershell
-powershell -File tool\bauen.ps1 -Ziel windows -Oeffnen
-powershell -File tool\bauen.ps1 -Ziel web -Oeffnen
-powershell -File tool\bauen.ps1 -Ziel apk -Oeffnen
-powershell -File tool\bauen.ps1 -Hilfe
+powershell -File tool\build.ps1 -Target windows -Open
+powershell -File tool\build.ps1 -Target web -Open
+powershell -File tool\build.ps1 -Target apk -Open
+powershell -File tool\build.ps1 -Hilfe
 ```
 
-Was `-Oeffnen` tut: bei `windows` startet es die App, bei `web` startet es einen lokalen Server auf einem freien Port (ab 8090) und öffnet den Browser, bei `apk` und `aab` öffnet es den Ordner mit der Datei. Der Web-Server läuft im selben Fenster, beende ihn mit Strg+C.
+Was `-Open` tut: bei `windows` startet es die App, bei `web` startet es einen lokalen Server auf einem freien Port (ab 8090) und öffnet den Browser, bei `apk` und `aab` öffnet es den Ordner mit der Datei. Der Web-Server läuft im selben Fenster, beende ihn mit Strg+C.
 
 Du erkennst den Erfolg an der grünen Zeile `DONE after ... seconds.` mit dem Pfad zum Ergebnis. Bei einem Fehler steht rot `bauen: ERROR:` mit einer Erklärung, und das Skript endet mit Exit-Code 1 (falsche Eingabe: 2).
 
@@ -583,11 +583,11 @@ Du erkennst den Erfolg an der grünen Zeile `DONE after ... seconds.` mit dem Pf
 
 ```powershell
 # Weg 1: nur diese Dateien freigeben, einmalig
-Get-ChildItem -Recurse tool\bauen.ps1 | Unblock-File
-powershell -File tool\bauen.ps1 -Ziel windows
+Get-ChildItem -Recurse tool\build.ps1 | Unblock-File
+powershell -File tool\build.ps1 -Target windows
 
 # Weg 2: die Richtlinie nur für diesen einen Aufruf lockern
-powershell -ExecutionPolicy Bypass -File tool\bauen.ps1 -Ziel windows
+powershell -ExecutionPolicy Bypass -File tool\build.ps1 -Target windows
 ```
 
 Weg 2 gilt nur für diesen einen Aufruf und ändert nichts an deinem System. Mit `git clone` (B2) tritt das Problem normalerweise nicht auf. Hintergrund: [Microsoft zu Ausführungsrichtlinien](https://learn.microsoft.com/de-de/powershell/module/microsoft.powershell.core/about/about_execution_policies).
@@ -595,15 +595,15 @@ Weg 2 gilt nur für diesen einen Aufruf und ändert nichts an deinem System. Mit
 ### Linux und macOS
 
 ```bash
-tool/bauen.sh linux
-tool/bauen.sh web --oeffnen
-tool/bauen.sh macos --oeffnen
-tool/bauen.sh --hilfe
+tool/build.sh linux
+tool/build.sh web --open
+tool/build.sh macos --open
+tool/build.sh --hilfe
 ```
 
-Ist das Skript nicht ausführbar (nach einem ZIP-Download), starte es mit `bash tool/bauen.sh web` oder setze das Recht mit `chmod +x tool/bauen.sh`.
+Ist das Skript nicht ausführbar (nach einem ZIP-Download), starte es mit `bash tool/build.sh web` oder setze das Recht mit `chmod +x tool/build.sh`.
 
-Das Verhalten ist wie unter Windows. `--oeffnen` startet bei `linux` die App, bei `macos` die `.app`, bei `web` den Server samt Browser und bei `apk` und `aab` den Dateimanager im Ordner. Mit `--port 9000` wählst du eine andere Start-Portnummer für Web.
+Das Verhalten ist wie unter Windows. `--open` startet bei `linux` die App, bei `macos` die `.app`, bei `web` den Server samt Browser und bei `apk` und `aab` den Dateimanager im Ordner. Mit `--port 9000` wählst du eine andere Start-Portnummer für Web.
 
 ### Was die Skripte voraussetzen und prüfen
 

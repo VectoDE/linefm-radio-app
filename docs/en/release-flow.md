@@ -22,3 +22,4 @@ flowchart LR
 - Pre-releases go to no store and not to the web. That starts with `1.0.0`, after the operator's approval.
 - Each store pipeline runs only when its secrets are set and skips cleanly otherwise ([Secrets](../secrets.md), German).
 - Every release file has a checksum, a GitHub attestation and a cosign signature.
+- Every change proposal title follows Conventional Commits (`type(scope): description`); `feat` and `fix` also need a `## Versionshinweis` section with one German sentence for users. The `pr-meta.yml` workflow checks both. The release notes start with these notes, grouped into new, improved, fixed and security; without a note, the description from the title is used.

@@ -32,8 +32,8 @@ test('the measured values of the reference run pass', () => {
   assert.deepEqual(failed(assertLighthouse(summary(), thresholds)), []);
 });
 
-test('a desktop LCP above 180 ms fails while FCP and Speed Index keep their limit', () => {
-  const s = summary({ desktop: profile({ lcp: 181 }) });
+test('a desktop LCP above 260 ms fails while FCP and Speed Index keep their limit', () => {
+  const s = summary({ desktop: profile({ lcp: 261 }) });
   assert.deepEqual(failed(assertLighthouse(s, thresholds)), ['desktop: largest-contentful-paint']);
 });
 

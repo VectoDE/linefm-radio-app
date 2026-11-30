@@ -16,7 +16,7 @@
 #   - base64 of the raw 32-byte seed (recommended, the format in the docs)
 #   - base64 of 64 bytes seed || public key (libsodium/NaCl secret key)
 #   - base64 of the 48-byte PKCS#8 DER encoding
-#   - PEM "-----BEGIN PRIVATE KEY-----" (openssl genpkey -algorithm ed25519)
+#   - PEM-encoded PKCS#8 private key (openssl genpkey -algorithm ed25519)
 # The key only ever lands in a mode 600 file in a private temporary folder
 # that is removed on exit; it is never printed. Needs OpenSSL 3, perl and od.
 set -euo pipefail

@@ -2,15 +2,15 @@ import AVKit
 import Flutter
 import UIKit
 
-/// Native Seite des AirPlay-Knopfs. Dart-Seite:
+/// Native side of the AirPlay button. Dart side:
 /// `lib/platform/airplay_button.dart`.
 ///
-/// * MethodChannel `de.linefm.app/airplay`, Methode `isAvailable` -> true.
-/// * PlatformView `de.linefm.app/airplay_route_picker` mit
+/// * MethodChannel `de.linefm.app/airplay`, method `isAvailable` -> true.
+/// * PlatformView `de.linefm.app/airplay_route_picker` with
 ///   `creationParams {tintColor: Int (ARGB), activeTintColor: Int (ARGB)}`.
 ///
-/// just_audio spielt ueber AVPlayer; die Ausgabe auf ein AirPlay-Geraet
-/// uebernimmt das System, sobald es im Picker gewaehlt ist.
+/// just_audio plays through AVPlayer; the system takes over the output to an
+/// AirPlay device as soon as it is selected in the picker.
 enum AirPlayRoutePicker {
   static let channelName = "de.linefm.app/airplay"
   static let viewType = "de.linefm.app/airplay_route_picker"
@@ -58,7 +58,7 @@ final class AirPlayRoutePickerView: NSObject, FlutterPlatformView {
 }
 
 extension UIColor {
-  /// Farbe aus einem ARGB-Wert (Dart `Color.toARGB32()`).
+  /// Color from an ARGB value (Dart `Color.toARGB32()`).
   convenience init(argb: Int64) {
     self.init(
       red: CGFloat((argb >> 16) & 0xFF) / 255,

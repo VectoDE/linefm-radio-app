@@ -27,21 +27,21 @@ import com.ryanheise.audioservice.AudioService
 import java.io.File
 
 /**
- * Homescreen-Widget (Spec 2.2) in drei Groessen: 2x1, 4x1, 4x2.
+ * Home screen widget (spec 2.2) in three sizes: 2x1, 4x1, 4x2.
  *
- * Die Daten schreibt die App ueber home_widget (`lib/services/widgets/
- * home_widget_sync.dart`, Schluessel siehe [WidgetKeys]). Das Widget selbst
- * fragt nichts aus dem Netz ab und aktualisiert sich nicht periodisch.
+ * The app writes the data through home_widget (`lib/services/widgets/
+ * home_widget_sync.dart`, keys see [WidgetKeys]). The widget itself does not
+ * query the network and does not update periodically.
  *
  * Play/Stop:
- * - Spielt die App, schickt der Knopf die Medientaste STOP an den
- *   MediaButtonReceiver von audio_service.
- * - Sonst startet er den Sender im Hintergrund, ohne die App zu oeffnen:
- *   Der Broadcast verbindet sich mit dem Wiedergabedienst von audio_service
- *   und sendet `playFromMediaId(<slug>)`. Android erlaubt den Start eines
- *   Vordergrunddienstes aus dem Hintergrund, wenn der Nutzer ein Widget
- *   bedient (developer.android.com, "Restrictions on starting a foreground
- *   service from the background"). Antippen der Flaeche oeffnet die App.
+ * - If the app is playing, the button sends the media key STOP to the
+ *   MediaButtonReceiver of audio_service.
+ * - Otherwise it starts the station in the background without opening the app:
+ *   the broadcast connects to the playback service of audio_service and sends
+ *   `playFromMediaId(<slug>)`. Android allows starting a foreground service
+ *   from the background when the user interacts with a widget
+ *   (developer.android.com, "Restrictions on starting a foreground service
+ *   from the background"). Tapping the surface opens the app.
  */
 class LinefmWidgetProvider : HomeWidgetProvider() {
 
@@ -64,7 +64,7 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
         newOptions: Bundle,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        // Unter Android 12 waehlt das System das Layout selbst (Groessen-Map).
+        // Below Android 12 the system picks the layout itself (size map).
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             val state = WidgetState.from(context, HomeWidgetPlugin.getData(context))
             appWidgetManager.updateAppWidget(
@@ -77,7 +77,7 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_STOP) {
             sendMediaStop(context)
-            // Sofort als gestoppt zeigen; die App bestaetigt den Zustand.
+            // Show as stopped immediately; the app confirms the state.
             val data = HomeWidgetPlugin.getData(context)
             data.edit().putBoolean(WidgetKeys.PLAYING, false).apply()
             val manager = AppWidgetManager.getInstance(context)
@@ -93,12 +93,12 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
     }
 
     /**
-     * Verbindet sich mit dem Wiedergabedienst und startet den Sender.
+     * Connects to the playback service and starts the station.
      *
-     * Laeuft die App nicht, startet der Dienst erst die Dart-Seite (headless);
-     * bis dahin verwirft audio_service Befehle. Darum wird der Befehl
-     * wiederholt, bis der Wiedergabestatus nicht mehr leer/gestoppt ist. Die
-     * Frist bleibt unter dem goAsync-Limit des Systems (rund 10 s).
+     * If the app is not running, the service first starts the Dart side
+     * (headless); until then audio_service discards commands. The command is
+     * therefore repeated until the playback state is no longer empty/stopped.
+     * The deadline stays below the system goAsync limit (about 10 s).
      */
     // androidx.media 1.8.0 deprecates the compat classes, but audio_service still
     // serves a MediaBrowserServiceCompat session, so this is the only way to reach it.
@@ -224,7 +224,7 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
         return views
     }
 
-    /** Oeffnet die App ohne Aktion. */
+    /** Opens the app without an action. */
     private fun openIntent(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
             .setAction(Intent.ACTION_MAIN)
@@ -233,7 +233,7 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
         return PendingIntent.getActivity(context, REQUEST_OPEN, intent, IMMUTABLE_UPDATE)
     }
 
-    /** Startet den Sender im Hintergrund (Broadcast an dieses Widget). */
+    /** Starts the station in the background (broadcast to this widget). */
     private fun playIntent(context: Context, slug: String?): PendingIntent {
         val intent = Intent(context, LinefmWidgetProvider::class.java)
             .setAction(ACTION_PLAY)
@@ -241,7 +241,7 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
         return PendingIntent.getBroadcast(context, REQUEST_PLAY, intent, IMMUTABLE_UPDATE)
     }
 
-    /** Stop ueber dieses Widget (setzt den Status sofort zurueck). */
+    /** Stop via this widget (resets the state immediately). */
     private fun stopIntent(context: Context): PendingIntent {
         val intent = Intent(context, LinefmWidgetProvider::class.java).setAction(ACTION_STOP)
         return PendingIntent.getBroadcast(context, REQUEST_STOP, intent, IMMUTABLE_UPDATE)
@@ -259,9 +259,9 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
         private const val IMMUTABLE_UPDATE =
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
-        /** Medientaste STOP an audio_service (verarbeitet onMediaButtonEvent). */
+        /** Media key STOP to audio_service (handled by onMediaButtonEvent). */
         fun sendMediaStop(context: Context) {
-            // audio_service wertet nur ACTION_DOWN aus.
+            // audio_service only evaluates ACTION_DOWN.
             val intent = Intent(Intent.ACTION_MEDIA_BUTTON)
                 .setComponent(
                     ComponentName(context, com.ryanheise.audioservice.MediaButtonReceiver::class.java),
@@ -275,7 +275,7 @@ class LinefmWidgetProvider : HomeWidgetProvider() {
     }
 }
 
-/** Schluessel im Widget-Speicher; identisch mit `HomeWidgetKeys` in Dart. */
+/** Keys in the widget storage; identical to `HomeWidgetKeys` in Dart. */
 internal object WidgetKeys {
     const val STATION_SLUG = "station_slug"
     const val STATION_NAME = "station_name"
@@ -288,7 +288,7 @@ internal object WidgetKeys {
     const val STOP_LABEL = "stop_label"
 }
 
-/** Gelesener Widget-Zustand mit Rueckfaellen auf die App-Ressourcen. */
+/** Widget state as read, with fallbacks to the app resources. */
 internal class WidgetState(
     val stationSlug: String?,
     val stationName: String,
@@ -301,7 +301,7 @@ internal class WidgetState(
     val stopLabel: String,
 ) {
     companion object {
-        /** Kantenlaenge, auf die das Cover beim Laden verkleinert wird. */
+        /** Edge length the cover is downscaled to when loading. */
         private const val COVER_PX = 300
 
         fun from(context: Context, data: SharedPreferences): WidgetState {
@@ -320,7 +320,7 @@ internal class WidgetState(
             )
         }
 
-        /** Laedt das von der App gespeicherte Cover verkleinert (RemoteViews-Limit). */
+        /** Loads the cover stored by the app, downscaled (RemoteViews limit). */
         private fun loadCover(path: String): Bitmap? {
             val file = File(path)
             if (!file.isFile) return null
@@ -340,12 +340,12 @@ internal class WidgetState(
 }
 
 /**
- * Gebuendelte Senderlogos (auch fuer Android Auto, siehe keep.xml).
+ * Bundled station logos (also for Android Auto, see keep.xml).
  *
- * Keine eigene Senderliste: Die Senderliste steht nur in
- * config/stations.yaml. Hier wird nur das Format des Kuerzels geprueft
- * und das Drawable `auto_station_<kuerzel>` per Name gesucht; fehlt es (Sender
- * erst nachgeladen), erscheint das LINEFM-Logo.
+ * No station list of its own: the station list lives only in
+ * config/stations.yaml. Here only the format of the slug is checked and the
+ * drawable `auto_station_<slug>` is looked up by name; if it is missing
+ * (station added later), the LINEFM logo is shown.
  */
 internal object StationLogos {
     private val SLUG = Regex("^[a-z0-9_-]{1,64}$")
@@ -353,7 +353,7 @@ internal object StationLogos {
     fun drawableFor(context: Context, slug: String?): Int {
         if (slug == null || !SLUG.matches(slug)) return R.drawable.auto_station_linefm
         val name = "auto_station_" + slug.replace(Regex("[^a-z0-9]"), "")
-        @Suppress("DiscouragedApi") // Name kommt aus der Senderliste, nicht aus R.
+        @Suppress("DiscouragedApi") // Name comes from the station list, not from R.
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)
         return if (id != 0) id else R.drawable.auto_station_linefm
     }

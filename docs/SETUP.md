@@ -2207,14 +2207,14 @@ Das Betriebshandbuch mit Deploy, Rollback und Wiederherstellung ist [operations/
 | MSIX für den Store | signiert Microsoft selbst | entfällt | entfällt |
 | Entra-Client-Secret (`MS_STORE_CLIENT_SECRET`) | Einreichung beim Microsoft Store | neu erzeugen | maximal 24 Monate, Datum notieren |
 | Snap-Anmeldedaten (`SNAPCRAFT_STORE_CREDENTIALS`) | Upload Snap Store | neu exportieren | laut `snapcraft export-login` |
-| Updater-Schlüssel, noch nicht angelegt, siehe Text darunter (Ed25519 ist die Schlüsselart; Secret `UPDATER_ED25519_PRIVATE_KEY`, geplant in der Umgebung `release`) | signiert die Update-Hinweise der direkten Downloads (Installer, die du direkt von der GitHub-Releases-Seite lädst statt aus einem Store: Windows-Setup, macOS-DMG) | Nutzer der direkten Downloads bekommen keine Updates mehr bzw. müssen neu installieren | kein Ablauf |
+| Updater-Schlüssel (Ed25519; Secret `UPDATER_ED25519_PRIVATE_KEY` in der Umgebung `release`) | signiert `SHA256SUMS.txt` der Releases (Datei `SHA256SUMS.txt.sig`), die der Updater der direkten Downloads prüft (Installer, die du direkt von der GitHub-Releases-Seite lädst statt aus einem Store: Windows-Setup, macOS-DMG, Setup-AppImage) | Nutzer der direkten Downloads bekommen keine Updates mehr bzw. müssen neu installieren | kein Ablauf |
 | GPG-Schlüssel (optional) | `SHA256SUMS.txt.asc` | neuen Schlüssel veröffentlichen | laut Schlüssel |
 | SSH-Schlüssel für das Ausrollen | Web-Deploy | neu erzeugen, auf dem Server tauschen | kein Ablauf |
 
 - Wozu: Ein verlorener Schlüssel kann Updates für Wochen blockieren.
 - Wo eintragen: Passwortmanager und Offline-Kopie. In GitHub nur als Secret (Anhang A).
-  - Updater-Schlüssel, Stand heute: Stand 26.11.2026 liest keiner der Abläufe unter `.github/workflows/` das Secret `UPDATER_ED25519_PRIVATE_KEY`, und es gibt keine Umgebung `release` in den Abläufen. Lege den Schlüssel deshalb erst an, wenn der Entwickler den Update-Ablauf liefert.
-  - Wo er dann hinkommt: als Secret in eine geschützte Umgebung `release` ("Settings" > "Environments" > `release` > "Environment secrets", mit "Required reviewers"). Die Umgebung legt der Repo-Eigentümer an.
+  - Updater-Schlüssel: Der Job „Updater signature (Ed25519)“ in `release.yml` liest das Secret `UPDATER_ED25519_PRIVATE_KEY` aus der Umgebung `release`. Format: Base64 des rohen 32-Byte-Seeds. Befehle zum Anlegen, Prüfen und Wechseln: [desktop-updater.md](de/desktop-updater.md).
+  - Wo er liegt: als Secret in der geschützten Umgebung `release` ("Settings" > "Environments" > `release` > "Environment secrets", mit "Required reviewers"). Damit der Job läuft, muss die Umgebung Läufe vom Branch `main` zulassen ("Deployment branches and tags"); jeder Release-Lauf wartet dann auf die Freigabe eines Genehmigers.
   - Wer was macht: Die Schlüsselerzeugung ist ein Entwicklerschritt (Befehl, Sicherung, Einbau des öffentlichen Schlüssels in die App). Du bewahrst nur die Sicherung auf. LineFM Studios ist Eigentümer und verwahrt den privaten Schlüssel (Passwortmanager plus Offline-Kopie).
   - Wo er gilt: Der Updater ist nur in den direkten Downloads aktiv und in allen Store-Builds per Build-Schalter entfernt, eine automatische Prüfung erzwingt das.
   - Wechsel: Nur bei Verdacht auf Missbrauch. Dann erzeugt der Entwickler einen neuen Schlüssel, liefert eine App-Version aus, die übergangsweise beide öffentlichen Schlüssel annimmt, und löscht danach den alten. Ohne Verdacht ist kein regelmäßiger Wechsel vorgesehen.
@@ -2514,7 +2514,7 @@ Das ist eine Nachschlageliste. Du füllst sie nicht auf einmal aus, die Schritte
 | `TRUST_TRUSTPILOT_URL` | V | Vertrauens-Badge | Profil bei Trustpilot | 11.2 |
 | `GPG_PRIVATE_KEY` | S | Signierte Releases (optional) | `gpg --armor --export-secret-keys <ID>` | 12.2 |
 | `NVD_API_KEY` | S | OWASP dependency-check im Workflow `dast.yml` (optional, ohne Schlüssel wird der Job übersprungen) | kostenloser Schlüssel von nvd.nist.gov/developers/request-an-api-key | 12.5 |
-| `UPDATER_ED25519_PRIVATE_KEY` (noch nicht anlegen, Schritt 19.3) | S (Umgebung `release`) | Updater der direkten Downloads (Windows-Setup, macOS-DMG), nie in Store-Builds | selbst erzeugter Ed25519-Schlüssel, Befehl liefert der Entwickler | 19.3 |
+| `UPDATER_ED25519_PRIVATE_KEY` (Schritt 19.3) | S (Umgebung `release`) | signiert SHA256SUMS.txt für den Updater der direkten Downloads (Windows-Setup, macOS-DMG, Setup-AppImage), nie in Store-Builds | Base64 des 32-Byte-Ed25519-Seeds, Befehl in docs/de/desktop-updater.md | 19.3 |
 | `GPG_PASSPHRASE` | S | Signierte Releases (optional) | beim Erzeugen vergeben | 12.2 |
 | `SCORECARD_TOKEN` | S | OpenSSF Scorecard (optional) | GitHub, Fine-grained token | 12.3 |
 | `CODE_SCANNING_ENABLED` | V | CodeQL (optional, nur bei privatem Repository, heute nicht nötig) | `true` | 12.3 |
@@ -2855,7 +2855,7 @@ Befehle für Base64 (eine Datei als lange Textzeile, für Secrets):
 - Linux und macOS: `base64 -w0 datei`
 - PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("datei"))`
 
-Umgebungen (Environments) in GitHub: Die Abläufe unter `.github/workflows/` nutzen genau zwei. `production` gehört zu `deploy-web.yml` (Genehmigung vor dem Ausrollen), sie legt der Repo-Eigentümer an (Details in Abschnitt 5.2). `github-pages` legt GitHub für die Entwicklerseite selbst an. Weitere Umgebungen, etwa für Stores, gibt es heute nicht, Store-Secrets sind normale Repo-Secrets. Eine dritte Umgebung `release` ist für später geplant (Schritt 19.3). Stand: 26.11.2026, geprüft per Suche nach `environment:` in den Abläufen.
+Umgebungen (Environments) in GitHub: Die Abläufe unter `.github/workflows/` nutzen genau drei. `production` gehört zu `deploy-web.yml` (Genehmigung vor dem Ausrollen), sie legt der Repo-Eigentümer an (Details in Abschnitt 5.2). `github-pages` legt GitHub für die Entwicklerseite selbst an. Weitere Umgebungen, etwa für Stores, gibt es heute nicht, Store-Secrets sind normale Repo-Secrets. `release` gehört zum Job „Updater signature (Ed25519)“ in `release.yml` (Secret `UPDATER_ED25519_PRIVATE_KEY`, Schritt 19.3). Stand: 30.11.2026, geprüft per Suche nach `environment:` in den Abläufen.
 
 #### 1.6 Fünf Entscheidungen vorab
 

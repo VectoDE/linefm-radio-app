@@ -64,7 +64,20 @@ tool/release/verify_cosign.sh verify /pfad/zu/cosign ./release-dateien
 
 Seit der Umstellung entsteht jedes Release beim Merge auf `main`. Die Identität ist deshalb für alle Versionen gleich. Welche Version eine Datei ist, belegen ihr Name und `SHA256SUMS.txt`; aus welchem Commit sie stammt, zeigt die Attestierung (Schritt 2).
 
-## 4. GPG-Signatur (optional)
+## 4. Updater-Signatur (Ed25519)
+
+Neben `SHA256SUMS.txt` liegt `SHA256SUMS.txt.sig`: die rohe 64-Byte-Ed25519-Signatur, die der Desktop-Updater prüft, bevor er einer Prüfsumme glaubt. Der private Schlüssel liegt nur in der geschützten Umgebung `release`, der öffentliche steht in `lib/core/update/update_policy.dart`. Auch die Signaturdatei hat ein cosign-Bundle und eine Attestierung.
+
+```sh
+echo 'MCowBQYDK2VwAyEA' | base64 -d > pub.der
+echo 'cQV3FXDIk5h7TfcTxC7tIU/x8Z0LtHluLde6ye3GZmo=' | base64 -d >> pub.der
+openssl pkeyutl -verify -pubin -keyform DER -inkey pub.der -rawin \
+  -in SHA256SUMS.txt -sigfile SHA256SUMS.txt.sig
+```
+
+Erwartet: `Signature Verified Successfully`. Englische Fassung und Schlüsselwechsel: [desktop-updater.md](en/desktop-updater.md).
+
+## 4a. GPG-Signatur (optional)
 
 Hat der Betreiber einen GPG-Schlüssel hinterlegt (Secrets `GPG_PRIVATE_KEY` und `GPG_PASSPHRASE`), liegt am Release zusätzlich `SHA256SUMS.txt.asc`. Fehlt die Datei, war kein Schlüssel eingerichtet. Den Fingerabdruck nennt die Zusammenfassung des Release-Laufs.
 

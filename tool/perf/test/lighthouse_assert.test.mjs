@@ -14,7 +14,7 @@ function profile(over = {}) {
     scores: { performance: med(100), accessibility: med(100), 'best-practices': med(100), seo: med(100), ...over.scores },
     metrics: {
       'first-contentful-paint': med(over.fcp ?? 239),
-      'largest-contentful-paint': med(over.lcp ?? 239),
+      'largest-contentful-paint': med(over.lcp ?? 150),
       'speed-index': med(239),
       'total-blocking-time': med(0),
       'cumulative-layout-shift': med(0.008),
@@ -30,6 +30,11 @@ const failed = (checks) => checks.filter((c) => !c.ok).map((c) => c.name);
 
 test('the measured values of the reference run pass', () => {
   assert.deepEqual(failed(assertLighthouse(summary(), thresholds)), []);
+});
+
+test('a desktop LCP above 180 ms fails while FCP and Speed Index keep their limit', () => {
+  const s = summary({ desktop: profile({ lcp: 181 }) });
+  assert.deepEqual(failed(assertLighthouse(s, thresholds)), ['desktop: largest-contentful-paint']);
 });
 
 test('a lower accessibility score fails', () => {

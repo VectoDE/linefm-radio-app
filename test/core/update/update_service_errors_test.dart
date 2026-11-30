@@ -147,7 +147,7 @@ void main() {
         _FakeClient(
           (r) async => _bytes(r.url.path.endsWith('.sig') ? signature : sums),
         ),
-        publicKey: testUpdatePublicKey,
+        publicKeys: <List<int>>[testUpdatePublicKey],
       );
       await _expectFailure(
         s.download(_candidate(), sink),
@@ -184,7 +184,7 @@ void main() {
           if (r.url.path.endsWith('.sig')) return _bytes(signature);
           return _bytes(<int>[1, 2]);
         }),
-        publicKey: testUpdatePublicKey,
+        publicKeys: <List<int>>[testUpdatePublicKey],
       );
       await _expectFailure(
         s.download(_candidate(), sink),

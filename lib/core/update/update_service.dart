@@ -86,20 +86,24 @@ abstract interface class DownloadSink {
 
 /// Talks to GitHub. The [http.Client] is injected so tests use fakes.
 class UpdateService {
-  /// [publicKey] is the raw 32-byte Ed25519 key that must have signed
-  /// SHA256SUMS.txt; it defaults to the pinned release key and is only
-  /// replaced in tests.
+  /// [publicKeys] are the raw 32-byte Ed25519 keys of which one must have
+  /// signed SHA256SUMS.txt; they default to the pinned release keys and are
+  /// only replaced in tests.
   UpdateService(
     this._client, {
     Uri? api,
     Duration? timeout,
-    List<int>? publicKey,
+    List<List<int>>? publicKeys,
   }) : _api = api ?? releasesApiUri,
        _timeout = timeout ?? const Duration(seconds: 30),
-       _publicKey = publicKey ?? base64Decode(updateSigningPublicKeyBase64);
+       _publicKeys =
+           publicKeys ??
+           <List<int>>[
+             for (final key in updateSigningPublicKeysBase64) base64Decode(key),
+           ];
 
   final http.Client _client;
-  final List<int> _publicKey;
+  final List<List<int>> _publicKeys;
   final Uri _api;
   final Duration _timeout;
 
@@ -275,9 +279,10 @@ class UpdateService {
   }
 
   /// Downloads the detached signature and verifies it over the exact bytes
-  /// of SHA256SUMS.txt. Transport problems keep their own failure; a
-  /// short, oversized or wrong signature throws
-  /// [UpdateFailure.signatureInvalid]. Nothing in the checksum file is read before this passed.
+  /// of SHA256SUMS.txt against every pinned key. Transport problems keep
+  /// their own failure; a short, oversized or wrong signature throws
+  /// [UpdateFailure.signatureInvalid]. Nothing in the checksum file is read
+  /// before this passed.
   Future<void> _verifySignature(ReleaseAsset asset, List<int> message) async {
     final sig = <int>[];
     await _get(
@@ -292,24 +297,22 @@ class UpdateService {
         'length ${sig.length}',
       );
     }
-    final bool valid;
-    try {
-      valid = await ed.Ed25519().verify(
-        message,
-        signature: ed.Signature(
-          sig,
-          publicKey: ed.SimplePublicKey(
-            _publicKey,
-            type: ed.KeyPairType.ed25519,
+    final algorithm = ed.Ed25519();
+    for (final key in _publicKeys) {
+      try {
+        final valid = await algorithm.verify(
+          message,
+          signature: ed.Signature(
+            sig,
+            publicKey: ed.SimplePublicKey(key, type: ed.KeyPairType.ed25519),
           ),
-        ),
-      );
-    } on Object catch (e) {
-      throw UpdateException(UpdateFailure.signatureInvalid, '$e');
+        );
+        if (valid) return;
+      } on Object {
+        // A malformed pinned key counts as "does not verify".
+      }
     }
-    if (!valid) {
-      throw const UpdateException(UpdateFailure.signatureInvalid, 'mismatch');
-    }
+    throw const UpdateException(UpdateFailure.signatureInvalid, 'mismatch');
   }
 
   /// GET with a byte cap. At most one redirect, and only from a release

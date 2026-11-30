@@ -279,7 +279,10 @@ void main() {
     });
 
     test('pinned release key is a raw 32-byte Ed25519 key', () {
-      expect(base64Decode(updateSigningPublicKeyBase64), hasLength(32));
+      expect(updateSigningPublicKeysBase64, isNotEmpty);
+      for (final key in updateSigningPublicKeysBase64) {
+        expect(base64Decode(key), hasLength(32));
+      }
       expect(signatureFileName, '$checksumFileName.sig');
     });
 

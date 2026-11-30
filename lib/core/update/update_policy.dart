@@ -39,11 +39,15 @@ const String signatureFileName = 'SHA256SUMS.txt.sig';
 /// Exact size of an Ed25519 signature.
 const int signatureBytes = 64;
 
-/// Public half of the release signing key (raw 32-byte Ed25519 key,
-/// base64). The private half exists only as a secret of the protected
-/// release environment. Rotation: see docs/en/desktop-updater.md.
-const String updateSigningPublicKeyBase64 =
-    'cQV3FXDIk5h7TfcTxC7tIU/x8Z0LtHluLde6ye3GZmo=';
+/// Public halves of the release signing keys (raw 32-byte Ed25519 keys,
+/// base64). A signature from any of them is accepted. Normally there is
+/// exactly one; during a key rotation the old and the new key are listed
+/// together for one release cycle. The private half exists only as a secret
+/// of the protected release environment. Rotation: see
+/// docs/en/desktop-updater.md.
+const List<String> updateSigningPublicKeysBase64 = <String>[
+  'cQV3FXDIk5h7TfcTxC7tIU/x8Z0LtHluLde6ye3GZmo=',
+];
 
 /// Hosts GitHub redirects release downloads to. Exactly one redirect from
 /// github.com to one of these hosts is allowed, nothing else.

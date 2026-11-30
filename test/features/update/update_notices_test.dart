@@ -83,7 +83,10 @@ void main() {
       extra: <Override>[
         updateTargetProvider.overrideWithValue(DesktopTarget.windows),
         updateServiceProvider.overrideWithValue(
-          UpdateService(_github(), publicKey: testUpdatePublicKey),
+          UpdateService(
+            _github(),
+            publicKeys: <List<int>>[testUpdatePublicKey],
+          ),
         ),
         updateSinkFactoryProvider.overrideWithValue((_) => _Sink()),
         updateLauncherProvider.overrideWithValue(

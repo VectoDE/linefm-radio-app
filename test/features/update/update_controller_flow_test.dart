@@ -114,7 +114,8 @@ ProviderContainer _container({
       appConfigProvider.overrideWithValue(config),
       updateTargetProvider.overrideWithValue(DesktopTarget.windows),
       updateServiceProvider.overrideWithValue(
-        service ?? UpdateService(client, publicKey: testUpdatePublicKey),
+        service ??
+            UpdateService(client, publicKeys: <List<int>>[testUpdatePublicKey]),
       ),
       updateSinkFactoryProvider.overrideWithValue(sink ?? (_) => _Sink()),
       updateLauncherProvider.overrideWithValue(

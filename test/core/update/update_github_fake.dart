@@ -120,7 +120,13 @@ MockClient fakeGithub({
 });
 
 UpdateService fakeService(http.Client client, {Uri? api, List<int>? key}) =>
-    UpdateService(client, api: api, publicKey: key ?? testUpdatePublicKey);
+    UpdateService(
+      client,
+      api: api,
+      publicKeys: key == null
+          ? <List<int>>[testUpdatePublicKey]
+          : <List<int>>[key],
+    );
 
 Future<UpdateCandidate?> checkUpdate(
   UpdateService s, {

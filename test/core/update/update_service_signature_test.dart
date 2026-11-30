@@ -51,6 +51,16 @@ void main() {
       expect(sink.bytes, isEmpty);
     }
 
+    test('rotation: a signature by any pinned key is accepted', () async {
+      final s = UpdateService(
+        fakeGithub(releases: <Map<String, Object?>>[fakeRelease('0.3.0')]),
+        publicKeys: <List<int>>[otherUpdatePublicKey, testUpdatePublicKey],
+      );
+      final sink = MemorySink();
+      expect(await s.download((await checkUpdate(s))!, sink), 'memory');
+      expect(sink.discarded, isFalse);
+    });
+
     test('signature by another key: rejected and discarded', () async {
       await expectSignatureRejected(
         fakeService(

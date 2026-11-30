@@ -85,7 +85,10 @@ ProviderContainer _container({
       ),
       updateTargetProvider.overrideWithValue(DesktopTarget.windows),
       updateServiceProvider.overrideWithValue(
-        UpdateService(_client(calls), publicKey: testUpdatePublicKey),
+        UpdateService(
+          _client(calls),
+          publicKeys: <List<int>>[testUpdatePublicKey],
+        ),
       ),
       updateSinkFactoryProvider.overrideWithValue((_) => _Sink()),
       updateLauncherProvider.overrideWithValue(

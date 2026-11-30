@@ -100,6 +100,38 @@ flutter run -d chrome
 - Folders: `lib/` (app), `test/`, `android/ ios/ macos/ windows/ linux/ web/` (platforms), `deploy/` (web server configuration), `packaging/` (installers and store packages), `tool/` (generators).
 - Linux packages (.deb, .rpm, AppImage) are described in [packaging/linux/README.md](packaging/linux/README.md).
 
+### CI/CD overview
+
+<!-- ci-diagrams:readme:start -->
+Which workflow file runs on which trigger (star: only when matching paths change). Details per workflow, the path to the stores and the artifacts per platform are in [docs/CI.md](docs/CI.md) (German, with an English part).
+
+```mermaid
+flowchart LR
+  t_pr(["Proposed change (pull_request)"])
+  t_pr --> t_pr_list["a11y.yml<br/>build-scripts.yml *<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml *<br/>flatpak-check.yml *<br/>hosting-headers.yml *<br/>itest-linux.yml *<br/>itest-windows.yml *<br/>labeler.yml<br/>load.yml *<br/>pages.yml *<br/>performance.yml *<br/>pr-meta.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml *<br/>supply-chain.yml<br/>verify-release.yml *<br/>widget-evidence.yml *<br/>zap.yml *"]
+  t_label_ci_apple(["Label ci:apple"])
+  t_label_ci_apple --> t_label_ci_apple_list["build.yml"]
+  t_label_full_ci(["Label full-ci"])
+  t_label_full_ci --> t_label_full_ci_list["a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>dast.yml<br/>flatpak-check.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>store-snap.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
+  t_push_main(["Push to main"])
+  t_push_main --> t_push_main_list["a11y.yml<br/>build-scripts.yml *<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml *<br/>pages.yml *<br/>release.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml *<br/>zap.yml"]
+  t_schedule(["Schedule (cron)"])
+  t_schedule --> t_schedule_list["a11y.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>performance.yml<br/>scorecard.yml<br/>security-alerts.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>stale.yml<br/>store-policy-watch.yml<br/>supply-chain.yml<br/>uptime.yml<br/>zap.yml"]
+  t_dispatch(["Manual (workflow_dispatch)"])
+  t_dispatch --> t_dispatch_list["a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>deploy-web.yml<br/>flathub-prep.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>release.yml<br/>scorecard.yml<br/>security-alerts.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>stale.yml<br/>store-apple.yml<br/>store-google.yml<br/>store-microsoft.yml<br/>store-policy-watch.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>uptime.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>wiki-sync.yml<br/>zap.yml"]
+  t_call(["Called by another workflow"])
+  t_call --> t_call_list["build.yml<br/>deploy-web.yml<br/>flathub-prep.yml<br/>store-apple.yml<br/>store-google.yml<br/>store-microsoft.yml<br/>store-snap.yml"]
+  t_workflow_run(["After other workflows finish"])
+  t_workflow_run --> t_workflow_run_list["security-alerts.yml"]
+  t_branch_protection_rule(["Branch protection changed"])
+  t_branch_protection_rule --> t_branch_protection_rule_list["scorecard.yml"]
+  t_issues(["Ticket closed"])
+  t_issues --> t_issues_list["reopen-unfinished-tickets.yml"]
+  t_release(["Event release"])
+  t_release --> t_release_list["verify-release.yml"]
+```
+<!-- ci-diagrams:readme:end -->
+
 ## Languages
 
 The app comes in German and English. This deliberately deviates from the house standard of 31 languages; the owner decided so on 19 November 2026. The reasons:

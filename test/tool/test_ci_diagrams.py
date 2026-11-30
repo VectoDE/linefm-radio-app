@@ -108,6 +108,16 @@ class RenderTest(unittest.TestCase):
         self.assertIn("```mermaid", d1)
         self.assertEqual(d1, cd.render(d1, wfs))
 
+    def test_readme_overview_replaced_and_idempotent(self) -> None:
+        wfs = [_workflow()]
+        text = "intro\n<!-- ci-diagrams:readme:start -->\nold\n<!-- ci-diagrams:readme:end -->\noutro\n"
+        for lang in ("de", "en"):
+            out = cd.render_readme(text, wfs, lang)
+            self.assertNotIn("old", out)
+            self.assertIn("```mermaid", out)
+            self.assertTrue(out.startswith("intro\n") and out.endswith("outro\n"))
+            self.assertEqual(out, cd.render_readme(out, wfs, lang))
+
     def test_missing_marker_fails(self) -> None:
         with self.assertRaises(SystemExit):
             cd.render("no markers", [_workflow()])

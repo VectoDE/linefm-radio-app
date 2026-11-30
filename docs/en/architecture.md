@@ -52,6 +52,6 @@ There is no backend of our own and there are no accounts ([ADR 0001](../adr/0001
 | Android | just_audio, audio_service | widget, Android Auto, Chromecast |
 | iOS, macOS | just_audio, audio_service | AirPlay and CarPlay prepared |
 | Windows, Linux | just_audio with media_kit | tray, mini window, shortcuts; Windows with media controls |
-| Web | just_audio | links with `?station=`, legal pages at `/impressum/` and `/datenschutz/` |
+| Web | just_audio | links with `?station=`, legal pages at `/legal-notice/` and `/privacy/` (the former paths `/impressum/` and `/datenschutz/` redirect with 301) |
 
 Why this audio stack: [ADR 0007](../adr/0007-audio-just-audio-audio-service-media-kit.md) (German).

@@ -2,7 +2,7 @@
 
 Ausgefülltes Muster nach Art. 30 Abs. 1 DSGVO für LINEFM Radio. Es beschreibt jeden Datenfluss der App und der Web-Version. LineFM Studios übernimmt es als eigenes Verzeichnis, prüft es und hält es aktuell. Die gepflegte Fassung liegt beim Verantwortlichen, nicht im Repository. Anleitung: [EINRICHTUNG.md](EINRICHTUNG.md), Schritt 17.11.
 
-Das ist eine Vorprüfung, keine Rechtsberatung. Rechtsgrundlagen und Fristen mit einem Anwalt abstimmen. Die Rechtsgrundlagen folgen dem Entwurf der Datenschutzerklärung (`assets/legal/de/datenschutz.json`, Stand 19.11.2026).
+Das ist eine Vorprüfung, keine Rechtsberatung. Rechtsgrundlagen und Fristen mit einem Anwalt abstimmen. Die Rechtsgrundlagen folgen dem Entwurf der Datenschutzerklärung (`assets/legal/de/privacy.json`, Stand 19.11.2026).
 
 Stand des Musters: 26.11.2026. Letzte Prüfung durch den Verantwortlichen: ____________
 

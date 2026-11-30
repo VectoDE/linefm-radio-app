@@ -53,7 +53,7 @@ Wer Platz sparen muss, baut mit `--groups core` und nimmt die Kästchen in Kauf.
 
 | Pfad | Cache-Control | Grund |
 |---|---|---|
-| `/`, `/index.html`, `/flutter_bootstrap.js`, `/sw.js`, `/manifest.webmanifest`, `/version.json`, `/asset-manifest.txt`, `/impressum/`, `/datenschutz/` | `no-cache` | Immer beim Server nachfragen. Mit ETag ist die Antwort meist ein billiges 304. |
+| `/`, `/index.html`, `/flutter_bootstrap.js`, `/sw.js`, `/manifest.webmanifest`, `/version.json`, `/asset-manifest.txt`, `/legal-notice/`, `/privacy/` | `no-cache` | Immer beim Server nachfragen. Mit ETag ist die Antwort meist ein billiges 304. |
 | `/main.<hash>.dart.js|mjs|wasm`, `/canvaskit/<revision>/**` | `public, max-age=31536000, immutable` | Der Hash steht im Dateinamen. Neue Version heißt neuer Name. |
 | `/assets/AssetManifest.*`, `/assets/FontManifest.json`, `/assets/NOTICES` | `no-cache` | Fester Dateiname, aber der Inhalt ändert sich mit jedem Build. Mit einem Tag Cache bekäme ein Nutzer nach einem Update bis zu 24 Stunden ein altes Manifest zu neuen Dateien. |
 | `/assets/fonts/fallback/**` | `public, max-age=31536000, immutable` | Ersatzschriften liegen unter versionierten Pfaden (`notosans/v39/<hash>.woff2`). Eine neue Schriftversion bekommt einen neuen Pfad. |
@@ -64,7 +64,9 @@ ETag setzen nginx (`etag on`), Apache (`FileETag MTime Size`) und Cloudflare Pag
 
 ## Routing
 
-Die App nutzt Pfad-URLs. Alle Pfade ohne Dateiendung liefern `index.html`. Pfade mit Dateiendung, die es nicht gibt, liefern 404. Eine Ausnahme sind die statischen Rechtstext-Seiten unter `/impressum/` und `/datenschutz/` (jeweils mit `en/`): Sie sind eigene Dateien und fallen nie auf `index.html` zurück. Bei Cloudflare Pages ist das nicht vollständig machbar, siehe [hosting-cloudflare.md](hosting-cloudflare.md).
+Die App nutzt Pfad-URLs. Alle Pfade ohne Dateiendung liefern `index.html`. Pfade mit Dateiendung, die es nicht gibt, liefern 404. Eine Ausnahme sind die statischen Rechtstext-Seiten unter `/legal-notice/` und `/privacy/` (jeweils mit `en/`): Sie sind eigene Dateien und fallen nie auf `index.html` zurück. Bei Cloudflare Pages ist das nicht vollständig machbar, siehe [hosting-cloudflare.md](hosting-cloudflare.md).
+
+Die früheren deutschen Pfade `/impressum/` und `/datenschutz/` (mit allem darunter, auch `en/`) leiten dauerhaft mit 301 auf `/legal-notice/` und `/privacy/` um. Die Regeln stehen in `deploy/cloudflare/_redirects`, `netlify.toml`, `vercel.json`, `deploy/nginx/snippets/linefm-locations.conf` (gilt auch für Traefik), `deploy/plesk/nginx-additional.conf` und `deploy/plesk/.htaccess`. GitHub Pages kann nicht umleiten; dort enden die alten Pfade in der App. `tool/hosting_check.py` prüft die Umleitung auf einem laufenden Server.
 
 ## Security-Header (alle Ziele identisch)
 

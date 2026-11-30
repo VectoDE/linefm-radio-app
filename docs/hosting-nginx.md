@@ -69,7 +69,7 @@ Die CI prüft die Syntax von `linefm-app.conf` samt Snippets mit `nginx -t` im g
 ```bash
 sudo nginx -t
 curl -sI https://app.linefm.de/ | grep -iE 'content-security|etag|cache-control'
-curl -sI https://app.linefm.de/impressum/ | head -1      # 200
+curl -sI https://app.linefm.de/legal-notice/ | head -1      # 200
 curl -sI https://app.linefm.de/gibtsnicht.js | head -1   # 404
 curl -sI https://app.linefm.de/radio/favoriten | head -1 # 200 (SPA)
 ```

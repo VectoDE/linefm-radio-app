@@ -134,7 +134,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Datenschutz-URL**
 
-> https://app.linefm.de/datenschutz/
+> https://app.linefm.de/privacy/
 
 **Support-URL**
 
@@ -183,7 +183,7 @@ Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf
 
 **Privacy URL**
 
-> https://app.linefm.de/datenschutz/en/
+> https://app.linefm.de/privacy/en/
 
 **Support URL**
 

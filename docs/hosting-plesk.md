@@ -46,7 +46,7 @@ Beide Varianten komprimieren auch `application/octet-stream` und Schriften, dami
 ```bash
 curl -sI https://app.linefm.de/ | grep -iE 'content-security|etag|cache-control'
 curl -sI https://app.linefm.de/main.<hash>.dart.wasm | grep -iE 'content-type|cache-control'   # application/wasm, immutable
-curl -sI https://app.linefm.de/impressum/ | head -1      # 200
+curl -sI https://app.linefm.de/legal-notice/ | head -1      # 200
 curl -sI https://app.linefm.de/radio/favoriten | head -1 # 200 (SPA)
 curl -sI https://app.linefm.de/gibtsnicht.js | head -1   # 404
 ```

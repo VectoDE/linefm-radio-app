@@ -37,7 +37,7 @@ GERMAN = """LINEFM Radio 0.1.7.
 OLD = """### Changes
 
 - fixup! feat(web): x
-- Merge pull request from a/b
+- Merge branch a into b
 - feat(credits): name the developer
 - ci: faster
 - fix(wiki): keep link syntax

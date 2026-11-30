@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) | English
 
-The app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, +LOFI, plus Radio3FM and FobFM. LineFM is an offering of RadioGruppe Deutschland on behalf of the LINEFM Gruppe. LineFM Studios belongs to Julian Gebauer. Built with Flutter (a Google framework) for Android, iOS, Windows, macOS, Linux and the web.
+The app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, +LOFI, plus Radio3FM and FobFM. LineFM is an offering of RadioGruppe Deutschland on behalf of the LINEFM Gruppe. LineFM Studios belongs to Julian Gebauer. Built with Flutter (a Google framework) for Android, Windows, macOS, Linux and the web. iOS is prepared but not published.
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/VectoDE/linefm-radio-app/badge)](https://scorecard.dev/viewer/?uri=github.com/VectoDE/linefm-radio-app)
 [![CI](https://github.com/VectoDE/linefm-radio-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/ci.yml)
@@ -10,11 +10,36 @@ The app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, 
 [![Supply chain](https://github.com/VectoDE/linefm-radio-app/actions/workflows/supply-chain.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/supply-chain.yml)
 [![CodeQL](https://github.com/VectoDE/linefm-radio-app/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/codeql.yml)
 [![Semgrep](https://github.com/VectoDE/linefm-radio-app/actions/workflows/semgrep.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/semgrep.yml)
+[![Release](https://img.shields.io/github/v/release/VectoDE/linefm-radio-app?include_prereleases&sort=semver&label=Release)](https://github.com/VectoDE/linefm-radio-app/releases)
+[![SonarCloud](https://github.com/VectoDE/linefm-radio-app/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/sonar.yml)
+[![Snyk](https://github.com/VectoDE/linefm-radio-app/actions/workflows/snyk.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/snyk.yml)
+[![DAST](https://github.com/VectoDE/linefm-radio-app/actions/workflows/dast.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/dast.yml)
+[![Wiki](https://github.com/VectoDE/linefm-radio-app/actions/workflows/wiki-sync.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/wiki-sync.yml)
+[![Verify release](https://github.com/VectoDE/linefm-radio-app/actions/workflows/verify-release.yml/badge.svg?event=release)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/verify-release.yml)
 [![License: proprietary](https://img.shields.io/badge/License-proprietary-lightgrey)](LICENSE)
 <!-- trustpilot:start -->
 <!-- trustpilot:end -->
 
-The project is under development. Every merge to `main` produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases), from `0.1.0` on with one patch version per merge (flow: [Build and run, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release), German). Not published in any store yet. The web version is planned for `https://app.linefm.de`.
+The project is under development. Every merge to `main` produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (flow: [Build and run, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release), German). Not published in any store yet; iOS is prepared but not published. The web version is planned for `https://app.linefm.de`.
+
+**Version:** the badge above shows the current version. The scheme: `0.1.x` to `0.9.x` (one patch version per merge, a new minor version per closed milestone), then `1.0.0-rc.N` and `1.0.0`. All 0.x and RC versions are GitHub pre-releases and go to no store. Changes per version: [CHANGELOG.md](CHANGELOG.md) (German).
+
+<img src="docs/assets/device-tests/android-station-list-en.png" alt="Station list of the app on an Android device: LINEFM +MAIN, +RAP, +GAMING, +LOFI and Radio3FM with the current title, the mini player at the bottom" width="270">
+
+## Download
+
+All files are under [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (`X.Y.Z` stands for the version). Every file has a cosign signature, checksums and an SBOM come with it: [Verify release files](docs/RELEASE-VERIFICATION.md) (German).
+
+| Device | File | Note |
+|---|---|---|
+| Android | `linefm-radio-X.Y.Z-android.apk` | install directly; the `.aab` is for stores only |
+| Windows | `linefm-radio-X.Y.Z-windows-x64-setup.exe` | installer, recommended; alternatively `.msix` or `.zip` without installing |
+| macOS | `linefm-radio-X.Y.Z-macos-setup.dmg` | unsigned, [opening guide](packaging/macos/README.txt); alternatively `linefm-radio-X.Y.Z-macos.dmg` |
+| Linux | `linefm-radio-X.Y.Z-linux-x64.AppImage` | also `.deb`, `.rpm`, `.tar.gz` and `-setup.AppImage` |
+| Web | `linefm-radio-X.Y.Z-web.zip` | for self-hosting; `-web-hosting.zip` with the server configuration |
+| iOS | not published | prepared in the code |
+
+Which file for which device and how to open it: [Build and run](docs/BUILD-AND-RUN.md) (German).
 
 Most detailed documents are still German. Pages marked (German) have no English version yet. English entry pages: [docs/en](docs/en/README.md).
 
@@ -39,7 +64,7 @@ All stations in one app, free and without an account.
 - Remember a song: collect, share and export favorites. Stations can be marked as favorites too.
 - History of recently played titles.
 - Sleep and wake: sleep timer (15, 30, 45 or 60 minutes) and a radio alarm with a station.
-- On the move: home screen widget (Android), Android Auto, Chromecast. AirPlay and CarPlay are prepared but not released yet.
+- On the move: home screen widget (Android), Android Auto, Chromecast. iOS, AirPlay and CarPlay are prepared but not released yet.
 - On the computer: tray icon (the icon in the taskbar's notification area), a mini window that stays in front, keyboard shortcuts.
 - German and English (system language or set in the settings), light and dark, for phone, tablet and desktop. Why only two languages: [Languages](#languages).
 - Links: `https://app.linefm.de/?station=<station>` and `linefm://play?station=<station>` open a station directly.
@@ -158,7 +183,7 @@ Some Scorecard checks cannot score fully here, and we say so openly:
 
 ## Standards and compliance
 
-As of 22 November 2026. Status: **met** = the check runs in CI and was green, **partly met** = part is proven and the rest is listed as open, **target** = aimed for, not proven yet. Nothing is marked met without proof. This is neither legal advice nor a certification. Most evidence files are in German.
+As of 30 November 2026. Status: **met** = the check runs in CI and was green, **partly met** = part is proven and the rest is listed as open, **target** = aimed for, not proven yet. Nothing is marked met without proof. This is neither legal advice nor a certification. Most evidence files are in German.
 
 | Area | Standard or practice | Status | Evidence and open points |
 |---|---|---|---|
@@ -166,27 +191,30 @@ As of 22 November 2026. Status: **met** = the check runs in CI and was green, **
 | Accessibility | EN 301 549 | target | Yardstick, no proof ([ACCESSIBILITY.md](.github/ACCESSIBILITY.md)) |
 | Accessibility | BFSG | target | Whether the BFSG applies to this app and a statement is mandatory is being reviewed; draft in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md). If it applies, the MLBF in Magdeburg is the competent body ([mlbf-barrierefrei.de](https://www.mlbf-barrierefrei.de)) |
 | Security | OpenSSF Scorecard | partly met | Runs weekly and on every push to `main` ([scorecard.yml](.github/workflows/scorecard.yml)); some checks cannot score fully, see [OpenSSF and seals](#openssf-and-seals) |
-| Security | Signed releases (cosign, Sigstore) | target | The flow is in [release.yml](.github/workflows/release.yml), but no release exists yet; verification guide: [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) |
-| Security | Provenance (GitHub attestation, SLSA build provenance) | target | As above: provable only with the first release. We do not claim a SLSA level |
-| Security | SBOM (SPDX, CycloneDX) | target | Produced in the release flow ([release.yml](.github/workflows/release.yml)), no release yet |
+| Security | Signed releases (cosign, Sigstore) | met | Every release since 0.1.0 carries a cosign bundle (`*.sigstore.json`) per file. [verify-release.yml](.github/workflows/verify-release.yml) checks it after every publication with all pinned cosign versions, the last run was green; guide: [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) |
+| Security | Provenance (GitHub attestation, SLSA build provenance) | met | Every release file has a GitHub attestation (checked with `gh attestation verify` for the SBOM of 0.1.10). We do not claim a SLSA level |
+| Security | SBOM (SPDX, CycloneDX) | met | Every release contains `*-sbom.spdx.json` and `*-sbom.cdx.json`, themselves cosign-signed and attested ([release.yml](.github/workflows/release.yml)) |
 | Security | CodeQL | partly met | GitHub Actions workflows on every proposed change, Kotlin and Java weekly; CodeQL does not support Dart ([codeql.yml](.github/workflows/codeql.yml)) |
 | Security | Semgrep CE | partly met | Runs on every proposed change; Dart is not covered, `flutter analyze` covers it ([semgrep.yml](.github/workflows/semgrep.yml)) |
 | Security | Trivy, OSV, gitleaks | met | Dependencies, configuration and git history, on every proposed change ([supply-chain.yml](.github/workflows/supply-chain.yml)) |
 | Security | zizmor (workflow audit) | met | On every proposed change ([supply-chain.yml](.github/workflows/supply-chain.yml), rules in [zizmor.yml](.github/zizmor.yml)) |
 | Privacy | GDPR | partly met | Favorites, history and settings stay on the device ([ADR 0001](docs/adr/0001-no-backend-no-accounts.md)). The privacy policy is a draft with open placeholders; review by a lawyer is pending |
 | Privacy | TDDDG, consent | partly met | Statistics and reach measurement start only after consent, withdrawal stops them ([docs/telemetry.md](docs/telemetry.md), tests `test/features/consent_storage_dialog_banner_test.dart`, `google_consent_test.dart`). Legal review is pending. Flow: [Consent data flow](docs/en/consent-data-flow.md) |
-| Legal | DDG (legal notice) | target | Draft text exists, the operator details are not filled in yet; the release build fails until then |
+| Legal | DDG (legal notice) | target | Draft text exists, the operator details are not filled in yet. The build of a stable version (from 1.0.0) and the upload to Google Play and Snap abort on open placeholders (`tool/legal_store_check.py`, `build.yml`); the 0.x pre-releases are exempt and contain the draft |
 | Legal | MStV | target | The responsible person is planned as a required field but still open; a lawyer decides whether it applies |
 | Quality | Tests and required checks | met | Test suite, format and analysis on every proposed change ([ci.yml](.github/workflows/ci.yml)); `main` is protected by a ruleset |
-| Quality | Coverage | partly met | Measured in CI, no fixed threshold yet; target 100 % in `lib/` |
+| Quality | Coverage | partly met | Line and branch coverage of `lib/` (without generated code) is measured on every run, with a report per file. A proposed change fails if line coverage is more than 0.10 percentage points below the last run on `main` ([ci.yml](.github/workflows/ci.yml)). There is no fixed minimum threshold; target 100 % in `lib/` |
 | Quality | Golden tests | partly met | Core components and some views in light and dark; all screens and widths are still open in the tracker |
-| Quality | Load tests | target | None yet; planned against our own endpoints |
+| Quality | Load tests | partly met | [load.yml](.github/workflows/load.yml) runs k6 against our own web build on the runner (ramp to 200 concurrent virtual users), weekly and on changes to the load test and hosting files. Thresholds: under 1 % errors, page p95 under 1 s, files p95 under 3 s. The report (k6 dashboard and JSON) is the artifact `load-report-*` of the run. Open: no run on `main` yet, only proposed changes ran (green) |
 
 ## Documentation
 
 | Document | Content |
 |---|---|
 | [docs/en/README.md](docs/en/README.md) | English documentation entry, by audience |
+| [Wiki](https://github.com/VectoDE/linefm-radio-app/wiki) | The documentation as a wiki, generated from `docs/` on every merge |
+| [Discussions](https://github.com/VectoDE/linefm-radio-app/discussions) | Questions, ideas, decisions and knowledge base |
+| [docs/BUILD-AND-RUN.md](docs/BUILD-AND-RUN.md) | Build, download, open and use; which file for which device (German) |
 | [docs/en/architecture.md](docs/en/architecture.md) | Layers, external services, platforms |
 | [docs/en/release-flow.md](docs/en/release-flow.md) | From change to download |
 | [docs/en/consent-data-flow.md](docs/en/consent-data-flow.md) | Consent for statistics and crash reports |

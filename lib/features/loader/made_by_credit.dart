@@ -2,14 +2,14 @@ import 'package:flutter/gestures.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Zeile "Made by Tim Hauke with ♥" (in allen Sprachen gleich).
+/// Line "Made by Tim Hauke with ♥" (identical in all languages).
 ///
-/// Der Autorenname ist hervorgehoben und mit [onAuthorTap] ein Link, das
-/// Herz ist farbig. Im Ladebildschirm ist die Zeile nicht bedienbar und
-/// bekommt deshalb keinen Link. Das Herz ist wie in der
-/// Web-App ein Symbol (dort Font Awesome) und kein Textzeichen, weil weder
-/// Poppins noch ein gebuendelter Schrift-Ersatz auf Web das Zeichen U+2665
-/// enthaelt. Screenreader lesen den vollen Wortlaut aus
+/// The author name is highlighted and a link with [onAuthorTap], the
+/// heart is coloured. On the loading screen the line is not operable and
+/// therefore gets no link. As in the
+/// web app the heart is an icon (Font Awesome there) and not a text character, because neither
+/// Poppins nor a bundled font fallback on web contains the character U+2665.
+/// Screen readers read the full wording from
 /// [AppLocalizations.creditsMadeBy].
 class MadeByCredit extends StatefulWidget {
   const MadeByCredit({
@@ -49,7 +49,7 @@ class _MadeByCreditState extends State<MadeByCredit> {
         : (TapGestureRecognizer()..onTap = onTap);
     final style = widget.style;
     final l10n = AppLocalizations.of(context);
-    // " with ♥" -> " with " + Symbol; ohne Herz im Text bleibt der Rest stehen.
+    // " with ♥" -> " with " + icon; without a heart in the text the rest stays.
     final tail = l10n.creditsMadeByTail;
     final heartAt = tail.lastIndexOf('♥');
     final tailText = heartAt < 0 ? tail : tail.substring(0, heartAt);

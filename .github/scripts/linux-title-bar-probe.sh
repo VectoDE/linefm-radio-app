@@ -77,7 +77,7 @@ else
   ok=0; echo "$extents" | grep -Eq '= *0, *0, *0, *0' && ok=1
   check 'X11 window manager frame is empty' "$ok" "$extents"
 
-  read -r x0 y0 w0 h0 < <(geometry "$win")
+  read -r x0 y0 _ _ < <(geometry "$win")
   # Drag the bar (20 px below the top edge, 300 px from the left).
   xdotool mousemove $((x0 + 300)) $((y0 + 20)) mousedown 1
   for i in $(seq 1 20); do
@@ -126,7 +126,11 @@ sleep 15
 alive=0; kill -0 "$app_pid" 2>/dev/null && alive=1
 check 'Wayland app runs as a native client' "$alive" 'GDK_BACKEND=wayland under Weston'
 (cd "$out" && WAYLAND_DISPLAY=wayland-probe weston-screenshooter) >> "$log" 2>&1
-shot=$(ls -t "$out"/wayland-screenshot-*.png 2>/dev/null | head -n 1)
+shot=''
+for candidate in "$out"/wayland-screenshot-*.png; do
+  [ -e "$candidate" ] || continue
+  if [ -z "$shot" ] || [ "$candidate" -nt "$shot" ]; then shot=$candidate; fi
+done
 if [ -n "$shot" ]; then
   mv "$shot" "$out/wayland-01-start.png"
   check 'Wayland screenshot' 1 'wayland-01-start.png (check for a single bar)'

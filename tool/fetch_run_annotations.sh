@@ -27,6 +27,7 @@ while IFS=$'\t' read -r id name; do
   fi
   file="$out/$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '_').annotations"
   # The job id doubles as the id of its check run.
+  # shellcheck disable=SC2016 # the $ expressions belong to the jq program, not the shell
   if ! gh api --paginate "repos/$repo/check-runs/$id/annotations?per_page=100" \
       --jq '.[] | ((if (.title // "") == "" then "" else .title + ": " end) + .message) as $text
              | "\(.annotation_level)\t\($text | gsub("[\r\n\t]+"; " "))"' \

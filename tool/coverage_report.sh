@@ -145,6 +145,7 @@ comm -13 "$out/measured.tmp" "$out/all.tmp" >"$out/unmeasured.txt"
     echo
     echo "**Without measurement data (loaded by no test, not in the denominator, so the value is skewed upwards):** $(wc -l <"$out/unmeasured.txt")"
     echo
+    # shellcheck disable=SC2016 # the backticks are literal Markdown, not command substitution
     sed 's/^/- `/; s/$/`/' "$out/unmeasured.txt"
   fi
 } >"$out/summary.md"

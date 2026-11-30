@@ -99,7 +99,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
 
   switch (message) {
     case WM_COPYDATA: {
-      // Zweiter Programmstart: Fenster zeigen, Argumente an Dart geben.
+      // Second program start: show the window, hand the arguments to Dart.
       const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
       if (data != nullptr && data->dwData == kSingleInstanceCopyData) {
         Reveal();

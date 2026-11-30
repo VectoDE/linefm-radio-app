@@ -56,7 +56,7 @@ struct LinefmEntry: TimelineEntry {
     )
   }
 
-  /// Ziel beim Antippen.
+  /// Target when tapped.
   var url: URL? {
     guard let slug = stationSlug,
       let encoded = slug.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
@@ -64,7 +64,7 @@ struct LinefmEntry: TimelineEntry {
     return URL(string: "linefm://play?station=\(encoded)")
   }
 
-  /// Cover des laufenden Titels, sonst nil (dann Senderlogo).
+  /// Cover of the current track, otherwise nil (then the station logo).
   var coverImage: UIImage? {
     guard playing, let path = coverPath else { return nil }
     return UIImage(contentsOfFile: path)
@@ -150,7 +150,7 @@ struct LinefmWidgetView: View {
   }
 }
 
-/// Hintergrund folgt dem System (Hell/Dunkel) ueber das Farb-Asset
+/// Background follows the system (light/dark) through the color asset
 /// `widget_background` (Token surface, Appearances Any/Dark in
 /// `Shared/StationLogos.xcassets`).
 struct LinefmBackground: ViewModifier {

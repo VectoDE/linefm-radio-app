@@ -76,21 +76,35 @@ nav_points() {
 }
 
 # Name of the layer Flutter draws into: the SurfaceView of the activity,
-# not its background layer. Falls back to any other layer of the package.
+# not its background layer. The name comes from the device and goes back
+# into the device shell, so only names of the expected form
+# "SurfaceView[<package>/<activity>]..." made of a strict character set
+# are accepted; anything else ends the measurement.
 surface_layer() {
-  local list layer
-  list="$(adb shell dumpsys SurfaceFlinger --list | tr -d '\r' | grep -F "$package" | grep -v 'Background' || true)"
-  layer="$(printf '%s\n' "$list" | grep -m1 '^SurfaceView' || true)"
-  [ -n "$layer" ] || layer="$(printf '%s\n' "$list" | grep -m1 . || true)"
-  printf '%s' "$layer"
+  local pkg_re act_re
+  pkg_re="$(printf '%s' "$package" | sed 's/[.]/[.]/g')"
+  act_re="$(printf '%s' "$package$activity" | sed 's/[.]/[.]/g')"
+  adb shell dumpsys SurfaceFlinger --list | tr -d '\r' |
+    grep -v 'Background' |
+    grep -E "^SurfaceView\[${pkg_re}/${act_re}\]" |
+    grep -E '^[][A-Za-z0-9_.$/()#@:, -]+$' |
+    head -n 1 || true
+}
+
+# Quotes "$1" for the device shell: single quotes, embedded ' as '\''.
+shell_quote() {
+  local sq="'" esc="'\\''"
+  printf "'%s'" "${1//$sq/$esc}"
 }
 
 # Clears the frame ring of the layer, runs the gesture "$@", dumps the ring.
 # Callers inside a read loop pass </dev/null: adb shell reads stdin.
 gesture() {
-  adb shell dumpsys SurfaceFlinger --latency-clear "'$layer'" >/dev/null
+  local q
+  q="$(shell_quote "$layer")"
+  adb shell dumpsys SurfaceFlinger --latency-clear "$q" >/dev/null
   "$@"
-  adb shell dumpsys SurfaceFlinger --latency "'$layer'" | tr -d '\r'
+  adb shell dumpsys SurfaceFlinger --latency "$q" | tr -d '\r'
 }
 
 swipe() {
@@ -114,7 +128,7 @@ for i in $(seq 1 "$runs"); do
 
   layer="$(surface_layer)"
   if [ -z "$layer" ]; then
-    echo "no SurfaceFlinger layer for $package" >&2
+    echo "no valid SurfaceFlinger layer SurfaceView[$package/$package$activity] found" >&2
     exit 1
   fi
 

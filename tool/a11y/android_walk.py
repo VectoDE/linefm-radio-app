@@ -8,8 +8,8 @@ A plain LABEL is a navigation target: the walk taps the clickable node whose
 text or content description equals it. A LABEL of the form "Parent>Row"
 opens Parent first, then taps the first clickable node whose name starts
 with Row (scrolling down if needed), checks that screen and goes back.
-Default labels are the English labels of the five areas plus Alarm and About
-from Settings; the device language has to match. The app must be installed
+Default labels are the English labels of the five areas plus Alarm from
+Settings; the device language has to match. The app must be installed
 and started (adb shell am start ...).
 
 With --out the walk writes one uiautomator dump per screen and a JSON
@@ -34,7 +34,7 @@ _SPEC.loader.exec_module(tree_check)
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 PACKAGE = "de.linefm.app"
 DEFAULT_LABELS = ["Stations", "Player", "History", "Favorites", "Settings",
-                  "Settings>Alarm", "Settings>About LINEFM Radio"]
+                  "Settings>Alarm"]
 
 
 NOTICE_DISMISS = "Got it"

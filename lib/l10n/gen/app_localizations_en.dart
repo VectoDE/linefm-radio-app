@@ -620,9 +620,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalLoadError => 'The text couldn’t be loaded.';
 
   @override
-  String get aboutTitle => 'About LINEFM Radio';
-
-  @override
   String aboutVersion(String build, String version) {
     return 'Version $version ($build)';
   }

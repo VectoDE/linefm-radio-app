@@ -1,17 +1,11 @@
-import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
-import 'package:linefm_radio/features/about/radiogruppe_logo.dart';
 import 'package:linefm_radio/features/legal/external_link.dart';
-import 'package:linefm_radio/features/legal/legal_document.dart';
-import 'package:linefm_radio/features/legal/legal_screen.dart';
 import 'package:linefm_radio/features/loader/made_by_credit.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
-import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
-import 'package:linefm_radio/ui/widgets/section_heading.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,8 +15,8 @@ const String appBuildNumber = String.fromEnvironment(
   defaultValue: '1',
 );
 
-/// Versionszeile: Release-Version mit Build, lokal "Entwicklungsversion"
-/// mit Commit-Kurz-ID.
+/// Version line: release version with build, locally "Entwicklungsversion"
+/// with the short commit id.
 String versionText(AppLocalizations l10n, AppConfig config) {
   if (config.isDevBuild) {
     final commit = config.appCommit.isEmpty ? '?' : config.appCommit;
@@ -34,27 +28,22 @@ String versionText(AppLocalizations l10n, AppConfig config) {
 const String developerUrl = 'https://github.com/VectoDE';
 const String websiteUrl = 'https://linefm.de';
 
-/// Oeffnet den Ueber-Bereich als eigenen Screen.
-Future<void> openAbout(BuildContext context) => Navigator.of(context)
-    .push<void>(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
-
-/// Ueber-Bereich (Spec 4.7): alle drei Credits im Wortlaut, Version und
-/// Build, Rechtstexte, Open-Source-Lizenzen und optional die Vertrauens-
-/// Badges (Gridinsoft, Trustpilot), sofern ihre URLs konfiguriert sind.
+/// "About" section at the end of the settings: version and build, the
+/// credits in their exact wording, open-source licences and, when their
+/// URLs are configured, the trust badges (Gridinsoft, Trustpilot).
+/// Website, imprint and privacy sit in the settings footer below.
 ///
-/// Credits (Entscheidungen 30 und 46): "Made by Tim Hauke with ♥", "Ein
-/// Angebot von" + RadioGruppe, "Entwickelt von Tim Hauke (VectoDE) fuer
-/// LineFM Studios" mit Link auf GitHub und "LINEFM und die App gehoeren
-/// LineFM Studios."
-class AboutScreen extends ConsumerWidget {
-  const AboutScreen({super.key});
+/// Credits: "Made by Tim Hauke with ♥", "Entwickelt von Tim Hauke (VectoDE)
+/// fuer LineFM Studios" with a link to GitHub and "LINEFM und die App
+/// gehoeren LineFM Studios."
+class AboutSection extends ConsumerWidget {
+  const AboutSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final c = context.linefm;
     final config = ref.watch(appConfigProvider);
-    final width = MediaQuery.sizeOf(context).width;
 
     final trust = <({String label, String url})>[
       if (config.trustGridinsoftUrl.isNotEmpty)
@@ -63,80 +52,58 @@ class AboutScreen extends ConsumerWidget {
         (label: l10n.trustTrustpilot, url: config.trustTrustpilotUrl),
     ];
 
-    // Eigene Seite: als Hauptinhalt kennzeichnen (Landmarke).
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      role: SemanticsRole.main,
-      child: Scaffold(
-        appBar: AppBar(),
-        body: LayoutBuilder(
-          builder: (context, box) => ListView(
-            padding: PageInsets.horizontal(
-              context,
-              box.maxWidth,
-            ).copyWith(top: LinefmSpace.gutter, bottom: 48),
-            children: <Widget>[
-              SectionHeading(
-                l10n.aboutTitle,
-                style: TextStyle(
-                  fontSize: width < 600 ? LinefmType.title : LinefmType.heading,
-                ),
-              ),
-              Text(
-                versionText(l10n, config),
-                style: LinefmText.listTitle.copyWith(color: c.muted),
-              ),
-              const SizedBox(height: 28),
-              const _MadeBy(),
-              const SizedBox(height: 28),
-              const RadioGruppeCredit(),
-              const SizedBox(height: 28),
-              const _Developer(),
-              const SizedBox(height: LinefmSpace.sm),
-              Divider(color: c.line, height: 48),
-              _LinkRow(
-                label: l10n.footerImprint,
-                linkUrl: LegalKind.imprint.webUri,
-                onTap: () => openLegal(context, LegalKind.imprint),
-              ),
-              _LinkRow(
-                label: l10n.footerPrivacy,
-                linkUrl: LegalKind.privacy.webUri,
-                onTap: () => openLegal(context, LegalKind.privacy),
-              ),
-              _LinkRow(
-                label: l10n.aboutLicenses,
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: l10n.appTitle,
-                  applicationVersion: versionText(l10n, config),
-                ),
-              ),
-              _LinkRow(
-                label: l10n.footerWebsite,
-                external: true,
-                linkUrl: Uri.parse(websiteUrl),
-                onTap: () => openExternalUrl(context, ref, websiteUrl),
-              ),
-              if (trust.isNotEmpty) ...<Widget>[
-                Divider(color: c.line, height: 48),
-                Wrap(
-                  spacing: LinefmSpace.md,
-                  runSpacing: LinefmSpace.md,
-                  children: <Widget>[
-                    for (final t in trust)
-                      OutlinedButton.icon(
-                        onPressed: () => openExternalUrl(context, ref, t.url),
-                        icon: const Icon(Icons.open_in_new, size: 18),
-                        label: Text(t.label),
-                      ),
-                  ],
-                ),
-              ],
-            ],
+    return Padding(
+      padding: const EdgeInsets.only(top: LinefmSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            container: true,
+            child: Text(
+              l10n.settingAboutTitle,
+              style: LinefmText.settingTitle.copyWith(color: c.text),
+            ),
           ),
-        ),
+          const SizedBox(height: LinefmSpace.xs),
+          // Own nodes: in one list item the lines would merge into one label.
+          Semantics(
+            container: true,
+            child: Text(
+              versionText(l10n, config),
+              style: LinefmText.settingCopy.copyWith(color: c.muted),
+            ),
+          ),
+          const SizedBox(height: LinefmSpace.lg),
+          Semantics(container: true, child: const _MadeBy()),
+          const SizedBox(height: LinefmSpace.lg),
+          const _Developer(),
+          const SizedBox(height: LinefmSpace.sm),
+          _ButtonRow(
+            label: l10n.aboutLicenses,
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: l10n.appTitle,
+              applicationVersion: versionText(l10n, config),
+            ),
+          ),
+          if (trust.isNotEmpty) ...<Widget>[
+            const SizedBox(height: LinefmSpace.md),
+            Wrap(
+              spacing: LinefmSpace.md,
+              runSpacing: LinefmSpace.md,
+              children: <Widget>[
+                for (final t in trust)
+                  OutlinedButton.icon(
+                    onPressed: () => openExternalUrl(context, ref, t.url),
+                    icon: const Icon(Icons.open_in_new, size: 18),
+                    label: Text(t.label),
+                  ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -225,21 +192,12 @@ class _Developer extends ConsumerWidget {
   }
 }
 
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({
-    required this.label,
-    required this.onTap,
-    this.external = false,
-    this.linkUrl,
-  });
+/// Row that opens an in-app page (button role, chevron).
+class _ButtonRow extends StatelessWidget {
+  const _ButtonRow({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
-  final bool external;
-
-  /// Ziel fuer die Link-Rolle (im Web ein echtes `href`). Ohne
-  /// Ziel ist die Zeile ein Knopf (z. B. Lizenzen).
-  final Uri? linkUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -247,9 +205,7 @@ class _LinkRow extends StatelessWidget {
     return SemanticFocus(
       builder: (_, focused, onFocus, child) => Semantics(
         container: true,
-        link: linkUrl != null,
-        linkUrl: linkUrl,
-        button: linkUrl == null,
+        button: true,
         label: label,
         excludeSemantics: true,
         onTap: onTap,
@@ -270,11 +226,7 @@ class _LinkRow extends StatelessWidget {
                   style: LinefmText.listTitle.copyWith(color: c.text),
                 ),
               ),
-              Icon(
-                external ? Icons.open_in_new : Icons.chevron_right,
-                size: 18,
-                color: c.muted,
-              ),
+              Icon(Icons.chevron_right, size: 18, color: c.muted),
             ],
           ),
         ),

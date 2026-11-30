@@ -198,7 +198,7 @@ lib/
   platform/        Plattformbrücken: Deep Links, Desktop (Tray, Fenster, Hotkeys),
                    Web-Routen, AirPlay, CarPlay
   features/        Bildschirme: stations, player, mini_player, history, favorites,
-                   settings, alarm, about, legal, consent, loader, storage_notice
+                   settings, alarm, legal, consent, loader, storage_notice
   ui/              Design-System (Theme hell und dunkel, Tokens, Schriften), Widgets, Galerie
   l10n/            ARB-Dateien und generierter Code
 android/ ios/ macos/ windows/ linux/ web/   Plattformprojekte

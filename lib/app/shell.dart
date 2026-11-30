@@ -14,7 +14,6 @@ import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
-import 'package:linefm_radio/features/about/about_screen.dart';
 import 'package:linefm_radio/features/alarm/alarm_screen.dart';
 import 'package:linefm_radio/features/favorites/favorites_screen.dart';
 import 'package:linefm_radio/features/history/history_screen.dart';
@@ -153,7 +152,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           }
           return;
         }
-        // Alarm, About, Legal: own route, the shell stays on the last
+        // Alarm, Legal: own route, the shell stays on the last
         // area.
         ref.read(navigationProvider.notifier).go(_lastShellScreen);
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -201,7 +200,6 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Future<void> _openRoute(AppScreen screen) => switch (screen) {
     AppScreen.alarm => openAlarm(context),
-    AppScreen.about => openAbout(context),
     AppScreen.legal => openLegal(context, LegalKind.privacy),
     _ => Future<void>.value(),
   };

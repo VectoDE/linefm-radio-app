@@ -22,7 +22,7 @@ const String radioGruppeUrl = 'https://radiogruppe.de';
 class RadioGruppeCredit extends ConsumerWidget {
   const RadioGruppeCredit({super.key, this.center = false});
 
-  /// Mittig statt linksbuendig (Ueber-Bereich auf breiten Flaechen).
+  /// Centred instead of left-aligned (wide areas).
   final bool center;
 
   @override

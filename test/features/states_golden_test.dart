@@ -12,9 +12,9 @@ import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/domain/history_entry.dart';
 import 'package:linefm_radio/domain/station.dart';
-import 'package:linefm_radio/features/about/radiogruppe_logo.dart';
 import 'package:linefm_radio/features/alarm/alarm_screen.dart';
 import 'package:linefm_radio/features/history/history_screen.dart';
+import 'package:linefm_radio/features/settings/radiogruppe_logo.dart';
 import 'package:linefm_radio/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 

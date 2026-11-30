@@ -3,9 +3,9 @@ name: Accessibility
 # axe-core check of the web version. Builds like ci.yml (web-smoke), runs
 # tool/a11y/run.mjs (Playwright + @axe-core/playwright, versions in
 # tool/a11y/package-lock.json) and checks stations, player, history, favorites,
-# settings, alarm, about, the dialogs "Clear storage" and time, the sheets
+# settings (with the about section), alarm, the dialogs "Clear storage" and time, the sheets
 # "Sleep timer" and "Export favorites", plus imprint and privacy policy (de/en)
-# at 390 and 1280 px, light and dark (58 runs).
+# at 390 and 1280 px, light and dark (54 runs).
 # Gate: no violation of any impact level (baseline 0), every view
 # reachable. Checks axe cannot decide ("incomplete") appear in the report and
 # summary but do not fail the run.
@@ -315,7 +315,7 @@ jobs:
           if-no-files-found: warn
 
   # Android accessibility tree in the emulator: the same tree TalkBack reads.
-  # Walks the five areas plus Alarm and About and fails on an unlabelled
+  # Walks the five areas plus Alarm and fails on an unlabelled
   # interactive node or a touch target under 48 x 48 dp
   # (tool/a11y/android_walk.py). The image is google_apis_playstore; when it
   # carries TalkBack, the job turns TalkBack on, checks that the service is

@@ -392,7 +392,6 @@
     }
   },
   "legalLoadError": "Der Text konnte nicht geladen werden.",
-  "aboutTitle": "Über LINEFM Radio",
   "aboutVersion": "Version {version} ({build})",
   "@aboutVersion": {
     "placeholders": {

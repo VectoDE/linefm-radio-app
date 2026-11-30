@@ -19,7 +19,6 @@ class WebRoutes {
     AppScreen.favorites: '/favorites',
     AppScreen.settings: '/settings',
     AppScreen.alarm: '/alarm',
-    AppScreen.about: '/about',
     AppScreen.legal: '/legal',
   };
 
@@ -43,7 +42,7 @@ class WebRoutes {
 /// oeffnet sie den Bereich der Adresse, danach folgt die Adressleiste der
 /// Navigation. Ausserhalb des Browsers reicht sie das Kind nur durch.
 ///
-/// Wecker, Ueber und Recht oeffnet die Shell als eigene Seite und springt
+/// Wecker und Recht oeffnet die Shell als eigene Seite und springt
 /// sofort zum vorherigen Bereich zurueck; die Adresse zeigt dann den
 /// Bereich dahinter. Bereichswechsel legen per `pushState` Verlaufseintraege
 /// an, die Zurueck-Taste des Browsers wechselt entsprechend zurueck.

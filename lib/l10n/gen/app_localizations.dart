@@ -1112,12 +1112,6 @@ abstract class AppLocalizations {
   /// **'Der Text konnte nicht geladen werden.'**
   String get legalLoadError;
 
-  /// No description provided for @aboutTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Über LINEFM Radio'**
-  String get aboutTitle;
-
   /// No description provided for @aboutVersion.
   ///
   /// In de, this message translates to:

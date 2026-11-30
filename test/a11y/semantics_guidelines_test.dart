@@ -25,11 +25,10 @@ const List<AppScreen> _screens = <AppScreen>[
   AppScreen.favorites,
   AppScreen.settings,
   AppScreen.alarm,
-  AppScreen.about,
 ];
 
 /// Screens checked with Flutter's [textContrastGuideline]. On the others
-/// (favorites, settings, alarm, about) it reports ratios of 1.1 to 4.0:1 for
+/// (favorites, settings, alarm) it reports ratios of 1.1 to 4.0:1 for
 /// text whose rendered colour is the token colour at 5.2:1 or better: it
 /// picks anti-aliased edge pixels as the text colour (see
 /// full_coverage_contrast.dart for the evidence). There the contrast is

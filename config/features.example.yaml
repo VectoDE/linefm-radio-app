@@ -1,9 +1,9 @@
-# Schalter für einzelne Funktionen.
-# Nutzen: Datei kopieren, als features.yaml speichern, Werte setzen.
-# Fehlt features.yaml, ist jede Funktion aus.
-# Anleitung: docs/CONFIGURATION.md
+# Switches for individual features.
+# Usage: copy the file, save it as features.yaml, set the values.
+# If features.yaml is missing, every feature is off.
+# Guide: docs/CONFIGURATION.md
 
-# Hörerzahl im Player anzeigen (wird dafür bei laut.fm abgefragt).
-# Optional. Werte: true oder false. Standard: false.
-# Beispiel: showListenerCount: true
+# Show the listener count in the player (queried from laut.fm for this).
+# Optional. Values: true or false. Default: false.
+# Example: showListenerCount: true
 showListenerCount: false

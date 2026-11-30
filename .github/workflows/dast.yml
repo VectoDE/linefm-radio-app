@@ -251,10 +251,13 @@ jobs:
           # The bundled H2/Lucene call java.lang.foreign; without this flag the
           # JVM prints a restricted-method warning on every run.
           JAVA_OPTS: --enable-native-access=ALL-UNNAMED
+        # tool/pyright is excluded: its lock file has no node_modules here, so
+        # the Node analyzer only warns. supply-chain.yml (osv-scanner
+        # --recursive) covers that lock file.
         run: |
           mkdir -p out
           "$RUNNER_TEMP/dependency-check/bin/dependency-check.sh" --project linefm-radio \
-            --scan . --exclude '**/.git/**' --disableOssIndex \
+            --scan . --exclude '**/.git/**' --exclude '**/tool/pyright/**' --disableOssIndex \
             --nvdApiKey "$NVD_API_KEY" --format JSON --format HTML --out out \
             --data "$RUNNER_TEMP/dc-data"
 

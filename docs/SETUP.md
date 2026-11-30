@@ -1181,7 +1181,7 @@ Quelle: [packaging/flathub/README.md](../packaging/flathub/README.md).
 - Pflege sichtbar halten: Flathub achtet auf nachvollziehbare Historie, echte Nutzung und sichtbare Pflege. Releases mit Datum in der Metainfo, Fragen der Betreuer zügig beantworten.
 - Verifizierungsweg: Die Verifizierung läuft über einen DNS-TXT-Eintrag `_flathub.linefm.de` (Entscheidung des Inhabers), nicht über die Datei unter `/.well-known/`. Die Datei würde die Hauptdomain statt `app.linefm.de` verlangen, die unser Web-Deploy nicht bedient.
 - Wenn es nicht klappt:
-  1. Flathub meldet "verification failed": Die Datei ist nicht unter genau dieser Adresse erreichbar oder enthält Leerzeichen. Mit dem Browser prüfen.
+  1. Flathub meldet "verification failed": Der TXT-Eintrag `_flathub.linefm.de` fehlt, steht in der falschen Zone oder enthält Anführungszeichen oder Leerzeichen im Token. Mit `dig +short TXT _flathub.linefm.de` prüfen, nach einer Änderung etwas warten und im Developer Portal erneut prüfen lassen. Die Datei `/.well-known/org.flathub.VerifiedApps.txt` ist nicht der gewählte Weg.
   2. Die App taucht im Portal nicht auf: Dort "Refresh" drücken.
   3. Der Linter (die automatische Formprüfung von Flathub) meldet Fehler: Die Meldung an den Entwickler schicken, er korrigiert die Metainfo (typische Meldungen in Anhang G, Abschnitt 8.1).
   4. Die Betreuer verlangen einen Bau aus dem Quelltext: Siehe "Hinweis zur Binärdatei" oben, dann mit dem Entwickler entscheiden.

@@ -298,7 +298,7 @@ Entscheidung des Inhabers: Altersfreigabe 13+ überall, Zielgruppe 13+, keine Ki
 | Flathub | `linux/de.linefm.app.metainfo.xml` | OARS 1.1, `language-profanity` = `moderate`, alle anderen Attribute leer |
 | Snap Store | – | Der Snap Store kennt keine Altersangabe |
 
-Ändern sich Inhalte oder Funktionen (zum Beispiel Chat oder Käufe), müssen Fragebögen neu eingereicht werden.
+Die ausführlichen Antworten je Store stehen in [STORE-POLICIES.de.md](STORE-POLICIES.de.md#antworten-zur-altersfreigabe-alle-stores). Ändern sich Inhalte oder Funktionen (zum Beispiel Chat oder Käufe), müssen Fragebögen neu eingereicht werden.
 
 ---
 

@@ -52,6 +52,7 @@ class AndroidFramesShellTest(unittest.TestCase):
     def test_picks_the_activity_surface(self) -> None:
         layers = (
             "Background for SurfaceView[de.linefm.app/de.linefm.app.MainActivity]\x2312\n"
+            "SurfaceView[de.linefm.app/de.linefm.app.MainActivity]\x2311\n"
             "SurfaceView[de.linefm.app/de.linefm.app.MainActivity](BLAST)\x2313\n"
         )
         out = self._run("surface_layer\n", layers)

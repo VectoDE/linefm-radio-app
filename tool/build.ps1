@@ -232,6 +232,7 @@ switch ($Target) {
     try {
       Copy-Item (Join-Path $repo 'tool\fetch_font_fallback.dart') $tmp
       Copy-Item (Join-Path $repo 'tool\web_postbuild.dart') $tmp
+      Copy-Item (Join-Path $repo 'tool\copyright_config.dart') $tmp
       Write-Step 'Fetching fallback fonts (needs internet)'
       Invoke-Program 'dart' @('run', (Join-Path $tmp 'fetch_font_fallback.dart'), 'build/web') 'Fetching fallback fonts'
       Write-Step 'Post-processing the web files'

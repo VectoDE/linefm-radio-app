@@ -3,9 +3,10 @@
 // missing. One source for the web build (tool/web_postbuild.dart) and the macOS
 // generator (tool/copyright_xcconfig.dart); cmake/copyright.cmake reads the
 // same files. tool/check_config.dart validates the file with the same limits.
+//
+// Only dart: imports: the workflows copy this file next to web_postbuild.dart
+// and run it outside the package, where no package: import resolves.
 import 'dart:io';
-
-import 'package:yaml/yaml.dart';
 
 /// Lowest and highest accepted first year.
 const int copyrightMinYear = 1990;
@@ -34,34 +35,45 @@ class CopyrightConfig {
 
   /// Parses [text]; [source] only names the file in error messages.
   factory CopyrightConfig.parse(String text, {String source = 'copyright'}) {
-    final Object? data;
-    try {
-      data = loadYaml(text);
-    } on YamlException catch (e) {
-      throw CopyrightConfigException('$source: not valid YAML (${e.message})');
-    }
-    if (data is! YamlMap) {
-      throw CopyrightConfigException('$source: expected "key: value" lines');
-    }
-    for (final key in data.keys) {
+    final data = <String, String>{};
+    final line = RegExp(r'^([A-Za-z]+):\s*(\S+)\s*$');
+    for (final raw in text.split('\n')) {
+      final hash = raw.indexOf('#');
+      final content = (hash < 0 ? raw : raw.substring(0, hash)).trim();
+      if (content.isEmpty) continue;
+      final match = line.firstMatch(content);
+      if (match == null) {
+        throw CopyrightConfigException('$source: expected "key: value" lines');
+      }
+      final key = match.group(1)!;
       if (key != 'firstYear' && key != 'continuing') {
         throw CopyrightConfigException('$source: unknown key "$key"');
       }
+      if (data.containsKey(key)) {
+        throw CopyrightConfigException('$source: duplicate key "$key"');
+      }
+      data[key] = match.group(2)!;
     }
-    final year = data['firstYear'];
-    if (year is! int || year < copyrightMinYear || year > copyrightMaxYear) {
+    final yearText = data['firstYear'];
+    final year = yearText != null && RegExp(r'^\d{4}$').hasMatch(yearText)
+        ? int.parse(yearText)
+        : null;
+    if (year == null || year < copyrightMinYear || year > copyrightMaxYear) {
       throw CopyrightConfigException(
         '$source: firstYear must be a year between '
         '$copyrightMinYear and $copyrightMaxYear',
       );
     }
-    final continuing = data['continuing'];
-    if (continuing is! bool) {
+    final continuingText = data['continuing'];
+    if (continuingText != 'true' && continuingText != 'false') {
       throw CopyrightConfigException(
         '$source: continuing must be true or false (without quotes)',
       );
     }
-    return CopyrightConfig(firstYear: year, continuing: continuing);
+    return CopyrightConfig(
+      firstYear: year,
+      continuing: continuingText == 'true',
+    );
   }
 
   /// Loads the first existing file of [copyrightConfigFiles] below [root].

@@ -483,7 +483,7 @@ jobs:
       - name: Self-host fallback fonts
         run: |
           # Noto fallback into build/web/assets/fonts/fallback/ (checksums from tool/font_fallback.lock.json).
-          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart "$RUNNER_TEMP/"
+          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
           dart run "$RUNNER_TEMP/fetch_font_fallback.dart" build/web --strict
 
       - name: Postbuild (hashes, header files)
@@ -498,7 +498,7 @@ jobs:
             strict=""
             if [ "$LEGAL_STRICT" = "true" ]; then strict="--strict"; fi
             # Start outside the package (dart: imports only), otherwise "dart run" builds the native asset hooks (GTK).
-            cp tool/web_postbuild.dart "$RUNNER_TEMP/web_postbuild.dart"
+            cp tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
             dart run "$RUNNER_TEMP/web_postbuild.dart" build/web $strict
           else
             echo "- Web: tool/web_postbuild.dart missing, postbuild skipped" >> "$GITHUB_STEP_SUMMARY"

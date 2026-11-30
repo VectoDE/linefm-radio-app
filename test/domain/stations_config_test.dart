@@ -4,17 +4,19 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/domain/stations_config.dart';
 
-/// Pruefung der Senderliste: echte Datei, Hinzufuegen,
-/// Entfernen, Umsortieren und typische Tippfehler.
+/// Check of the station list: the real file, adding,
+/// removing, reordering and typical typos.
 void main() {
-  Map<String, Object?> sender(String slug, {Map<String, Object?>? extra}) =>
-      <String, Object?>{
-        'kuerzel': slug,
-        'name': 'Sender $slug',
-        'farbe': '#112233',
-        'logo': 'https://cdn.linefm.de/images/icons/$slug.png',
-        ...?extra,
-      };
+  Map<String, Object?> stationEntry(
+    String slug, {
+    Map<String, Object?>? extra,
+  }) => <String, Object?>{
+    'kuerzel': slug,
+    'name': 'Sender $slug',
+    'farbe': '#112233',
+    'logo': 'https://cdn.linefm.de/images/icons/$slug.png',
+    ...?extra,
+  };
 
   String file(List<Map<String, Object?>> list, {Object? version = 1}) =>
       const JsonEncoder.withIndent(
@@ -27,8 +29,8 @@ void main() {
     for (final e in r.active) e.slug,
   ];
 
-  group('echte Dateien', () {
-    test('config/stations.yaml ist gueltig', () {
+  group('real files', () {
+    test('config/stations.yaml is valid', () {
       final r = parseStationsConfigBytes(
         File('config/stations.yaml').readAsBytesSync(),
       );
@@ -41,7 +43,7 @@ void main() {
       }
     });
 
-    test('Test-Fassung enthaelt die sechs Sender', () {
+    test('test version contains the six stations', () {
       final r = parse(
         File('test/fixtures/stations/stations_6.json').readAsStringSync(),
       );
@@ -57,31 +59,37 @@ void main() {
     });
   });
 
-  group('Pflege der Liste', () {
-    final base = <Map<String, Object?>>[sender('a'), sender('b'), sender('c')];
+  group('maintaining the list', () {
+    final base = <Map<String, Object?>>[
+      stationEntry('a'),
+      stationEntry('b'),
+      stationEntry('c'),
+    ];
 
-    test('Hinzufuegen haengt den Sender an', () {
-      final r = parse(file(<Map<String, Object?>>[...base, sender('neu')]));
+    test('adding appends the station', () {
+      final r = parse(
+        file(<Map<String, Object?>>[...base, stationEntry('neu')]),
+      );
       expect(r.ok, isTrue);
       expect(slugs(r), <String>['a', 'b', 'c', 'neu']);
       expect(r.active.last.logoAsset, isNull);
     });
 
-    test('Entfernen nimmt den Sender heraus', () {
+    test('removing takes the station out', () {
       final r = parse(file(<Map<String, Object?>>[base[0], base[2]]));
       expect(slugs(r), <String>['a', 'c']);
     });
 
-    test('Umsortieren uebernimmt die Dateireihenfolge', () {
+    test('reordering adopts the file order', () {
       final r = parse(file(<Map<String, Object?>>[base[2], base[0], base[1]]));
       expect(slugs(r), <String>['c', 'a', 'b']);
     });
 
-    test('ausgeblendete Sender stehen nicht in der Anzeige', () {
+    test('hidden stations do not appear in the display', () {
       final r = parse(
         file(<Map<String, Object?>>[
           base[0],
-          sender('b', extra: <String, Object?>{'aktiv': false}),
+          stationEntry('b', extra: <String, Object?>{'aktiv': false}),
         ]),
       );
       expect(r.ok, isTrue);
@@ -89,20 +97,20 @@ void main() {
       expect(slugs(r), <String>['a']);
     });
 
-    test('Farbe wird als undurchsichtiger ARGB-Wert gelesen', () {
-      final r = parse(file(<Map<String, Object?>>[sender('a')]));
+    test('color is read as an opaque ARGB value', () {
+      final r = parse(file(<Map<String, Object?>>[stationEntry('a')]));
       expect(r.active.single.color, 0xFF112233);
     });
   });
 
-  group('Fehler werden verstaendlich gemeldet', () {
+  group('errors are reported clearly', () {
     void expectError(String text) {
       final r = parse(text);
       expect(r.ok, isFalse);
       expect(r.errors, isNotEmpty);
     }
 
-    test('kaputtes JSON nennt die Zeile', () {
+    test('broken JSON names the line', () {
       final r = parse(
         '{\n  "schemaVersion": 1,\n  "sender": [\n    {,\n  ]\n}',
       );
@@ -110,35 +118,39 @@ void main() {
       expect(r.errors.first.line, isNotNull);
     });
 
-    test('fehlende oder falsche schemaVersion', () {
-      expectError(file(<Map<String, Object?>>[sender('a')], version: null));
-      expectError(file(<Map<String, Object?>>[sender('a')], version: 2));
+    test('missing or wrong schemaVersion', () {
+      expectError(
+        file(<Map<String, Object?>>[stationEntry('a')], version: null),
+      );
+      expectError(file(<Map<String, Object?>>[stationEntry('a')], version: 2));
     });
 
-    test('leere Liste und nur ausgeblendete Sender', () {
+    test('empty list and only hidden stations', () {
       expectError(file(<Map<String, Object?>>[]));
       expectError(
         file(<Map<String, Object?>>[
-          sender('a', extra: <String, Object?>{'aktiv': false}),
+          stationEntry('a', extra: <String, Object?>{'aktiv': false}),
         ]),
       );
     });
 
-    test('ungueltiges oder doppeltes Kuerzel', () {
-      expectError(file(<Map<String, Object?>>[sender('Gross')]));
-      expectError(file(<Map<String, Object?>>[sender('a/../b')]));
-      expectError(file(<Map<String, Object?>>[sender('a'), sender('a')]));
+    test('invalid or duplicate abbreviation', () {
+      expectError(file(<Map<String, Object?>>[stationEntry('Gross')]));
+      expectError(file(<Map<String, Object?>>[stationEntry('a/../b')]));
+      expectError(
+        file(<Map<String, Object?>>[stationEntry('a'), stationEntry('a')]),
+      );
     });
 
-    test('Farbe im falschen Format', () {
+    test('color in the wrong format', () {
       expectError(
         file(<Map<String, Object?>>[
-          sender('a', extra: <String, Object?>{'farbe': 'rot'}),
+          stationEntry('a', extra: <String, Object?>{'farbe': 'rot'}),
         ]),
       );
     });
 
-    test('Logo nur per https von erlaubten Hosts', () {
+    test('logo only via https from allowed hosts', () {
       for (final url in <String>[
         'http://cdn.linefm.de/x.png',
         'https://evil.example/x.png',
@@ -148,7 +160,7 @@ void main() {
       ]) {
         final r = parse(
           file(<Map<String, Object?>>[
-            sender('a', extra: <String, Object?>{'logo': url}),
+            stationEntry('a', extra: <String, Object?>{'logo': url}),
           ]),
         );
         expect(r.ok, isFalse, reason: url);
@@ -156,10 +168,10 @@ void main() {
       expect(logoUrlProblem('https://assets.laut.fm/x.png'), isNull);
     });
 
-    test('logoDatei nur unter assets/images/stations/', () {
+    test('logoFile only under assets/images/stations/', () {
       expectError(
         file(<Map<String, Object?>>[
-          sender(
+          stationEntry(
             'a',
             extra: <String, Object?>{'logoDatei': '../../etc/passwd'},
           ),
@@ -167,57 +179,61 @@ void main() {
       );
     });
 
-    test('Steuerzeichen werden entfernt, leere Namen gemeldet', () {
+    test('control characters are removed, empty names reported', () {
       final r = parse(
         file(<Map<String, Object?>>[
-          sender('a', extra: <String, Object?>{'name': 'A\u202Eb\u0007c'}),
+          stationEntry(
+            'a',
+            extra: <String, Object?>{'name': 'A\u202Eb\u0007c'},
+          ),
         ]),
       );
       expect(r.ok, isTrue);
       expect(r.active.single.name, 'A b c');
       expectError(
         file(<Map<String, Object?>>[
-          sender('a', extra: <String, Object?>{'name': '  '}),
+          stationEntry('a', extra: <String, Object?>{'name': '  '}),
         ]),
       );
     });
 
-    test('unbekanntes Feld (Tippfehler) wird gemeldet', () {
+    test('unknown field (typo) is reported', () {
       final r = parse(
         file(<Map<String, Object?>>[
-          sender('a', extra: <String, Object?>{'nmae': 'x'}),
+          stationEntry('a', extra: <String, Object?>{'nmae': 'x'}),
         ]),
       );
       expect(r.ok, isFalse);
       expect(r.errors.join(' '), contains('Did you mean "name"?'));
       expectError(
-        file(<Map<String, Object?>>[sender('a')])
+        file(<Map<String, Object?>>[stationEntry('a')])
             .replaceFirst('"schemaVersion"', '"streams": [], "schemaVersion"'),
       );
     });
 
-    test('Datei ueber dem Groessenlimit', () {
+    test('file over the size limit', () {
       final big = List<int>.filled(stationsConfigMaxBytes + 1, 0x20);
       expect(parseStationsConfigBytes(big).ok, isFalse);
     });
 
-    test('kein UTF-8', () {
+    test('not UTF-8', () {
       expect(parseStationsConfigBytes(<int>[0xFF, 0xFE, 0x00]).ok, isFalse);
     });
 
-    test('zu viele Sender', () {
+    test('too many stations', () {
       expectError(
         file(<Map<String, Object?>>[
-          for (var i = 0; i <= stationsConfigMaxStations; i++) sender('s$i'),
+          for (var i = 0; i <= stationsConfigMaxStations; i++)
+            stationEntry('s$i'),
         ]),
       );
     });
   });
 
-  test('nachgeladene Fassung: unbekannte logoDatei faellt weg', () {
+  test('reloaded version: unknown logoFile drops out', () {
     final r = parseStationsConfig(
       file(<Map<String, Object?>>[
-        sender(
+        stationEntry(
           'a',
           extra: <String, Object?>{
             'logoDatei': 'assets/images/stations/neu.png',
@@ -231,7 +247,7 @@ void main() {
   });
 
   group('YAML', () {
-    test('Kommentare und Anfuehrungszeichen', () {
+    test('comments and quotation marks', () {
       final r = parseStationsConfig(
         [
           '# Kopf',
@@ -249,7 +265,7 @@ void main() {
       expect(r.active.single.name, 'A B');
     });
 
-    test('Farbe ohne Anfuehrungszeichen wird zum Kommentar und gemeldet', () {
+    test('color without quotation marks becomes a comment and is reported', () {
       final r = parseStationsConfig(
         [
           'schemaVersion: 1',
@@ -264,7 +280,7 @@ void main() {
       expect(r.errors.first.line, 5);
     });
 
-    test('Tabs bzw. kaputte Einrueckung nennen eine Zeile', () {
+    test('tabs or broken indentation name a line', () {
       final r = parseStationsConfig(
         <String>[
           'schemaVersion: 1',
@@ -276,7 +292,7 @@ void main() {
       expect(r.errors.first.line, isNotNull);
     });
 
-    test('aufgeblaehte Aliase werden abgewiesen', () {
+    test('inflated aliases are rejected', () {
       final b = StringBuffer('a: &a ["x","x","x","x","x","x","x","x","x"]');
       final nl = String.fromCharCode(10);
       for (var i = 0; i < 8; i++) {

@@ -19,14 +19,14 @@ void main() {
   );
 
   group('Track', () {
-    test('JSON-Rundlauf und Gleichheit', () {
+    test('JSON round trip and equality', () {
       final back = Track.tryFromJson(track.toJson())!;
       expect(back, track);
       expect(back.hashCode, track.hashCode);
       expect(back.toString(), 'Track(Daft Punk - One More Time)');
     });
 
-    test('copyWith aendert nur das Genannte', () {
+    test('copyWith changes only what is named', () {
       final t = track.copyWith(title: 'Anders');
       expect(t.title, 'Anders');
       expect(t.artist, track.artist);
@@ -34,7 +34,7 @@ void main() {
       expect(t, isNot(track));
     });
 
-    test('tolerantes Lesen', () {
+    test('tolerant reading', () {
       expect(Track.tryFromJson(null), isNull);
       expect(Track.tryFromJson(<String, Object?>{'artist': 'A'}), isNull);
       expect(
@@ -54,7 +54,7 @@ void main() {
     });
   });
 
-  group('Wertobjekte', () {
+  group('value objects', () {
     test('HistoryEntry', () {
       final a = HistoryEntry(track: track, isLive: true);
       expect(a, HistoryEntry(track: track, isLive: true));
@@ -63,7 +63,7 @@ void main() {
       expect(a.copyWith(track: track.copyWith(title: 'X')).track.title, 'X');
     });
 
-    test('NowPlaying und StationLive', () {
+    test('NowPlaying and StationLive', () {
       final s = stationsCatalog.first;
       final np = NowPlaying(station: s, track: track, listeners: 7);
       expect(np, NowPlaying(station: s, track: track, listeners: 7));
@@ -108,7 +108,7 @@ void main() {
       expect(idle.copyWith(status: PlayerStatus.error).isBusy, isFalse);
     });
 
-    test('Favorite copyWith und Gleichheit', () {
+    test('Favorite copyWith and equality', () {
       final f = Favorite(
         key: 'k',
         stationSlug: 'linefm',
@@ -130,7 +130,7 @@ void main() {
   });
 
   group('AppSettings', () {
-    test('Standardwerte', () {
+    test('default values', () {
       const s = AppSettings();
       expect(s.marquee, isTrue);
       expect(s.rememberVolume, isTrue);
@@ -139,7 +139,7 @@ void main() {
       expect(s.themeMode, AppThemeMode.system);
     });
 
-    test('JSON-Rundlauf', () {
+    test('JSON round trip', () {
       const s = AppSettings(
         marquee: false,
         rememberVolume: false,
@@ -151,7 +151,7 @@ void main() {
       expect(AppSettings.fromJson(s.toJson()).hashCode, s.hashCode);
     });
 
-    test('tolerantes Lesen: Muell ergibt Standardwerte', () {
+    test('tolerant reading: garbage yields default values', () {
       expect(AppSettings.fromJson(null), const AppSettings());
       expect(AppSettings.fromJson('x'), const AppSettings());
       expect(
@@ -178,8 +178,8 @@ void main() {
     });
   });
 
-  group('Senderkatalog', () {
-    test('6 Sender mit eindeutigen Slugs und IDs', () {
+  group('station catalog', () {
+    test('6 stations with unique slugs and IDs', () {
       expect(stationsCatalog, hasLength(6));
       expect(stationsCatalog.map((s) => s.slug).toSet(), hasLength(6));
       expect(stationsCatalog.map((s) => s.id).toSet(), hasLength(6));
@@ -190,7 +190,7 @@ void main() {
       expect(stationBySlug('gibtsnicht'), isNull);
     });
 
-    test('Station: Gleichheit ueber id und slug', () {
+    test('Station: equality via id and slug', () {
       final s = stationsCatalog.first;
       expect(s, stationBySlug(s.slug));
       expect(s.hashCode, stationBySlug(s.slug).hashCode);

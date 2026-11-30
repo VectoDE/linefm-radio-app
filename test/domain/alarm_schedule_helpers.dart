@@ -1,8 +1,8 @@
 import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 
-/// Die Zeitumstellungs-Tests mit festen Uhrzeiten gelten fuer Zeitzonen mit
-/// EU-Regel (Europe/Berlin). In anderen Zeitzonen (z. B. UTC in der CI) laufen
-/// stattdessen die zonenunabhaengigen Eigenschaftstests weiter unten.
+/// The daylight-saving tests with fixed times apply to time zones with the
+/// EU rule (Europe/Berlin). In other time zones (e.g. UTC in CI) they run
+/// the zone-independent property tests further below instead.
 final bool isEuropeanZone =
     DateTime(2027, 3, 27, 12).timeZoneOffset == const Duration(hours: 1) &&
     DateTime(2027, 3, 28, 12).timeZoneOffset == const Duration(hours: 2) &&

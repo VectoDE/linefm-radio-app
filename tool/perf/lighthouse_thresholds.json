@@ -1,5 +1,5 @@
 {
-  "_comment": "Lighthouse assertions, checked by tool/perf/lighthouse_assert.mjs against the medians in out/lighthouse/summary.json. Derived from run 46189552844 (5 runs per profile): all categories 100; mobile FCP=LCP=Speed Index 863 ms (832-890), TBT 0, CLS 0.008; desktop 239 ms (218-243), TBT 0, CLS 0.001. Performance gate 95 as the CI floor, the other categories 100. Time limits = measured maximum plus about 12 %, TBT at the good threshold, CLS at the 0.02 target. Desktop LCP is fixed at 180 ms (slowest hosted runner, no baseline comparison). Raise only with a reason in the commit message.",
+  "_comment": "Lighthouse assertions, checked by tool/perf/lighthouse_assert.mjs against the medians in out/lighthouse/summary.json. Derived from run 46189552844 (5 runs per profile): all categories 100; mobile FCP=LCP=Speed Index 863 ms (832-890), TBT 0, CLS 0.008; desktop 239 ms (218-243), TBT 0, CLS 0.001. Performance gate 95 as the CI floor, the other categories 100. Time limits = measured maximum plus about 12 %, TBT at the good threshold, CLS at the 0.02 target. Desktop LCP limit 260 ms: the Lighthouse desktop LCP equals FCP on the static shell and was recorded at about 237 ms median (up to 243 ms), so the earlier 180 ms limit failed every run; 260 ms keeps a small reserve above the recorded values (owner decision). Raise only with a reason in the commit message.",
   "minRuns": 3,
   "profiles": {
     "mobile": {
@@ -16,7 +16,7 @@
       "scores": { "performance": 95, "accessibility": 100, "best-practices": 100, "seo": 100 },
       "metrics": {
         "first-contentful-paint": 275,
-        "largest-contentful-paint": 180,
+        "largest-contentful-paint": 260,
         "speed-index": 275,
         "total-blocking-time": 100,
         "cumulative-layout-shift": 0.02

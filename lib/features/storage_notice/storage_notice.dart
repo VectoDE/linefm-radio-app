@@ -9,15 +9,15 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Speicher-Hinweis als Banner, nur im Browser (Entscheidung vom 21.11.2026
-/// ersetzt Entscheidung 39). In der App und auf dem Desktop zeigt stattdessen
-/// ein Popup den Hinweis (`StorageNoticeDialog`), das Banner bleibt dort leer.
-/// Sachlicher Wortlaut: was gespeichert wird und wozu.
+/// Storage notice as a banner, in the browser only (decision of 21.11.2026
+/// replaces decision 39). In the app and on desktop a popup shows the notice
+/// instead (`StorageNoticeDialog`), the banner stays empty there.
+/// Factual wording: what is stored and why.
 ///
-/// Erscheint im Browser, solange die Speicher-Bestaetigung fehlt. "Verstanden"
-/// setzt sie, "Speicher loeschen" in den Einstellungen setzt sie zurueck. Die
-/// Shell platziert das Widget am unteren Rand ueber der Navigation (69 dp +
-/// 12 dp Abstand, max. 760 dp breit).
+/// Appears in the browser as long as the storage confirmation is missing. "Understood"
+/// sets it, "Clear storage" in the settings resets it. The
+/// shell places the widget at the bottom edge above the navigation (69 dp +
+/// 12 dp gap, max. 760 dp wide).
 class StorageNotice extends ConsumerWidget {
   const StorageNotice({super.key});
 
@@ -75,7 +75,7 @@ class _NoticeCard extends ConsumerWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: DecoratedBox(
-          // Deckend: Karten und Ticker duerfen nicht durchscheinen.
+          // Opaque: cards and tickers must not show through.
           decoration: BoxDecoration(
             color: c.surface,
             border: Border.all(color: c.line),
@@ -101,7 +101,7 @@ class _NoticeCard extends ConsumerWidget {
               children: <Widget>[
                 LayoutBuilder(
                   builder: (context, box) {
-                    // Live-Region nur um den Text, nicht um die Knoepfe.
+                    // Live region only around the text, not around the buttons.
                     final copy = Semantics(
                       container: true,
                       liveRegion: true,
@@ -137,9 +137,9 @@ class _NoticeCard extends ConsumerWidget {
                       );
                     }
                     if (box.maxWidth < 520) {
-                      // Schmal: Text links, die beiden Knoepfe rechts
-                      // untereinander. Das spart gegenueber Text-ueber-Knoepfen
-                      // eine ganze Zeile.
+                      // Narrow: text on the left, the two buttons on the right
+                      // stacked. This saves a whole line compared to text
+                      // above buttons.
                       return Row(
                         children: <Widget>[
                           Expanded(

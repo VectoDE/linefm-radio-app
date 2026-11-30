@@ -65,7 +65,7 @@ jobs:
       - name: Fallback fonts and postbuild
         run: |
           # Run outside the package (dart: imports only), as in ci.yml.
-          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart "$RUNNER_TEMP/"
+          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
           dart run "$RUNNER_TEMP/fetch_font_fallback.dart" build/web --strict
           dart run "$RUNNER_TEMP/web_postbuild.dart" build/web --no-precompress
 
@@ -207,7 +207,7 @@ jobs:
       - name: Build web with test IDs (GTM-TEST000, G-TEST000000)
         run: |
           set -euo pipefail
-          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart "$RUNNER_TEMP/"
+          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
           mapfile -t web_defines < <(bash tool/web_define_passthrough.sh)
           jq '.GTM_ID = "GTM-TEST000" | .GA4_MEASUREMENT_ID = "G-TEST000000"' config/app.json > "$RUNNER_TEMP/app_ga.json"
           flutter build web --release --wasm --no-web-resources-cdn             --dart-define-from-file="$RUNNER_TEMP/app_ga.json" --base-href / --output build/web_ga "${web_defines[@]}"

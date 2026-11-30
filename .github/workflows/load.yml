@@ -69,7 +69,7 @@ jobs:
 
       - name: Fallback fonts and postbuild
         run: |
-          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart "$RUNNER_TEMP/"
+          cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
           dart run "$RUNNER_TEMP/fetch_font_fallback.dart" build/web --strict
           dart run "$RUNNER_TEMP/web_postbuild.dart" build/web
 

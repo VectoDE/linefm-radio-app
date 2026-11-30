@@ -38,6 +38,12 @@ class CodeTest(unittest.TestCase):
         found = cc.check_code("test/a_test.dart", line)
         self.assertTrue(any("[test]" in f for f in found))
 
+    def test_upper_case_encoding_name_passes(self) -> None:
+        sample = "# PKCS#8 DER prefix\nhex_to_der x key.der\n"
+        self.assertEqual(cc.check_code("tool/a.sh", sample), [])
+        german = "# der Schluessel\n"  # english-code: allow
+        self.assertEqual(len(cc.check_code("tool/a.sh", german)), 1)
+
     def test_string_data_is_ignored(self) -> None:
         text = "expect(find.text('Sender und Favoriten'), findsOneWidget);\nconst t = '''\nNur für Tests\n''';\n"
         self.assertEqual(cc.check_code("test/a_test.dart", text), [])

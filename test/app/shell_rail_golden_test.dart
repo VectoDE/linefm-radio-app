@@ -1,9 +1,9 @@
 @Tags(<String>['golden'])
 library;
 
-// Bildvergleich der Navigation (Seitenleiste bei 1280 dp) in Deutsch und
-// Englisch, Dunkel und Hell. Die Breite der Leiste muss in beiden
-// Sprachen gleich sein. Referenzbilder entstehen auf dem CI-Runner, siehe
+// Bildvergleich der Navigation (Seitenleiste bei 1280 dp, untere Leiste bei
+// 390 dp) in Deutsch und Englisch, Dunkel und Hell. Die Groesse der Leisten
+// muss in beiden Sprachen gleich sein. Referenzbilder entstehen auf dem CI-Runner, siehe
 // docs/ENTWICKLUNG.md ("Goldens aktualisieren").
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/providers.dart';
@@ -67,6 +67,29 @@ void main() {
         }
         expect(widths['de'], widths['en']);
         expect(widths['de'], LinefmMetrics.railWidth);
+      });
+
+      testWidgets('Untere Leiste 390 dp: de und en gleich gross', (
+        tester,
+      ) async {
+        ignoreDelegateWarning();
+        useGoldenSize(tester, const Size(390, 844));
+        final sizes = <String, Size>{};
+        for (final lang in <String>['de', 'en']) {
+          final host = _host(brightness);
+          await pumpApp(
+            tester,
+            host,
+            uri: Uri.parse('https://app.linefm.de/?lang=$lang'),
+          );
+          await settleImages(tester);
+          final bar = find.byKey(const ValueKey<String>('shell-bottom-nav'));
+          expect(bar, findsOneWidget);
+          sizes[lang] = tester.getSize(bar);
+          await _matches('shell_bottom_nav_390_$lang', brightness);
+          await disposeApp(tester, host);
+        }
+        expect(sizes['de'], sizes['en']);
       });
     });
   }

@@ -271,5 +271,33 @@ void main() {
         await disposeApp(tester, host);
       });
     }
+
+    testWidgets('Untere Leiste bei 390 dp: Wechsel ohne Sprung', (
+      tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
+      final host = AppHost(settings: _noAutoplay);
+      useSize(tester, 390, 2600);
+      await pumpApp(tester, host);
+      host.container.read(navigationProvider.notifier).go(AppScreen.settings);
+      await settleApp(tester);
+      final bar = find.byKey(const ValueKey<String>('shell-bottom-nav'));
+      expect(bar, findsOneWidget);
+      expect(find.text('Sprache'), findsOneWidget);
+      final de = tester.getRect(bar);
+
+      await tester.ensureVisible(find.text('English'));
+      await tester.tap(find.text('English'));
+      await settleApp(tester);
+      expect(find.text('Language'), findsOneWidget);
+      expect(tester.getRect(bar), de);
+
+      await tester.tap(find.text('Deutsch'));
+      await settleApp(tester);
+      expect(tester.getRect(bar), de);
+      expect(tester.takeException(), isNull);
+      await disposeApp(tester, host);
+    });
   });
 }

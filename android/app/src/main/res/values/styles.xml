@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Startfenster bis Android 11: Hintergrund #0F1221 mit App-Icon,
-         unabhaengig vom Hell-/Dunkelmodus (Spec 4.1). Flutter entfernt es mit
-         dem ersten Frame; danach uebernimmt der Ladebildschirm der App. -->
+    <!-- Launch window up to Android 11: background #0F1221 with app icon,
+         independent of light/dark mode (spec 4.1). Flutter removes it with
+         the first frame; after that the loading screen of the app takes over. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
-    <!-- Fenster hinter der Flutter-Oberflaeche. Dunkel wie Ladebildschirm und
-         Splash, damit beim Start kein heller Blitz entsteht. -->
+    <!-- Window behind the Flutter surface. Dark like the loading screen and
+         splash, so that no bright flash appears at startup. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/linefm_background</item>
     </style>

@@ -6,6 +6,25 @@ Diese Seite wird aus `.github/workflows/` erzeugt: `python3 tool/ci_diagrams.py`
 
 Bei Änderungsvorschlägen aus Branches `stack/…` laufen die neun Pflichtprüfungen des Rulesets `main-schutz` immer. Schwere Jobs ohne Pflichtstatus (Plattform-Builds, macOS, iOS, Emulator, Performance, Lighthouse, Proben, DAST, Last, Flatpak, Snap, Widget-Nachweise, Release-Prüfung) laufen nur mit dem Label `full-ci`, das auf dem obersten Änderungsvorschlag des Stacks sitzt. Push auf `main`, Zeitpläne und manuelle Starts sind nicht betroffen; die Log-Gates überspringen Jobs ohne Protokoll. Details: [DEVELOPMENT.md](DEVELOPMENT.md#ci-bei-gestapelten-änderungsvorschlägen-stacks).
 
+## Nur auf main
+
+Diese Jobs und Workflows laufen bewusst nicht an Änderungsvorschlägen. Ihr Fehlschlag zeigt sich erst nach dem Merge, deshalb gehören rote `main`-Läufe in den nächsten Änderungsvorschlag.
+
+| Job oder Workflow | Bedingung | Grund |
+| --- | --- | --- |
+| Release (`release.yml`, Job „Compute version“ und alles danach) | `github.ref == 'refs/heads/main'` | Releases entstehen nur aus `main`, auch bei manuellem Start. Signieren und Veröffentlichen brauchen Geheimnisse und die Umgebung `release`. |
+| Pages (`pages.yml`, Job „Deploy to GitHub Pages“) | kein Änderungsvorschlag und `main` | Der Bau läuft am Vorschlag, die Veröffentlichung nur von `main`, weil die Umgebung `github-pages` auf diesen Branch beschränkt ist. |
+| CodeQL (`codeql.yml`, Job „CodeQL java-kotlin“) | nur Zeitplan und manueller Start | Die Analyse dauert bis zu 60 Minuten und würde jeden Vorschlag blockieren. |
+| Store Snap (`store-snap.yml`, Schritte zum Hochladen) | kein Änderungsvorschlag | Der Bau läuft an Vorschlägen als Probe, Zugangsdaten für den Store gibt es nur außerhalb davon. |
+| Wiki sync (`wiki-sync.yml`) | Push auf `main` mit Änderungen unter `docs/` | Das Wiki wird aus `docs/` erzeugt; ein Vorschlag darf es nicht verändern. |
+| OpenSSF Scorecard (`scorecard.yml`) | Push auf `main`, Zeitplan, Schutzregel geändert | Scorecard bewertet den Standard-Branch und veröffentlicht nur von dort. |
+| Security findings (`security-alerts.yml`) | `workflow_run` auf `main`, Zeitplan | Gleicht die Funde der Scanner mit den Tickets ab, nachdem sie auf `main` gelaufen sind. |
+| Reopen unfinished tickets (`reopen-unfinished-tickets.yml`) | Ticket geschlossen | Hängt am Ticket, nicht am Code. |
+| Uptime, Stale, Store policy watch | Zeitplan und manueller Start | Prüfen den Betrieb und fremde Richtlinien, nicht den Code. |
+| Deploy Web, Flathub preparation, Store Apple, Google, Microsoft | Aufruf aus dem Release | Reine Wiederverwendung; ohne Release-Tag laufen sie nicht. |
+
+Alle schweren Jobs ohne Pflichtstatus laufen an Vorschlägen aus `stack/…`-Branches außerdem nur mit dem Label `full-ci` (siehe oben).
+
 <!-- ci-diagrams:de:start -->
 ### Auslöser und Workflows
 
@@ -783,6 +802,25 @@ This page is generated from `.github/workflows/` by `python3 tool/ci_diagrams.py
 ### Stacks: heavy jobs only at the top
 
 Change proposals from `stack/…` branches always run the nine required checks of the `main-schutz` ruleset. Heavy jobs that are not required (platform builds, macOS, iOS, emulator, performance, Lighthouse, probes, DAST, load, Flatpak, Snap, widget evidence, release verification) run only with the label `full-ci`, which sits on the top change proposal of the stack. Pushes to `main`, schedules and manual runs are unchanged; the log gates skip jobs without a log. Details: [build-and-run.md](en/build-and-run.md#ci-on-stacked-change-proposals).
+
+### Main only
+
+These jobs and workflows deliberately do not run on change proposals. A failure only shows after the merge, so red `main` runs are fixed in the next change proposal.
+
+| Job or workflow | Condition | Reason |
+| --- | --- | --- |
+| Release (`release.yml`, job "Compute version" and everything after it) | `github.ref == 'refs/heads/main'` | Releases only come from `main`, also on a manual start. Signing and publishing need secrets and the `release` environment. |
+| Pages (`pages.yml`, job "Deploy to GitHub Pages") | not a change proposal and `main` | The build runs on the proposal, publishing only from `main`, because the `github-pages` environment is restricted to that branch. |
+| CodeQL (`codeql.yml`, job "CodeQL java-kotlin") | schedule and manual start only | The analysis takes up to 60 minutes and would block every proposal. |
+| Store Snap (`store-snap.yml`, upload steps) | not a change proposal | The build runs on proposals as a trial; store credentials exist only outside of them. |
+| Wiki sync (`wiki-sync.yml`) | push to `main` touching `docs/` | The wiki is generated from `docs/`; a proposal must not change it. |
+| OpenSSF Scorecard (`scorecard.yml`) | push to `main`, schedule, protection rule changed | Scorecard rates the default branch and publishes only from there. |
+| Security findings (`security-alerts.yml`) | `workflow_run` on `main`, schedule | Reconciles scanner findings with tickets after the scanners ran on `main`. |
+| Reopen unfinished tickets (`reopen-unfinished-tickets.yml`) | ticket closed | Tied to the ticket, not to code. |
+| Uptime, Stale, Store policy watch | schedule and manual start | They check operations and third-party policies, not code. |
+| Deploy Web, Flathub preparation, Store Apple, Google, Microsoft | called from the release | Pure reuse; without a release tag they do not run. |
+
+All heavy jobs without a required status also run on proposals from `stack/…` branches only with the label `full-ci` (see above).
 
 <!-- ci-diagrams:en:start -->
 ### Triggers and workflows

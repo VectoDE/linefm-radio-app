@@ -60,6 +60,7 @@ flowchart LR
   t_push_main -.-> wf_build_scripts["Build scripts / build-scripts.yml"]
   t_push_main --> wf_ci["CI / ci.yml"]
   t_push_main --> wf_codeql["CodeQL / codeql.yml"]
+  t_push_main --> wf_dast["DAST / dast.yml"]
   t_push_main -.-> wf_hosting_headers["Hosting headers / hosting-headers.yml"]
   t_push_main -.-> wf_pages["Pages / pages.yml"]
   t_push_main --> wf_release["Release / release.yml"]
@@ -69,6 +70,7 @@ flowchart LR
   t_push_main --> wf_sonar["SonarCloud / sonar.yml"]
   t_push_main --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_push_main -.-> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
+  t_push_main --> wf_zap["ZAP baseline / zap.yml"]
   t_schedule(["Zeitplan (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
@@ -713,7 +715,7 @@ flowchart TD
   pr(["Änderungsvorschlag (pull_request)"])
   pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge in main"}}
-  merge --> main["Läufe auf main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml"]
+  merge --> main["Läufe auf main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml<br/>zap.yml"]
   merge --> r_start(["Release: release.yml"])
   r_version["Compute version"]
   r_build["Build (build.yml)"]
@@ -828,6 +830,7 @@ flowchart LR
   t_push_main -.-> wf_build_scripts["Build scripts / build-scripts.yml"]
   t_push_main --> wf_ci["CI / ci.yml"]
   t_push_main --> wf_codeql["CodeQL / codeql.yml"]
+  t_push_main --> wf_dast["DAST / dast.yml"]
   t_push_main -.-> wf_hosting_headers["Hosting headers / hosting-headers.yml"]
   t_push_main -.-> wf_pages["Pages / pages.yml"]
   t_push_main --> wf_release["Release / release.yml"]
@@ -837,6 +840,7 @@ flowchart LR
   t_push_main --> wf_sonar["SonarCloud / sonar.yml"]
   t_push_main --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_push_main -.-> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
+  t_push_main --> wf_zap["ZAP baseline / zap.yml"]
   t_schedule(["Schedule (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
@@ -1481,7 +1485,7 @@ flowchart TD
   pr(["Proposed change (pull_request)"])
   pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge into main"}}
-  merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml"]
+  merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml<br/>zap.yml"]
   merge --> r_start(["Release: release.yml"])
   r_version["Compute version"]
   r_build["Build (build.yml)"]

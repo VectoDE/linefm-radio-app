@@ -8,7 +8,7 @@ import 'package:linefm_radio/domain/favorites/favorites_import.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Dateityp-Filter fuer den Dialog: eigener Export als CSV oder Text.
+/// File type filter for the dialog: own export as CSV or text.
 const XTypeGroup favoritesImportTypes = XTypeGroup(
   label: 'LINEFM',
   extensions: <String>['csv', 'txt'],
@@ -19,16 +19,16 @@ const XTypeGroup favoritesImportTypes = XTypeGroup(
   ],
 );
 
-/// Oeffnet den Datei-Dialog des Systems. Austauschbar fuer Tests.
+/// Opens the system file dialog. Replaceable for tests.
 typedef FavoritesFilePicker = Future<XFile?> Function();
 
 Future<XFile?> _systemPicker() =>
     openFile(acceptedTypeGroups: const <XTypeGroup>[favoritesImportTypes]);
 
-/// Import-Einstieg: Datei waehlen (CSV oder Text aus dem eigenen
-/// Export), lesen, mit den vorhandenen Favoriten zusammenfuehren, Ergebnis
-/// als SnackBar. Web: `<input type=file>` ueber file_selector_web; Android,
-/// iOS, macOS, Windows, Linux: System-Dateidialog.
+/// Import entry: pick a file (CSV or text from the own
+/// export), read it, merge it with the existing favorites, result
+/// as a SnackBar. Web: `<input type=file>` via file_selector_web; Android,
+/// iOS, macOS, Windows, Linux: system file dialog.
 Future<void> startFavoritesImport(
   BuildContext context,
   WidgetRef ref, {
@@ -36,7 +36,7 @@ Future<void> startFavoritesImport(
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
-  // Vorige Meldung (z. B. vom letzten Import) sofort ersetzen statt anstellen.
+  // Replace the previous message (e.g. from the last import) immediately instead of queueing.
   void show(String text) => messenger
     ?..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
@@ -45,7 +45,7 @@ Future<void> startFavoritesImport(
   try {
     file = await picker();
   } on Object catch (e) {
-    logError('Datei-Dialog fuer den Import nicht geoeffnet', e);
+    logError('File dialog for the import not opened', e);
     show(l10n.favoritesImportFailed);
     return;
   }
@@ -54,12 +54,12 @@ Future<void> startFavoritesImport(
   final FavoritesImportResult result;
   try {
     if (await file.length() > FavoritesImport.maxBytes) {
-      throw const FormatException('Datei zu gross');
+      throw const FormatException('File too large');
     }
     final bytes = await file.readAsBytes();
     result = FavoritesImport.parse(utf8.decode(bytes, allowMalformed: true));
   } on Object catch (e) {
-    logError('Favoriten-Import: Datei nicht lesbar', e);
+    logError('Favorites import: file not readable', e);
     show(l10n.favoritesImportFailed);
     return;
   }

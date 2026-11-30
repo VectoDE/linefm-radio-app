@@ -10,9 +10,9 @@ import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/named_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Export-Einstieg: Auswahl CSV oder Text, danach uebergibt der
-/// `ShareService` die Datei bzw. den Text an Teilen-Dialog, Download oder
-/// Download-Ordner (je Plattform). Meldet `export_favorites`.
+/// Export entry: choose CSV or text, then the
+/// `ShareService` hands the file or the text to the share dialog, download or
+/// downloads folder (per platform). Reports `export_favorites`.
 Future<void> startFavoritesExport(BuildContext context, WidgetRef ref) async {
   final favorites = ref.read(favoritesProvider);
   final l10n = AppLocalizations.of(context);

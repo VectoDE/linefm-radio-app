@@ -8,16 +8,16 @@ import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Herz im Header mit Zaehler-Badge (`.favorites-button` + `.favorite-count`).
-/// Das Badge zeigt die Anzahl gespeicherter Favoriten, ab 100 "99+", und ist
-/// bei 0 ausgeblendet. Screenreader: "Favoriten, N Songs". Tippen oeffnet den
-/// Favoriten-Screen. [color] erlaubt helle Schrift auf Senderverlauf (Player).
+/// Heart in the header with a counter badge (`.favorites-button` + `.favorite-count`).
+/// The badge shows the number of saved favorites, "99+" from 100, and is
+/// hidden at 0. Screen reader: "Favorites, N songs". Tapping opens the
+/// favorites screen. [color] allows light text on the station gradient (player).
 class FavoritesHeaderButton extends ConsumerWidget {
   const FavoritesHeaderButton({super.key, this.color, this.onPressed});
 
   final Color? color;
 
-  /// Standard: `navigationProvider.go(AppScreen.favorites)`.
+  /// Default: `navigationProvider.go(AppScreen.favorites)`.
   final VoidCallback? onPressed;
 
   @override

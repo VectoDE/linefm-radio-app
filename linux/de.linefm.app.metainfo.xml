@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- AppStream-Metainfo für Flathub, GNOME Software und KDE Discover.
-     Prüfen mit: appstreamcli validate (Optionen pedantic und no-net) linux/de.linefm.app.metainfo.xml
-     Offen bis zum Store-Release:
-     - Screenshots: Platzhalter-URLs unten, LineFM Studios liefert die Bilder (TODO).
-     - Release-Datum: je Release anpassen (Store-Pipeline).
-     - Lizenz: proprietär. Flathub verlangt dafür LicenseRef-proprietary mit
-       Link auf den Lizenztext, das ist die Seite /license/en/ der Web-Version. -->
+<!-- AppStream metainfo for Flathub, GNOME Software and KDE Discover.
+     Check with: appstreamcli validate (options pedantic and no-net) linux/de.linefm.app.metainfo.xml
+     Open until the store release:
+     - Screenshots: placeholder URLs below, LineFM Studios supplies the images (TODO).
+     - Release date: adjust per release (store pipeline).
+     - License: proprietary. Flathub requires LicenseRef-proprietary for it with
+       a link to the license text, which is the page /license/en/ of the web version. -->
 <component type="desktop-application">
   <id>de.linefm.app</id>
   <name>LINEFM Radio</name>
@@ -55,14 +55,14 @@
     <internet>always</internet>
     <display_length compare="ge">360</display_length>
   </requires>
-  <!-- OARS 1.1: reines Live-Radio ohne Chat, Kauf oder Standort. Die Sender
-       (u. a. +RAP) können Lieder mit Kraftausdrücken spielen. Entscheidung
-       des Inhabers: 13+, language-profanity moderate. -->
+  <!-- OARS 1.1: pure live radio without chat, purchase or location. The stations
+       (e.g. +RAP) can play songs with strong language. Decision of the
+       owner: 13+, language-profanity moderate. -->
   <content_rating type="oars-1.1">
     <content_attribute id="language-profanity">moderate</content_attribute>
   </content_rating>
-  <!-- TODO(LineFM Studios): Screenshots aufnehmen (Desktop, 16:9, mindestens 1248x702),
-       auf stabiler URL (Tag oder Commit, kein Branch) ablegen und eintragen. -->
+  <!-- TODO(LineFM Studios): take screenshots (desktop, 16:9, at least 1248x702),
+       host them on a stable URL (tag or commit, not a branch) and enter them. -->
   <screenshots>
     <screenshot type="default">
       <caption>Player with the current song and cover</caption>

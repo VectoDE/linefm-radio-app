@@ -7,18 +7,18 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Einzige Activity. audio_service verlangt [AudioServiceActivity] (geteilte
- * FlutterEngine mit dem Wiedergabedienst, auch fuer Android Auto).
+ * The only activity. audio_service requires [AudioServiceActivity] (shared
+ * FlutterEngine with the playback service, also for Android Auto).
  *
- * Deep Links `linefm://play?station=<slug>` (Homescreen-Widget, Wecker) und
- * `https://app.linefm.de/?station=<slug>` (geteilte Links) reicht die Activity ueber den Kanal `de.linefm.app/deep_links` an
- * Dart weiter:
- * - `getInitialLink` → Link, mit dem die App gestartet wurde (einmalig).
- * - `onLink(String)` → Link bei laufender App (onNewIntent).
+ * The activity passes deep links `linefm://play?station=<slug>` (home screen
+ * widget, alarm) and `https://app.linefm.de/?station=<slug>` (shared links)
+ * on to Dart through the channel `de.linefm.app/deep_links`:
+ * - `getInitialLink` → link the app was started with (once).
+ * - `onLink(String)` → link while the app is running (onNewIntent).
  *
- * Flutters eingebautes Deep Linking ist aus ([shouldHandleDeeplinking]): Die
- * App hat keine benannten Routen, ein Link wuerde sonst als Route
- * `/?station=…` an den Navigator gehen und dort scheitern.
+ * Flutter's built-in deep linking is off ([shouldHandleDeeplinking]): the
+ * app has no named routes, a link would otherwise go to the navigator as the
+ * route `/?station=…` and fail there.
  */
 class MainActivity : AudioServiceActivity() {
     private var channel: MethodChannel? = null
@@ -72,7 +72,7 @@ class MainActivity : AudioServiceActivity() {
         const val CHANNEL = "de.linefm.app/deep_links"
         const val WEB_HOST = "app.linefm.de"
 
-        /** Nur eigene Links; aus dem Verlauf neu geoeffnete Intents nicht erneut. */
+        /** Own links only; intents reopened from history are not handled again. */
         fun linkFrom(intent: Intent?): String? {
             if (intent == null || intent.action != Intent.ACTION_VIEW) return null
             if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null

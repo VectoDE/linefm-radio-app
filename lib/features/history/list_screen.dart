@@ -4,10 +4,10 @@ import 'package:linefm_radio/ui/widgets/section_heading.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared frame for history and favorites: scrollable list with the
-/// heading as first entry, side margin like the web app
-/// and, on wide windows, content aligned with the header and limited to
-/// [maxContentWidth]. The list itself uses the full width so
-/// that mouse wheel and swipe work everywhere.
+/// heading as first entry and the same page margin on both sides, so the
+/// rows span the full width on wide windows. The heading lines up with the
+/// header. The list itself uses the full width so that mouse wheel and
+/// swipe work everywhere.
 ///
 /// [bottomInset] keeps space free for mini player and navigation (web: 170).
 /// Optionally [onRefresh] reloads via pull-to-refresh.
@@ -22,7 +22,6 @@ class ListScreen extends StatelessWidget {
     this.emptyState,
     this.onRefresh,
     this.bottomInset = 170,
-    this.maxContentWidth = PageInsets.maxContentWidth,
   });
 
   final String title;
@@ -37,18 +36,13 @@ class ListScreen extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
   final Future<void> Function()? onRefresh;
   final double bottomInset;
-  final double maxContentWidth;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final inset = PageInsets.horizontal(
-          context,
-          width,
-          maxWidth: maxContentWidth,
-        );
+        final inset = PageInsets.horizontal(context, width);
         final empty = itemCount == 0 && emptyState != null;
         final extra = header == null ? 0 : 1;
         final count = 1 + extra + (empty ? 1 : itemCount);

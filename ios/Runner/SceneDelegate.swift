@@ -1,16 +1,16 @@
 import Flutter
 import UIKit
 
-/// Telefon-Szene. Zeigt die gemeinsame FlutterEngine aus dem AppDelegate
-/// (statt einer eigenen Engine aus dem Storyboard), damit CarPlay und
-/// Telefon dieselbe Dart-Instanz nutzen.
+/// Phone scene. Shows the shared FlutterEngine from the AppDelegate
+/// (instead of an engine of its own from the storyboard), so that CarPlay and
+/// the phone use the same Dart instance.
 ///
-/// Die Basisklasse reicht Szenen-Ereignisse an die Plugins weiter und
-/// stellt Links (`linefm://play?station=...`, spaeter Universal Links)
-/// ueber Flutters Deep Linking als Routeninformation zu. Dort nimmt sie der
-/// `DeepLinkObserver` (lib/platform/deep_links.dart) an. Damit Flutter die
-/// Engine schon beim Verbinden kennt (Kaltstart-Link), wird das Fenster vor
-/// dem Aufruf von `super` angelegt.
+/// The base class passes scene events on to the plugins and delivers links
+/// (`linefm://play?station=...`, later universal links) as route information
+/// through Flutter's deep linking. There the `DeepLinkObserver`
+/// (lib/platform/deep_links.dart) picks them up. So that Flutter already knows
+/// the engine when connecting (cold-start link), the window is created before
+/// calling `super`.
 class SceneDelegate: FlutterSceneDelegate {
   override func scene(
     _ scene: UIScene,
@@ -37,8 +37,8 @@ class SceneDelegate: FlutterSceneDelegate {
 
   override func sceneDidDisconnect(_ scene: UIScene) {
     super.sceneDidDisconnect(scene)
-    // Engine weiterlaufen lassen (Wiedergabe, CarPlay); nur die Ansicht
-    // abgeben, damit eine neue Telefon-Szene sie wieder anzeigen kann.
+    // Keep the engine running (playback, CarPlay); only give up the view,
+    // so that a new phone scene can show it again.
     if let controller = window?.rootViewController as? FlutterViewController,
       let appDelegate = UIApplication.shared.delegate as? AppDelegate,
       appDelegate.flutterEngine.viewController === controller

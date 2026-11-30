@@ -20,13 +20,13 @@ android {
         applicationId = "de.linefm.app"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
-        // Version aus pubspec.yaml (CI setzt die Build-Nummer per --build-number).
+        // Version from pubspec.yaml (CI sets the build number via --build-number).
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
-    // Signatur nur, wenn android/key.properties existiert; sonst bleibt der
-    // Release unsigniert (CI ohne Secrets baut trotzdem).
+    // Sign only if android/key.properties exists; otherwise the release
+    // stays unsigned (CI without secrets still builds).
     val keyProperties = Properties()
     val keyPropertiesFile = rootProject.file("key.properties")
     if (keyPropertiesFile.exists()) {

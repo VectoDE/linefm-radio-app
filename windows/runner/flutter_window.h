@@ -10,8 +10,8 @@
 
 #include "win32_window.h"
 
-// Kennung der WM_COPYDATA-Nachricht, mit der ein zweiter Programmstart seine
-// Kommandozeile an die erste Instanz uebergibt (Single-Instance).
+// Identifier of the WM_COPYDATA message with which a second program start
+// passes its command line to the first instance (single instance).
 constexpr ULONG_PTR kSingleInstanceCopyData = 0x4C46;
 
 // Fallback: reveal the cloaked window this long after the first frame even
@@ -40,11 +40,11 @@ class FlutterWindow : public Win32Window {
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
 
-  // Kanal de.linefm.app/single_instance (Dart: desktop_runtime_io.dart).
+  // Channel de.linefm.app/single_instance (Dart: desktop_runtime_io.dart).
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       single_instance_channel_;
 
-  // Kanal de.linefm.app/window_reveal (Dart: window_reveal.dart).
+  // Channel de.linefm.app/window_reveal (Dart: window_reveal.dart).
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       window_reveal_channel_;
 };

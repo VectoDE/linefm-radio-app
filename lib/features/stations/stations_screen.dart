@@ -11,7 +11,6 @@ import 'package:linefm_radio/features/stations/station_actions.dart';
 import 'package:linefm_radio/features/stations/station_card.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/breakpoints.dart';
-import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/named_dialog.dart';
@@ -28,8 +27,8 @@ String tickerFor(StationLive live) {
 ///
 /// - Compact (< 600 dp): list. Medium and wide: grid with 2 columns, from
 ///   1200 dp window width 3 columns (web: >= 760 px 2, >= 1000 px 3), more
-///   when a card would grow beyond [maxCardWidth]. The content stops at the
-///   shared page width ([PageInsets.maxContentWidth]), aligned with the header.
+///   when a card would grow beyond [maxCardWidth]. The grid spans the full
+///   width with the same page margin on both sides, aligned with the header.
 /// - The list lives in code; the tickers come from `stationsProvider` and
 ///   stay empty as long as no title info is available. If the fetch fails,
 ///   a notice appears below the heading.
@@ -146,10 +145,7 @@ class StationsScreen extends ConsumerWidget {
       backgroundColor: colors.surfaceRaised,
       child: LayoutBuilder(
         builder: (context, box) {
-          final rest = box.maxWidth - padding.left - PageInsets.maxContentWidth;
-          final inset = rest > padding.right
-              ? padding.copyWith(right: rest)
-              : padding;
+          final inset = padding;
           final content = box.maxWidth - inset.horizontal;
           columns = math.max(
             minColumns,

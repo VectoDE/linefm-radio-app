@@ -97,7 +97,7 @@ Die Versionsnummer steht in keiner Datei, `pubspec.yaml` trägt nur den Platzhal
 
 In 0.x gibt es keine Zusätze wie `-alpha` oder `-beta` mehr. Ein Release-Kandidat fällt nie zurück, auch wenn ein Ticket wieder aufgeht. Nach `1.0.0` richtet sich die nächste Nummer nach den Commit-Titeln (`fix:` ergibt 1.0.1, `feat:` 1.1.0, `feat!:` zuerst 2.0.0-beta.1, weitere Läufe zählen die Beta hoch, bis nichts mehr offen ist, dann 2.0.0). Die Android-App zeigt die volle Version (zum Beispiel `1.0.0-rc.1`), die Build-Nummer für die Stores steigt mit jedem Lauf. Ein Release ohne Android-Upload-Schlüssel bricht ab, statt eine unsignierte APK zu veröffentlichen.
 
-Alle 0.x-Versionen und RC-Versionen sind GitHub-Vorabversionen und gehen in keinen Store. Der Updater einer 0.x-Installation bietet auch RC-Versionen an. Erst ab `1.0.0` laden die Store-Abläufe zu Google Play, Snap, Microsoft, Apple und Flathub hoch und die Web-Version wird aktualisiert, soweit eingerichtet. Der Windows-Installer kommt später dazu.
+Alle 0.x-Versionen und RC-Versionen sind GitHub-Vorabversionen und gehen in keinen Store. Der Updater einer 0.x-Installation bietet auch RC-Versionen an. Erst ab `1.0.0` laden die Store-Abläufe zu Google Play, Snap, Microsoft, Apple und Flathub hoch und die Web-Version wird aktualisiert, soweit eingerichtet. Der Windows-Installer (`setup.exe`), das MSIX-Paket und das ZIP gehören schon zu jedem Release.
 
 **Welche Datei für welches Gerät.** Jedes Release enthält diese Dateien (`X.Y.Z` steht für die Version). Zu jeder Datei gehört eine cosign-Signatur `<Datei>.sigstore.json`, alle Prüfsummen stehen in `SHA256SUMS.txt` (selbst signiert als `SHA256SUMS.txt.sigstore.json`).
 

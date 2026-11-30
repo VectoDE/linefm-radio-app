@@ -9,14 +9,14 @@ import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:linefm_radio/ui/widgets/volume_steps.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Lautstaerke-Knopf mit Popover (`.mini-volume` der Web-App): Tippen oeffnet
-/// ueber dem Knopf eine senkrechte Leiste mit 10 Stufen, Tippen daneben oder
-/// Esc schliesst sie wieder. Die Lautstaerke kommt aus `playerStateProvider`
-/// und wird ueber `playerControllerProvider` gesetzt.
+/// Volume button with popover (`.mini-volume` of the web app): tapping opens
+/// a vertical bar with 10 steps above the button; tapping elsewhere or
+/// Esc closes it again. The volume comes from `playerStateProvider`
+/// and is set via `playerControllerProvider`.
 class VolumeButton extends ConsumerStatefulWidget {
   const VolumeButton({super.key, this.color = LinefmPalette.paper});
 
-  /// Farbe von Icon und gefuellten Stufen.
+  /// Colour of the icon and filled steps.
   final Color color;
 
   @override
@@ -135,7 +135,7 @@ class _Popover extends ConsumerWidget {
 
     return Stack(
       children: <Widget>[
-        // Tippen neben das Popover schliesst es.
+        // Tapping next to the popover closes it.
         Positioned.fill(
           child: Semantics(
             label: l10n.volumeClose,

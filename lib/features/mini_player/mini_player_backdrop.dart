@@ -1,7 +1,7 @@
 part of 'mini_player.dart';
 
-/// Unscharfes, abgedunkeltes Cover (blur 22, brightness .58) mit den beiden
-/// Verlaeufen der Web-App; ohne Cover nur der Verlauf in der Senderfarbe.
+/// Blurred, darkened cover (blur 22, brightness .58) with the two
+/// gradients of the web app; without a cover only the gradient in the station colour.
 class _MiniBackdrop extends StatelessWidget {
   const _MiniBackdrop({
     required this.color,
@@ -13,10 +13,10 @@ class _MiniBackdrop extends StatelessWidget {
   final Color color;
   final String? coverUrl;
 
-  /// Grundflaeche aus dem Theme (`miniPlayerBg`).
+  /// Base surface from the theme (`miniPlayerBg`).
   final Color base;
 
-  /// Farbe des Schleiers ueber dem Cover (Seitenhintergrund des Themes).
+  /// Colour of the veil over the cover (page background of the theme).
   final Color veil;
 
   static const Alignment _from = Alignment(-0.966, -0.259);
@@ -92,9 +92,9 @@ class _MiniBackdrop extends StatelessWidget {
   }
 }
 
-/// Restzeit des Sleeptimers ("Noch 12 Min."), solange einer laeuft und das
-/// Ende bekannt ist. Aktualisiert sich alle 15 s, Screenreader bekommen eine
-/// Live-Region.
+/// Remaining sleep timer time ("12 min left"), as long as one is running and the
+/// end is known. Updates every 15 s, screen readers get a
+/// live region.
 class _SleepRemaining extends ConsumerStatefulWidget {
   const _SleepRemaining({required this.color});
 
@@ -158,20 +158,20 @@ class _SleepRemainingState extends ConsumerState<_SleepRemaining> {
   }
 }
 
-/// Farbverlauf und Kontrastregeln des Mini-Players, auch fuer Tests.
+/// Gradient and contrast rules of the mini player, also for tests.
 abstract final class MiniPlayerContrast {
-  /// Deckkraft der Senderfarbe am linken Rand (ohne Cover).
+  /// Opacity of the station colour at the left edge (without a cover).
   static const double leftStrength = 0.45;
 
-  /// Stopps der Senderfarbe nach rechts: 0, 28 % und 82 % Deckkraft. Sie
-  /// beginnt erst hinter dem Textbereich.
+  /// Stops of the station colour towards the right: 0, 28 % and 82 % opacity. It
+  /// starts only behind the text area.
   static const List<double> rightStops = <double>[0.34, 0.64, 1];
 
-  /// Anteil der Breite, ueber den Titel und Interpret laufen.
+  /// Share of the width over which title and artist run.
   static const double textStart = 0.22;
   static const double textEnd = 0.70;
 
-  /// Schleier ueber dem Cover (kleinste Deckkraft).
+  /// Veil over the cover (smallest opacity).
   static const double coverVeil = 0.62;
 
   static double _overlay(double u) {
@@ -182,7 +182,7 @@ abstract final class MiniPlayerContrast {
     return 0.28 + 0.54 * (u - rightStops[1]) / (rightStops[2] - rightStops[1]);
   }
 
-  /// Flaeche ohne Cover an der Stelle [u] (0 links, 1 rechts).
+  /// Surface without a cover at position [u] (0 left, 1 right).
   static Color backgroundAt(
     double u, {
     required Color station,
@@ -192,17 +192,17 @@ abstract final class MiniPlayerContrast {
     Color.alphaBlend(station.withValues(alpha: (1 - u) * leftStrength), base),
   );
 
-  /// Anteil der Breite, ab dem die Knoepfe liegen.
+  /// Share of the width from which the buttons sit.
   static const double buttonsStart = 0.72;
 
-  /// Hintergruende unter den Knoepfen.
+  /// Backgrounds under the buttons.
   static List<Color> buttonBackgrounds(Color station, Color base) => <Color>[
     for (var u = buttonsStart; u <= 1 + 1e-9; u += 0.04)
       backgroundAt(u, station: station, base: base),
   ];
 
-  /// Knopffarbe: [Contrast.paper] oder [Contrast.ink], je nachdem, welche
-  /// auf dem unguenstigsten Hintergrund unter den Knoepfen mehr Kontrast hat.
+  /// Button colour: [Contrast.paper] or [Contrast.ink], whichever
+  /// has more contrast on the worst background under the buttons.
   static Color buttonColor(Color station, Color base) {
     final bgs = buttonBackgrounds(station, base);
     double worst(Color fg) =>
@@ -212,7 +212,7 @@ abstract final class MiniPlayerContrast {
         : Contrast.ink;
   }
 
-  /// Hintergruende unter dem Text, von links nach rechts abgetastet.
+  /// Backgrounds under the text, sampled from left to right.
   static List<Color> textBackgrounds({
     required Color station,
     required Color base,
@@ -220,7 +220,7 @@ abstract final class MiniPlayerContrast {
     required bool hasCover,
   }) {
     if (hasCover) {
-      // Unbekanntes Bild: schwarz und weiss als Extreme unter dem Schleier.
+      // Unknown image: black and white as extremes under the veil.
       return <Color>[
         for (final under in const <Color>[Color(0xFF000000), Color(0xFFFFFFFF)])
           Color.alphaBlend(background.withValues(alpha: coverVeil), under),
@@ -232,7 +232,7 @@ abstract final class MiniPlayerContrast {
     ];
   }
 
-  /// Unguenstigster Hintergrund fuer die Theme-Textfarbe.
+  /// Worst background for the theme text colour.
   static Color worstTextBackground({
     required Color station,
     required Color base,
@@ -254,8 +254,8 @@ abstract final class MiniPlayerContrast {
   static Color _farthest(List<Color> bgs) =>
       bgs.first.computeLuminance() > 0.18 ? Contrast.ink : Contrast.paper;
 
-  /// [text] mit [alpha], solange es auf [worst] 4,5:1 erreicht, sonst
-  /// schrittweise deckender bis voll.
+  /// [text] with [alpha], as long as it reaches 4.5:1 on [worst], otherwise
+  /// gradually more opaque up to fully opaque.
   static Color secondary(Color text, Color worst, double alpha) {
     for (var a = alpha; a < 1; a += 0.04) {
       final c = text.withValues(alpha: a);

@@ -837,9 +837,7 @@ Future<void> _shot(
         .writeAsBytesSync(data!.buffer.asUint8List());
     image.dispose();
   }
-  await _desktopShot(
-    '${_shotDir.path}${Platform.pathSeparator}$id-screen.png',
-  );
+  await _desktopShot('${_shotDir.path}${Platform.pathSeparator}$id-screen.png');
 }
 
 /// Screen capture with Windows PowerShell; if it fails, this is only

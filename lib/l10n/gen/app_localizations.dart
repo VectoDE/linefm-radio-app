@@ -1790,6 +1790,12 @@ abstract class AppLocalizations {
   /// **'Die neue Version hat keinen Installer für dieses System.'**
   String get updateFailedNoAsset;
 
+  /// No description provided for @updateFailedSignature.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Signatur der Prüfsummen fehlt oder stimmt nicht. Es wurde nichts installiert.'**
+  String get updateFailedSignature;
+
   /// No description provided for @updateFailedChecksumMissing.
   ///
   /// In de, this message translates to:

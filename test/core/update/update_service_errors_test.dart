@@ -7,6 +7,8 @@ import 'package:linefm_radio/core/update/app_version.dart';
 import 'package:linefm_radio/core/update/update_policy.dart';
 import 'package:linefm_radio/core/update/update_service.dart';
 
+import 'update_signing_fixture.dart';
+
 const String _dl =
     'https://github.com/VectoDE/linefm-radio-app/releases/download/v0.3.0';
 const String _name = 'linefm-radio-0.3.0-windows-x64-setup.exe';
@@ -41,6 +43,11 @@ UpdateCandidate _candidate({
     name: 'SHA256SUMS.txt',
     url: Uri.parse(sumsUrl),
     size: 100,
+  ),
+  signature: ReleaseAsset(
+    name: 'SHA256SUMS.txt.sig',
+    url: Uri.parse('$_dl/SHA256SUMS.txt.sig'),
+    size: 64,
   ),
 );
 
@@ -134,8 +141,13 @@ void main() {
   group('download', () {
     test('a checksum file that is not text is a bad response', () async {
       final sink = _Sink();
+      const sums = <int>[0xff, 0xfe, 0xfd];
+      final signature = await signWithTestKey(sums);
       final s = UpdateService(
-        _FakeClient((_) async => _bytes(<int>[0xff, 0xfe, 0xfd])),
+        _FakeClient(
+          (r) async => _bytes(r.url.path.endsWith('.sig') ? signature : sums),
+        ),
+        publicKey: testUpdatePublicKey,
       );
       await _expectFailure(
         s.download(_candidate(), sink),
@@ -164,13 +176,15 @@ void main() {
 
     test('fewer bytes than announced is a bad response', () async {
       final sink = _Sink();
-      final sums = '${'a' * 64}  $_name\n';
+      final sums = utf8.encode('${'a' * 64}  $_name\n');
+      final signature = await signWithTestKey(sums);
       final s = UpdateService(
-        _FakeClient(
-          (r) async => r.url.path.endsWith('SHA256SUMS.txt')
-              ? _bytes(utf8.encode(sums))
-              : _bytes(<int>[1, 2]),
-        ),
+        _FakeClient((r) async {
+          if (r.url.path.endsWith('SHA256SUMS.txt')) return _bytes(sums);
+          if (r.url.path.endsWith('.sig')) return _bytes(signature);
+          return _bytes(<int>[1, 2]);
+        }),
+        publicKey: testUpdatePublicKey,
       );
       await _expectFailure(
         s.download(_candidate(), sink),

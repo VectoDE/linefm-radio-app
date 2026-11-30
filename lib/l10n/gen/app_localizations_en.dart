@@ -1017,6 +1017,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The new version has no installer for this system.';
 
   @override
+  String get updateFailedSignature =>
+      'The checksum signature is missing or invalid. Nothing was installed.';
+
+  @override
   String get updateFailedChecksumMissing =>
       'The installer has no checksum. Nothing was installed.';
 

@@ -1021,6 +1021,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die neue Version hat keinen Installer für dieses System.';
 
   @override
+  String get updateFailedSignature =>
+      'Die Signatur der Prüfsummen fehlt oder stimmt nicht. Es wurde nichts installiert.';
+
+  @override
   String get updateFailedChecksumMissing =>
       'Für den Installer fehlt die Prüfsumme. Es wurde nichts installiert.';
 

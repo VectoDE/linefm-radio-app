@@ -8,6 +8,8 @@ import 'package:linefm_radio/core/update/app_version.dart';
 import 'package:linefm_radio/core/update/update_policy.dart';
 import 'package:linefm_radio/core/update/update_service.dart';
 
+import 'update_signing_fixture.dart';
+
 const String _dl =
     'https://github.com/VectoDE/linefm-radio-app/releases/download';
 
@@ -39,6 +41,7 @@ Map<String, Object?> _release(
   int? installerSize,
   String host = 'github.com',
   bool draft = false,
+  bool signed = true,
 }) => <String, Object?>{
   'tag_name': 'v$version',
   'draft': draft,
@@ -57,6 +60,12 @@ Map<String, Object?> _release(
       'browser_download_url': '$_dl/v$version/SHA256SUMS.txt',
       'size': 200,
     },
+    if (signed)
+      <String, Object?>{
+        'name': 'SHA256SUMS.txt.sig',
+        'browser_download_url': '$_dl/v$version/SHA256SUMS.txt.sig',
+        'size': 64,
+      },
   ],
 };
 
@@ -68,6 +77,8 @@ MockClient _github({
   required List<Map<String, Object?>> releases,
   List<int>? installerBody,
   String? sums,
+  String? signedSums,
+  List<int>? signature,
   String redirectHost = 'release-assets.githubusercontent.com',
   String redirectScheme = 'https',
   List<Uri>? seen,
@@ -89,11 +100,14 @@ MockClient _github({
   }
   if (url.host == redirectHost) {
     final name = url.pathSegments.last;
-    if (name == 'SHA256SUMS.txt') {
-      return http.Response(
+    final text =
         sums ??
-            '${sha256.convert(_installer)}  '
-                'linefm-radio-0.3.0-windows-x64-setup.exe\n',
+        '${sha256.convert(_installer)}  '
+            'linefm-radio-0.3.0-windows-x64-setup.exe\n';
+    if (name == 'SHA256SUMS.txt') return http.Response(text, 200);
+    if (name == 'SHA256SUMS.txt.sig') {
+      return http.Response.bytes(
+        signature ?? await signWithTestKey(utf8.encode(signedSums ?? text)),
         200,
       );
     }
@@ -101,6 +115,9 @@ MockClient _github({
   }
   return http.Response('not found', 404);
 });
+
+UpdateService _service(http.Client client, {Uri? api, List<int>? key}) =>
+    UpdateService(client, api: api, publicKey: key ?? testUpdatePublicKey);
 
 Future<UpdateCandidate?> _check(
   UpdateService s, {
@@ -123,7 +140,7 @@ void main() {
     ];
 
     test('stable channel gets only stable releases', () async {
-      final s = UpdateService(_github(releases: releases));
+      final s = _service(_github(releases: releases));
       expect(
         (await _check(s, channel: UpdateChannel.stable))!.version,
         v('0.3.0'),
@@ -131,13 +148,13 @@ void main() {
     });
 
     test('beta channel takes the newest beta, rc or stable', () async {
-      final s = UpdateService(_github(releases: releases));
+      final s = _service(_github(releases: releases));
       final c = await _check(s, channel: UpdateChannel.beta);
       expect(c!.version, v('1.0.0-rc.1'));
     });
 
     test('rc installation defaults to rc and stable', () async {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[
             _release('1.0.0-beta.3'),
@@ -150,7 +167,7 @@ void main() {
     });
 
     test('drafts and older versions are ignored', () async {
-      final s = UpdateService(_github(releases: releases));
+      final s = _service(_github(releases: releases));
       expect(
         await _check(s, running: '0.3.0', channel: UpdateChannel.stable),
         isNull,
@@ -167,7 +184,7 @@ void main() {
   group('download', () {
     test('verified installer is written and closed', () async {
       final seen = <Uri>[];
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[_release('0.3.0')],
           seen: seen,
@@ -186,7 +203,7 @@ void main() {
     });
 
     test('wrong checksum: rejected and discarded', () async {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[_release('0.3.0')],
           installerBody: <int>[..._installer.take(_installer.length - 1), 0],
@@ -208,7 +225,7 @@ void main() {
     });
 
     test('no hash for the installer: rejected', () async {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[_release('0.3.0')],
           sums: '${'0' * 64}  other-file.zip\n',
@@ -228,8 +245,96 @@ void main() {
       expect(sink.discarded, isTrue);
     });
 
+    Future<void> expectSignatureRejected(
+      UpdateService s, {
+      bool checkFails = false,
+    }) async {
+      if (checkFails) {
+        await expectLater(
+          _check(s),
+          throwsA(
+            isA<UpdateException>().having(
+              (e) => e.failure,
+              'failure',
+              UpdateFailure.signatureInvalid,
+            ),
+          ),
+        );
+        return;
+      }
+      final sink = MemorySink();
+      await expectLater(
+        s.download((await _check(s))!, sink),
+        throwsA(
+          isA<UpdateException>().having(
+            (e) => e.failure,
+            'failure',
+            UpdateFailure.signatureInvalid,
+          ),
+        ),
+      );
+      expect(sink.discarded, isTrue);
+      expect(sink.closed, isFalse);
+      expect(sink.bytes, isEmpty);
+    }
+
+    test('signature by another key: rejected and discarded', () async {
+      await expectSignatureRejected(
+        _service(
+          _github(releases: <Map<String, Object?>>[_release('0.3.0')]),
+          key: otherUpdatePublicKey,
+        ),
+      );
+    });
+
+    test('malformed pinned key: rejected and discarded', () async {
+      await expectSignatureRejected(
+        _service(
+          _github(releases: <Map<String, Object?>>[_release('0.3.0')]),
+          key: const <int>[1, 2, 3],
+        ),
+      );
+    });
+
+    test('tampered checksum file: signature fails, discarded', () async {
+      final good =
+          '${sha256.convert(_installer)}  '
+          'linefm-radio-0.3.0-windows-x64-setup.exe\n';
+      await expectSignatureRejected(
+        _service(
+          _github(
+            releases: <Map<String, Object?>>[_release('0.3.0')],
+            sums: '$good${'0' * 64}  extra.exe\n',
+            signedSums: good,
+          ),
+        ),
+      );
+    });
+
+    test('truncated signature: rejected and discarded', () async {
+      await expectSignatureRejected(
+        _service(
+          _github(
+            releases: <Map<String, Object?>>[_release('0.3.0')],
+            signature: List<int>.filled(63, 1),
+          ),
+        ),
+      );
+    });
+
+    test('release without signature file: refused at check', () async {
+      await expectSignatureRejected(
+        _service(
+          _github(
+            releases: <Map<String, Object?>>[_release('0.3.0', signed: false)],
+          ),
+        ),
+        checkFails: true,
+      );
+    });
+
     test('redirect to a foreign host: rejected', () async {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[_release('0.3.0')],
           redirectHost: 'evil.example',
@@ -248,7 +353,7 @@ void main() {
     });
 
     test('redirect to plain http: rejected', () async {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[_release('0.3.0')],
           redirectScheme: 'http',
@@ -261,7 +366,7 @@ void main() {
     });
 
     test('asset URL on a foreign host is dropped: no installer', () async {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[
             _release('0.3.0', host: 'evil.example'),
@@ -281,7 +386,7 @@ void main() {
     });
 
     test('more bytes than announced: stopped at the cap', () async {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[
             _release('0.3.0', installerSize: _installer.length - 10),
@@ -303,7 +408,7 @@ void main() {
     });
 
     test('announced size above the hard cap: refused before download', () {
-      final s = UpdateService(
+      final s = _service(
         _github(
           releases: <Map<String, Object?>>[
             _release('0.3.0', installerSize: maxInstallerBytes + 1),
@@ -323,7 +428,7 @@ void main() {
     });
 
     test('API address other than the fixed one: refused', () {
-      final s = UpdateService(
+      final s = _service(
         _github(releases: const <Map<String, Object?>>[]),
         api: Uri.parse('https://api.github.com/repos/someone/else/releases'),
       );
@@ -378,6 +483,11 @@ void main() {
         '$a  one.exe\n$b *two.dmg\nnoise\n$a  dup\n$b  dup\n',
       );
       expect(sums, <String, String>{'one.exe': a, 'two.dmg': b});
+    });
+
+    test('pinned release key is a raw 32-byte Ed25519 key', () {
+      expect(base64Decode(updateSigningPublicKeyBase64), hasLength(32));
+      expect(signatureFileName, '$checksumFileName.sig');
     });
 
     test('asset names per operating system', () {

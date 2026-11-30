@@ -14,6 +14,7 @@ import 'package:linefm_radio/features/update/update_controller.dart';
 import 'package:linefm_radio/features/update/update_notices.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/update/update_signing_fixture.dart';
 import '../feature_host.dart';
 
 const String _dl =
@@ -48,14 +49,26 @@ MockClient _github() => MockClient((r) async {
               'browser_download_url': '$_dl/SHA256SUMS.txt',
               'size': 100,
             },
+            <String, Object?>{
+              'name': 'SHA256SUMS.txt.sig',
+              'browser_download_url': '$_dl/SHA256SUMS.txt.sig',
+              'size': 64,
+            },
           ],
         },
       ]),
       200,
     );
   }
+  final sumsText = '${sha256.convert(_payload)}  $_name\n';
+  if (r.url.path.endsWith('SHA256SUMS.txt.sig')) {
+    return http.Response.bytes(
+      await signWithTestKey(utf8.encode(sumsText)),
+      200,
+    );
+  }
   if (r.url.path.endsWith('SHA256SUMS.txt')) {
-    return http.Response('${sha256.convert(_payload)}  $_name\n', 200);
+    return http.Response(sumsText, 200);
   }
   return http.Response.bytes(_payload, 200);
 });
@@ -69,7 +82,9 @@ void main() {
       config: const AppConfig(appVersion: '0.2.0', updaterEnabled: true),
       extra: <Override>[
         updateTargetProvider.overrideWithValue(DesktopTarget.windows),
-        updateServiceProvider.overrideWithValue(UpdateService(_github())),
+        updateServiceProvider.overrideWithValue(
+          UpdateService(_github(), publicKey: testUpdatePublicKey),
+        ),
         updateSinkFactoryProvider.overrideWithValue((_) => _Sink()),
         updateLauncherProvider.overrideWithValue(
           (path, target) async => launched.add(path),

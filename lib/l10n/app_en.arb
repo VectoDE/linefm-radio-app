@@ -320,6 +320,7 @@
   "updateFailedTooLarge": "Stopped: the file is larger than allowed.",
   "updateFailedBadResponse": "GitHub sent an answer the app can't read.",
   "updateFailedNoAsset": "The new version has no installer for this system.",
+  "updateFailedSignature": "The checksum signature is missing or invalid. Nothing was installed.",
   "updateFailedChecksumMissing": "The installer has no checksum. Nothing was installed.",
   "updateFailedChecksumMismatch": "The checksum doesn't match. The file was deleted and nothing was installed.",
   "updateFailedLaunch": "The installer couldn't be started.",

@@ -1,6 +1,8 @@
 /// Desktop updater core: lists the releases of this repository, picks the
 /// newest one for the chosen channel and downloads the installer with a size
-/// cap and a SHA-256 check against the release's SHA256SUMS.txt.
+/// cap and a SHA-256 check against the release's SHA256SUMS.txt. The
+/// checksum file is trusted only after its Ed25519 signature
+/// (SHA256SUMS.txt.sig) has been verified against the pinned public key.
 ///
 /// No personal data is sent: the requests carry only a generic user agent,
 /// no version, no device or user identifier.
@@ -10,6 +12,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart' as ed;
 import 'package:http/http.dart' as http;
 import 'package:linefm_radio/core/update/app_version.dart';
 import 'package:linefm_radio/core/update/update_policy.dart';
@@ -30,6 +33,10 @@ enum UpdateFailure {
 
   /// The release has no installer for this operating system.
   noAsset,
+
+  /// SHA256SUMS.txt.sig is missing, malformed or does not verify against
+  /// the pinned public key.
+  signatureInvalid,
 
   /// SHA256SUMS.txt lists no hash for the installer.
   checksumMissing,
@@ -93,11 +100,13 @@ class UpdateCandidate {
     required this.version,
     required this.installer,
     required this.checksums,
+    required this.signature,
   });
   final GithubRelease release;
   final SemVer version;
   final ReleaseAsset installer;
   final ReleaseAsset checksums;
+  final ReleaseAsset signature;
 }
 
 /// Where the downloaded bytes go. The io implementation writes a file in
@@ -114,11 +123,20 @@ abstract interface class DownloadSink {
 
 /// Talks to GitHub. The [http.Client] is injected so tests use fakes.
 class UpdateService {
-  UpdateService(this._client, {Uri? api, Duration? timeout})
-    : _api = api ?? releasesApiUri,
-      _timeout = timeout ?? const Duration(seconds: 30);
+  /// [publicKey] is the raw 32-byte Ed25519 key that must have signed
+  /// SHA256SUMS.txt; it defaults to the pinned release key and is only
+  /// replaced in tests.
+  UpdateService(
+    this._client, {
+    Uri? api,
+    Duration? timeout,
+    List<int>? publicKey,
+  }) : _api = api ?? releasesApiUri,
+       _timeout = timeout ?? const Duration(seconds: 30),
+       _publicKey = publicKey ?? base64Decode(updateSigningPublicKeyBase64);
 
   final http.Client _client;
+  final List<int> _publicKey;
   final Uri _api;
   final Duration _timeout;
 
@@ -211,6 +229,10 @@ class UpdateService {
     if (installer == null || sums == null) {
       throw UpdateException(UpdateFailure.noAsset, release.tag);
     }
+    final signature = release.asset(signatureFileName);
+    if (signature == null) {
+      throw UpdateException(UpdateFailure.signatureInvalid, release.tag);
+    }
     if (installer.size <= 0 || installer.size > maxInstallerBytes) {
       throw UpdateException(UpdateFailure.tooLarge, installer.name);
     }
@@ -219,11 +241,12 @@ class UpdateService {
       version: version,
       installer: installer,
       checksums: sums,
+      signature: signature,
     );
   }
 
   /// Downloads the installer into [sink] and checks it against
-  /// SHA256SUMS.txt. Returns the file path; on any failure the sink is
+  /// SHA256SUMS.txt after verifying the signature of that file. Returns the file path; on any failure the sink is
   /// discarded and an [UpdateException] is thrown.
   Future<String> download(
     UpdateCandidate candidate,
@@ -238,6 +261,7 @@ class UpdateService {
         allowRedirect: true,
         onChunk: sumBytes.addAll,
       );
+      await _verifySignature(candidate.signature, sumBytes);
       final String sumText;
       try {
         sumText = utf8.decode(sumBytes);
@@ -284,6 +308,44 @@ class UpdateService {
     } on Object {
       await sink.discard();
       rethrow;
+    }
+  }
+
+  /// Downloads the detached signature and verifies it over the exact bytes
+  /// of SHA256SUMS.txt. Transport problems keep their own failure; a
+  /// short, oversized or wrong signature throws
+  /// [UpdateFailure.signatureInvalid]. Nothing in the checksum file is read before this passed.
+  Future<void> _verifySignature(ReleaseAsset asset, List<int> message) async {
+    final sig = <int>[];
+    await _get(
+      asset.url,
+      maxBytes: signatureBytes,
+      allowRedirect: true,
+      onChunk: sig.addAll,
+    );
+    if (sig.length != signatureBytes) {
+      throw UpdateException(
+        UpdateFailure.signatureInvalid,
+        'length ${sig.length}',
+      );
+    }
+    final bool valid;
+    try {
+      valid = await ed.Ed25519().verify(
+        message,
+        signature: ed.Signature(
+          sig,
+          publicKey: ed.SimplePublicKey(
+            _publicKey,
+            type: ed.KeyPairType.ed25519,
+          ),
+        ),
+      );
+    } on Object catch (e) {
+      throw UpdateException(UpdateFailure.signatureInvalid, '$e');
+    }
+    if (!valid) {
+      throw const UpdateException(UpdateFailure.signatureInvalid, 'mismatch');
     }
   }
 

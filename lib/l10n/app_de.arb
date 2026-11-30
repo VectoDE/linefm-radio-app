@@ -656,6 +656,7 @@
   "updateFailedTooLarge": "Abgebrochen: Die Datei ist größer als erlaubt.",
   "updateFailedBadResponse": "Die Antwort von GitHub war nicht lesbar.",
   "updateFailedNoAsset": "Die neue Version hat keinen Installer für dieses System.",
+  "updateFailedSignature": "Die Signatur der Prüfsummen fehlt oder stimmt nicht. Es wurde nichts installiert.",
   "updateFailedChecksumMissing": "Für den Installer fehlt die Prüfsumme. Es wurde nichts installiert.",
   "updateFailedChecksumMismatch": "Die Prüfsumme stimmt nicht. Die Datei ist gelöscht, es wurde nichts installiert.",
   "updateFailedLaunch": "Der Installer ließ sich nicht starten.",

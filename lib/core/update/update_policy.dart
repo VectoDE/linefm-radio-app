@@ -32,6 +32,19 @@ const int maxInstallerBytes = 512 * 1024 * 1024;
 /// Name of the checksum file attached to every release.
 const String checksumFileName = 'SHA256SUMS.txt';
 
+/// Detached Ed25519 signature of [checksumFileName]: the raw 64-byte
+/// signature, attached to every release next to the checksum file.
+const String signatureFileName = 'SHA256SUMS.txt.sig';
+
+/// Exact size of an Ed25519 signature.
+const int signatureBytes = 64;
+
+/// Public half of the release signing key (raw 32-byte Ed25519 key,
+/// base64). The private half exists only as a secret of the protected
+/// release environment. Rotation: see docs/en/desktop-updater.md.
+const String updateSigningPublicKeyBase64 =
+    'cQV3FXDIk5h7TfcTxC7tIU/x8Z0LtHluLde6ye3GZmo=';
+
 /// Hosts GitHub redirects release downloads to. Exactly one redirect from
 /// github.com to one of these hosts is allowed, nothing else.
 const Set<String> downloadRedirectHosts = <String>{

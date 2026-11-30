@@ -9,16 +9,16 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Das Paket alarm bringt USE_EXACT_ALARM mit. Play erlaubt es nur
-         Wecker-/Kalender-Apps als Kernfunktion; LINEFM nutzt stattdessen
-         SCHEDULE_EXACT_ALARM mit Erklaerdialog (Spec 2.2). -->
+    <!-- The alarm package brings USE_EXACT_ALARM. Play only allows it for
+         alarm/calendar apps as a core function; LINEFM uses
+         SCHEDULE_EXACT_ALARM with an explanation dialog instead (spec 2.2). -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
-    <!-- Weitere Berechtigungen des Pakets alarm, die LINEFM nicht braucht
-         (kein eigener Weckton aus dem Speicher, kein Nicht-stoeren-Zugriff). -->
+    <!-- More permissions of the alarm package that LINEFM does not need
+         (no custom ringtone from storage, no Do Not Disturb access). -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" tools:node="remove" />
-    <!-- Werbe-ID: LINEFM zeigt keine Werbung und nutzt keine Werbe-ID. Play-
-         Dienste-Bibliotheken (Cast, Firebase) koennen AD_ID einbringen. -->
+    <!-- Advertising ID: LINEFM shows no ads and uses no advertising ID. Play
+         services libraries (Cast, Firebase) can add AD_ID. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
     <application
@@ -31,13 +31,12 @@
         android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locales_config"
         tools:replace="android:allowBackup">
-        <!-- Vorhersagbares Zurueck (Android 13+): Die Shell nutzt PopScope,
-             das mit OnBackInvokedCallback zusammenarbeitet. localeConfig nennt
-             die Sprachen fuer die Spracheinstellung pro App (de, en). -->
-        <!-- Keine Android-Sicherung: Einwilligung und Speicher-Hinweis
-             gelten je Geraet, ein wiederhergestelltes "Ja" zur Statistik auf
-             einem neuen Geraet waere keine aktuelle Einwilligung. Favoriten
-             lassen sich ueber den CSV-Export umziehen. -->
+        <!-- Predictive back (Android 13+): the shell uses PopScope, which works
+             with OnBackInvokedCallback. localeConfig lists the languages for
+             the per-app language setting (de, en). -->
+        <!-- No Android backup: consent and storage notice apply per device,
+             a restored "yes" to statistics on a new device would not be a
+             current consent. Favorites can be moved via the CSV export. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -50,8 +49,8 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
-            <!-- Links laufen ueber den Kanal de.linefm.app/deep_links
-                 (MainActivity), nicht als Flutter-Route. -->
+            <!-- Links go through the channel de.linefm.app/deep_links
+                 (MainActivity), not as a Flutter route. -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
@@ -66,11 +65,11 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="linefm" android:host="play" />
             </intent-filter>
-            <!-- Geteilte Web-Links https://app.linefm.de/?station=SLUG.
-                 autoVerify bleibt false, bis /.well-known/assetlinks.json mit dem
-                 echten SHA-256 des Play-Signaturzertifikats live ist
-                 (Variable ANDROID_CERT_SHA256, tool/web_postbuild.dart).
-                 Vorher wuerde Android die Verifizierung verwerfen. -->
+            <!-- Shared web links https://app.linefm.de/?station=SLUG.
+                 autoVerify stays false until /.well-known/assetlinks.json with
+                 the real SHA-256 of the Play signing certificate is live
+                 (variable ANDROID_CERT_SHA256, tool/web_postbuild.dart).
+                 Before that, Android would discard the verification. -->
             <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -79,12 +78,12 @@
             </intent-filter>
         </activity>
 
-        <!-- audio_service: Wiedergabedienst, MediaBrowserService fuer Android Auto.
-             exported="true" ist noetig: Android Auto, Wear OS und
-             Bluetooth-Geraete verbinden sich von aussen mit dem Dienst. Er
-             gibt nur die oeffentliche Senderliste und Wiedergabe-Befehle
-             frei, keine Nutzerdaten (BrowseTree: Sender, Favoriten-Sender,
-             Zuletzt gehoert als Sendernamen). -->
+        <!-- audio_service: playback service, MediaBrowserService for Android Auto.
+             exported="true" is required: Android Auto, Wear OS and
+             Bluetooth devices connect to the service from outside. It only
+             exposes the public station list and playback commands, no user
+             data (BrowseTree: stations, favorite stations, recently played
+             as station names). -->
         <service
             android:name="com.ryanheise.audioservice.AudioService"
             android:foregroundServiceType="mediaPlayback"
@@ -103,17 +102,17 @@
             </intent-filter>
         </receiver>
 
-        <!-- Android Auto (Medien-App) -->
+        <!-- Android Auto (media app) -->
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
-        <!-- Chromecast: Options-Provider aus dem Plugin flutter_chrome_cast -->
+        <!-- Chromecast: options provider from the flutter_chrome_cast plugin -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="com.felnanuke.google_cast.GoogleCastOptionsProvider" />
 
-        <!-- Homescreen-Widget (Platzhalter, Paket P16) -->
+        <!-- Home screen widget (placeholder, package P16) -->
         <receiver
             android:name=".widget.LinefmWidgetProvider"
             android:exported="false">
@@ -125,15 +124,15 @@
                 android:resource="@xml/linefm_widget_info" />
         </receiver>
 
-        <!-- Der AlarmManager-Empfaenger des Pakets alarm wird nur von der App
-             selbst ausgeloest; nicht fuer fremde Apps erreichbar. -->
+        <!-- The AlarmManager receiver of the alarm package is only triggered by
+             the app itself; not reachable for other apps. -->
         <receiver
             android:name="com.gdelataillade.alarm.alarm.AlarmReceiver"
             android:exported="false"
             tools:replace="android:exported" />
 
-        <!-- Zeitzonen-/Uhrzeitwechsel: setzt nur ein Merkzeichen, startet die
-             App nicht (siehe TimeChangeReceiver). -->
+        <!-- Time zone/clock change: only sets a marker, does not start the
+             app (see TimeChangeReceiver). -->
         <receiver
             android:name=".TimeChangeReceiver"
             android:exported="false">

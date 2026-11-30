@@ -41,8 +41,8 @@ static void my_application_activate(GApplication* application) {
 
   FlView* view = fl_view_new(project);
   GdkRGBA background_color;
-  // Markenhintergrund (LinefmColors.background, #0F1221) statt Schwarz, damit
-  // vor dem ersten Frame kein Farbsprung entsteht.
+  // Brand background (LinefmColors.background, #0F1221) instead of black, so
+  // that no color jump occurs before the first frame.
   gdk_rgba_parse(&background_color, "#0F1221");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));

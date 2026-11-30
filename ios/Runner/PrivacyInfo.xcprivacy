@@ -2,17 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Kein Tracking im Sinne von App Tracking Transparency. -->
+	<!-- No tracking in the sense of App Tracking Transparency. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<!--
-		Nur mit Einwilligung (Telemetrie): Absturzberichte (Sentry) und
-		anonyme Nutzungsereignisse (Umami/Firebase Analytics). Nicht mit der
-		Person verknuepft, kein Tracking. Bei Aenderungen an der Telemetrie
-		(docs/telemetry.md) hier und in den App-Store-Datenschutzangaben
-		nachziehen.
+		Only with consent (telemetry): crash reports (Sentry) and
+		anonymous usage events (Umami/Firebase Analytics). Not linked to the
+		person, no tracking. When the telemetry changes (docs/telemetry.md),
+		update here and in the App Store privacy details.
 	-->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
@@ -42,15 +41,15 @@
 		</dict>
 	</array>
 	<!--
-		Required Reason APIs des App-Codes. Plugins (shared_preferences,
-		home_widget, sentry_flutter, ...) bringen eigene Manifeste mit, soweit
-		vorhanden; ihre Angaben fuehrt Xcode beim Archivieren zusammen.
+		Required Reason APIs of the app code. Plugins (shared_preferences,
+		home_widget, sentry_flutter, ...) ship their own manifests where
+		available; Xcode merges their entries when archiving.
 	-->
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>
-			<!-- Einstellungen, Favoriten, Verlauf (shared_preferences) und
-			     Widget-Daten in der App Group (home_widget). -->
+			<!-- Settings, favorites, history (shared_preferences) and
+			     widget data in the app group (home_widget). -->
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
@@ -60,8 +59,8 @@
 			</array>
 		</dict>
 		<dict>
-			<!-- Dateizeitstempel im eigenen Container (Cover-Cache,
-			     Widget-Cover, Export-Datei vor dem Teilen). -->
+			<!-- File timestamps in the app's own container (cover cache,
+			     widget cover, export file before sharing). -->
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>

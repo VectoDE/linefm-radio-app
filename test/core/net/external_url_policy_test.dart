@@ -8,7 +8,7 @@ void main() {
     test('allows https to listed hosts and their own domains', () {
       for (final url in <String>[
         'https://linefm.de',
-        'https://app.linefm.de/impressum',
+        'https://app.linefm.de/legal-notice',
         'https://laut.fm/linefm',
         'https://github.com/VectoDE',
         'https://radiogruppe.de',

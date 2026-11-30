@@ -138,7 +138,7 @@ void main() {
     test('Abschnitt Google Analytics in de und en, nur mit ga4', () {
       for (final lang in <String>['de', 'en']) {
         final d = LegalDocument.parse(
-          File('assets/legal/$lang/datenschutz.json').readAsStringSync(),
+          File('assets/legal/$lang/privacy.json').readAsStringSync(),
         );
         String all(Set<String> p) =>
             d.visibleFor(p).map((b) => b.text).join('\n');
@@ -194,7 +194,7 @@ void main() {
         };
         for (final lang in <String>['de', 'en']) {
           final d = LegalDocument.parse(
-            File('assets/legal/$lang/datenschutz.json').readAsStringSync(),
+            File('assets/legal/$lang/privacy.json').readAsStringSync(),
           );
           String all(Set<String> p) =>
               d.visibleFor(p).map((b) => b.text).join('\n');

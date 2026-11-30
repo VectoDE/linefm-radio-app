@@ -201,10 +201,10 @@ const EXPECT = {
 
 /** Expected h1 of the static pages (legal texts, license, support). */
 const LEGAL = {
-  '/impressum/': /^Impressum$/,
-  '/datenschutz/': /^Datenschutzerklärung$/,
-  '/impressum/en/': /^Imprint$/,
-  '/datenschutz/en/': /^Privacy policy$/,
+  '/legal-notice/': /^Impressum$/,
+  '/privacy/': /^Datenschutzerklärung$/,
+  '/legal-notice/en/': /^Imprint$/,
+  '/privacy/en/': /^Privacy policy$/,
   '/lizenz/': /^Lizenz$/,
   '/lizenz/en/': /^License$/,
   '/support/': /^Hilfe und Support$/,

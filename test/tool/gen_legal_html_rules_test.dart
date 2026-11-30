@@ -67,7 +67,7 @@ void main() {
           k: k == 'BETREIBER_NAME' ? ' ' : 'X',
       });
       final Set<String> open = <String>{};
-      for (final String kind in <String>['impressum', 'datenschutz']) {
+      for (final String kind in <String>['legal-notice', 'privacy']) {
         open.addAll(openPlaceholders(legalDoc('de', kind), <String>{}, values));
       }
       expect(requiredOpen(open, registry, <String>{}), <String>[
@@ -115,7 +115,7 @@ void main() {
       };
       final Set<String> p = <String>{'umami'};
       final Set<String> open = openPlaceholders(
-        legalDoc('de', 'datenschutz'),
+        legalDoc('de', 'privacy'),
         p,
         values,
       );
@@ -215,7 +215,7 @@ void main() {
             },
           ],
         },
-        kind: 'impressum',
+        kind: 'legal-notice',
         lang: 'de',
         baseUrl: 'https://app.linefm.de',
         providers: <String>{},
@@ -237,7 +237,7 @@ void main() {
       }
       final String html = renderPage(
         <String, Object?>{'title': 'T', 'blocks': <Object?>[]},
-        kind: 'impressum',
+        kind: 'legal-notice',
         lang: 'de',
         baseUrl: 'https://x.de/a"b',
         providers: <String>{},

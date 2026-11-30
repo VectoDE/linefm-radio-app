@@ -254,7 +254,7 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
 };
 
 /// Legal texts (assets/legal, placeholders, draft marker, noindex while open).
-const List<String> legalKinds = <String>['impressum', 'datenschutz'];
+const List<String> legalKinds = <String>['legal-notice', 'privacy'];
 
 /// Information pages without placeholders (tool/pages), indexable.
 const List<String> infoKinds = <String>[
@@ -438,7 +438,7 @@ String renderPage(
   final String title = '${doc['title']}';
   final String desc =
       doc['description'] as String? ??
-      ui[kind == 'impressum' ? 'descImprint' : 'descPrivacy']!;
+      ui[kind == 'legal-notice' ? 'descImprint' : 'descPrivacy']!;
   final bool isLegal = legalKinds.contains(kind);
   final Object? schemaType = doc['schemaType'];
   final String jsonLd = schemaType is String
@@ -473,8 +473,8 @@ $jsonLd</head>
 ${isLegal || draftInfoKinds.contains(kind) ? '<!-- ENTWURF: Rechtstext muss vor Veroeffentlichung anwaltlich geprueft werden. -->\n' : ''}<header class="site-header">
 <a class="brand" href="${escapeHtml(base)}/">${ui['siteName']}</a>
 <nav aria-label="${ui['nav']}">
-<a href="${pagePath('impressum', lang)}"${kind == 'impressum' ? ' aria-current="page"' : ''}>${ui['imprint']}</a>
-<a href="${pagePath('datenschutz', lang)}"${kind == 'datenschutz' ? ' aria-current="page"' : ''}>${ui['privacy']}</a>
+<a href="${pagePath('legal-notice', lang)}"${kind == 'legal-notice' ? ' aria-current="page"' : ''}>${ui['imprint']}</a>
+<a href="${pagePath('privacy', lang)}"${kind == 'privacy' ? ' aria-current="page"' : ''}>${ui['privacy']}</a>
 <a href="${pagePath('lizenz', lang)}"${kind == 'lizenz' ? ' aria-current="page"' : ''}>${ui['license']}</a>
 <a href="${pagePath('support', lang)}"${kind == 'support' ? ' aria-current="page"' : ''}>${ui['support']}</a>
 <a href="${pagePath('barrierefreiheit', lang)}"${kind == 'barrierefreiheit' ? ' aria-current="page"' : ''}>${ui['a11y']}</a>
@@ -616,7 +616,7 @@ Future<void> main(List<String> args) async {
 
   if (args.contains('--fill-assets')) {
     for (final String lang in <String>['de', 'en']) {
-      for (final String kind in <String>['impressum', 'datenschutz']) {
+      for (final String kind in <String>['legal-notice', 'privacy']) {
         final File f = File('assets/legal/$lang/$kind.json');
         f.writeAsStringSync(substituteJsonText(f.readAsStringSync(), values));
       }

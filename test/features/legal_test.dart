@@ -126,8 +126,8 @@ void main() {
       );
       expect(d.title, 'Test');
       expect(asked, <String>[
-        'assets/legal/de/datenschutz.json',
-        'assets/legal/en/datenschutz.json',
+        'assets/legal/de/privacy.json',
+        'assets/legal/en/privacy.json',
       ]);
     });
 

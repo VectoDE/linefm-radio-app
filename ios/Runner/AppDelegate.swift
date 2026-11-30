@@ -2,15 +2,15 @@ import Flutter
 import UIKit
 import UserNotifications
 
-/// Einstieg der iOS-App.
+/// Entry point of the iOS app.
 ///
-/// Die FlutterEngine wird hier einmal erzeugt und sofort gestartet. Telefon-
-/// Szene (SceneDelegate) und CarPlay-Szene (CarPlaySceneDelegate) teilen sich
-/// diese Engine. So laeuft Dart auch dann, wenn die App nur ueber CarPlay
-/// gestartet wird und das Telefon gesperrt ist (Spec 2.2 CarPlay).
+/// The FlutterEngine is created and started once here. The phone scene
+/// (SceneDelegate) and the CarPlay scene (CarPlaySceneDelegate) share this
+/// engine. This way Dart also runs when the app is only started through
+/// CarPlay and the phone is locked (spec 2.2 CarPlay).
 @main
 @objc class AppDelegate: FlutterAppDelegate {
-  /// Gemeinsame Engine fuer alle Szenen.
+  /// Shared engine for all scenes.
   lazy var flutterEngine: FlutterEngine = FlutterEngine(
     name: "linefm",
     project: nil,
@@ -25,8 +25,8 @@ import UserNotifications
     GeneratedPluginRegistrant.register(with: flutterEngine)
     registerNativeChannels(engine: flutterEngine)
 
-    // Wecker-Mitteilungen: Antippen startet den Sender, im Vordergrund
-    // trotzdem anzeigen. Alles andere geht an FlutterAppDelegate (Plugins).
+    // Alarm notifications: tapping starts the station, show them in the
+    // foreground anyway. Everything else goes to FlutterAppDelegate (plugins).
     let center = UNUserNotificationCenter.current()
     AlarmNotifications.shared.fallbackDelegate = self
     center.delegate = AlarmNotifications.shared
@@ -34,7 +34,7 @@ import UserNotifications
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  /// Eigene Kanaele der App (nicht ueber Plugins): CarPlay, Wecker, AirPlay.
+  /// Own channels of the app (not through plugins): CarPlay, alarm, AirPlay.
   private func registerNativeChannels(engine: FlutterEngine) {
     let messenger = engine.binaryMessenger
     CarPlayChannel.shared.attach(messenger: messenger)
@@ -44,6 +44,6 @@ import UserNotifications
       AirPlayRoutePicker.register(with: registrar)
     }
   }
-  // Szenen: Rollen (Telefon, CarPlay) stehen im Szenenmanifest der
-  // Info.plist; UIKit waehlt die Konfiguration selbst.
+  // Scenes: roles (phone, CarPlay) are in the scene manifest of
+  // Info.plist; UIKit picks the configuration itself.
 }

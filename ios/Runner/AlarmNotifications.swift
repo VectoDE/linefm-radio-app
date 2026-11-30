@@ -2,30 +2,30 @@ import Flutter
 import UIKit
 import UserNotifications
 
-/// Native Seite des Kanals `de.linefm.app/alarm_ios` (Radiowecker iOS,
-/// Spec 2.2). Vertrag: Doc-Kommentar von `IosAlarmPlatform` in
+/// Native side of the channel `de.linefm.app/alarm_ios` (radio alarm iOS,
+/// spec 2.2). Contract: doc comment of `IosAlarmPlatform` in
 /// `lib/services/alarm/alarm_ios.dart`.
 ///
-/// * `requestPermission` -> Bool (Mitteilungen mit Ton).
-/// * `schedule` `{id, hour, minute, weekdays: [ISO 1 = Mo ... 7 = So],
-///   title, body, url}`: ersetzt alle Mitteilungen dieser `id`. Je Wochentag
-///   ein wiederholender `UNCalendarNotificationTrigger` mit Kennung
-///   `id#<ISO-Wochentag>`; leere Wochentage = einmalig (`id#once`).
-///   Ton: Systemton (`UNNotificationSound.default`, Entscheidung 40).
-/// * `cancel` `{id}`: entfernt geplante und zugestellte Mitteilungen.
-/// * `retain` `{ids}`: entfernt alle Wecker-Mitteilungen, deren `id` nicht
-///   in der Liste steht (verwaiste Regeln).
+/// * `requestPermission` -> Bool (notifications with sound).
+/// * `schedule` `{id, hour, minute, weekdays: [ISO 1 = Mon ... 7 = Sun],
+///   title, body, url}`: replaces all notifications of this `id`. One
+///   repeating `UNCalendarNotificationTrigger` per weekday with identifier
+///   `id#<ISO weekday>`; empty weekdays = one-off (`id#once`).
+///   Sound: system sound (`UNNotificationSound.default`, decision 40).
+/// * `cancel` `{id}`: removes scheduled and delivered notifications.
+/// * `retain` `{ids}`: removes all alarm notifications whose `id` is not in
+///   the list (orphaned rules).
 ///
-/// Antippen der Mitteilung oeffnet `url` (`linefm://play?station=slug`).
-/// Der Link laeuft ueber das URL-Schema in die Szene und von dort ueber
-/// Flutters Deep Linking an den `DeepLinkObserver`, der den Sender startet.
+/// Tapping the notification opens `url` (`linefm://play?station=slug`).
+/// The link goes through the URL scheme into the scene and from there through
+/// Flutter's deep linking to the `DeepLinkObserver`, which starts the station.
 final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
   static let shared = AlarmNotifications()
   static let channelName = "de.linefm.app/alarm_ios"
   static let categoryIdentifier = "de.linefm.app.alarm"
   static let urlKey = "linefm_url"
 
-  /// Bekommt alle Mitteilungen, die nicht vom Wecker stammen (Plugins ueber
+  /// Receives all notifications that do not come from the alarm (plugins via
   /// FlutterAppDelegate).
   weak var fallbackDelegate: UNUserNotificationCenterDelegate?
 
@@ -69,7 +69,7 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
 
   // MARK: - Planen
 
-  /// Alle Kennungen, die zu einer Wecker-ID gehoeren koennen.
+  /// All identifiers that can belong to an alarm ID.
   static func identifiers(for id: String) -> [String] {
     ["\(id)#once"] + (1...7).map { "\(id)#\($0)" }
   }
@@ -146,13 +146,13 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
     center.removeDeliveredNotifications(withIdentifiers: ids)
   }
 
-  /// Wecker-ID aus einer Kennung `id#once` bzw. `id#<ISO>`.
+  /// Alarm ID from an identifier `id#once` or `id#<ISO>`.
   static func alarmId(fromIdentifier identifier: String) -> String {
     guard let hash = identifier.lastIndex(of: "#") else { return identifier }
     return String(identifier[..<hash])
   }
 
-  /// Entfernt alle Wecker-Mitteilungen, deren Regel nicht mehr existiert.
+  /// Removes all alarm notifications whose rule no longer exists.
   private func retain(ids: Set<String>, result: @escaping FlutterResult) {
     let category = Self.categoryIdentifier
     center.getPendingNotificationRequests { [center] requests in
@@ -198,7 +198,7 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
       }
       return
     }
-    // Wecker auch bei offener App mit Ton anzeigen.
+    // Show the alarm with sound even when the app is open.
     completionHandler([.banner, .list, .sound])
   }
 
@@ -226,8 +226,8 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
       let raw = notification.request.content.userInfo[Self.urlKey] as? String,
       let url = URL(string: raw), url.scheme == "linefm"
     {
-      // Eigenes URL-Schema: kommt ueber scene(_:openURLContexts:) bzw. beim
-      // Kaltstart ueber die Verbindungsoptionen in Flutter an.
+      // Own URL scheme: arrives in Flutter through scene(_:openURLContexts:) or,
+      // on a cold start, through the connection options.
       DispatchQueue.main.async {
         UIApplication.shared.open(url, options: [:], completionHandler: nil)
       }
@@ -236,7 +236,7 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
   }
 }
 
-/// Sammelt den ersten Fehler aus parallelen `add`-Callbacks (thread-sicher).
+/// Collects the first error of parallel `add` callbacks (thread-safe).
 private final class ErrorBox: @unchecked Sendable {
   private let lock = NSLock()
   private var stored: Error?

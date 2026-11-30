@@ -8,7 +8,7 @@
 //  3. Replace placeholders (base URL, Search Console verification, build ID in sw.js,
 //     lastmod of the sitemap = build date, SOURCE_DATE_EPOCH if set)
 //  4. Render hosting files from deploy/ (header files, __CSP_CONNECT_EXTRA__,
-//     __CSP_SCRIPT_EXTRA__, __CSP_IMG_EXTRA__; www.gstatic.com for Google Cast always,
+//     __CSP_SCRIPT_EXTRA__, __CSP_IMG_EXTRA__, __CSP_FRAME_EXTRA__; www.gstatic.com for Google Cast always,
 //     Google tag sources only with GTM_ID or GA4_MEASUREMENT_ID in the configuration)
 //  5. Remove ballast (source maps, *.symbols, unused engine variants, default Flutter SW)
 //  6. Write asset-manifest.txt with the SHA-256 of all files
@@ -42,6 +42,7 @@ const String defaultBaseUrl = 'https://app.linefm.de';
 const String cspPlaceholder = '__CSP_CONNECT_EXTRA__';
 const String cspScriptPlaceholder = '__CSP_SCRIPT_EXTRA__';
 const String cspImgPlaceholder = '__CSP_IMG_EXTRA__';
+const String cspFramePlaceholder = '__CSP_FRAME_EXTRA__';
 
 /// Sources for Google Tag Manager / GA4 per the Google guide "Use a Content
 /// Security Policy with Google Tag Manager / Google Analytics 4"
@@ -80,6 +81,77 @@ bool googleTagConfigured(Map<String, dynamic> config) {
     any = true;
   }
   return any;
+}
+
+/// Trustpilot (config/trustpilot.yaml, resolved into config/app.json as
+/// TRUST_TRUSTPILOT_URL, TRUSTPILOT_BUSINESS_UNIT_ID, TRUSTPILOT_TEMPLATE_ID).
+/// Without a profile nothing Trustpilot-related is built: no link in the
+/// static shell and a strict CSP. The TrustBox widget (script-src and
+/// frame-src for widget.trustpilot.com) is allowed only with a profile and
+/// both IDs; it loads only after consent in the app.
+const String trustpilotWidgetSources = 'https://widget.trustpilot.com';
+
+final RegExp _trustpilotUrl = RegExp(
+  r'^https://(www|de)\.trustpilot\.com/review/[A-Za-z0-9.-]+/?$',
+);
+final RegExp _trustpilotId = RegExp(r'^[0-9a-f]{24}$');
+
+/// Is a Trustpilot profile configured? An invalid URL aborts, so that no
+/// typo silently turns the link off.
+bool trustpilotConfigured(Map<String, dynamic> config) {
+  final v = config['TRUST_TRUSTPILOT_URL'];
+  if (v is! String || v.trim().isEmpty) return false;
+  if (!_trustpilotUrl.hasMatch(v.trim())) {
+    throw PostbuildException('TRUST_TRUSTPILOT_URL has an invalid format: $v');
+  }
+  return true;
+}
+
+/// Is the TrustBox widget configured (profile and both IDs)?
+bool trustpilotWidgetConfigured(Map<String, dynamic> config) {
+  if (!trustpilotConfigured(config)) return false;
+  var set = 0;
+  for (final key in <String>[
+    'TRUSTPILOT_BUSINESS_UNIT_ID',
+    'TRUSTPILOT_TEMPLATE_ID',
+  ]) {
+    final v = config[key];
+    if (v is! String || v.trim().isEmpty) continue;
+    if (!_trustpilotId.hasMatch(v.trim())) {
+      throw PostbuildException('$key has an invalid format: $v');
+    }
+    set++;
+  }
+  return set == 2;
+}
+
+/// Marks the optional Trustpilot link in index.html. Empty in the source; the
+/// build fills it only when a profile is configured.
+const String trustpilotStart = '<!--trustpilot-->';
+const String trustpilotEnd = '<!--/trustpilot-->';
+
+/// Fills the text between the Trustpilot markers with the plain profile link
+/// (no script, no request to Trustpilot before the visitor clicks) or empties
+/// it when [url] is null. The markers stay, so a second run gives the same
+/// result.
+String renderTrustpilotLink(String text, String? url) {
+  final start = text.indexOf(trustpilotStart);
+  final end = text.indexOf(trustpilotEnd);
+  if (start < 0 || end < start) {
+    // Nothing to switch off; a configured link must not vanish silently.
+    if (url == null) return text;
+    throw PostbuildException('index.html: Trustpilot markers are missing');
+  }
+  final href = url == null
+      ? ''
+      : const HtmlEscape(HtmlEscapeMode.attribute).convert(url.trim());
+  final link = url == null
+      ? ''
+      : '<p class="muted"><a href="$href" rel="noopener">'
+            '<span data-l="de">LINEFM bei Trustpilot bewerten</span>'
+            '<span data-l="en" lang="en">Rate LINEFM on Trustpilot</span>'
+            '</a></p>';
+  return text.replaceRange(start + trustpilotStart.length, end, link);
 }
 
 const String canvasKitMarker = '/*__CANVASKIT_BASE_URL__*/';
@@ -241,7 +313,12 @@ const String googleCastScriptSources = 'https://www.gstatic.com';
 String deriveCspScriptExtra(Map<String, dynamic> config) => <String>[
   googleCastScriptSources,
   if (googleTagConfigured(config)) googleTagScriptSources,
+  if (trustpilotWidgetConfigured(config)) trustpilotWidgetSources,
 ].join(' ');
+
+/// Additional frame-src sources: the TrustBox iframe, only when configured.
+String deriveCspFrameExtra(Map<String, dynamic> config) =>
+    trustpilotWidgetConfigured(config) ? trustpilotWidgetSources : '';
 
 /// Additional img-src sources (only with Google IDs).
 String deriveCspImgExtra(Map<String, dynamic> config) =>
@@ -832,6 +909,12 @@ List<String> runPostbuild(PostbuildOptions o) {
     if (name == 'index.html') {
       text = renderModulePreload(text, _mainModuleName(web));
       text = renderGscVerification(text, gsc);
+      text = renderTrustpilotLink(
+        text,
+        trustpilotConfigured(o.config)
+            ? '${o.config['TRUST_TRUSTPILOT_URL']}'
+            : null,
+      );
       text = text.replaceAll(
         copyrightYearsPlaceholder,
         copyrightYears(buildDate()),
@@ -853,6 +936,7 @@ List<String> runPostbuild(PostbuildOptions o) {
     ),
   ].where((s) => s.isNotEmpty).join(' ');
   final imgExtra = deriveCspImgExtra(o.config);
+  final frameExtra = deriveCspFrameExtra(o.config);
   final written = <String>[];
   final indexFile = File('${web.path}/index.html');
   final styleHashes = inlineStyleHashes(
@@ -874,12 +958,16 @@ List<String> runPostbuild(PostbuildOptions o) {
   String renderHosting(String text) => renderStyleHashes(
     renderCspPlaceholder(
       renderCspPlaceholder(
-        renderCspPlaceholder(text, extra),
-        scriptExtra,
-        placeholder: cspScriptPlaceholder,
+        renderCspPlaceholder(
+          renderCspPlaceholder(text, extra),
+          scriptExtra,
+          placeholder: cspScriptPlaceholder,
+        ),
+        imgExtra,
+        placeholder: cspImgPlaceholder,
       ),
-      imgExtra,
-      placeholder: cspImgPlaceholder,
+      frameExtra,
+      placeholder: cspFramePlaceholder,
     ),
     styleHashes,
   );

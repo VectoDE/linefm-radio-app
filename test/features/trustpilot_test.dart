@@ -114,8 +114,7 @@ void main() {
         shouldAskTrustpilotConsent(configured: true, decision: null),
         isTrue,
       );
-      final n = c.read(trustpilotConsentProvider.notifier)
-        ..set(value: true);
+      final n = c.read(trustpilotConsentProvider.notifier)..set(value: true);
       expect(c.read(trustpilotConsentProvider), isTrue);
       n.set(value: false);
       expect(c.read(trustpilotConsentProvider), isFalse);
@@ -177,9 +176,8 @@ void main() {
     testWidgets('english label', (tester) async {
       useSize(tester, 420, 5000);
       await tester.pumpWidget(
-        FeatureHost(
-          config: const AppConfig(trustTrustpilotUrl: _profile),
-        ).app(const SettingsScreen(), locale: const Locale('en')),
+        FeatureHost(config: const AppConfig(trustTrustpilotUrl: _profile))
+            .app(const SettingsScreen(), locale: const Locale('en')),
       );
       await tester.pumpAndSettle();
       expect(find.text('Rate LINEFM on Trustpilot'), findsOneWidget);
@@ -213,13 +211,9 @@ void main() {
   });
 
   group('privacy policy', () {
-    String text(String lang, Set<String> providers) =>
-        LegalDocument.parse(
-              File('assets/legal/$lang/privacy.json').readAsStringSync(),
-            )
-            .visibleFor(providers)
-            .map((b) => b.text)
-            .join('\n');
+    String text(String lang, Set<String> providers) => LegalDocument.parse(
+      File('assets/legal/$lang/privacy.json').readAsStringSync(),
+    ).visibleFor(providers).map((b) => b.text).join('\n');
 
     test('no Trustpilot text without the config', () {
       for (final lang in <String>['de', 'en']) {
@@ -249,11 +243,9 @@ void main() {
 
     test('all blocks keep valid JSON and known provider names', () {
       for (final lang in <String>['de', 'en']) {
-        final data =
-            jsonDecode(
-                  File('assets/legal/$lang/privacy.json').readAsStringSync(),
-                )
-                as Map<String, Object?>;
+        final data = jsonDecode(
+          File('assets/legal/$lang/privacy.json').readAsStringSync(),
+        ) as Map<String, Object?>;
         expect(data['blocks'], isNotEmpty);
       }
     });

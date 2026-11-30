@@ -1,3 +1,3 @@
-/* Systemtexte der App (Deutsch). Gleiche Schluessel wie Info.plist. */
+/* System texts of the app (German). Same keys as Info.plist. */
 "CFBundleDisplayName" = "LINEFM Radio";
 "NSLocalNetworkUsageDescription" = "LINEFM Radio sucht Chromecast-Geräte in deinem Netzwerk, damit du den Sender dort abspielen kannst.";

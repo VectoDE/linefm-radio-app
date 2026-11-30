@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- R8/Ressourcen-Schrumpfen (isShrinkResources): Ressourcen, die nur per
-     Name geladen werden, duerfen nicht entfernt werden.
-     - ic_stat_linefm: Benachrichtigungs-Icon, audio_service laedt es ueber
+<!-- R8/resource shrinking (isShrinkResources): resources that are only
+     loaded by name must not be removed.
+     - ic_stat_linefm: notification icon, audio_service loads it through
        "drawable/ic_stat_linefm" (androidNotificationIcon).
-     - auto_station_*: Senderlogos fuer Android Auto, die App liefert sie als
+     - auto_station_*: station logos for Android Auto, the app provides them as
        android.resource://de.linefm.app/drawable/auto_station_<slug>.
-     Geprueft mit aapt2 dump resources am Release-APK. -->
+     Checked with aapt2 dump resources on the release APK. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
     tools:keep="@drawable/ic_stat_linefm,@drawable/auto_station_*" />

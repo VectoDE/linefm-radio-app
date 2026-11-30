@@ -184,7 +184,7 @@ Geprüft gegen den Code auf `main` und Lauf [46189552844](https://github.com/Vec
 | 6 | erledigt | keine Mindestdauer, Ausblenden 150 ms (`lib/features/loader/app_loader.dart`) |
 | 7 | erledigt im Build | `tool/web_postbuild.dart` Schritt 7 legt `.gz` und `.br` ab; `brotli_static` am Server prüft LineFM beim Go-live (Entscheidung vom 26.11.2026) |
 | 8 | erledigt | `modulepreload` aus dem Postbuild, `analytics.js` mit `defer` (`web/index.html`) |
-| 9 | offen | Schriften weiter als volle TTF (Poppins je rund 155 KB mit Devanagari). Untermenge mit fonttools zur Build-Zeit ist freigegeben, braucht aber einen eigenen Build-Schritt in allen Web-Workflows |
+| 9 | erledigt | Poppins als Untermenge ohne Devanagari (`tool/subset_fonts.py`, fontTools mit Hash in `tool/fonts/requirements.txt`, Originale in `tool/fonts/source/`). Die Untermenge liegt fertig im Repo, daher kein eigener Schritt in den Build-Workflows; der Job „Analyze“ prüft mit `--check`, dass sie zu den Originalen passt. App-Schriften roh: vorher 381.592 Bytes (Poppins 160.316 + 157.312, Syncopate 63.964), nachher 120.932 Bytes (28.468 + 28.500 + 63.964), −68 %; Grenze in `tool/perf/bundle_budget.json` von 450.000 auf 135.000 gesenkt. Übertragene Werte stehen im Bundle-Bericht des CI-Laufs. Zeichen außerhalb der Untermenge (z. B. Titel aus dem Stream) kommen aus Systemschriften bzw. im Web aus dem Noto-Ersatz |
 | 10 | erledigt | Lighthouse Best Practices 77 → 100 (mobil und Desktop) |
 | 11 | erledigt | Hintergrund des Miniplayers in eigener `RepaintBoundary` (`lib/features/mini_player/mini_player.dart`), wird beim Scrollen nicht neu gezeichnet |
 

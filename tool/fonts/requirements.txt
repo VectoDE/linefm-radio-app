@@ -1,0 +1,3 @@
+# fontTools for tool/subset_fonts.py (build time only, not part of the app).
+# Installed in CI with --require-hashes --no-deps (hash from PyPI, CPython 3.12 Linux wheel).
+fonttools==4.66.0 --hash=sha256:aea0cc5609a5f2a2500f91bd6e1989fdd22da0f225be00dc1c4cec775838a7d0

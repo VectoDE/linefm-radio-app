@@ -98,6 +98,14 @@ jobs:
       - name: Python tool tests
         run: python3 -m unittest discover -s test/tool -p "test_*.py"
 
+      # The shipped Poppins files are subsets of tool/fonts/source/; fontTools pinned by hash.
+      - name: Font subsets are current
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/fontvenv"
+          "$RUNNER_TEMP/fontvenv/bin/pip" install --quiet --require-hashes --no-deps -r tool/fonts/requirements.txt
+          "$RUNNER_TEMP/fontvenv/bin/python" -I tool/subset_fonts.py --check
+
       # Type check of the Python tooling and its tests (pyrightconfig.json),
       # Pyright pinned exactly through tool/pyright/package-lock.json.
       - name: Set up Node.js (Pyright)

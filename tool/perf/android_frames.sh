@@ -139,6 +139,9 @@ for i in $(seq 1 "$runs"); do
 
   adb shell dumpsys SurfaceFlinger --list | tr -d '\r' >"$raw/$label-run$i-layers.txt"
   layer="$(surface_layer)"
+  # Evidence of what the measurement acts on: screen and view tree.
+  adb exec-out screencap -p >"$raw/$label-run$i-start.png" || true
+  adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '' >"$raw/$label-run$i-start.xml" || true
   if [ -z "$layer" ]; then
     echo "no valid SurfaceFlinger layer SurfaceView[$package/$package$activity] found" >&2
     exit 1
@@ -150,15 +153,19 @@ for i in $(seq 1 "$runs"); do
     scroll_dump+="$(gesture swipe $((height * 30 / 100)) $((height * 70 / 100)))"$'\n'
   done
   printf '%s' "$scroll_dump" >"$raw/$label-run$i-scroll.txt"
+  adb exec-out screencap -p >"$raw/$label-run$i-after-scroll.png" || true
   scroll="$(printf '%s' "$scroll_dump" | node "$here/sf_latency.mjs")"
 
   points="$(nav_points)"
+  printf '%s
+' "$points" >"$raw/$label-run$i-nav-points.txt"
   pages_dump=""
   while read -r x y; do
     [ -n "$x" ] || continue
     pages_dump+="$(gesture tap "$x" "$y" </dev/null)"$'\n'
   done <<<"$points"
   printf '%s' "$pages_dump" >"$raw/$label-run$i-pages.txt"
+  adb exec-out screencap -p >"$raw/$label-run$i-after-pages.png" || true
   pages="$(printf '%s' "$pages_dump" | node "$here/sf_latency.mjs")"
 
   echo "Run $i: scroll $scroll | page change $pages"

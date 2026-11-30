@@ -80,6 +80,20 @@ nav_points() {
   for i in 0 1 2 3; do echo "$(((2 * i + 1) * width / 8)) $y"; done
 }
 
+# Taps "Got it" on the one-time storage notice. The dialog is modal: while
+# it is open, swipes and taps reach nothing and the app draws no frames.
+dismiss_notice() {
+  local xml b
+  xml="$(adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '\r' || true)"
+  b="$(printf '%s' "$xml" | grep -oE '(content-desc|text)="(Got it|Verstanden)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' |
+    sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | head -n 1)"
+  [ -n "$b" ] || return 0
+  local x1 y1 x2 y2
+  read -r x1 y1 x2 y2 <<<"$b"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) </dev/null
+  sleep 2
+}
+
 # Name of the layer Flutter draws into: the SurfaceView of the activity,
 # not its background layer (the BLAST child where present). The name comes from the device and goes back
 # into the device shell, so only names of the expected form
@@ -115,12 +129,10 @@ gesture() {
   adb shell dumpsys SurfaceFlinger --latency "$q" | tr -d '\r'
 }
 
-# The emulator renders with SwiftShader and presents a frame only every
-# few hundred milliseconds, so gestures are slow and the windows long:
-# a short window holds one frame and no frame time at all.
+# A fast swipe (fling) followed by the settle time of the scroll animation.
 swipe() {
-  adb shell input swipe "$cx" "$1" "$cx" "$2" 1500
-  sleep 1.5
+  adb shell input swipe "$cx" "$1" "$cx" "$2" 300
+  sleep 2
 }
 
 tap() {
@@ -136,6 +148,7 @@ for i in $(seq 1 "$runs"); do
   adb shell am start -W -n "$package/$package$activity" >/dev/null
   for _ in $(seq 1 200); do first_frame_seen && break; sleep 0.2; done
   sleep 5
+  dismiss_notice
 
   adb shell dumpsys SurfaceFlinger --list | tr -d '\r' >"$raw/$label-run$i-layers.txt"
   layer="$(surface_layer)"

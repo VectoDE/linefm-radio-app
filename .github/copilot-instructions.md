@@ -6,6 +6,7 @@ LINEFM Radio is a Flutter app (Android, iOS, macOS, Windows, Linux, web) for the
 
 - Code is English: identifiers, comments, log messages, test names, commit messages, branch names.
 - GitHub Actions files are English only (`python3 tool/check_english_ci.py`).
+- File names, identifiers, comments and test names are English (`python3 tool/check_english_code.py`); user-facing texts stay in the ARB files.
 - Documentation exists in German and English. A change to a page in `docs/de/` has a matching change in `docs/en/` and the other way round.
 - User-facing strings go into the ARB files in both languages. Never hard-code visible text.
 

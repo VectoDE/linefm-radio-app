@@ -29,6 +29,7 @@ Alle drei müssen grün sein. Bei Web-Änderungen zusätzlich `flutter build web
 
 - Bestehende Konventionen übernehmen. Import immer `package:material_ui/material_ui.dart`.
 - Keine neuen Abhängigkeiten ohne Begründung im Änderungsvorschlag.
+- Code ist englisch: Datei- und Ordnernamen, Bezeichner, Kommentare, Testnamen und Logmeldungen. Sichtbare Texte stehen in den ARB-Dateien, Rechtstexte in `assets/legal/`. `python3 tool/check_english_code.py` prüft das in der CI. / Code is English: file names, identifiers, comments, test names and log messages; the CI runs `python3 tool/check_english_code.py`.
 - Keine Zugangsdaten, Schlüssel oder personenbezogenen Daten in Code, Commits oder Tickets. Konfiguration liegt in `config/*.yaml` (nur `*.example.yaml` und `stations.yaml` im Repo, siehe [docs/CONFIGURATION.md](docs/CONFIGURATION.md)).
 - Texte für Menschen (App, Doku, Stores) gehen durch eine Sprachprüfung: klingen wie von einem Menschen geschrieben, echte Umlaute, Fachwörter erklärt.
 - Neue sichtbare Texte kommen in beide Sprachen (Deutsch und Englisch).

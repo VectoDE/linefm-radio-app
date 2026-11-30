@@ -1,13 +1,13 @@
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Sichtbarer Tastatur-Fokusring wie in der Web-App (`outline: 2px solid
-/// accent; outline-offset: 4px`). Erscheint nur bei Tastatur- und
-/// Fernbedienungsnavigation (traditioneller Fokusmodus), nicht bei Touch oder
-/// Mausklick. Der Ring wird ausserhalb des Kindes gezeichnet und aendert das
-/// Layout nicht.
+/// Visible keyboard focus ring as in the web app (`outline: 2px solid
+/// accent; outline-offset: 4px`). Appears only with keyboard and remote
+/// control navigation (traditional focus mode), not with touch or mouse
+/// click. The ring is drawn outside the child and does not change the
+/// layout.
 ///
-/// Kontrast des Rings (`accent` auf `background`): dunkel 18,6:1, hell 17,1:1.
+/// Contrast of the ring (`accent` on `background`): dark 18.6:1, light 17.1:1.
 class FocusRing extends StatefulWidget {
   const FocusRing({
     super.key,

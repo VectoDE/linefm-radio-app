@@ -6,13 +6,13 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/widgets/station_art.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Cover mit Rueckfallkette: Cover-URL, dann Senderlogo, dann Kuerzel
-/// (`StationArt`). Waehrend des Ladens und bei Fehlern bleibt der Rueckfall
-/// sichtbar, das Cover blendet in 250 ms darueber ein. Wechselt [url], wird
-/// ohne Flackern ueberblendet (`gaplessPlayback`).
+/// Cover with a fallback chain: cover URL, then station logo, then
+/// abbreviation (`StationArt`). While loading and on errors the fallback stays
+/// visible, the cover fades in over it in 250 ms. When [url] changes, it
+/// cross-fades without flicker (`gaplessPlayback`).
 ///
-/// Web: `WebHtmlElementStrategy.fallback` laedt Bilder ohne CORS-Freigabe
-/// (iTunes-CDN) ueber ein HTML-Element, statt mit leerer Flaeche zu scheitern.
+/// Web: `WebHtmlElementStrategy.fallback` loads images without CORS approval
+/// (iTunes CDN) through an HTML element instead of failing with a blank area.
 class CoverImage extends StatelessWidget {
   const CoverImage({
     super.key,
@@ -31,17 +31,17 @@ class CoverImage extends StatelessWidget {
 
   final Station station;
 
-  /// Cover-URL (iTunes 600x600) oder null.
+  /// Cover URL (iTunes 600x600) or null.
   final String? url;
   final double size;
 
-  /// Standard: [LinefmMetrics.radiusLogo]. Player: 24 (Handy 16).
+  /// Default: [LinefmMetrics.radiusLogo]. Player: 24 (phone 16).
   final double? borderRadius;
 
-  /// Cover-Schatten wie im Player (Spec 4.4).
+  /// Cover shadow as in the player (spec 4.4).
   final bool shadow;
 
-  /// Beschreibung fuer Screenreader. Null = dekorativ.
+  /// Description for screen readers. Null = decorative.
   final String? semanticLabel;
 
   /// Image provider for [url]: on-device cache first on native platforms.

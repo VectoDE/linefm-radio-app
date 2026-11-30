@@ -6,33 +6,33 @@ import 'package:flutter/services.dart'
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Hinweisblase fuer Maus (Hover) und Touch (Langdruck), ganz ohne
-/// Semantik.
+/// Hint bubble for mouse (hover) and touch (long press), entirely without
+/// semantics.
 ///
-/// Warum nicht `Tooltip`: Der Material-Tooltip haengt seine Blase per
-/// `OverlayPortal` ein. Flutter gibt ihr damit immer einen eigenen
-/// Semantik-Knoten (auch mit `excludeFromSemantics`) und verknuepft ihn im
-/// Web per `aria-owns` mit dem Knopf. Verschwindet die Blase, bleibt das
-/// Attribut stehen und zeigt ins Leere: axe meldet `aria-valid-attr-value`
-/// (kritisch), solange sie sichtbar ist ausserdem `region`.
+/// Why not `Tooltip`: the Material tooltip attaches its bubble via
+/// `OverlayPortal`. Flutter therefore always gives it its own semantics node
+/// (even with `excludeFromSemantics`) and links it to the button on the web
+/// via `aria-owns`. When the bubble disappears, the attribute stays and
+/// points nowhere: axe reports `aria-valid-attr-value` (critical), and
+/// `region` as well while it is visible.
 ///
-/// Hier liegt die Blase in einem eigenen [OverlayEntry] ohne Bezug zum Knopf,
-/// eingehuellt in [ExcludeSemantics]. Der Knopf traegt sein Label selbst
-/// (eigene `Semantics` oder `semanticLabel`). Aussehen und Wartezeit kommen
-/// aus dem [TooltipTheme].
+/// Here the bubble lives in its own [OverlayEntry] unrelated to the button,
+/// wrapped in [ExcludeSemantics]. The button carries its label itself
+/// (own `Semantics` or `semanticLabel`). Look and wait time come from the
+/// [TooltipTheme].
 ///
-/// WCAG 1.4.13 (Inhalt bei Hover oder Fokus):
-/// * schliessbar: Escape blendet die Blase aus, ohne den Fokus zu bewegen;
-/// * hoverbar: Die Blase bleibt stehen, solange der Mauszeiger auf ihr liegt;
-/// * dauerhaft: Sie bleibt, bis Zeiger oder Fokus gehen oder Escape kommt.
-/// Bei Tastaturfokus (nicht bei Fokus durch Tippen) erscheint sie ebenfalls.
-/// Der Fokus-Rahmen um das Kind hat keine eigene Semantik.
+/// WCAG 1.4.13 (content on hover or focus):
+/// * dismissible: Escape hides the bubble without moving the focus;
+/// * hoverable: the bubble stays while the mouse pointer is over it;
+/// * persistent: it stays until pointer or focus leave or Escape is pressed.
+/// It also appears on keyboard focus (not on focus caused by tapping).
+/// The focus frame around the child has no semantics of its own.
 ///
-/// Der Baum um das Kind ist immer gleich (auch bei leerer Meldung), damit
-/// ein Wechsel der Meldung den Zustand des Kindes (Fokus, Ripple) nicht
-/// verwirft. Escape faengt die Blase nur ab, solange sie sichtbar ist; sonst
-/// erreicht die Taste Dialoge und Routen wie gewohnt. Die Blase blendet in
-/// [fadeDuration] ein, bei reduzierter Bewegung sofort.
+/// The tree around the child is always the same (even with an empty message),
+/// so a change of the message does not discard the child's state (focus,
+/// ripple). Escape is only intercepted while the bubble is visible; otherwise
+/// the key reaches dialogs and routes as usual. The bubble fades in over
+/// [fadeDuration], immediately with reduced motion.
 class QuietTooltip extends StatefulWidget {
   const QuietTooltip({super.key, required this.message, required this.child});
 
@@ -43,7 +43,7 @@ class QuietTooltip extends StatefulWidget {
   State<QuietTooltip> createState() => _QuietTooltipState();
 }
 
-/// Einblenddauer der Blase (WCAG 2.3.3: kurz, abschaltbar).
+/// Fade-in duration of the bubble (WCAG 2.3.3: short, can be disabled).
 const Duration fadeDuration = Duration(milliseconds: 120);
 
 class _QuietTooltipState extends State<QuietTooltip> {
@@ -93,7 +93,7 @@ class _QuietTooltipState extends State<QuietTooltip> {
 
   void _onExit(PointerExitEvent _) => _schedule(_exitDelay, _hideNow);
 
-  /// Zeiger auf der Blase: nicht ausblenden (hoverbar).
+  /// Pointer on the bubble: do not hide (hoverable).
   void _onBubbleEnter(PointerEnterEvent _) => _timer?.cancel();
 
   void _onFocusChange(bool focused) {
@@ -140,8 +140,8 @@ class _QuietTooltipState extends State<QuietTooltip> {
               verticalOffset: theme.verticalOffset ?? 24,
               preferBelow: theme.preferBelow ?? true,
             ),
-            // Nur die Blase selbst nimmt den Zeiger an (der Rest des
-            // Overlays laesst ihn durch), damit sie beim Hover stehen bleibt.
+            // Only the bubble itself accepts the pointer (the rest of the
+            // overlay lets it through), so it stays put on hover.
             child: MouseRegion(
               onEnter: _onBubbleEnter,
               onExit: _onExit,
@@ -157,8 +157,8 @@ class _QuietTooltipState extends State<QuietTooltip> {
                       horizontal: LinefmSpace.sm,
                       vertical: LinefmSpace.xs,
                     ),
-                    // Overlay ohne Material: eigener Textstil, sonst zeichnet
-                    // Flutter die gelbe Unterstreichung fuer fehlende Stile.
+                    // Overlay without Material: own text style, otherwise
+                    // Flutter draws the yellow underline for missing styles.
                     child: DefaultTextStyle(
                       style: (textStyle ?? const TextStyle()).copyWith(
                         decoration: TextDecoration.none,
@@ -193,7 +193,7 @@ class _QuietTooltipState extends State<QuietTooltip> {
 
   @override
   Widget build(BuildContext context) {
-    // Immer derselbe Aufbau; bei leerer Meldung zeigt `_show` nichts.
+    // Always the same structure; with an empty message `_show` shows nothing.
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -213,7 +213,7 @@ class _QuietTooltipState extends State<QuietTooltip> {
   }
 }
 
-/// Einblenden der Blase; [Duration.zero] zeigt sie sofort.
+/// Fading in the bubble; [Duration.zero] shows it immediately.
 class _Fade extends StatelessWidget {
   const _Fade({required this.duration, required this.child});
 
@@ -233,7 +233,7 @@ class _Fade extends StatelessWidget {
   }
 }
 
-/// Blase unter (oder ueber) dem Ziel, mittig, im Overlay gehalten.
+/// Bubble below (or above) the target, centered, kept inside the overlay.
 class _BubbleLayout extends SingleChildLayoutDelegate {
   const _BubbleLayout({
     required this.target,

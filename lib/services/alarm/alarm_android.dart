@@ -82,6 +82,18 @@ class AndroidAlarmPlatform implements AlarmPlatform {
   /// Upper limit of occurrences per rule (room for 255 identifiers).
   final int maxSlots;
 
+  /// How late an occurrence may still ring when the device restarts.
+  ///
+  /// After a reboot the package's `BOOT_COMPLETED` receiver re-arms the
+  /// stored occurrences. One that is already due (or due within a few
+  /// seconds) is not handed to `AlarmManager` but rung right away, which
+  /// starts the `mediaPlayback` foreground service from the boot broadcast.
+  /// Android 15 forbids exactly that. With the shortest window the package
+  /// accepts, an occurrence missed during the restart is dropped instead, so
+  /// the boot path only re-registers future alarms with `AlarmManager` and
+  /// playback starts only when an alarm actually fires.
+  static const Duration bootStaleAfter = Duration(seconds: 30);
+
   StreamController<AlarmRing>? _rings;
   StreamSubscription<List<AlarmSettings>>? _ringSub;
   StreamSubscription<(int, DateTime)>? _snoozeSub;
@@ -191,6 +203,7 @@ class AndroidAlarmPlatform implements AlarmPlatform {
           warningNotificationOnKill: false,
           allowSameSecondScheduling: true,
           androidSnoozeDuration: AlarmSchedule.snooze,
+          androidStaleAfter: bootStaleAfter,
           payload: rule.id,
         ),
       );

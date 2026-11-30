@@ -32,12 +32,17 @@ die() {
   exit 1
 }
 
+umask 077
 work="$(mktemp -d)"
 chmod 700 "$work"
 trap 'rm -rf "$work"' EXIT
 
-hex_to_der() { # <hex> <out>
-  perl -e 'print pack("H*", $ARGV[0])' "$1" > "$2"
+hex_to_stdout() { # <public hex constant or public key hex>
+  perl -e 'print pack("H*", $ARGV[0])' "$1"
+}
+
+hex_to_der() { # <hex> <out>; only for public data
+  hex_to_stdout "$1" > "$2"
 }
 
 bin_to_hex() { # <file>
@@ -55,12 +60,12 @@ private_key_pem() {
   else
     printf '%s' "$raw" | tr -d ' \r\n\t' | base64 -d > "$work/key.bin" 2> /dev/null \
       || die "private key is neither PEM nor valid base64"
-    local size hex
+    # Only the constant PKCS#8 prefix goes through argv; the secret bytes
+    # are copied file to file and never appear in a process argument.
+    local size
     size="$(wc -c < "$work/key.bin" | tr -d ' ')"
-    hex="$(bin_to_hex "$work/key.bin")"
     case "$size" in
-      32) hex_to_der "$pkcs8_prefix$hex" "$work/key.der" ;;
-      64) hex_to_der "$pkcs8_prefix${hex:0:64}" "$work/key.der" ;;
+      32 | 64) { hex_to_stdout "$pkcs8_prefix"; head -c 32 "$work/key.bin"; } > "$work/key.der" ;;
       48) cp "$work/key.bin" "$work/key.der" ;;
       *) die "private key has $size bytes, expected 32 (seed), 64 or 48 (PKCS#8 DER)" ;;
     esac
@@ -76,8 +81,16 @@ public_key_of_private() {
   openssl pkey -in "$work/key.pem" -pubout -outform DER | tail -c 32 | base64 -w0
 }
 
-pinned_public_key() {
-  sed -n "s/^ *'\([A-Za-z0-9+/=]\{44\}\)';$/\1/p" "$policy" | head -n1
+pinned_public_keys() {
+  sed -n "/updateSigningPublicKeysBase64/,/];/s/^ *'\([A-Za-z0-9+/=]\{44\}\)',$/\1/p" "$policy"
+}
+
+verify_with() { # <file> <signature> <base64 public key>
+  printf '%s' "$3" | base64 -d > "$work/pub.bin" 2> /dev/null || die "public key is not base64"
+  [ "$(wc -c < "$work/pub.bin" | tr -d ' ')" = 32 ] || die "public key is not 32 bytes"
+  hex_to_der "$spki_prefix$(bin_to_hex "$work/pub.bin")" "$work/pub.der"
+  openssl pkey -pubin -inform DER -in "$work/pub.der" -out "$work/pub.pem"
+  openssl pkeyutl -verify -pubin -inkey "$work/pub.pem" -rawin -in "$1" -sigfile "$2" > /dev/null 2>&1
 }
 
 cmd="${1:-}"
@@ -95,16 +108,16 @@ case "$cmd" in
     ;;
   verify)
     [ $# -ge 3 ] || die "usage: verify <file> <signature> [public-key]"
-    key="${4:-$(pinned_public_key)}"
-    [ -n "$key" ] || die "no public key given and none found in $policy"
-    printf '%s' "$key" | base64 -d > "$work/pub.bin" 2> /dev/null || die "public key is not base64"
-    [ "$(wc -c < "$work/pub.bin" | tr -d ' ')" = 32 ] || die "public key is not 32 bytes"
     [ "$(wc -c < "$3" | tr -d ' ')" = 64 ] || die "signature is not 64 bytes"
-    hex_to_der "$spki_prefix$(bin_to_hex "$work/pub.bin")" "$work/pub.der"
-    openssl pkey -pubin -inform DER -in "$work/pub.der" -out "$work/pub.pem"
-    openssl pkeyutl -verify -pubin -inkey "$work/pub.pem" -rawin -in "$2" -sigfile "$3" > /dev/null \
-      || die "signature does not verify against $key"
-    echo "Ed25519 signature OK ($key)"
+    if [ $# -ge 4 ]; then keys="$4"; else keys="$(pinned_public_keys)"; fi
+    [ -n "$keys" ] || die "no public key given and none found in $policy"
+    for key in $keys; do
+      if verify_with "$2" "$3" "$key"; then
+        echo "Ed25519 signature OK ($key)"
+        exit 0
+      fi
+    done
+    die "signature does not verify against: ${keys//$'\n'/ }"
     ;;
   *)
     die "usage: updater_signature.sh sign|verify|pubkey ..."

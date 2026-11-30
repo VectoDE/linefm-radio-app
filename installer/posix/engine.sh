@@ -716,14 +716,13 @@ forward_root_progress() { # partial|all
     | awk -v skip="$seen" -v base="${HASH_W:-0}" -v bytes="${BYTES:-0}" -v grand="${GRAND:-0}" \
         'NR > skip && $3 > 0 && grand > 0 { printf "progress %d %d\n", base + int(bytes * ($2 / $3)), grand }')
   seen=$(printf '%s\n' "$matched" | wc -l | tr -d ' ')
-  old_ifs=$IFS
-  IFS='
-'
-  # shellcheck disable=SC2086 # split on newlines (IFS above) on purpose
-  for line in $new; do
+  [ -n "$new" ] || return 0
+  # A here-document keeps the loop in this shell, so $last survives it.
+  while read -r line; do
     if [ "$line" != "$last" ]; then emit "$line"; last=$line; fi
-  done
-  IFS=$old_ifs
+  done <<EOF_PROGRESS
+$new
+EOF_PROGRESS
 }
 
 run_root() { # VERB [FLAGS...]

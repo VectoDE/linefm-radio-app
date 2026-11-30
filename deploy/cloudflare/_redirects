@@ -1,3 +1,8 @@
-# Bewusst ohne Regeln. Pages liefert ohne 404.html automatisch index.html fuer unbekannte Pfade
-# (SPA-Modus). Die Regel "/* /index.html 200" lehnt Pages als Endlosschleife ab (mit wrangler
-# pages dev geprueft). Vorhandene Dateien, auch /impressum/ und /datenschutz/, gehen vor.
+# No SPA rule. Without 404.html, Pages switches to SPA mode on its own and serves index.html for
+# unknown paths. Pages rejects the rule "/* /index.html 200" as an infinite loop (checked with
+# wrangler pages dev). Existing files, including /legal-notice/ and /privacy/, win.
+# Former German paths of the legal pages: permanent redirect to the English paths.
+/impressum /legal-notice/ 301
+/impressum/* /legal-notice/:splat 301
+/datenschutz /privacy/ 301
+/datenschutz/* /privacy/:splat 301

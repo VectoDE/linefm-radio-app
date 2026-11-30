@@ -44,10 +44,10 @@
 /asset-manifest.txt
   Cache-Control: no-cache
 
-/impressum/*
+/legal-notice/*
   Cache-Control: no-cache
 
-/datenschutz/*
+/privacy/*
   Cache-Control: no-cache
 
 /lizenz/*

@@ -346,13 +346,19 @@ jobs:
           } > android/key.properties
 
       - name: Build APK (universal)
-        run: flutter build apk $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build apk "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: APK size budget
-        run: python3 -I tool/perf/bundle_budget.py --apk "$(ls build/app/outputs/flutter-apk/app-release*.apk | head -n1)"
+        run: |
+          apks=(build/app/outputs/flutter-apk/app-release*.apk)
+          python3 -I tool/perf/bundle_budget.py --apk "${apks[0]}"
 
       - name: Build AAB
-        run: flutter build appbundle $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build appbundle "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       # Android developers, "Support 16 KB page sizes":
       # https://developer.android.com/guide/practices/page-sizes
@@ -362,10 +368,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apk="$(ls build/app/outputs/flutter-apk/app-release*.apk | head -n1)"
+          apks=(build/app/outputs/flutter-apk/app-release*.apk)
+          apk="${apks[0]}"
           aab=build/app/outputs/bundle/release/app-release.aab
           python3 -I tool/check_android_page_alignment.py "$apk" "$aab"
-          zipalign="$(ls "${ANDROID_HOME:?}"/build-tools/*/zipalign | sort -V | tail -n1)"
+          zipalign="$(printf '%s\n' "${ANDROID_HOME:?}"/build-tools/*/zipalign | sort -V | tail -n1)"
           "$zipalign" -v -c -P 16 4 "$apk" | tail -n 3
 
       # Official signature check of the release APK (apksigner, Build-Tools);
@@ -375,8 +382,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apk="$(ls build/app/outputs/flutter-apk/app-release*.apk | head -n1)"
-          apksigner="$(ls "${ANDROID_HOME:?}"/build-tools/*/apksigner | sort -V | tail -n1)"
+          apks=(build/app/outputs/flutter-apk/app-release*.apk)
+          apk="${apks[0]}"
+          apksigner="$(printf '%s\n' "${ANDROID_HOME:?}"/build-tools/*/apksigner | sort -V | tail -n1)"
           "$apksigner" verify --verbose --print-certs "$apk" | grep -E '^(Verified using|Signer .* certificate (DN|SHA-256))'
 
       - name: Check Android build has no updater
@@ -392,7 +400,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          apk="$(ls build/app/outputs/flutter-apk/app-release*.apk | head -n1)"
+          apks=(build/app/outputs/flutter-apk/app-release*.apk)
+          apk="${apks[0]}"
           cp "$apk" "dist/linefm-radio-${LABEL}-android.apk"
           cp build/app/outputs/bundle/release/app-release.aab "dist/linefm-radio-${LABEL}-android.aab"
           ls -la dist
@@ -470,8 +479,8 @@ jobs:
         shell: bash
         run: |
           mapfile -t web_defines < <(bash tool/web_define_passthrough.sh)
-          # shellcheck disable=SC2086 # FLUTTER_BUILD_FLAGS is a flag list
-          flutter build web $FLUTTER_BUILD_FLAGS --wasm --no-web-resources-cdn --base-href /             --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" "${web_defines[@]}"
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build web "${flutter_flags[@]}" --wasm --no-web-resources-cdn --base-href / --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" "${web_defines[@]}"
 
       - name: Self-host fallback fonts
         run: |
@@ -578,7 +587,9 @@ jobs:
       # tar.gz, deb, rpm and the app AppImage never carry the desktop updater
       # (UPDATER_ENABLED=false); only the setup AppImage may (rebuilt below).
       - name: Build Linux (without updater)
-        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
+        run: |
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build linux "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
 
       - name: Create tar.gz
         run: |
@@ -615,7 +626,9 @@ jobs:
       # Setup AppImage only: rebuild with the value from config/updater.yaml.
       - name: Build Linux for the setup (updater from config)
         if: steps.updater.outputs.enabled == 'true'
-        run: flutter build linux $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build linux "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       # Installer: the shared setup UI (installer/ui) as an AppImage with
       # the POSIX engine (installer/posix) and the app bundle as payload.
@@ -746,7 +759,9 @@ jobs:
       # only the setup may (rebuilt before "Pack installer").
       - name: Build Windows (without updater)
         shell: bash
-        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
+        run: |
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build windows "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER" --dart-define=UPDATER_ENABLED=false
 
       - name: Provide code signing certificate
         id: cert
@@ -824,7 +839,9 @@ jobs:
       - name: Build Windows for the setup (updater from config)
         if: steps.updater.outputs.enabled == 'true'
         shell: bash
-        run: flutter build windows $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build windows "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Sign EXE of the setup build
         if: steps.updater.outputs.enabled == 'true' && needs.meta.outputs.sign_windows == 'true'
@@ -1053,7 +1070,8 @@ jobs:
       - name: Build macOS
         run: |
           dart tool/copyright_xcconfig.dart
-          flutter build macos $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build macos "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Privacy report (macOS bundle)
         run: python3 tool/check_bundle_privacy.py "$APP_PATH" --out out/privacy-macos
@@ -1334,7 +1352,9 @@ jobs:
           features-json: ${{ vars.FEATURES_JSON }}
 
       - name: Build iOS (no-codesign)
-        run: flutter build ios $FLUTTER_BUILD_FLAGS --no-codesign --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
+          flutter build ios "${flutter_flags[@]}" --no-codesign --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       # Verifies that the hand-maintained parts of the Xcode project really end up
       # in the bundle: widget extension embedded, Info.plist keys set, privacy
@@ -1346,26 +1366,26 @@ jobs:
           app=build/ios/iphoneos/Runner.app
           appex="$app/PlugIns/LinefmWidgetExtension.appex"
           fail=0
-          check() { if eval "$2"; then echo "ok    $1"; else echo "MISSING $1"; fail=1; fi; }
+          check() { local label=$1; shift; if "$@"; then echo "ok    $label"; else echo "MISSING $label"; fail=1; fi; }
           val() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
-          check "Widget extension embedded" '[ -x "$appex/LinefmWidgetExtension" ]'
-          check "Widget: bundle ID de.linefm.app.widget" '[ "$(val "$appex/Info.plist" CFBundleIdentifier)" = "de.linefm.app.widget" ]'
-          check "Widget: WidgetKit extension point" '[ "$(val "$appex/Info.plist" NSExtension:NSExtensionPointIdentifier)" = "com.apple.widgetkit-extension" ]'
-          check "Widget: privacy manifest" '[ -f "$appex/PrivacyInfo.xcprivacy" ]'
-          check "App: privacy manifest" '[ -f "$app/PrivacyInfo.xcprivacy" ]'
-          check "App: MinimumOSVersion 16.0" '[ "$(val "$app/Info.plist" MinimumOSVersion)" = "16.0" ]'
-          check "App: UIBackgroundModes audio" 'val "$app/Info.plist" UIBackgroundModes | grep -qx "[[:space:]]*audio"'
-          check "App: CarPlay scene in manifest" '[ -n "$(val "$app/Info.plist" UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneDelegateClassName)" ]'
-          check "App: NSLocalNetworkUsageDescription" '[ -n "$(val "$app/Info.plist" NSLocalNetworkUsageDescription)" ]'
-          check "App: AppIcon as primary icon" '[ "$(val "$app/Info.plist" CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" = "AppIcon" ]'
-          check "App: asset catalog compiled" '[ -f "$app/Assets.car" ]'
+          check "Widget extension embedded" test -x "$appex/LinefmWidgetExtension"
+          check "Widget: bundle ID de.linefm.app.widget" test "$(val "$appex/Info.plist" CFBundleIdentifier)" = "de.linefm.app.widget"
+          check "Widget: WidgetKit extension point" test "$(val "$appex/Info.plist" NSExtension:NSExtensionPointIdentifier)" = "com.apple.widgetkit-extension"
+          check "Widget: privacy manifest" test -f "$appex/PrivacyInfo.xcprivacy"
+          check "App: privacy manifest" test -f "$app/PrivacyInfo.xcprivacy"
+          check "App: MinimumOSVersion 16.0" test "$(val "$app/Info.plist" MinimumOSVersion)" = "16.0"
+          check "App: UIBackgroundModes audio" test -n "$(val "$app/Info.plist" UIBackgroundModes | grep -x "[[:space:]]*audio" || true)"
+          check "App: CarPlay scene in manifest" test -n "$(val "$app/Info.plist" UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneDelegateClassName)"
+          check "App: NSLocalNetworkUsageDescription" test -n "$(val "$app/Info.plist" NSLocalNetworkUsageDescription)"
+          check "App: AppIcon as primary icon" test "$(val "$app/Info.plist" CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" = "AppIcon"
+          check "App: asset catalog compiled" test -f "$app/Assets.car"
           strings -a "$app/Runner" > "$RUNNER_TEMP/runner.strings" || true
           strings -a "$appex/LinefmWidgetExtension" > "$RUNNER_TEMP/widget.strings" || true
           for s in CarPlaySceneDelegate SceneDelegate AlarmNotifications AirPlayRoutePickerFactory \
                    de.linefm.app/carplay de.linefm.app/alarm_ios de.linefm.app/airplay_route_picker; do
-            check "Binary contains $s" 'grep -qF "$s" "$RUNNER_TEMP/runner.strings"'
+            check "Binary contains $s" grep -qF "$s" "$RUNNER_TEMP/runner.strings"
           done
-          check "Widget binary contains group.de.linefm.app" 'grep -qF "group.de.linefm.app" "$RUNNER_TEMP/widget.strings"'
+          check "Widget binary contains group.de.linefm.app" grep -qF "group.de.linefm.app" "$RUNNER_TEMP/widget.strings"
           exit "$fail"
 
       # Privacy report of the built bundle: manifests of the app, the widget

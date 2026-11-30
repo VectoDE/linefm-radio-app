@@ -1370,7 +1370,8 @@ jobs:
 
       # Privacy report of the built bundle: manifests of the app, the widget
       # extension and every embedded framework (plugins, Swift packages), with
-      # Apple's SDK list and the CoreBluetooth usage check. Xcode's own archive
+      # Apple's SDK list, the CoreBluetooth usage check and the code signature
+      # of every embedded framework (codesign --verify --strict, signer listed). Xcode's own archive
       # report exists only in the Organizer, so the bundle is read directly.
       - name: Privacy report (iOS bundle)
         run: python3 tool/check_bundle_privacy.py build/ios/iphoneos/Runner.app --out out/privacy-ios

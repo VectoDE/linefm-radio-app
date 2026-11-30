@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import importlib.util
 import plistlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
@@ -74,6 +76,7 @@ class IosBundleTest(unittest.TestCase):
         r, problems = self.report()
         self.assertEqual(problems, [])
         self.assertIn("| GoogleCast | framework | no | none |", cbp.markdown(r, problems))
+        self.assertIn("| - | - | not checked |", cbp.markdown(r, problems))
 
     def test_spm_resource_bundle_counts_for_its_framework(self) -> None:
         (self.app / "Frameworks" / "Protobuf.framework").mkdir(parents=True)
@@ -108,6 +111,81 @@ class IosBundleTest(unittest.TestCase):
         self.assertEqual(cbp.main([str(self.app), "--out", str(out)]), 0)
         self.assertTrue((out / "privacy-report-runner.md").is_file())
         self.assertTrue((out / "privacy-report-runner.json").is_file())
+
+
+def completed(returncode: int = 0, stdout: str = "", stderr: str = ""):
+    return subprocess.CompletedProcess([], returncode, stdout, stderr)
+
+
+SIGNED = """Executable=/x/GoogleCast.framework/GoogleCast
+Identifier=com.google.GoogleCast
+Authority=Apple Distribution: Google LLC (EQHXZ8M8AV)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EQHXZ8M8AV
+"""
+
+UNSIGNED = {"state": "unsigned", "signer": [], "team": None, "detail": ""}
+
+
+def bundle_with(tmp: str, framework: str) -> tuple[Path, Path]:
+    app = Path(tmp) / "Runner.app"
+    info(app / "Info.plist")
+    manifest(app / cbp.MANIFEST)
+    fw = app / "Frameworks" / f"{framework}.framework"
+    fw.mkdir(parents=True)
+    return app, fw
+
+
+class SignatureTest(unittest.TestCase):
+    def run_signer(self, *calls):
+        with mock.patch.object(cbp.subprocess, "run", side_effect=list(calls)) as run:
+            sig = cbp.codesign_signer(Path("GoogleCast.framework"))
+        return sig, run
+
+    def test_valid_signature_reports_signer(self) -> None:
+        sig, run = self.run_signer(completed(stderr=SIGNED), completed())
+        self.assertEqual(sig["state"], "valid")
+        self.assertEqual(sig["team"], "EQHXZ8M8AV")
+        self.assertEqual(
+            cbp.signer_text(sig),
+            "valid: Apple Distribution: Google LLC (EQHXZ8M8AV) (EQHXZ8M8AV)")
+        verify_args = run.call_args_list[1].args[0]
+        self.assertEqual(verify_args[:4], ["codesign", "--verify", "--strict", "--verbose=2"])
+
+    def test_unsigned_is_not_verified(self) -> None:
+        sig, run = self.run_signer(
+            completed(1, stderr="x: code object is not signed at all"))
+        self.assertEqual(sig["state"], "unsigned")
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(cbp.signer_text(sig), "unsigned")
+
+    def test_adhoc_signature(self) -> None:
+        sig, _ = self.run_signer(
+            completed(stderr="Signature=adhoc\nTeamIdentifier=not set\n"), completed())
+        self.assertEqual(cbp.signer_text(sig), "valid: ad-hoc")
+
+    def test_invalid_signature_fails(self) -> None:
+        sig, _ = self.run_signer(
+            completed(stderr=SIGNED),
+            completed(1, stderr="a sealed resource is missing or invalid"))
+        self.assertEqual(sig["state"], "invalid")
+        with tempfile.TemporaryDirectory() as tmp:
+            app, fw = bundle_with(tmp, "GoogleCast")
+            r = cbp.build_report(app, None, lambda p: sig if p == fw else UNSIGNED)
+            problems = cbp.findings(r)
+            self.assertEqual(problems, [
+                "GoogleCast: code signature does not verify: "
+                "a sealed resource is missing or invalid"])
+            self.assertIn("| invalid: Apple Distribution: Google LLC",
+                          cbp.markdown(r, problems))
+
+    def test_unsigned_framework_is_reported_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = bundle_with(tmp, "App")
+            r = cbp.build_report(app, None, lambda p: UNSIGNED)
+            self.assertEqual(cbp.findings(r), [])
+            self.assertIn("| unsigned |", cbp.markdown(r, []))
 
 
 class MacosBundleTest(unittest.TestCase):

@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsDevelopedBy.
   ///
   /// In de, this message translates to:
-  /// **'Entwickelt von Tim Hauke (VectoDE) für LineFM Studios'**
+  /// **'Entwickelt von Tim Hauke für LineFM Studios'**
   String get creditsDevelopedBy;
 
   /// No description provided for @creditsOwnership.

@@ -33,7 +33,7 @@ const String websiteUrl = 'https://linefm.de';
 /// URLs are configured, the trust badges (Gridinsoft, Trustpilot).
 /// Website, imprint and privacy sit in the settings footer below.
 ///
-/// Credits: "Made by Tim Hauke with ♥", "Entwickelt von Tim Hauke (VectoDE)
+/// Credits: "Made by Tim Hauke with ♥", "Entwickelt von Tim Hauke
 /// fuer LineFM Studios" with a link to GitHub and "LINEFM und die App
 /// gehoeren LineFM Studios."
 class AboutSection extends ConsumerWidget {

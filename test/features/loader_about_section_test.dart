@@ -138,7 +138,7 @@ void main() {
       handle.dispose();
       expect(find.text('Ein Angebot von'), findsOneWidget);
       expect(
-        find.text('Entwickelt von Tim Hauke (VectoDE) für LineFM Studios'),
+        find.text('Entwickelt von Tim Hauke für LineFM Studios'),
         findsOneWidget,
       );
       expect(
@@ -158,7 +158,7 @@ void main() {
       expect(madeByText(), findsOneWidget);
       expect(find.text('A service of'), findsOneWidget);
       expect(
-        find.text('Developed by Tim Hauke (VectoDE) for LineFM Studios'),
+        find.text('Developed by Tim Hauke for LineFM Studios'),
         findsOneWidget,
       );
       expect(
@@ -175,7 +175,7 @@ void main() {
       await tester.pumpWidget(host.app(const SettingsScreen()));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text('Entwickelt von Tim Hauke (VectoDE) für LineFM Studios'),
+        find.text('Entwickelt von Tim Hauke für LineFM Studios'),
       );
       await tester.pump();
       expect(host.opened.single.toString(), 'https://github.com/VectoDE');

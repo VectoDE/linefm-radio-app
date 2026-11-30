@@ -58,8 +58,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsOfferedBy => 'A service of';
 
   @override
-  String get creditsDevelopedBy =>
-      'Developed by Tim Hauke (VectoDE) for LineFM Studios';
+  String get creditsDevelopedBy => 'Developed by Tim Hauke for LineFM Studios';
 
   @override
   String get creditsOwnership =>

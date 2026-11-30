@@ -51,17 +51,17 @@ class AndroidFramesShellTest(unittest.TestCase):
 
     def test_picks_the_activity_surface(self) -> None:
         layers = (
-            "Background for SurfaceView[de.linefm.app/de.linefm.app.MainActivity]#12\n"
-            "SurfaceView[de.linefm.app/de.linefm.app.MainActivity](BLAST)#13\n"
+            "Background for SurfaceView[de.linefm.app/de.linefm.app.MainActivity]\x2312\n"
+            "SurfaceView[de.linefm.app/de.linefm.app.MainActivity](BLAST)\x2313\n"
         )
         out = self._run("surface_layer\n", layers)
-        self.assertEqual(out.strip(), "SurfaceView[de.linefm.app/de.linefm.app.MainActivity](BLAST)#13")
+        self.assertEqual(out.strip(), "SurfaceView[de.linefm.app/de.linefm.app.MainActivity](BLAST)\x2313")
 
     def test_rejects_unexpected_names(self) -> None:
         layers = (
-            "SurfaceView[de.linefm.app/de.linefm.app.MainActivity]'; reboot; '#1\n"
-            "SurfaceView[deXlinefmXapp/deXlinefmXappXMainActivity]#2\n"
-            "SurfaceView[com.other/com.other.MainActivity]#3\n"
+            "SurfaceView[de.linefm.app/de.linefm.app.MainActivity]'; reboot; '\x231\n"
+            "SurfaceView[deXlinefmXapp/deXlinefmXappXMainActivity]\x232\n"
+            "SurfaceView[com.other/com.other.MainActivity]\x233\n"
         )
         self.assertEqual(self._run("surface_layer\n", layers).strip(), "")
 

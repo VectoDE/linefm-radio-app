@@ -1,4 +1,4 @@
-name: PR title and release note
+name: Proposal title and release note
 
 # Checks the title of a change proposal against Conventional Commits and,
 # for feat and fix, the German release note in the body

@@ -28,7 +28,7 @@ flowchart LR
   t_pr -.-> wf_load["Load test / load.yml"]
   t_pr -.-> wf_pages["Pages / pages.yml"]
   t_pr -.-> wf_performance["Performance / performance.yml"]
-  t_pr --> wf_pr_meta["PR title and release note / pr-meta.yml"]
+  t_pr --> wf_pr_meta["Proposal title and release note / pr-meta.yml"]
   t_pr --> wf_semgrep["Semgrep / semgrep.yml"]
   t_pr --> wf_snyk["Snyk / snyk.yml"]
   t_pr --> wf_sonar["SonarCloud / sonar.yml"]
@@ -432,7 +432,7 @@ flowchart LR
   class j_log_gate gate
 ```
 
-#### PR title and release note (`pr-meta.yml`)
+#### Proposal title and release note (`pr-meta.yml`)
 
 ```mermaid
 flowchart LR
@@ -796,7 +796,7 @@ flowchart LR
   t_pr -.-> wf_load["Load test / load.yml"]
   t_pr -.-> wf_pages["Pages / pages.yml"]
   t_pr -.-> wf_performance["Performance / performance.yml"]
-  t_pr --> wf_pr_meta["PR title and release note / pr-meta.yml"]
+  t_pr --> wf_pr_meta["Proposal title and release note / pr-meta.yml"]
   t_pr --> wf_semgrep["Semgrep / semgrep.yml"]
   t_pr --> wf_snyk["Snyk / snyk.yml"]
   t_pr --> wf_sonar["SonarCloud / sonar.yml"]
@@ -1200,7 +1200,7 @@ flowchart LR
   class j_log_gate gate
 ```
 
-#### PR title and release note (`pr-meta.yml`)
+#### Proposal title and release note (`pr-meta.yml`)
 
 ```mermaid
 flowchart LR

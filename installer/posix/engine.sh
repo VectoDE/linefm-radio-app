@@ -702,6 +702,30 @@ root_exec() {
 }
 
 
+# Forwards every progress line of the root helper in $out that was not
+# forwarded yet, mapped onto our scale, in order. Polling only the newest line
+# lost the steps a fast helper wrote between two polls, so the number of
+# progress steps depended on timing. "partial" skips the last line, which the
+# helper may still be writing; "all" (after the helper ended) reads every line.
+# Uses and updates $seen (helper lines handled) and $last (last line emitted).
+forward_root_progress() { # partial|all
+  if [ "$1" = all ]; then src=$(cat "$out" 2>/dev/null); else src=$(sed '$d' "$out" 2>/dev/null); fi
+  matched=$(printf '%s\n' "$src" | grep -E '^progress [0-9]+ [0-9]+$')
+  [ -n "$matched" ] || return 0
+  new=$(printf '%s\n' "$matched" \
+    | awk -v skip="$seen" -v base="${HASH_W:-0}" -v bytes="${BYTES:-0}" -v grand="${GRAND:-0}" \
+        'NR > skip && $3 > 0 && grand > 0 { printf "progress %d %d\n", base + int(bytes * ($2 / $3)), grand }')
+  seen=$(printf '%s\n' "$matched" | wc -l | tr -d ' ')
+  old_ifs=$IFS
+  IFS='
+'
+  # shellcheck disable=SC2086 # split on newlines (IFS above) on purpose
+  for line in $new; do
+    if [ "$line" != "$last" ]; then emit "$line"; last=$line; fi
+  done
+  IFS=$old_ifs
+}
+
 run_root() { # VERB [FLAGS...]
   elev="$WORK/elev"
   rm -rf "$elev"; mkdir -m 755 "$elev" || finish "$EX_FAILED" "Cannot stage"
@@ -726,17 +750,15 @@ run_root() { # VERB [FLAGS...]
   # our scale (the extraction share between HASH_W and HASH_W + BYTES).
   root_exec "$helper" "$@" &
   hp=$!
-  last=""
+  last=""; seen=0
   while :; do
-    line=$(grep -E '^progress [0-9]+ [0-9]+$' "$out" 2>/dev/null | tail -n 1 \
-      | awk -v base="${HASH_W:-0}" -v bytes="${BYTES:-0}" -v grand="${GRAND:-0}" \
-          '$3 > 0 && grand > 0 { printf "progress %d %d", base + int(bytes * ($2 / $3)), grand }')
-    if [ -n "$line" ] && [ "$line" != "$last" ]; then emit "$line"; last=$line; fi
+    forward_root_progress partial
     [ -f "$rc" ] && break
     kill -0 "$hp" 2>/dev/null || { sleep 0.2; [ -f "$rc" ] || echo 1 > "$rc"; break; }
     sleep 0.3
   done
   wait "$hp" 2>/dev/null
+  forward_root_progress all
   code=$(cat "$rc")
   # Forward the helper's log (progress units are the engine's), keep its
   # result for us.

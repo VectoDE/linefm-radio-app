@@ -22,6 +22,7 @@ import importlib
 import io
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "tool" / "fonts" / "source"
@@ -40,12 +41,13 @@ def kept(codepoint: int) -> bool:
 def subset(source: Path) -> bytes:
     """Subset of [source] as TTF bytes."""
     # Imported at run time: fontTools is only installed where fonts are built.
-    ft_subset = importlib.import_module("fontTools.subset")
-    tt_lib = importlib.import_module("fontTools.ttLib")
+    ft_subset: Any = importlib.import_module("fontTools.subset")
+    tt_lib: Any = importlib.import_module("fontTools.ttLib")
 
-    font = tt_lib.TTFont(str(source), recalcTimestamp=False)
-    unicodes = sorted(c for c in font.getBestCmap() if kept(c))
-    options = ft_subset.Options()
+    font: Any = tt_lib.TTFont(str(source), recalcTimestamp=False)
+    cmap: dict[int, str] = font.getBestCmap() or {}
+    unicodes = sorted(c for c in cmap if kept(c))
+    options: Any = ft_subset.Options()
     options.layout_features = ["*"]
     options.name_IDs = ["*"]
     options.name_languages = ["*"]

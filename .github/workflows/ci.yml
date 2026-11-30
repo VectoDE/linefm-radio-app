@@ -45,6 +45,12 @@ jobs:
       - name: Branding
         run: python3 tool/check_branding.py
 
+      # README.md and README.en.md stay current: release badge, workflow badges
+      # that exist, links and screenshots that exist, a Stand date that is not
+      # older than the newest release in CHANGELOG.md.
+      - name: README is current
+        run: python3 tool/check_readme_fresh.py
+
       # Dart files under lib/ and test/ stay at 400 lines or fewer.
       - name: File length limit
         run: python3 tool/check_file_lines.py

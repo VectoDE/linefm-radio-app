@@ -20,7 +20,7 @@ The app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, 
 <!-- trustpilot:start -->
 <!-- trustpilot:end -->
 
-The project is under development. Every merge to `main` produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (flow: [Build and run, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release), German). Not published in any store yet; iOS is prepared but not published. The web version is planned for `https://app.linefm.de`.
+The project is under development. Every merge to `main` produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (flow: [Build and run, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release), German). Not published in any store yet; iOS is prepared but not published. The web version is planned for `https://app.linefm.de`. A script renders the preview images for shared links again on every release ([Web share images](docs/en/web-images.md)).
 
 **Version:** the badge above shows the current version. The scheme: `0.1.x` to `0.9.x` (one patch version per merge, a new minor version per closed milestone), then `1.0.0-rc.N` and `1.0.0`. All 0.x and RC versions are GitHub pre-releases and go to no store. Changes per version: [CHANGELOG.md](CHANGELOG.md) (German).
 

@@ -1,0 +1,15 @@
+{
+  "name": "linefm-media",
+  "private": true,
+  "description": "Renders the web share images (Open Graph, Twitter) with Playwright, see tool/media/generate.mjs",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node generate.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

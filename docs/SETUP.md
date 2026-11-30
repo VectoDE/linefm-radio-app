@@ -1630,7 +1630,7 @@ Die Angaben müssen zur Datenschutzerklärung passen. Im Zweifel anwaltlich prü
 - Wer: Betreiber gibt frei, Entwickler liefert das Bild.
 - Was: Das Bild freigeben, das erscheint, wenn jemand einen Link auf `app.linefm.de` teilt (Open-Graph-Bild: das Vorschaubild, das Messenger und soziale Netzwerke neben dem Link zeigen).
 - Wozu: Es ist das Erste, was viele von der Web-App sehen.
-- Wo eintragen: Freigabe schriftlich an den Entwickler, zum Beispiel per Mail "Vorschaubild freigegeben" mit Datum. Das Bild liegt im Repository unter `web/icons/og-image.png` und im Netz unter `https://app.linefm.de/icons/og-image.png`.
+- Wo eintragen: Freigabe schriftlich an den Entwickler, zum Beispiel per Mail "Vorschaubild freigegeben" mit Datum. Die Bilder liegen im Repository unter `web/social/` (je Seite und Sprache, Übersicht in [Vorschaubilder der Webseiten](de/web-images.md)), das Bild der Startseite im Netz unter `https://app.linefm.de/social/og-start-de.png`.
 - Woher: Der Entwickler zeigt dir das Bild.
 - Prüfschritt: Link auf `https://app.linefm.de/` in einen Messenger einfügen: Die Vorschau zeigt das freigegebene Bild.
 - Wenn es nicht klappt: Alte Vorschau erscheint: Messenger speichern Vorschauen zwischen. Ein paar Stunden warten oder mit einem anderen Dienst testen.

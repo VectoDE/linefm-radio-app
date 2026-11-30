@@ -6,6 +6,10 @@ Alle nennenswerten Änderungen an LINEFM Radio stehen hier. Das Format folgt [Ke
 
 Änderungen seit dem letzten Release stehen hier, bis das nächste Release erscheint. Der Release-Ablauf erzeugt den Eintrag je Release (`tool/release/changelog.py`) und legt die fortgeschriebene Datei als Artefakt `changelog` am Lauf ab.
 
+### Hinzugefügt
+
+- Jede Seite der Web-Version hat jetzt ein eigenes Vorschaubild für geteilte Links, auf Deutsch und Englisch, für Messenger, soziale Netzwerke und X.
+
 ## [0.1.10] - 2026-11-30
 
 Keine für Nutzer sichtbaren Änderungen.

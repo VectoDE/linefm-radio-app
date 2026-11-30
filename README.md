@@ -21,7 +21,7 @@ Die App zum Live-Hören der LINEFM-Sender: LineFM +MAIN, +RAP, +GAMING, +LOFI so
 <!-- trustpilot:end -->
 
 
-Das Projekt ist in Entwicklung. Jeder Merge auf `main` erzeugt eine signierte Vorabversion unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (Ablauf: [Bauen und Starten, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release)). Noch in keinem Store veröffentlicht, iOS ist vorbereitet, aber nicht veröffentlicht. Die Web-Version ist für `https://app.linefm.de` vorgesehen.
+Das Projekt ist in Entwicklung. Jeder Merge auf `main` erzeugt eine signierte Vorabversion unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (Ablauf: [Bauen und Starten, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release)). Noch in keinem Store veröffentlicht, iOS ist vorbereitet, aber nicht veröffentlicht. Die Web-Version ist für `https://app.linefm.de` vorgesehen. Die Vorschaubilder für geteilte Links erzeugt ein Skript bei jedem Release neu ([Vorschaubilder der Webseiten](docs/de/web-images.md)).
 
 **Version:** Das Badge oben zeigt die aktuelle Version. Das Schema: `0.1.x` bis `0.9.x` (eine Patch-Version je Merge, eine neue Minor-Version je abgeschlossenem Meilenstein), danach `1.0.0-rc.N` und `1.0.0`. Alle 0.x- und RC-Versionen sind GitHub-Vorabversionen und gehen in keinen Store. Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 

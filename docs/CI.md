@@ -466,6 +466,7 @@ flowchart LR
 flowchart LR
   j_version["Compute version"]
   j_build[["Build -> build.yml"]]
+  j_web_images["Web share images"]
   j_sign["Checksums, attestation and signature"]
   j_updater_signature["Updater signature (Ed25519)"]
   j_publish["Publish release"]
@@ -477,8 +478,10 @@ flowchart LR
   j_deploy_web[["Web deploy -> deploy-web.yml"]]
   j_log_gate{{"Log gate"}}
   j_version --> j_build
+  j_version --> j_web_images
   j_version --> j_sign
   j_build --> j_sign
+  j_web_images --> j_sign
   j_version --> j_updater_signature
   j_sign --> j_updater_signature
   j_version --> j_publish
@@ -743,8 +746,11 @@ flowchart TD
   r_version["Compute version"]
   r_build["Build (build.yml)"]
   r_version --> r_build
+  r_web_images["Web share images"]
+  r_version --> r_web_images
   r_sign["Checksums, attestation and signature"]
   r_build --> r_sign
+  r_web_images --> r_sign
   r_sign --- r_sign_sbom[/"SBOM (SPDX, CycloneDX)"/]
   r_sign --- r_sign_prov[/"Build-Provenance attestiert"/]
   r_sign --- r_sign_cosign[/"cosign-Signatur (keyless)"/]
@@ -788,6 +794,7 @@ flowchart LR
     a_flatpak_check_yml_bundle["Linux bundle<br/>linux-bundle<br/>.tar.gz"]
   end
   subgraph wf_release["Release / release.yml"]
+    a_release_yml_web_images["Web share images<br/>dist-web-images<br/>.zip"]
     a_release_yml_sign["Checksums, attestation and signature<br/>release-signed"]
   end
   wf_build --> wf_release
@@ -1263,6 +1270,7 @@ flowchart LR
 flowchart LR
   j_version["Compute version"]
   j_build[["Build -> build.yml"]]
+  j_web_images["Web share images"]
   j_sign["Checksums, attestation and signature"]
   j_updater_signature["Updater signature (Ed25519)"]
   j_publish["Publish release"]
@@ -1274,8 +1282,10 @@ flowchart LR
   j_deploy_web[["Web deploy -> deploy-web.yml"]]
   j_log_gate{{"Log gate"}}
   j_version --> j_build
+  j_version --> j_web_images
   j_version --> j_sign
   j_build --> j_sign
+  j_web_images --> j_sign
   j_version --> j_updater_signature
   j_sign --> j_updater_signature
   j_version --> j_publish
@@ -1540,8 +1550,11 @@ flowchart TD
   r_version["Compute version"]
   r_build["Build (build.yml)"]
   r_version --> r_build
+  r_web_images["Web share images"]
+  r_version --> r_web_images
   r_sign["Checksums, attestation and signature"]
   r_build --> r_sign
+  r_web_images --> r_sign
   r_sign --- r_sign_sbom[/"SBOM (SPDX, CycloneDX)"/]
   r_sign --- r_sign_prov[/"Build provenance attested"/]
   r_sign --- r_sign_cosign[/"cosign signature (keyless)"/]
@@ -1585,6 +1598,7 @@ flowchart LR
     a_flatpak_check_yml_bundle["Linux bundle<br/>linux-bundle<br/>.tar.gz"]
   end
   subgraph wf_release["Release / release.yml"]
+    a_release_yml_web_images["Web share images<br/>dist-web-images<br/>.zip"]
     a_release_yml_sign["Checksums, attestation and signature<br/>release-signed"]
   end
   wf_build --> wf_release

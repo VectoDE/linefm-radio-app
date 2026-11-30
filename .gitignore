@@ -83,6 +83,7 @@ GoogleService-Info.plist
 /tool/a11y/out-icons/
 /tool/a11y/out-install/
 /tool/pyright/node_modules/
+/tool/media/node_modules/
 
 # Playwright MCP session output
 .playwright-mcp/

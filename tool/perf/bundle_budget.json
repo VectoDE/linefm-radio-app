@@ -1,5 +1,5 @@
 {
-  "_comment": "Size budget for the release web build (flutter build web --wasm). gzip sizes use level 5 like nginx in deploy/. Baseline: performance run of 25.11.2026; budgets are about 10 % above it. APK baseline: release APK of 27.11.2026 at 75,659,931 bytes. App fonts: Poppins subset without Devanagari (tool/subset_fonts.py), 120,932 bytes raw (before 381,592) on 30.11.2026. Raise a value only with a reason in the commit message.",
+  "_comment": "Size budget for the release web build (flutter build web --wasm). gzip sizes use level 5 like nginx in deploy/. Baseline: performance run of 25.11.2026; budgets are about 10 % above it. APK baseline: release APK of 27.11.2026 at 75,659,931 bytes. App fonts: Poppins subset without Devanagari (tool/subset_fonts.py), 120,932 bytes raw (before 381,592) on 30.11.2026. Raise a value only with a reason in the commit message. The share images under social/ are left out of the images group: only link previews fetch them, the app never loads them.",
   "apk_bytes": 83300000,
   "files_gzip": {
     "main\\.([0-9a-f]+\\.)?dart\\.wasm": 1650000,
@@ -27,7 +27,7 @@
       "max": 135000
     },
     "images": {
-      "pattern": "\\.(png|jpe?g|webp|avif|gif|svg)$",
+      "pattern": "^(?!social/).*\\.(png|jpe?g|webp|avif|gif|svg)$",
       "max": 456000
     }
   }

@@ -8,7 +8,8 @@ name: Release
 # (up to 0.9); 1.0.0-rc.N once only tickets with nur-noch:linefm-studios are # english-ci: allow
 # open; 1.0.0 when nothing is open; after that Conventional Commits. The version is not
 # hard-coded anywhere; pubspec.yaml carries only the placeholder 0.0.0-dev.
-# Builds all platforms via build.yml. The "sign" job creates SHA256SUMS.txt and
+# Builds all platforms via build.yml; "web-images" renders the web share images
+# (tool/media/generate.mjs) into a ZIP. The "sign" job creates SHA256SUMS.txt and
 # an SBOM (SPDX and CycloneDX, syft), creates GitHub attestations (build provenance,
 # SBOM) and signs every release file plus SHA256SUMS.txt keyless with cosign
 # (Sigstore, bundles *.sigstore.json). "updater-signature" signs SHA256SUMS.txt with
@@ -162,6 +163,64 @@ jobs:
       actions: read # read the job logs for the log gate
       checks: read # read the check-run annotations for the log gate
 
+  # Share images for the web pages (Open Graph 1200x630, Twitter 1200x600, per page
+  # and language, tool/media/generate.mjs). Rendered fresh for every release and
+  # handed to "sign" as dist-web-images, so the ZIP gets a checksum, provenance and a
+  # cosign bundle like every other release file. The images in web/social/ are the
+  # committed copy that the web build ships.
+  web-images:
+    name: Web share images
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tool/media/package-lock.json
+
+      - name: Install renderer
+        working-directory: tool/media
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Render images
+        working-directory: tool/media
+        run: node generate.mjs --out="$RUNNER_TEMP/social"
+
+      - name: Create ZIP
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          (cd "$RUNNER_TEMP/social" && zip -q -r -9 "$GITHUB_WORKSPACE/dist/linefm-radio-${TAG#v}-web-images.zip" .)
+          ls -la dist
+
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-web-images
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
   # Signing: only this job gets id-token: write (OIDC for Sigstore).
   # It creates the SBOM and SHA256SUMS.txt, attests the provenance (GitHub attestation,
   # Sigstore) and signs every release file plus SHA256SUMS.txt keyless with cosign.
@@ -169,7 +228,7 @@ jobs:
   # release assets on the release. Verify: docs/RELEASE-VERIFICATION.md.
   sign:
     name: Checksums, attestation and signature
-    needs: [version, build]
+    needs: [version, build, web-images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

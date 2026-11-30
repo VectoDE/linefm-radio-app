@@ -143,11 +143,16 @@ jobs:
             exit 0
           fi
           real=0 fallback=0 gone=0 other=0
+          # Public pages listed in the sitemap (support, legal pages) are meant
+          # to serve content; nikto only flags their names.
+          curl -fsS "$base/sitemap.xml" | grep -oE '<loc>[^<]+</loc>' |
+            sed -E 's#<loc>https?://[^/]+##; s#</loc>##' > "$RUNNER_TEMP/public.txt" || true
           : > "$RUNNER_TEMP/triage.md"
           while IFS=$'\t' read -r id path msg; do
             case "$path" in
               ""|/|/robots.txt|/sitemap.xml) other=$((other + 1)); continue ;;
             esac
+            if grep -qxF "$path" "$RUNNER_TEMP/public.txt"; then other=$((other + 1)); continue; fi
             code=$(curl -sS -o "$RUNNER_TEMP/probe" -w '%{http_code}' "$base$path" || echo 000)
             if [ "$code" = 200 ] && cmp -s "$RUNNER_TEMP/probe" "$RUNNER_TEMP/index.html"; then
               fallback=$((fallback + 1))
@@ -159,7 +164,7 @@ jobs:
             fi
           done < <(jq -r '.. | objects | select(has("msg")) | [(.id // ""), (.url // ""), (.msg // "")] | @tsv' out/nikto.json)
           {
-            echo "**nikto triage:** $fallback single-page fallback (false positives), $gone not served, $other informational (start page, robots.txt, sitemap.xml), $real real"
+            echo "**nikto triage:** $fallback single-page fallback (false positives), $gone not served, $other informational (start page, robots.txt, sitemap.xml and the public pages it lists), $real real"
             echo "- Header \`x-server-env\` (id 999100) comes from \`wrangler pages dev\`, not from the deployed headers."
             cat "$RUNNER_TEMP/triage.md"
           } >> "$GITHUB_STEP_SUMMARY"

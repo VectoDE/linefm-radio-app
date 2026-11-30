@@ -187,7 +187,7 @@ for (const [which, data] of Object.entries(androidFrames)) {
   if (!data) continue;
   const L = data.environment?.runUrl ?? null;
   const runs = data.results ?? [];
-  const meth = `x86_64 emulator, SwiftShader (no GPU), ${which === 'baseline' ? 'state before the performance work' : 'build under test'}, dumpsys gfxinfo, ${runs.length} runs`;
+  const meth = `x86_64 emulator, SwiftShader (no GPU), ${which === 'baseline' ? 'state before the performance work' : 'build under test'}, SurfaceFlinger frame latency, ${runs.length} runs`;
   for (const [phase, label] of [['scroll', 'Scroll station list'], ['pageChange', 'Page change (bottom navigation)']]) {
     const A = `Android frames (${which})`;
     row(A, `${label}: janky frames`, stats(runs.map((r) => r[phase]?.jankyPct)), 'pct', meth, L);

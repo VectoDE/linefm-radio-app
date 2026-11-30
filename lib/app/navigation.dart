@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Bereiche der App. Stationen, Player, Verlauf, Favoriten und Einstellungen
-/// zeigt die Shell selbst; Wecker, Ueber und Recht sind eigene Routen
-/// (`openAlarm`, `openAbout`, `openLegal`), die die Shell oeffnet, wenn
+/// zeigt die Shell selbst; Wecker und Recht sind eigene Routen
+/// (`openAlarm`, `openLegal`), die die Shell oeffnet, wenn
 /// jemand dorthin navigiert.
 enum AppScreen {
   stations,
@@ -11,7 +11,6 @@ enum AppScreen {
   favorites,
   settings,
   alarm,
-  about,
   legal;
 
   /// Wird in der Shell als Inhalt gezeigt (statt als eigene Route).

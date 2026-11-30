@@ -34,7 +34,7 @@
     "description": "Teil 3 von creditsMadeBy (Herz farbig)"
   },
   "creditsOfferedBy": "Ein Angebot von",
-  "creditsDevelopedBy": "Entwickelt von Tim Hauke (VectoDE) für LineFM Studios",
+  "creditsDevelopedBy": "Entwickelt von Tim Hauke für LineFM Studios",
   "creditsOwnership": "LINEFM und die App gehören LineFM Studios.",
   "creditsDeveloperOpen": "Tim Hauke auf GitHub öffnen",
   "radioGruppeName": "RadioGruppe Deutschland",
@@ -392,7 +392,6 @@
     }
   },
   "legalLoadError": "Der Text konnte nicht geladen werden.",
-  "aboutTitle": "Über LINEFM Radio",
   "aboutVersion": "Version {version} ({build})",
   "@aboutVersion": {
     "placeholders": {

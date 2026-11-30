@@ -122,5 +122,14 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(problems, [])
 
 
+class InlineCodeTest(unittest.TestCase):
+    def test_link_syntax_inside_inline_code_is_left_alone(self) -> None:
+        unresolved: list[str] = []
+        text = "Layer `SurfaceView[x](BLAST)` found.\n"
+        out = ws.rewrite(text, "docs/A.md", {}, set(), unresolved)
+        self.assertEqual(out, text)
+        self.assertEqual(unresolved, [])
+
+
 if __name__ == "__main__":
     unittest.main()

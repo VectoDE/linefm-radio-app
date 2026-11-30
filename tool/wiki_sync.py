@@ -34,6 +34,18 @@ BRANCH = "main"
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
 LINK = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 FENCE = re.compile(r"^\s*(```|~~~)")
+CODE_SPAN = re.compile(r"(`+)(.+?)\1")
+
+
+def _outside_code(line: str, transform) -> str:
+    """Apply transform only to the parts of a line outside inline code spans."""
+    out, pos = [], 0
+    for m in CODE_SPAN.finditer(line):
+        out.append(transform(line[pos:m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(transform(line[pos:]))
+    return "".join(out)
 HEADING = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 
 
@@ -124,7 +136,7 @@ def rewrite(text: str, src: str, pages: dict, tracked: set[str], unresolved: lis
     for line in text.splitlines():
         if FENCE.match(line):
             fenced = not fenced
-        out.append(line if fenced else LINK.sub(fix, line))
+        out.append(line if fenced else _outside_code(line, lambda part: LINK.sub(fix, part)))
     return "\n".join(out) + "\n"
 
 

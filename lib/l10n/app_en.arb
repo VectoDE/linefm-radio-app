@@ -16,7 +16,7 @@
   "creditsMadeByAuthor": "Tim Hauke",
   "creditsMadeByTail": " with ♥",
   "creditsOfferedBy": "A service of",
-  "creditsDevelopedBy": "Developed by Tim Hauke (VectoDE) for LineFM Studios",
+  "creditsDevelopedBy": "Developed by Tim Hauke for LineFM Studios",
   "creditsOwnership": "LINEFM and this app belong to LineFM Studios.",
   "creditsDeveloperOpen": "Open Tim Hauke on GitHub",
   "radioGruppeName": "RadioGruppe Deutschland",
@@ -200,7 +200,6 @@
     }
   },
   "legalLoadError": "The text couldn’t be loaded.",
-  "aboutTitle": "About LINEFM Radio",
   "aboutVersion": "Version {version} ({build})",
   "aboutDevVersion": "Development version ({commit})",
   "aboutLicenses": "Open-source licenses",

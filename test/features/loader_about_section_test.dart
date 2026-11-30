@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
-import 'package:linefm_radio/features/about/about_screen.dart';
 import 'package:linefm_radio/features/loader/app_loader.dart';
+import 'package:linefm_radio/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'feature_host.dart';
@@ -124,20 +124,21 @@ void main() {
     });
   });
 
-  group('Ueber-Bereich', () {
+  group('About section in the settings', () {
     setUp(() {});
     testWidgets('Credits deutsch im Wortlaut', (tester) async {
-      useSize(tester, 420, 1600);
+      useSize(tester, 420, 5000);
       final host = FeatureHost();
-      await tester.pumpWidget(host.app(const AboutScreen(), scaffold: false));
+      await tester.pumpWidget(host.app(const SettingsScreen()));
       await tester.pumpAndSettle();
       final handle = tester.ensureSemantics();
+      await tester.pump();
       expect(madeByText(), findsOneWidget);
       expect(find.bySemanticsLabel('Made by Tim Hauke with ♥'), findsOneWidget);
       handle.dispose();
       expect(find.text('Ein Angebot von'), findsOneWidget);
       expect(
-        find.text('Entwickelt von Tim Hauke (VectoDE) für LineFM Studios'),
+        find.text('Entwickelt von Tim Hauke für LineFM Studios'),
         findsOneWidget,
       );
       expect(
@@ -148,20 +149,16 @@ void main() {
     });
 
     testWidgets('Credits englisch im Wortlaut', (tester) async {
-      useSize(tester, 420, 1600);
+      useSize(tester, 420, 5000);
       final host = FeatureHost();
       await tester.pumpWidget(
-        host.app(
-          const AboutScreen(),
-          locale: const Locale('en'),
-          scaffold: false,
-        ),
+        host.app(const SettingsScreen(), locale: const Locale('en')),
       );
       await tester.pumpAndSettle();
       expect(madeByText(), findsOneWidget);
       expect(find.text('A service of'), findsOneWidget);
       expect(
-        find.text('Developed by Tim Hauke (VectoDE) for LineFM Studios'),
+        find.text('Developed by Tim Hauke for LineFM Studios'),
         findsOneWidget,
       );
       expect(
@@ -173,12 +170,12 @@ void main() {
     testWidgets('Entwickler-Link fuehrt auf github.com/VectoDE', (
       tester,
     ) async {
-      useSize(tester, 420, 1600);
+      useSize(tester, 420, 5000);
       final host = FeatureHost();
-      await tester.pumpWidget(host.app(const AboutScreen(), scaffold: false));
+      await tester.pumpWidget(host.app(const SettingsScreen()));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text('Entwickelt von Tim Hauke (VectoDE) für LineFM Studios'),
+        find.text('Entwickelt von Tim Hauke für LineFM Studios'),
       );
       await tester.pump();
       expect(host.opened.single.toString(), 'https://github.com/VectoDE');
@@ -187,9 +184,9 @@ void main() {
     testWidgets('Autor in der Credit-Zeile ist ein Link auf GitHub', (
       tester,
     ) async {
-      useSize(tester, 420, 1600);
+      useSize(tester, 420, 5000);
       final host = FeatureHost();
-      await tester.pumpWidget(host.app(const AboutScreen(), scaffold: false));
+      await tester.pumpWidget(host.app(const SettingsScreen()));
       await tester.pumpAndSettle();
       await tester.tapOnText(find.textRange.ofSubstring('Tim Hauke').first);
       await tester.pump();
@@ -203,14 +200,10 @@ void main() {
       testWidgets('RadioGruppe logo is the bundled original in $brightness', (
         tester,
       ) async {
-        useSize(tester, 420, 1600);
+        useSize(tester, 420, 5000);
         final host = FeatureHost();
         await tester.pumpWidget(
-          host.app(
-            const AboutScreen(),
-            scaffold: false,
-            brightness: brightness,
-          ),
+          host.app(const SettingsScreen(), brightness: brightness),
         );
         await tester.pumpAndSettle();
         final images = tester.widgetList<Image>(find.byType(Image));
@@ -234,10 +227,8 @@ void main() {
     }
 
     testWidgets('Vertrauens-Badges nur mit konfigurierter URL', (tester) async {
-      useSize(tester, 420, 1600);
-      await tester.pumpWidget(
-        FeatureHost().app(const AboutScreen(), scaffold: false),
-      );
+      useSize(tester, 420, 5000);
+      await tester.pumpWidget(FeatureHost().app(const SettingsScreen()));
       await tester.pumpAndSettle();
       expect(find.text('Website-Prüfung bei Gridinsoft'), findsNothing);
       expect(find.text('Bewertungen bei Trustpilot'), findsNothing);
@@ -248,7 +239,7 @@ void main() {
             trustGridinsoftUrl: 'https://gridinsoft.com/x',
             trustTrustpilotUrl: 'https://trustpilot.com/y',
           ),
-        ).app(const AboutScreen(), scaffold: false),
+        ).app(const SettingsScreen()),
       );
       await tester.pumpAndSettle();
       expect(find.text('Website-Prüfung bei Gridinsoft'), findsOneWidget);

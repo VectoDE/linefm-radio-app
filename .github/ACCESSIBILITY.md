@@ -77,7 +77,7 @@ This is a goal, not a finding: it is not proven that the app meets WCAG AA. What
 
 Proven (as of 22 November 2026):
 
-- axe-core 4.x checks the web version across Stations, Player, History, Favorites, Settings, Alarm, About, two dialogs, two sheets, plus the legal notice and privacy policy, at 390 and 1280 px, light and dark. Last documented run (19 November): 58 runs, no violations. The badge in the README shows current runs.
+- axe-core 4.x checks the web version across Stations, Player, History, Favorites, Settings (with the about section), Alarm, two dialogs, two sheets, plus the legal notice and privacy policy, at 390 and 1280 px, light and dark. Last documented run (19 November): 58 runs, no violations. The badge in the README shows current runs.
 - The app's color values are covered by a test (`test/ui/theme/contrast_test.dart`): text reaches at least 4.5:1 on the base surfaces.
 - Names and roles of buttons, dialogs and navigation are checked in widget tests (for example `test/features/icon_action_semantics_test.dart`, `test/ui/widgets/named_dialog_test.dart`).
 - Core components have golden tests in light and dark.

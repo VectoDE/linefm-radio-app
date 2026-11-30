@@ -8,8 +8,8 @@
 // Playwright, enable Flutter semantics (the accessibility tree only appears
 // then), navigate to a view, run axe-core with WCAG 2.0 to 2.2 (A, AA, AAA) and
 // best practices. Views: stations, history, favorites,
-// settings, storage-clearing dialog, alarm, alarm time dialog,
-// about, player (narrow only, when wide it is embedded in the station list),
+// settings (with the about section), storage-clearing dialog, alarm, alarm
+// time dialog, player (narrow only, when wide it is embedded in the station list),
 // sleep timer sheet and favorites export sheet; each at 390
 // and 1280 px, light and dark. Plus imprint and privacy policy (de/en) as
 // static pages.
@@ -190,7 +190,6 @@ const EXPECT = {
   favoriten: { h1: /^FAVORITEN$/i },
   einstellungen: { h1: /^EINSTELLUNGEN$/i },
   wecker: { h1: /^WECKER$/i },
-  ueber: { h1: /^ÜBER LINEFM RADIO$/i },
   player: { h1: null },
   'dialog-speicher-loeschen': { dialog: ['alertdialog', /^Speicher löschen\?$/] },
   // On the web text entry only (see timeEntryMode in alarm_screen.dart).
@@ -235,7 +234,6 @@ function appViews(wide) {
     ['dialog-speicher-loeschen', [settings, ['button', /^Speicher löschen$/]]],
     ['wecker', [settings, ['button', /^Wecker/]]],
     ['dialog-wecker-uhrzeit', [settings, ['button', /^Wecker/], ['button', /^Wecker hinzufügen$/]]],
-    ['ueber', [settings, ['button', /^Über LINEFM Radio/]]],
   ];
   if (!wide) views.push(['player', [['button', /^Player$/]]]);
   // When wide, the player sits in the station list; when narrow it is its own area.

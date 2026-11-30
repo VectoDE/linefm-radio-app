@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsDevelopedBy.
   ///
   /// In de, this message translates to:
-  /// **'Entwickelt von Tim Hauke (VectoDE) für LineFM Studios'**
+  /// **'Entwickelt von Tim Hauke für LineFM Studios'**
   String get creditsDevelopedBy;
 
   /// No description provided for @creditsOwnership.
@@ -1111,12 +1111,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Der Text konnte nicht geladen werden.'**
   String get legalLoadError;
-
-  /// No description provided for @aboutTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Über LINEFM Radio'**
-  String get aboutTitle;
 
   /// No description provided for @aboutVersion.
   ///

@@ -12,7 +12,9 @@ information as Markdown and JSON:
     bundle named after it),
   - the declared required-reason API categories, tracking flag and collected
     data types of every manifest found,
-  - frameworks that Apple lists as commonly used third-party SDKs.
+  - frameworks that Apple lists as commonly used third-party SDKs,
+  - the code signature of every embedded framework (codesign --verify
+    --strict, macOS only) and its signer (Authority, TeamIdentifier).
 
 It fails (exit 1) when
 
@@ -20,7 +22,14 @@ It fails (exit 1) when
   - the app itself or an app extension has no manifest,
   - a framework on Apple's SDK list has no manifest,
   - a binary links CoreBluetooth but the app has no
-    NSBluetoothAlwaysUsageDescription (only checked where otool exists).
+    NSBluetoothAlwaysUsageDescription (only checked where otool exists),
+  - a framework carries a code signature that does not verify (only checked
+    where codesign exists).
+
+An unsigned framework is reported, not failed: a build without code signing
+(iOS --no-codesign) leaves frameworks built from source unsigned or with the
+linker's ad-hoc seal only (counted as unsigned); binary
+SDKs keep their vendor signature, and a broken one fails the check.
 
 Frameworks outside Apple's list without a manifest are listed in the report;
 Apple does not require one for them.
@@ -28,6 +37,7 @@ Apple does not require one for them.
 Sources (Apple):
   https://developer.apple.com/support/third-party-SDK-requirements/
   https://developer.apple.com/documentation/bundleresources/privacy-manifest-files
+  https://developer.apple.com/documentation/xcode/verifying-the-origin-of-your-xcframeworks
 
 Usage:
   python3 tool/check_bundle_privacy.py <path/to/App.app> --out <dir>
@@ -71,6 +81,7 @@ APPLE_SDK_LIST = frozenset(
 )
 
 Linker = Callable[[Path], list[str]]
+Signer = Callable[[Path], dict]
 
 
 def otool_linker(binary: Path) -> list[str]:
@@ -79,6 +90,52 @@ def otool_linker(binary: Path) -> list[str]:
         ["otool", "-L", str(binary)], capture_output=True, text=True, check=False
     ).stdout
     return [line.strip().split(" ")[0] for line in out.splitlines()[1:]]
+
+
+def codesign_signer(bundle: Path) -> dict:
+    """Signature state of [bundle] via codesign (macOS only).
+
+    state: "valid", "unsigned" or "invalid"; signer: Authority chain
+    (empty for ad-hoc signatures); team: TeamIdentifier or None.
+    """
+    shown = subprocess.run(
+        ["codesign", "-d", "--verbose=2", str(bundle)],
+        capture_output=True, text=True, check=False,
+    )
+    text = shown.stdout + shown.stderr
+    if "not signed at all" in text:
+        return {"state": "unsigned", "signer": [], "team": None, "detail": ""}
+    lines = text.splitlines()
+    # The linker signs every Mach-O ad hoc ("linker-signed") when the build
+    # itself does not sign; that seal covers no resources and is no
+    # signature of a vendor, so it counts as unsigned.
+    if any("linker-signed" in line for line in lines if line.startswith("CodeDirectory")):
+        return {"state": "unsigned", "signer": [], "team": None,
+                "detail": "linker-signed ad hoc"}
+    authority = [line.split("=", 1)[1].strip() for line in lines
+                 if line.startswith("Authority=")]
+    team = next((line.split("=", 1)[1].strip() for line in lines
+                 if line.startswith("TeamIdentifier=")), None)
+    if team == "not set":
+        team = None
+    verify = subprocess.run(
+        ["codesign", "--verify", "--strict", "--verbose=2", str(bundle)],
+        capture_output=True, text=True, check=False,
+    )
+    detail = (verify.stderr or verify.stdout).strip()
+    state = "valid" if verify.returncode == 0 else "invalid"
+    return {"state": state, "signer": authority, "team": team, "detail": detail}
+
+
+def signer_text(sig: dict | None) -> str:
+    """Signature column of the report."""
+    if sig is None:
+        return "not checked"
+    if sig["state"] == "unsigned":
+        return "unsigned"
+    who = sig["signer"][0] if sig["signer"] else "ad-hoc"
+    team = f" ({sig['team']})" if sig["team"] else ""
+    return f"{sig['state']}: {who}{team}"
 
 
 def is_macos_bundle(app: Path) -> bool:
@@ -168,7 +225,8 @@ def own_manifests(kind: str, bundle: Path, app: Path) -> list[Path]:
     return [p for p in top if p.is_file()]
 
 
-def build_report(app: Path, linker: Linker | None) -> dict:
+def build_report(app: Path, linker: Linker | None,
+                 signer: Signer | None = None) -> dict:
     bundles = []
     claimed: set[Path] = set()
     res = resource_bundles(app)
@@ -186,6 +244,7 @@ def build_report(app: Path, linker: Linker | None) -> dict:
             "name": name,
             "apple_list": kind == "framework" and name in APPLE_SDK_LIST,
             "manifests": [parse_manifest(p) for p in paths],
+            "signature": signer(path) if signer and kind == "framework" else None,
         })
     for rb in res:
         if rb not in claimed:
@@ -216,6 +275,9 @@ def findings(report: dict) -> list[str]:
             out.append(f"{b['name']} ({b['kind']}): no {MANIFEST}")
         if b["apple_list"] and not b["manifests"]:
             out.append(f"{b['name']}: on Apple's SDK list but no {MANIFEST}")
+        sig = b.get("signature")
+        if sig and sig["state"] == "invalid":
+            out.append(f"{b['name']}: code signature does not verify: {sig['detail']}")
     bt = report["bluetooth"]
     if bt["linked_by"] and not bt["usage_description"]:
         out.append("CoreBluetooth linked by " + ", ".join(bt["linked_by"])
@@ -225,16 +287,17 @@ def findings(report: dict) -> list[str]:
 
 def markdown(report: dict, problems: list[str]) -> str:
     lines = [f"# Privacy report: {report['app']}", "",
-             "| Bundle | Kind | Apple SDK list | Manifest | Tracking | Required-reason APIs | Collected data |",
-             "|---|---|---|---|---|---|---|"]
+             "| Bundle | Kind | Apple SDK list | Manifest | Tracking | Required-reason APIs | Collected data | Signature |",
+             "|---|---|---|---|---|---|---|---|"]
     for b in report["bundles"]:
         ms = [m for m in b["manifests"] if "error" not in m]
-        lines.append("| {} | {} | {} | {} | {} | {} | {} |".format(
+        lines.append("| {} | {} | {} | {} | {} | {} | {} | {} |".format(
             b["name"], b["kind"], "yes" if b["apple_list"] else "no",
             len(b["manifests"]) or "none",
             "yes" if any(m["tracking"] for m in ms) else "no",
             ", ".join(sorted({a for m in ms for a in m["apis"]})) or "-",
             ", ".join(sorted({d for m in ms for d in m["collected"]})) or "-",
+            signer_text(b.get("signature")) if b["kind"] == "framework" else "-",
         ))
     bt = report["bluetooth"]
     lines += ["", "CoreBluetooth: " + (
@@ -255,7 +318,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"bundle not found: {a.app}", file=sys.stderr)
         return 1
     linker = otool_linker if shutil.which("otool") else None
-    report = build_report(a.app, linker)
+    signer = codesign_signer if shutil.which("codesign") else None
+    report = build_report(a.app, linker, signer)
     problems = findings(report)
     a.out.mkdir(parents=True, exist_ok=True)
     stem = a.app.stem.lower()

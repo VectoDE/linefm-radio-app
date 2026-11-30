@@ -1,4 +1,4 @@
-// Smoke tests for tool/perf/gfxinfo.mjs and tool/perf/summarize.mjs.
+// Smoke tests for tool/perf/sf_latency.mjs and tool/perf/summarize.mjs.
 //   node --test tool/perf/test/
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -8,30 +8,42 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { parseGfxinfo } from '../gfxinfo.mjs';
+import { parseSfLatency } from '../sf_latency.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 
-const DUMP = `Applications Graphics Acceleration Info:
-** Graphics info for pid 1234 [de.linefm.app] **
-Stats since: 1234ns
-Total frames rendered: 240
-Janky frames: 30 (12.50%)
-50th percentile: 9ms
-90th percentile: 21ms
-95th percentile: 34ms
-99th percentile: 81ms
-Number Missed Vsync: 3
-`;
+const R = 16666666;
+const row3 = (t) => `${t - 1000} ${t} ${t - 500}`;
+// Two gestures: frames every 16.7 ms with one missed vsync, then an idle gap.
+const DUMP = [
+  String(R),
+  '0 0 0',
+  row3(1_000_000_000),
+  row3(1_016_666_666),
+  row3(1_033_333_332),
+  row3(1_066_666_664),
+  '9223372036854775807 9223372036854775807 9223372036854775807',
+  String(R),
+  row3(5_000_000_000),
+  row3(5_016_666_666),
+  row3(9_000_000_000),
+].join('\n');
 
-test('parseGfxinfo reads the summary block', () => {
-  assert.deepEqual(parseGfxinfo(DUMP), {
-    totalFrames: 240, jankyFrames: 30, jankyPct: 12.5, p50Ms: 9, p90Ms: 21, p95Ms: 34, p99Ms: 81,
-  });
+test('parseSfLatency reads frame gaps across gestures', () => {
+  const r = parseSfLatency(DUMP);
+  assert.equal(r.totalFrames, 4);
+  assert.equal(r.jankyFrames, 1);
+  assert.equal(r.jankyPct, 25);
+  assert.equal(r.p50Ms, 16.67);
+  assert.equal(r.p99Ms, 33.33);
+  assert.equal(r.refreshMs, 16.67);
 });
 
-test('parseGfxinfo returns null for missing fields', () => {
-  assert.equal(parseGfxinfo('nothing here').p90Ms, null);
+test('parseSfLatency returns nulls without frames', () => {
+  const r = parseSfLatency('nothing here');
+  assert.equal(r.totalFrames, 0);
+  assert.equal(r.p90Ms, null);
+  assert.equal(r.jankyPct, null);
 });
 
 const start = (label, frames) => ({

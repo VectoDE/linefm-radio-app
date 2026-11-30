@@ -61,7 +61,7 @@ Festzuhalten, damit später keine Zweifel entstehen:
 - [ ] Tim Hauke (VectoDE) hat die App **unentgeltlich für LineFM Studios** entwickelt.
 - [ ] LINEFM, die Marke, die Logos und das App-Icon gehören LineFM Studios.
 - [ ] Der Quellcode steht unter "Alle Rechte vorbehalten", ohne Open-Source-Lizenz. Er ist sichtbar, aber nicht frei nutzbar. Schriftlich regeln, wer die Rechte am Code hat und was LineFM Studios damit tun darf (Weiterentwicklung durch Dritte, Weitergabe, Übergabe des Repos).
-- [ ] Der Hinweis "Entwickelt von Tim Hauke (VectoDE) für LineFM Studios" mit GitHub-Link bleibt im Über-Bereich der App. LineFM Studios stimmt dem Wortlaut zu.
+- [ ] Der Hinweis "Entwickelt von Tim Hauke für LineFM Studios" mit GitHub-Link bleibt im Abschnitt „Über LINEFM Radio“ der Einstellungen. LineFM Studios stimmt dem Wortlaut zu.
 - [ ] Übergabe: Repository, Zugänge und Schlüssel. Upload-Schlüssel (Android) und Konten gehören LineFM Studios und liegen im Passwortmanager von LineFM Studios. Wer verwaltet die Stores nach dem Start?
 - [ ] Wartung nach dem Start: Wer reagiert auf Fehler, Store-Rückfragen und Updates?
 

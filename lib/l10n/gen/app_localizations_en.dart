@@ -58,8 +58,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsOfferedBy => 'A service of';
 
   @override
-  String get creditsDevelopedBy =>
-      'Developed by Tim Hauke (VectoDE) for LineFM Studios';
+  String get creditsDevelopedBy => 'Developed by Tim Hauke for LineFM Studios';
 
   @override
   String get creditsOwnership =>
@@ -618,9 +617,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalLoadError => 'The text couldn’t be loaded.';
-
-  @override
-  String get aboutTitle => 'About LINEFM Radio';
 
   @override
   String aboutVersion(String build, String version) {

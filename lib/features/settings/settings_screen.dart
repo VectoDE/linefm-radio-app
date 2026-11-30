@@ -5,16 +5,16 @@ import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/domain/alarm/alarm_schedule.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
-import 'package:linefm_radio/features/about/about_screen.dart';
-import 'package:linefm_radio/features/about/radiogruppe_logo.dart';
 import 'package:linefm_radio/features/alarm/alarm_screen.dart';
 import 'package:linefm_radio/features/consent/cast_consent.dart';
 import 'package:linefm_radio/features/consent/google_consent.dart';
 import 'package:linefm_radio/features/legal/external_link.dart';
 import 'package:linefm_radio/features/legal/legal_document.dart';
 import 'package:linefm_radio/features/legal/legal_screen.dart';
+import 'package:linefm_radio/features/settings/about_section.dart';
 import 'package:linefm_radio/features/settings/clear_storage.dart';
 import 'package:linefm_radio/features/settings/platform_info.dart';
+import 'package:linefm_radio/features/settings/radiogruppe_logo.dart';
 import 'package:linefm_radio/features/settings/sleep_timer_row.dart';
 import 'package:linefm_radio/features/update/update_section.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
@@ -34,7 +34,7 @@ part 'settings_sections.dart';
 /// marquee, remember volume, play on start, appearance (system /
 /// light / dark), tray (desktop only), sleep timer, alarm, statistics and
 /// error reports (only with configured telemetry), clear storage,
-/// About section and footer with "Ein Angebot von" + RadioGruppe logo.
+/// about section (version, credits, licences) and footer with "Ein Angebot von" + RadioGruppe logo.
 ///
 /// Pure content without its own scaffold; the shell puts it into the frame.
 class SettingsScreen extends ConsumerWidget {
@@ -210,7 +210,7 @@ class SettingsScreen extends ConsumerWidget {
         // Constant: without the updater the section is not compiled in.
         if (kUpdaterEnabled) const UpdateSection(),
         const _StorageSection(),
-        _NavRow(title: l10n.settingAboutTitle, onTap: () => openAbout(context)),
+        const AboutSection(),
         const SizedBox(height: 40),
         const _Footer(),
       ]),

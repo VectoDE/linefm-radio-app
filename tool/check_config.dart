@@ -62,6 +62,7 @@ class _OneOf extends _Type {
 const _str = _Str();
 const _bool = _Bool();
 const _https = _Str(r'^$|^https://\S+$');
+const _hex24 = _Str(r'^$|^[0-9a-f]{24}$');
 
 const Map<String, Map<String, _Type>> _schemas = <String, Map<String, _Type>>{
   'app': <String, _Type>{
@@ -84,7 +85,6 @@ const Map<String, Map<String, _Type>> _schemas = <String, Map<String, _Type>>{
     'GTM_ID': _Str(r'^$|^GTM-[A-Z0-9]+$'),
     'GA4_MEASUREMENT_ID': _Str(r'^$|^G-[A-Z0-9]+$'),
     'TRUST_GRIDINSOFT_URL': _https,
-    'TRUST_TRUSTPILOT_URL': _https,
     'STATIONS_URL': _https,
   },
   'features': <String, _Type>{'showListenerCount': _bool},
@@ -107,6 +107,13 @@ const Map<String, Map<String, _Type>> _schemas = <String, Map<String, _Type>>{
     'sentryDsn': _https,
     'sentryEnvironment': _str,
     'firebaseEnabled': _bool,
+  },
+  'trustpilot': <String, _Type>{
+    'profileUrl': _Str(
+      r'^$|^https://(www|de)\.trustpilot\.com/review/[A-Za-z0-9.-]+/?$',
+    ),
+    'businessUnitId': _hex24,
+    'templateId': _hex24,
   },
   'updater': <String, _Type>{
     'enabled': _bool,
@@ -169,7 +176,12 @@ List<String> _check(File file, String name, List<String> notes) {
   final example = match.group(2) != null;
   return <String>[
     ..._missingComments(text),
-    ..._checkSchema(text, schema, example: example),
+    ..._checkSchema(
+      text,
+      schema,
+      example: example,
+      emptyMeansOff: match.group(1) == 'trustpilot',
+    ),
     if (example && match.group(1) == 'app') ..._appKeysInCode(text),
   ];
 }
@@ -222,10 +234,13 @@ List<String> _checkSchema(
   String text,
   Map<String, _Type> schema, {
   required bool example,
+  bool emptyMeansOff = false,
 }) {
   final errors = <String>[];
   final data = _readYaml(text, errors);
   if (data == null) return errors;
+  // An empty real file means "off" (e.g. config/trustpilot.yaml).
+  if (data.isEmpty && !example && emptyMeansOff) return errors;
   for (final key in schema.keys) {
     if (!data.containsKey(key)) errors.add('Key "$key" is missing.');
   }
@@ -269,6 +284,14 @@ const Map<String, String> _updaterDefines = <String, String>{
   'channel': 'UPDATER_CHANNEL',
 };
 
+// Build values from config/trustpilot.yaml (key in the file -> define name).
+// The real file is committed; missing or empty = Trustpilot is off.
+const Map<String, String> _trustpilotDefines = <String, String>{
+  'profileUrl': 'TRUST_TRUSTPILOT_URL',
+  'businessUnitId': 'TRUSTPILOT_BUSINESS_UNIT_ID',
+  'templateId': 'TRUSTPILOT_TEMPLATE_ID',
+};
+
 // Set by the build or release workflow, never by the operator.
 const Set<String> _injectedKeys = <String>{
   'APP_VERSION',
@@ -295,7 +318,8 @@ List<String> _appKeysInCode(String text) {
         in read
             .difference(features)
             .difference(_injectedKeys)
-            .difference(_updaterDefines.values.toSet()))
+            .difference(_updaterDefines.values.toSet())
+            .difference(_trustpilotDefines.values.toSet()))
       if (!data.containsKey(key))
         'Key "$key" is missing (read by the app code).',
   ];
@@ -321,20 +345,30 @@ List<String> _checkStations(File file, List<String> notes) {
 }
 
 /// Build values for --dart-define-from-file: default values of the schemas,
-/// overridden by config/app.yaml, config/features.yaml and
-/// config/updater.yaml (validated; updater keys as UPDATER_*).
+/// overridden by config/app.yaml, config/features.yaml,
+/// config/updater.yaml and config/trustpilot.yaml (validated; updater keys as
+/// UPDATER_*, Trustpilot keys as TRUST_TRUSTPILOT_URL and TRUSTPILOT_*).
 int _writeDefines(File out) {
   final values = <String, Object>{};
-  for (final topic in <String>['app', 'features', 'updater']) {
+  for (final topic in <String>['app', 'features', 'updater', 'trustpilot']) {
     final schema = _schemas[topic]!;
-    String name(String key) => topic == 'updater' ? _updaterDefines[key]! : key;
+    String name(String key) => switch (topic) {
+      'updater' => _updaterDefines[key]!,
+      'trustpilot' => _trustpilotDefines[key]!,
+      _ => key,
+    };
     for (final e in schema.entries) {
       values[name(e.key)] = e.value.standard;
     }
     final real = File('config/$topic.yaml');
     if (!real.existsSync()) continue;
     final text = real.readAsStringSync();
-    final errors = _checkSchema(text, schema, example: false);
+    final errors = _checkSchema(
+      text,
+      schema,
+      example: false,
+      emptyMeansOff: topic == 'trustpilot',
+    );
     if (errors.isNotEmpty) {
       for (final e in errors) {
         stderr.writeln('check_config: ERROR ${real.path}: $e');

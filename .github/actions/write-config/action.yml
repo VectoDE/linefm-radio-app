@@ -55,9 +55,6 @@ inputs:
   trust-gridinsoft-url:
     required: false
     default: ""
-  trust-trustpilot-url:
-    required: false
-    default: ""
   firebase-config-json:
     description: >
       Optional JSON object with FIREBASE_* keys (from the secret
@@ -99,7 +96,6 @@ runs:
         CFG_GTM_ID: ${{ inputs.gtm-id }}
         CFG_GA4_MEASUREMENT_ID: ${{ inputs.ga4-measurement-id }}
         CFG_TRUST_GRIDINSOFT_URL: ${{ inputs.trust-gridinsoft-url }}
-        CFG_TRUST_TRUSTPILOT_URL: ${{ inputs.trust-trustpilot-url }}
         CFG_FIREBASE_CONFIG_JSON: ${{ inputs.firebase-config-json }}
         CFG_FEATURES_JSON: ${{ inputs.features-json }}
       run: |
@@ -132,7 +128,6 @@ runs:
           'GTM_ID'               = $env:CFG_GTM_ID
           'GA4_MEASUREMENT_ID'   = $env:CFG_GA4_MEASUREMENT_ID
           'TRUST_GRIDINSOFT_URL' = $env:CFG_TRUST_GRIDINSOFT_URL
-          'TRUST_TRUSTPILOT_URL' = $env:CFG_TRUST_TRUSTPILOT_URL
         }
         $set = @()
         foreach ($k in $map.Keys) {
@@ -168,6 +163,21 @@ runs:
         $upd = Read-FlatYaml $updPath
         $cfg['UPDATER_ENABLED'] = $upd['enabled']
         $cfg['UPDATER_CHANNEL'] = $upd['channel']
+        # Trustpilot from the committed config/trustpilot.yaml. Missing or
+        # empty profileUrl = off: the three values stay empty and no
+        # Trustpilot element is built anywhere.
+        $cfg['TRUST_TRUSTPILOT_URL'] = ''
+        $cfg['TRUSTPILOT_BUSINESS_UNIT_ID'] = ''
+        $cfg['TRUSTPILOT_TEMPLATE_ID'] = ''
+        if (Test-Path 'config/trustpilot.yaml') {
+          $tp = Read-FlatYaml 'config/trustpilot.yaml'
+          if ($tp['profileUrl']) {
+            $cfg['TRUST_TRUSTPILOT_URL'] = $tp['profileUrl']
+            $cfg['TRUSTPILOT_BUSINESS_UNIT_ID'] = $tp['businessUnitId']
+            $cfg['TRUSTPILOT_TEMPLATE_ID'] = $tp['templateId']
+            $set += 'TRUST_TRUSTPILOT_URL'
+          }
+        }
         New-Item -ItemType Directory -Force -Path 'config' | Out-Null
         $cfg | ConvertTo-Json -Depth 5 | Set-Content -Path 'config/app.json' -Encoding utf8NoBOM
 
@@ -180,6 +190,7 @@ runs:
         # and web app only; the store check only knows the telemetry providers).
         $legal = @($providers)
         if ($cfg['GTM_ID'] -or $cfg['GA4_MEASUREMENT_ID']) { $legal += 'ga4' }
+        if ($cfg['TRUST_TRUSTPILOT_URL']) { $legal += 'trustpilot' }
         "legal_providers=$($legal -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
         "providers=$($providers -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
         "firebase=$(if ($cfg['FIREBASE_ENABLED'] -eq $true) { 'true' } else { 'false' })" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8

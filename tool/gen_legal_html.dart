@@ -2,7 +2,7 @@
 // engines) from assets/legal/{de,en}/*.json.
 //
 // Usage (in the repo root):
-//   dart run tool/gen_legal_html.dart [--providers=umami,sentry,firebase,ga4]
+//   dart run tool/gen_legal_html.dart [--providers=umami,sentry,firebase,ga4,trustpilot]
 //       [--values=legal_values.json] [--base-url=https://app.linefm.de]
 //       [--out=web] [--strict] [--fill-assets]
 //
@@ -25,8 +25,13 @@ import 'dart:io';
 const Set<String> telemetryProviders = <String>{'umami', 'sentry', 'firebase'};
 
 /// Further providers with their own consent that do not fall under
-/// `telemetry`: `ga4` = reach measurement with Google (GTM/GA4, web only).
-const Set<String> knownProviders = <String>{...telemetryProviders, 'ga4'};
+/// `telemetry`: `ga4` = reach measurement with Google (GTM/GA4, web only),
+/// `trustpilot` = reviews widget (only with config/trustpilot.yaml).
+const Set<String> knownProviders = <String>{
+  ...telemetryProviders,
+  'ga4',
+  'trustpilot',
+};
 
 /// Loose placeholder pattern, character for character identical to
 /// `PLACEHOLDER_PATTERN` in tool/legal_store_check.py (a test compares

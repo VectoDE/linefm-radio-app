@@ -29,6 +29,8 @@ class AppConfig {
     this.ga4MeasurementId = '',
     this.trustGridinsoftUrl = '',
     this.trustTrustpilotUrl = '',
+    this.trustpilotBusinessUnitId = '',
+    this.trustpilotTemplateId = '',
     this.stationsUrl = '',
     this.showListenerCount = false,
     this.updaterEnabled = false,
@@ -55,6 +57,10 @@ class AppConfig {
     ga4MeasurementId: String.fromEnvironment('GA4_MEASUREMENT_ID'),
     trustGridinsoftUrl: String.fromEnvironment('TRUST_GRIDINSOFT_URL'),
     trustTrustpilotUrl: String.fromEnvironment('TRUST_TRUSTPILOT_URL'),
+    trustpilotBusinessUnitId: String.fromEnvironment(
+      'TRUSTPILOT_BUSINESS_UNIT_ID',
+    ),
+    trustpilotTemplateId: String.fromEnvironment('TRUSTPILOT_TEMPLATE_ID'),
     stationsUrl: String.fromEnvironment('STATIONS_URL'),
     showListenerCount: bool.fromEnvironment('showListenerCount'),
     updaterEnabled: kUpdaterEnabled,
@@ -98,7 +104,15 @@ class AppConfig {
   final String gtmId;
   final String ga4MeasurementId;
   final String trustGridinsoftUrl;
+
+  /// Trustpilot profile from config/trustpilot.yaml (`profileUrl`). Empty =
+  /// Trustpilot is off everywhere (settings entry, TrustBox, consent texts).
   final String trustTrustpilotUrl;
+
+  /// Business unit and template of the TrustBox widget (web only, after
+  /// consent). Without both only the plain profile link is offered.
+  final String trustpilotBusinessUnitId;
+  final String trustpilotTemplateId;
 
   /// Fixed address of the reloadable station list, e.g.
   /// `https://app.linefm.de/stations.yaml`. Empty = bundled list only, no
@@ -119,6 +133,20 @@ class AppConfig {
 
   bool get umamiConfigured => umamiUrl.isNotEmpty && umamiWebsiteId.isNotEmpty;
   bool get sentryConfigured => sentryDsn.isNotEmpty;
+
+  static final RegExp _trustpilotIdPattern = RegExp(r'^[0-9a-f]{24}$');
+
+  /// A Trustpilot profile is configured (the on/off switch for every
+  /// Trustpilot element).
+  bool get trustpilotConfigured => trustTrustpilotUrl.isNotEmpty;
+
+  /// The consent-gated TrustBox widget: web only, profile plus valid IDs.
+  /// Independent of the plain link, which needs no consent.
+  bool get trustpilotWidgetConfigured =>
+      kIsWeb &&
+      trustpilotConfigured &&
+      _trustpilotIdPattern.hasMatch(trustpilotBusinessUnitId) &&
+      _trustpilotIdPattern.hasMatch(trustpilotTemplateId);
 
   static final RegExp _gtmPattern = RegExp(r'^GTM-[A-Z0-9]{4,12}$');
   static final RegExp _ga4Pattern = RegExp(r'^G-[A-Z0-9]{4,16}$');
@@ -170,6 +198,8 @@ class AppConfig {
     String? ga4MeasurementId,
     String? trustGridinsoftUrl,
     String? trustTrustpilotUrl,
+    String? trustpilotBusinessUnitId,
+    String? trustpilotTemplateId,
     String? stationsUrl,
     bool? showListenerCount,
   }) => AppConfig(
@@ -188,6 +218,9 @@ class AppConfig {
     ga4MeasurementId: ga4MeasurementId ?? this.ga4MeasurementId,
     trustGridinsoftUrl: trustGridinsoftUrl ?? this.trustGridinsoftUrl,
     trustTrustpilotUrl: trustTrustpilotUrl ?? this.trustTrustpilotUrl,
+    trustpilotBusinessUnitId:
+        trustpilotBusinessUnitId ?? this.trustpilotBusinessUnitId,
+    trustpilotTemplateId: trustpilotTemplateId ?? this.trustpilotTemplateId,
     stationsUrl: stationsUrl ?? this.stationsUrl,
     showListenerCount: showListenerCount ?? this.showListenerCount,
   );

@@ -131,10 +131,11 @@ Set<String> activeLegalProviders(AppConfig config) => <String>{
   if (config.sentryConfigured) 'sentry',
   if (config.firebaseConfigured) 'firebase',
   if (config.googleAnalyticsConfigured) 'ga4',
+  if (config.trustpilotConfigured) 'trustpilot',
 };
 
 /// Providers that fall under `telemetry` (dialog "Statistics and
-/// error reports"). `ga4` has its own consent and does not count here.
+/// error reports"). `ga4` and `trustpilot` have their own consent and do not count here.
 const Set<String> legalTelemetryProviders = <String>{
   'umami',
   'sentry',

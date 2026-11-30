@@ -324,7 +324,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       - name: Provide upload keystore
@@ -472,7 +471,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       - name: Build web
@@ -581,7 +579,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       # tar.gz, deb, rpm and the app AppImage never carry the desktop updater
@@ -756,7 +753,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       # ZIP and MSIX never carry the desktop updater (UPDATER_ENABLED=false);
@@ -1063,7 +1059,6 @@ jobs:
           gtm-id: ${{ vars.GTM_ID }}
           ga4-measurement-id: ${{ vars.GA4_MEASUREMENT_ID }}
           trust-gridinsoft-url: ${{ vars.TRUST_GRIDINSOFT_URL }}
-          trust-trustpilot-url: ${{ vars.TRUST_TRUSTPILOT_URL }}
           firebase-config-json: ${{ secrets.FIREBASE_CONFIG_JSON }}
 
       # Swift packages (Sentry binaries etc.) resolved into the derived data

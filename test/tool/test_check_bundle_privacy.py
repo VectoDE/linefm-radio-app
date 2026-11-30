@@ -160,6 +160,14 @@ class SignatureTest(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertEqual(cbp.signer_text(sig), "unsigned")
 
+    def test_linker_signed_counts_as_unsigned(self) -> None:
+        shown = ("Executable=/x/Sentry.framework/Sentry\n"
+                 "CodeDirectory v=20400 size=1 flags=0x20002(adhoc,linker-signed) hashes=1\n"
+                 "Signature=adhoc\n")
+        sig, run = self.run_signer(completed(stderr=shown))
+        self.assertEqual(sig["state"], "unsigned")
+        self.assertEqual(run.call_count, 1)
+
     def test_adhoc_signature(self) -> None:
         sig, _ = self.run_signer(
             completed(stderr="Signature=adhoc\nTeamIdentifier=not set\n"), completed())

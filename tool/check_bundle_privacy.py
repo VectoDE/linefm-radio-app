@@ -27,7 +27,8 @@ It fails (exit 1) when
     where codesign exists).
 
 An unsigned framework is reported, not failed: a build without code signing
-(iOS --no-codesign) leaves frameworks built from source unsigned; binary
+(iOS --no-codesign) leaves frameworks built from source unsigned or with the
+linker's ad-hoc seal only (counted as unsigned); binary
 SDKs keep their vendor signature, and a broken one fails the check.
 
 Frameworks outside Apple's list without a manifest are listed in the report;
@@ -105,6 +106,12 @@ def codesign_signer(bundle: Path) -> dict:
     if "not signed at all" in text:
         return {"state": "unsigned", "signer": [], "team": None, "detail": ""}
     lines = text.splitlines()
+    # The linker signs every Mach-O ad hoc ("linker-signed") when the build
+    # itself does not sign; that seal covers no resources and is no
+    # signature of a vendor, so it counts as unsigned.
+    if any("linker-signed" in line for line in lines if line.startswith("CodeDirectory")):
+        return {"state": "unsigned", "signer": [], "team": None,
+                "detail": "linker-signed ad hoc"}
     authority = [line.split("=", 1)[1].strip() for line in lines
                  if line.startswith("Authority=")]
     team = next((line.split("=", 1)[1].strip() for line in lines

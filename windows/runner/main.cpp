@@ -7,19 +7,19 @@
 
 namespace {
 
-// Single-Instance: benannter Mutex pro Benutzersitzung. Gleichen Titel und
-// Fensterklasse wie die Flutter-Fenster nutzen (siehe win32_window.cpp und
+// Single instance: named mutex per user session. Use the same title and
+// window class as the Flutter windows (see win32_window.cpp and
 // desktopWindowTitle in lib/platform/desktop/window_impl.dart).
 constexpr wchar_t kInstanceMutexName[] = L"Local\\de.linefm.app.single-instance";
 constexpr wchar_t kRunnerWindowClass[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 constexpr wchar_t kRunnerWindowTitle[] = L"LINEFM | Radio";
 
-// Reicht die Kommandozeile (z. B. linefm://play?station=rap) per WM_COPYDATA
-// an das erste Fenster weiter und holt es nach vorn. Gibt false zurueck, wenn
-// kein Fenster gefunden wurde.
+// Forwards the command line (e.g. linefm://play?station=rap) to the first
+// window via WM_COPYDATA and brings it to the front. Returns false if no
+// window was found.
 bool ForwardToRunningInstance(const std::vector<std::string> &arguments) {
   HWND existing = nullptr;
-  // Das erste Fenster kann gerade erst entstehen: kurz warten.
+  // The first window may only just be coming up: wait briefly.
   for (int attempt = 0; attempt < 30 && existing == nullptr; ++attempt) {
     existing = ::FindWindowW(kRunnerWindowClass, kRunnerWindowTitle);
     if (existing == nullptr) {
@@ -53,16 +53,16 @@ bool ForwardToRunningInstance(const std::vector<std::string> &arguments) {
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
-  // Single-Instance: Ein zweiter Start holt das erste Fenster in den
-  // Vordergrund, reicht linefm://-Links dorthin weiter und beendet sich.
+  // Single instance: a second start brings the first window to the
+  // foreground, forwards linefm:// links there and exits.
   HANDLE instance_mutex = ::CreateMutexW(nullptr, TRUE, kInstanceMutexName);
   if (instance_mutex != nullptr && ::GetLastError() == ERROR_ALREADY_EXISTS) {
     if (ForwardToRunningInstance(GetCommandLineArguments())) {
       ::CloseHandle(instance_mutex);
       return EXIT_SUCCESS;
     }
-    // Kein Fenster gefunden (erste Instanz haengt oder beendet sich gerade):
-    // normal weiterstarten.
+    // No window found (first instance is hanging or just exiting):
+    // continue starting normally.
   }
 
   // Attach to console when present (e.g., 'flutter run') or create a
@@ -83,8 +83,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
-  // Startposition: spaeter setzt window_manager (initDesktop) die gemerkte
-  // Groesse und Position, bevor das Fenster mit dem ersten Frame erscheint.
+  // Start position: window_manager (initDesktop) later sets the remembered
+  // size and position before the window appears with the first frame.
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
   if (!window.Create(L"LINEFM | Radio", origin, size)) {

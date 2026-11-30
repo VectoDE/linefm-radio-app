@@ -1,26 +1,26 @@
-// Netzpruefung "Reichweitenmessung mit Google" (Consent Mode v2).
+// Network check "Reichweitenmessung mit Google" (analytics with Google, Consent Mode v2).
 //
-// Prueft im echten Web-Build (nach flutter build web, fetch_font_fallback und
-// Postbuild), dass Google erst nach Zustimmung geladen wird:
-//   --mode none  Build ohne GTM_ID/GA4_MEASUREMENT_ID: kein Dialog, keine
-//                einzige Anfrage an Google, Consent-Standard trotzdem "denied".
-//   --mode ids   Build mit Test-IDs (GTM-TEST000, G-TEST000000):
-//                 1. vor der Zustimmung keine Anfrage an Google, axe im Dialog 0,
-//                 2. "Ablehnen" -> weiterhin keine Anfrage, auch nach Neuladen,
-//                 3. "Erlauben" -> gtm.js wird angefordert (im Test abgefangen
-//                    und verworfen, es geht nichts ins Netz), nach Neuladen
-//                    sofort wieder (gespeicherte Zustimmung).
-//                 4. Widerrufen in den Einstellungen (selbe Sitzung) -> _ga-/_gid-/
-//                    _gat-Cookies geloescht, Seite laedt neu, danach keine
-//                    weitere Anfrage an Google und kein neuer Dialog,
-//                 5. deny() ueber die JS-Schnittstelle setzt sofort
-//                    window['ga-disable-<ID>'] (auch fuer IDs aus _ga_<ID>).
-// Jede Anfrage an Google-Hosts wird abgebrochen, bevor sie das Netz erreicht.
+// Checks in the real web build (after flutter build web, fetch_font_fallback and
+// postbuild) that Google is only loaded after consent:
+//   --mode none  Build without GTM_ID/GA4_MEASUREMENT_ID: no dialog, not a
+//                single request to Google, consent default still "denied".
+//   --mode ids   Build with test IDs (GTM-TEST000, G-TEST000000):
+//                 1. before consent no request to Google, axe in the dialog 0,
+//                 2. "Ablehnen" (decline) -> still no request, also after reload,
+//                 3. "Erlauben" (allow) -> gtm.js is requested (intercepted in
+//                    the test and discarded, nothing reaches the network), after
+//                    a reload immediately again (stored consent).
+//                 4. Revoking in the settings (same session) -> _ga-/_gid-/
+//                    _gat cookies deleted, page reloads, afterwards no
+//                    further request to Google and no new dialog,
+//                 5. deny() via the JS interface immediately sets
+//                    window['ga-disable-<ID>'] (also for IDs from _ga_<ID>).
+// Every request to Google hosts is aborted before it reaches the network.
 //
-// Aufruf:
+// Usage:
 //   node analytics_net.mjs --web ../../build/web --mode none
 //   node analytics_net.mjs --web ../../build/web_ga --mode ids
-// Exit 1 bei jedem Verstoss.
+// Exit 1 on any violation.
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -37,7 +37,7 @@ const { values: args } = parseArgs({
   },
 });
 if (!['none', 'ids'].includes(args.mode)) {
-  console.error('--mode muss none oder ids sein');
+  console.error('--mode must be none or ids');
   process.exit(64);
 }
 
@@ -88,11 +88,11 @@ function serve(root) {
 
 const failures = [];
 function check(ok, msg) {
-  console.log(`${ok ? 'OK    ' : 'FEHLER'} ${msg}`);
+  console.log(`${ok ? 'OK    ' : 'FAIL  '} ${msg}`);
   if (!ok) failures.push(msg);
 }
 
-/** Neuer Kontext; jede Anfrage an Google wird notiert und verworfen. */
+/** New context; every request to Google is recorded and discarded. */
 async function newContext(browser) {
   const context = await browser.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   // The engine starts on intent for first-time visitors; this check needs the app.
@@ -110,7 +110,7 @@ async function newContext(browser) {
       google.push(url.href);
       return route.abort();
     }
-    if (url.hostname !== '127.0.0.1') return route.abort(); // laut.fm usw.: hier unnoetig
+    if (url.hostname !== '127.0.0.1') return route.abort(); // laut.fm etc.: not needed here
     return route.continue();
   });
   return { context, google };
@@ -123,7 +123,7 @@ async function boot(page, base) {
   await page.waitForFunction(() => document.querySelectorAll('flt-semantics').length > 3, null, { timeout: 30_000 });
 }
 
-/** Consent-Standard steht in der Datenschicht, bevor irgendetwas geladen wird. */
+/** The consent default is in the data layer before anything is loaded. */
 async function defaultDenied(page) {
   return page.evaluate(() =>
     (window.dataLayer || []).some(
@@ -132,7 +132,7 @@ async function defaultDenied(page) {
   );
 }
 
-/** Cookies, wie Google Analytics sie setzen wuerde, plus ein fremdes Kontroll-Cookie. */
+/** Cookies as Google Analytics would set them, plus a foreign control cookie. */
 async function setGaCookies(page) {
   await page.evaluate(() => {
     for (const c of ['_ga=GA1.1.1.1', '_ga_COOKIE1=GS1.1.1', '_ga_TEST000000=GS1.1.1', '_gid=GA1.1.1', '_gat=1', '_gat_UA1=1', 'linefm_test=1']) {
@@ -150,7 +150,7 @@ async function gaCookies(page) {
   );
 }
 
-/** Einstellungen oeffnen (schmal: Knopf im Kopf). */
+/** Open the settings (narrow: button in the header). */
 async function openSettings(page) {
   const name = /^Einstellungen$/i;
   const target = page.getByRole('button', { name }).or(page.getByRole('tab', { name })).first();
@@ -159,7 +159,7 @@ async function openSettings(page) {
   await page.waitForTimeout(1200);
 }
 
-/** Schalter "Reichweitenmessung mit Google"; scrollt, bis Flutter ihn anlegt. */
+/** The "Reichweitenmessung mit Google" switch; scrolls until Flutter creates it. */
 async function findSwitch(page) {
   const name = /Reichweitenmessung mit Google/;
   const target = page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name })).first();
@@ -188,87 +188,87 @@ async function main() {
       const page = await context.newPage();
       await boot(page, base);
       await page.waitForTimeout(6000);
-      check(await defaultDenied(page), 'Consent-Standard "denied" in der Datenschicht');
-      check((await dialog(page).count()) === 0, 'ohne IDs kein Google-Dialog');
-      check(google.length === 0, `ohne IDs keine Anfrage an Google (${google.length}: ${google.join(', ')})`);
+      check(await defaultDenied(page), 'consent default "denied" in the data layer');
+      check((await dialog(page).count()) === 0, 'no Google dialog without IDs');
+      check(google.length === 0, `no request to Google without IDs (${google.length}: ${google.join(', ')})`);
       await context.close();
     } else {
-      // Ablehnen
+      // Decline
       {
         const { context, google } = await newContext(browser);
         const page = await context.newPage();
         await boot(page, base);
         await dialog(page).waitFor({ state: 'attached', timeout: 30_000 });
         await page.waitForTimeout(3000);
-        check(await defaultDenied(page), 'Consent-Standard "denied" vor der Wahl');
-        // Barrierefreiheit des Dialogs (gleiche Regeln wie run.mjs).
+        check(await defaultDenied(page), 'consent default "denied" before the choice');
+        // Accessibility of the dialog (same rules as run.mjs).
         const axe = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag2aaa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
           .analyze();
         check(
           axe.violations.length === 0,
-          `axe im Google-Dialog: ${axe.violations.length} Verstoesse ${axe.violations.map((v) => v.id).join(', ')}`,
+          `axe in the Google dialog: ${axe.violations.length} violations ${axe.violations.map((v) => v.id).join(', ')}`,
         );
-        check(google.length === 0, `vor der Zustimmung keine Anfrage an Google (${google.join(', ')})`);
+        check(google.length === 0, `no request to Google before consent (${google.join(', ')})`);
         await button(page, 'Ablehnen').evaluate((el) => el.click());
         await page.waitForTimeout(3000);
-        check(google.length === 0, `nach "Ablehnen" keine Anfrage an Google (${google.join(', ')})`);
+        check(google.length === 0, `no request to Google after "Ablehnen" (${google.join(', ')})`);
         await boot(page, base);
         await page.waitForTimeout(4000);
-        check((await dialog(page).count()) === 0, 'nach "Ablehnen" und Neuladen kein erneuter Dialog');
-        check(google.length === 0, `nach "Ablehnen" und Neuladen keine Anfrage (${google.join(', ')})`);
+        check((await dialog(page).count()) === 0, 'no new dialog after "Ablehnen" and reload');
+        check(google.length === 0, `no request after "Ablehnen" and reload (${google.join(', ')})`);
         await context.close();
       }
-      // Erlauben
+      // Allow
       {
         const { context, google } = await newContext(browser);
         const page = await context.newPage();
         await boot(page, base);
         await dialog(page).waitFor({ state: 'attached', timeout: 30_000 });
-        check(google.length === 0, 'vor "Erlauben" keine Anfrage an Google');
+        check(google.length === 0, 'no request to Google before "Erlauben"');
         const gtm = page.waitForRequest((r) => r.url().startsWith('https://www.googletagmanager.com/gtm.js?id=GTM-TEST000'), {
           timeout: 15_000,
         });
         await button(page, 'Erlauben').evaluate((el) => el.click());
-        check(await gtm.then(() => true, () => false), 'nach "Erlauben" wird gtm.js angefordert (abgefangen)');
+        check(await gtm.then(() => true, () => false), 'gtm.js is requested after "Erlauben" (intercepted)');
         const update = await page.evaluate(() =>
           (window.dataLayer || []).some((e) => e && e[0] === 'consent' && e[1] === 'update' && e[2]?.analytics_storage === 'granted'),
         );
-        check(update, 'Consent-Update analytics_storage=granted vor dem Laden');
+        check(update, 'consent update analytics_storage=granted before loading');
         const adsGranted = await page.evaluate(() =>
           (window.dataLayer || []).some((e) => e && e[0] === 'consent' && e[2] && (e[2].ad_storage === 'granted' || e[2].ad_user_data === 'granted')),
         );
-        check(!adsGranted, 'Werbe-Kategorien bleiben abgelehnt');
+        check(!adsGranted, 'advertising categories stay denied');
         const before = google.length;
         const again = page.waitForRequest((r) => r.url().includes('googletagmanager.com/gtm.js'), { timeout: 30_000 });
         await page.reload({ waitUntil: 'load' });
-        check(await again.then(() => true, () => false), 'gespeicherte Zustimmung: nach Neuladen wieder geladen');
-        await page.waitForTimeout(1000); // Route-Handler laeuft nach dem request-Ereignis
-        check(google.length > before, 'zweite Anfrage abgefangen');
-        check(google.every((u) => /^https:\/\/www\.googletagmanager\.com\//.test(u)), `nur googletagmanager.com angefragt (${[...new Set(google)].join(', ')})`);
+        check(await again.then(() => true, () => false), 'stored consent: loaded again after reload');
+        await page.waitForTimeout(1000); // the route handler runs after the request event
+        check(google.length > before, 'second request intercepted');
+        check(google.every((u) => /^https:\/\/www\.googletagmanager\.com\//.test(u)), `only googletagmanager.com requested (${[...new Set(google)].join(', ')})`);
 
-        // Widerrufen in derselben Sitzung (Einstellungen): Cookies weg, Seite
-        // laedt neu, danach keine Anfrage an Google mehr.
+        // Revoke in the same session (settings): cookies gone, page
+        // reloads, afterwards no request to Google any more.
         await boot(page, base);
         await setGaCookies(page);
         await openSettings(page);
         const toggle = await findSwitch(page);
-        check((await toggle.getAttribute('aria-checked')) === 'true', 'Schalter "Reichweitenmessung mit Google" steht auf an');
+        check((await toggle.getAttribute('aria-checked')) === 'true', 'the "Reichweitenmessung mit Google" switch is on');
         const reloaded = page.waitForEvent('load', { timeout: 15_000 });
         const beforeRevoke = google.length;
         await toggle.evaluate((el) => el.click());
-        check(await reloaded.then(() => true, () => false), 'Widerruf laedt die Seite neu (geladenes Google-Tag wird verworfen)');
+        check(await reloaded.then(() => true, () => false), 'revoking reloads the page (the loaded Google tag is discarded)');
         await boot(page, base);
         await page.waitForTimeout(4000);
-        check((await page.evaluate(() => localStorage.getItem('linefm.googleAnalytics'))) === 'denied', 'Widerruf gespeichert ("denied")');
+        check((await page.evaluate(() => localStorage.getItem('linefm.googleAnalytics'))) === 'denied', 'revocation stored ("denied")');
         const left = await gaCookies(page);
-        check(left.length === 0, `nach Widerruf keine _ga-/_gid-/_gat-Cookies (${left.join(', ')})`);
-        check(await page.evaluate(() => document.cookie.includes('linefm_test=1')), 'fremde Cookies bleiben unberuehrt');
-        check(google.length === beforeRevoke, `nach Widerruf keine weitere Anfrage an Google (${google.slice(beforeRevoke).join(', ')})`);
-        check((await dialog(page).count()) === 0, 'nach Widerruf kein erneuter Dialog');
+        check(left.length === 0, `no _ga-/_gid-/_gat cookies after revoking (${left.join(', ')})`);
+        check(await page.evaluate(() => document.cookie.includes('linefm_test=1')), 'foreign cookies stay untouched');
+        check(google.length === beforeRevoke, `no further request to Google after revoking (${google.slice(beforeRevoke).join(', ')})`);
+        check((await dialog(page).count()) === 0, 'no new dialog after revoking');
         await context.close();
       }
-      // Widerruf ueber die JS-Schnittstelle: GA4 wird sofort abgeschaltet.
+      // Revoking via the JS interface: GA4 is switched off immediately.
       {
         const { context } = await newContext(browser);
         const page = await context.newPage();
@@ -288,8 +288,8 @@ async function main() {
           };
         });
         check(state.configured, "deny(): window['ga-disable-G-TEST000000'] = true");
-        check(state.fromCookie, 'deny(): ID aus _ga_<ID>-Cookie ebenfalls abgeschaltet');
-        check(!/(^|; )_g(a|id|at)/.test(state.cookies), `deny(): Cookies sofort geloescht (${state.cookies})`);
+        check(state.fromCookie, 'deny(): ID from the _ga_<ID> cookie is switched off as well');
+        check(!/(^|; )_g(a|id|at)/.test(state.cookies), `deny(): cookies deleted immediately (${state.cookies})`);
         await context.close();
       }
     }
@@ -297,7 +297,7 @@ async function main() {
     await browser.close();
     server.close();
   }
-  console.log(failures.length === 0 ? 'Netzpruefung: alles in Ordnung' : `Netzpruefung: ${failures.length} Verstoesse`);
+  console.log(failures.length === 0 ? 'Network check: all good' : `Network check: ${failures.length} violations`);
   process.exit(failures.length === 0 ? 0 : 1);
 }
 

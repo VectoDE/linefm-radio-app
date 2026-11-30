@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Erzeugt alle App-Icons und Markenassets aus assets/branding/source/main_600.png.
-# Quelle: https://cdn.linefm.de/images/icons/main.png (vom Inhaber freigegeben, 600x600, opak).
-# Optisch unveraendert: nur Hochskalierung (Lanczos), Ebenen-Trennung fuer Android und
-# plattformspezifische Zuschnitte. Voraussetzung: ImageMagick 7 (`magick`).
-# Aufruf aus dem Repo-Root: bash tool/generate_icons.sh
+# Generates all app icons and brand assets from assets/branding/source/main_600.png.
+# Source: https://cdn.linefm.de/images/icons/main.png (approved by the owner, 600x600, opaque).
+# Visually unchanged: upscaling only (Lanczos), layer separation for Android and
+# platform-specific crops. Requires ImageMagick 7 (`magick`).
+# Run from the repo root: bash tool/generate_icons.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,27 +13,27 @@ SRC="assets/branding/source/main_600.png"
 W="$(mktemp -d)"
 trap 'rm -rf "$W"' EXIT
 
-# Markenfarben der Quelle: Flaeche links/rechts der Diagonale.
+# Brand colours of the source: area left/right of the diagonal.
 C_LEFT="rgb(71,71,118)"   # #474776
 C_RIGHT="rgb(75,75,125)"  # #4B4B7D
-# Diagonale in Quellkoordinaten (600 px): x(y) = X0 + SLOPE * y
+# Diagonal in source coordinates (600 px): x(y) = X0 + SLOPE * y
 X0=264.69
 X600=338.31
 
-# 1. Flaeche (Hintergrund-Ebene) als exakter Nachbau der Quelle bei 600 px.
+# 1. Area (background layer) as an exact rebuild of the source at 600 px.
 magick -size 600x600 "xc:$C_RIGHT" -fill "$C_LEFT" \
   -draw "polygon 0,0 $X0,0 $X600,600 0,600" "$W/bg600.png"
 
-# 2. Wortmarke als Alpha-Maske: Quelle = Flaeche + weiss * alpha.
+# 2. Wordmark as alpha mask: source = area + white * alpha.
 magick "$SRC" -alpha off -channel R -separate "$W/oR.png"
 magick "$W/bg600.png" -channel R -separate "$W/bR.png"
 magick "$W/oR.png" "$W/bR.png" -fx "clamp((u-v)/(1-v))" -level 4%,100% \
   -depth 16 "$W/alpha600.png"
 
-# Hilfsfunktionen -----------------------------------------------------------
+# Helper functions -----------------------------------------------------------
 
-# fg N SCALE OUT : weisse Wortmarke auf transparentem NxN-Canvas, Quellmitte = Canvasmitte,
-# Massstab SCALE = Pixel pro Quellpixel.
+# fg N SCALE OUT : white wordmark on a transparent NxN canvas, source centre = canvas centre,
+# scale SCALE = pixels per source pixel.
 fg() {
   local n="$1" scale="$2" out="$3" side
   side="$(awk -v s="$scale" 'BEGIN{printf "%d", 600*s+0.5}')"
@@ -43,20 +43,20 @@ fg() {
     -compose CopyOpacity -composite -strip "$out"
 }
 
-# rs SIZE OUT : Quadrat aus der 1024er Vollflaeche, Lanczos.
+# rs SIZE OUT : square from the 1024 full area, Lanczos.
 rs() { magick assets/branding/icon_1024.png -filter Lanczos -resize "${1}x${1}" -strip -define png:color-type=2 "$2"; }
 
-# sm SIZE OUT : Kleinstufe (<= 32 px), volles Logo. Beste Quelle (600 px statt der
-# hochgerechneten 1024er Flaeche), Lanczos, dezentes Unsharp gegen die Unschaerfe der
-# starken Verkleinerung (Radius 0,5, Staerke 0,8, ohne Schwelle; kein Halo). Optisch
-# unveraendert, nur schaerfer.
+# sm SIZE OUT : smallest sizes (<= 32 px), full logo. Best source (600 px instead of the
+# upscaled 1024 area), Lanczos, subtle unsharp against the blur of the
+# strong downscale (radius 0.5, amount 0.8, no threshold; no halo). Visually
+# unchanged, only sharper.
 sm() { magick "$SRC" -filter Lanczos -resize "${1}x${1}" -unsharp 0x0.5+0.8+0   -alpha off -strip -define png:color-type=2 "$2"; }
 
-# 3. Vollflaeche 1024 (reine Hochskalierung der Quelle).
+# 3. Full area 1024 (pure upscale of the source).
 mkdir -p assets/branding
 magick "$SRC" -filter Lanczos -resize 1024x1024 -alpha off -strip -define png:color-type=2 assets/branding/icon_1024.png
 
-# Ebenen 1024 fuer Weiterverwendung (Wortmarke 1:1, Flaeche).
+# Layers 1024 for reuse (wordmark 1:1, area).
 fg 1024 "$(awk 'BEGIN{printf "%.6f", 1024/600}')" assets/branding/icon_foreground_1024.png
 magick -size 1024x1024 "xc:$C_RIGHT" -fill "$C_LEFT" \
   -draw "polygon 0,0 $(awk -v a="$X0" 'BEGIN{printf "%.3f", a*1024/600}'),0 $(awk -v a="$X600" 'BEGIN{printf "%.3f", a*1024/600}'),1024 0,1024" \
@@ -78,7 +78,7 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
     -draw "circle $(awk -v s="$s" 'BEGIN{printf "%.2f,%.2f %.2f,%.2f", s/2,s/2,s/2,0}')" "$W/rmask.png"
   magick "$RES/mipmap-$d/ic_launcher.png" "$W/rmask.png" -alpha off \
     -compose CopyOpacity -composite -strip "$RES/mipmap-$d/ic_launcher_round.png"
-  # Adaptive Vordergrund: 108dp-Canvas, Wortmarke 1:1 zur Quelle (Radius 30,8dp < 33dp Safe-Zone)
+  # Adaptive foreground: 108dp canvas, wordmark 1:1 to the source (radius 30.8dp < 33dp safe zone)
   px="$(awk -v k="${DENS[$d]}" 'BEGIN{printf "%d", 108*k}')"
   fg "$px" "$(awk -v p="$px" 'BEGIN{printf "%.6f", p/600}')" "$RES/drawable-$d/ic_launcher_foreground.png"
   # Benachrichtigungs-Icon: weiss, transparent, 24dp
@@ -91,7 +91,7 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
 done
 
 mkdir -p "$RES/mipmap-anydpi-v26" "$RES/drawable"
-# Adaptive Hintergrund-Ebene als Vektor: Flaeche aus der Quelle, 108dp-Viewport (Faktor 0,18).
+# Adaptive background layer as a vector: area from the source, 108dp viewport (factor 0.18).
 X0_DP="$(awk -v a="$X0" 'BEGIN{printf "%.2f", a*0.18}')"
 X1_DP="$(awk -v a="$X600" 'BEGIN{printf "%.2f", a*0.18}')"
 cat > "$RES/drawable/ic_launcher_background.xml" <<EOF
@@ -150,7 +150,7 @@ magick "$W/mac824.png" -background none -gravity center -extent 1024x1024 "$W/ma
 for n in 64 128 256 512 1024; do
   magick "$W/mac1024.png" -filter Lanczos -resize "${n}x${n}" -strip "$MAC/app_icon_$n.png"
 done
-# 16 und 32 px: gleiche Schaerfung wie sm, gleiche Form (824/1024-Rundrechteck, Radius 185/824).
+# 16 and 32 px: same sharpening as sm, same shape (824/1024 rounded rectangle, radius 185/824).
 for n in 16 32; do
   inner=$(awk -v "n=$n" 'BEGIN{printf "%d", n*824/1024+0.5}')
   magick "$SRC" -filter Lanczos -resize "${inner}x${inner}" -unsharp 0x0.5+0.8+0 "$W/macs_img.png"
@@ -158,7 +158,7 @@ for n in 16 32; do
   magick "$W/macs_img.png" \( "$W/macs_mask.png" -colorspace gray \) -alpha off -compose CopyOpacity -composite -compose Over -background none -gravity center -extent "${n}x${n}" -strip -define png:color-type=6 "$MAC/app_icon_$n.png"
 done
 
-# 7. Windows: Stufen 16 bis 256; <= 32 px mit Schaerfung aus der 600er Quelle (sm), darueber rs.
+# 7. Windows: sizes 16 to 256; <= 32 px sharpened from the 600 source (sm), larger via rs.
 ICO_LIST=()
 for n in 16 20 24 32 40 48 64 128 256; do
   if [ "$n" -le 32 ]; then sm "$n" "$W/ico_$n.png"; else rs "$n" "$W/ico_$n.png"; fi
@@ -183,7 +183,7 @@ rs 192 web/icons/Icon-maskable-192.png   # Wortmarkenradius 28,5 % < 40 % Safe-Z
 rs 512 web/icons/Icon-maskable-512.png
 rs 180 web/icons/apple-touch-icon.png
 
-# OG-Bild 1200x630: gleiche Flaeche + Diagonale, Wortmarke mittig (Hoehe ca. 40 %).
+# OG image 1200x630: same area + diagonal, wordmark centred (height about 40 %).
 magick -size 1200x630 "xc:$C_RIGHT" -fill "$C_LEFT" \
   -draw "polygon 0,0 $(awk 'BEGIN{printf "%.2f", 573}'),0 $(awk 'BEGIN{printf "%.2f", 573+0.1227*630}'),630 0,630" "$W/og_bg.png"
 magick "$W/alpha600.png" -crop 326x142+135+218 +repage -filter Lanczos -resize 640x \
@@ -191,8 +191,6 @@ magick "$W/alpha600.png" -crop 326x142+135+218 +repage -filter Lanczos -resize 6
 magick -size 1200x630 xc:white "$W/og_mask.png" -alpha off -compose CopyOpacity -composite "$W/og_fg.png"
 magick "$W/og_bg.png" "$W/og_fg.png" -compose Over -composite -strip web/icons/og-image.png
 
-# 10. Social-Preview 1280x640: Quelle ist docs/assets/social-preview.svg, gerendert mit Edge headless
-# (Befehl im Kopf der SVG-Datei). Hochladen nur im Browser durch den Inhaber.
 # 10. Social preview 1280x640: source is docs/assets/social-preview.svg, rendered with headless Edge
 # (command in the SVG header). Upload is only possible in the browser, by the owner.
 

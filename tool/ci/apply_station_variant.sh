@@ -4,9 +4,6 @@
 # with the job. Used by the jobs that prove that adding and removing a station
 # in config/stations.yaml changes the built app.
 #
-# Kopiert die Senderlisten-Variante über config/stations.yaml im CI-Arbeits-
-# verzeichnis und prüft sie. Nichts davon wird eingecheckt.
-#
 #   bash tool/ci/apply_station_variant.sh [variant.yaml]
 set -euo pipefail
 

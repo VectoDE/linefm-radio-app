@@ -1,76 +1,76 @@
-// Einheitlicher Aufgaben-Starter fuer Windows, Linux und macOS, ohne zusaetzliche
-// Laufzeit-Abhaengigkeit (nur dart:).
+// Unified task runner for Windows, Linux and macOS, without an additional
+// runtime dependency (dart: only).
 //
-// Aufruf im Repo-Wurzelverzeichnis:
-//   dart tool/task.dart <aufgabe> [argumente]
+// Run from the repo root:
+//   dart tool/task.dart <task> [arguments]
 //
-// "dart tool/task.dart" statt "dart run tool/task.dart": Mit "run" baut Dart die
-// Native-Asset-Hooks der Abhaengigkeiten (Rust, GTK) mit, das dauert und braucht
-// auf Linux die Systempakete. Die Aufgaben hier brauchen das nicht.
+// "dart tool/task.dart" instead of "dart run tool/task.dart": with "run" Dart also builds
+// the native-asset hooks of the dependencies (Rust, GTK), which is slow and needs
+// the system packages on Linux. The tasks here do not need that.
 //
-// Aufgaben siehe [tasks] oder "dart tool/task.dart help". Beschreibung:
+// For tasks see [tasks] or "dart tool/task.dart help". Description:
 // docs/DEVELOPMENT.md.
 import 'dart:io';
 
-/// Ein Befehl: Programm und Argumente.
+/// One command: program and arguments.
 typedef Command = List<String>;
 
-/// Eine benannte Aufgabe, die aus einem oder mehreren Befehlen besteht.
+/// A named task that consists of one or more commands.
 class TaskDef {
   const TaskDef(this.description, this.build);
 
   final String description;
 
-  /// Liefert die Befehle. [args] sind die Argumente hinter dem Aufgabennamen.
+  /// Returns the commands. [args] are the arguments after the task name.
   final List<Command> Function(List<String> args) build;
 }
 
-/// Aufgaben. Die Reihenfolge entspricht dem, was die CI tut (ci.yml).
+/// Tasks. The order matches what the CI does (ci.yml).
 final Map<String, TaskDef> tasks = <String, TaskDef>{
   'pub-get': TaskDef(
-    'Abhaengigkeiten holen (Lockdatei einhalten)',
+    'Fetch dependencies (respect the lock file)',
     (_) => <Command>[
       <String>['flutter', 'pub', 'get', '--enforce-lockfile'],
     ],
   ),
   'format': TaskDef(
-    'Dart-Code formatieren',
+    'Format Dart code',
     (_) => <Command>[
       <String>['dart', 'format', '.'],
     ],
   ),
   'format-check': TaskDef(
-    'Formatierung pruefen, ohne zu aendern (wie die CI)',
+    'Check formatting without changing files (like the CI)',
     (_) => <Command>[
       <String>['dart', 'format', '--output=none', '--set-exit-if-changed', '.'],
     ],
   ),
   'analyze': TaskDef(
-    'Analyzer mit fatal-infos (wie die CI)',
+    'Analyzer with fatal-infos (like the CI)',
     (_) => <Command>[
       <String>['flutter', 'analyze', '--fatal-infos'],
     ],
   ),
   'test': TaskDef(
-    'Tests. Ohne Argument alle, sonst die genannten Dateien oder Ordner',
+    'Tests. All without arguments, otherwise the given files or folders',
     (List<String> args) => <Command>[
       <String>['flutter', 'test', ...args],
     ],
   ),
   'gen-l10n': TaskDef(
-    'Lokalisierung neu erzeugen (lib/l10n/gen)',
+    'Regenerate localisation (lib/l10n/gen)',
     (_) => <Command>[
       <String>['flutter', 'gen-l10n'],
     ],
   ),
   'store-metadata': TaskDef(
-    'Store-Metadaten pruefen. Mit --write aus docs/STORE-LISTINGS.md neu erzeugen',
+    'Check store metadata. With --write, regenerate from docs/STORE-LISTINGS.md',
     (List<String> args) => <Command>[
       <String>['dart', 'tool/store_metadata.dart', ...args],
     ],
   ),
   'web-build': TaskDef(
-    'Web-Version bauen (Build, Ersatzschriften, Postbuild) nach build/web',
+    'Build the web version (build, fallback fonts, postbuild) into build/web',
     (_) => <Command>[
       <String>[
         'flutter',
@@ -93,7 +93,7 @@ final Map<String, TaskDef> tasks = <String, TaskDef>{
     ],
   ),
   'check': TaskDef(
-    'Alles, was vor einem Änderungsvorschlag laufen sollte: Format, Analyzer, Tests',
+    'Everything that should run before a pull request: format, analyzer, tests',
     (_) => <Command>[
       ...tasks['format-check']!.build(const <String>[]),
       ...tasks['analyze']!.build(const <String>[]),
@@ -102,17 +102,17 @@ final Map<String, TaskDef> tasks = <String, TaskDef>{
   ),
 };
 
-/// Haengt unter Windows die Endung an, die der Start ohne Shell braucht.
+/// Appends the extension on Windows that starting without a shell needs.
 String resolveExecutable(String name, {required bool windows}) {
   if (!windows) return name;
   if (name == 'flutter' || name == 'dart') return '$name.bat';
   return name;
 }
 
-/// Fuer Tests: formatiert die Hilfe.
+/// For tests: formats the help.
 String helpText() {
   final StringBuffer b = StringBuffer(
-    'Aufruf: dart tool/task.dart <aufgabe> [argumente]\n\nAufgaben:\n',
+    'Usage: dart tool/task.dart <task> [arguments]\n\nTasks:\n',
   );
   final int width = tasks.keys.fold<int>(
     0,
@@ -131,13 +131,13 @@ Future<int> run(List<String> args) async {
   }
   final TaskDef? task = tasks[args.first];
   if (task == null) {
-    stderr.writeln('Unbekannte Aufgabe "${args.first}".\n');
+    stderr.writeln('Unknown task "${args.first}".\n');
     stderr.write(helpText());
     return 2;
   }
   if (!File('pubspec.yaml').existsSync()) {
     stderr.writeln(
-      'Bitte im Repo-Wurzelverzeichnis starten (pubspec.yaml fehlt).',
+      'Please run from the repo root (pubspec.yaml is missing).',
     );
     return 2;
   }
@@ -152,7 +152,7 @@ Future<int> run(List<String> args) async {
     );
     final int code = await p.exitCode;
     if (code != 0) {
-      stderr.writeln('Abbruch: "${c.join(' ')}" endete mit Code $code.');
+      stderr.writeln('Aborted: "${c.join(' ')}" exited with code $code.');
       return code;
     }
   }

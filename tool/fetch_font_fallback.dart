@@ -104,7 +104,7 @@ String renderLicense(String oflTemplate) {
   return 'Noto fonts: Copyright The Noto Project Authors (https://github.com/notofonts)\n'
       'Noto Color Emoji: Copyright Google LLC (https://github.com/googlefonts/noto-emoji)\n'
       'Roboto: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)\n'
-      'Quelle: Google Fonts, Liste und Pruefsummen in tool/font_fallback.lock.json\n\n'
+      'Source: Google Fonts, list and checksums in tool/font_fallback.lock.json\n\n'
       '$body';
 }
 

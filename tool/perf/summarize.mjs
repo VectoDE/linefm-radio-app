@@ -143,7 +143,7 @@ if (win) {
   const runs = (win.results ?? []).filter((r) => !r.warmup);
   const m = (r, k) => r.marksMs?.[k] ?? null;
   const W = 'Windows';
-  const meth = `windows-latest, Release mit LINEFM_PERF_MARKS, ${runs.length} runs after warm-up`;
+  const meth = `windows-latest, release with LINEFM_PERF_MARKS, ${runs.length} runs after warm-up`;
   row(W, 'Process start to window visible (= first frame)', stats(runs.map((r) => r.windowVisibleMs)), 'time', `${meth}; EnumWindows/IsWindowVisible`, winLink);
   row(W, 'Process start to Dart main()', stats(runs.map((r) => m(r, 'main'))), 'time', meth, winLink);
   row(W, 'Process start to audio ready', stats(runs.map((r) => m(r, 'audio-ready'))), 'time', meth, winLink);

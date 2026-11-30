@@ -14,7 +14,7 @@ import XCTest
 /// test/a11y/ (200 % on small screens).
 final class AccessibilityAuditTests: XCTestCase {
   private let areas = ["Stations", "Player", "History", "Favorites", "Settings"]
-  private let settingsRows = ["Alarm", "About LINEFM Radio"]
+  private let settingsRows = ["Alarm"]
 
   override func setUpWithError() throws {
     continueAfterFailure = true

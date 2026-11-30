@@ -189,7 +189,7 @@ void main() {
         ]),
       );
       expect(r.ok, isFalse);
-      expect(r.errors.join(' '), contains('Meintest du "name"?'));
+      expect(r.errors.join(' '), contains('Did you mean "name"?'));
       expectError(
         file(<Map<String, Object?>>[sender('a')])
             .replaceFirst('"schemaVersion"', '"streams": [], "schemaVersion"'),

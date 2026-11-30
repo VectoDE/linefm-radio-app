@@ -1,33 +1,31 @@
 import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 
-/// Terminberechnung fuer Wecker, plattformneutral.
+/// Schedule calculation for alarms, platform-neutral.
 ///
-/// Rechnet mit lokaler Zeit (`DateTime` ohne UTC). Kalendertage werden ueber
-/// den Konstruktor `DateTime(y, m, d + n, h, min)` weitergezaehlt und nie ueber
-/// `+ Duration(days: n)`: Nur so bleibt die Uhrzeit bei der Zeitumstellung
-/// (Europe/Berlin, letzter Sonntag im Maerz/Oktober) stabil. Faellt die Zeit
-/// in die uebersprungene Stunde (z. B. 02:30 am Umstellungstag im Maerz),
-/// verschiebt Dart sie auf den naechsten gueltigen Zeitpunkt (03:30), der
-/// Wecker klingelt also etwas spaeter statt gar nicht. In der doppelten
-/// Herbststunde gilt der erste Durchlauf.
+/// Works in local time (`DateTime` without UTC). Calendar days are advanced
+/// through the constructor `DateTime(y, m, d + n, h, min)` and never through
+/// `+ Duration(days: n)`: only that keeps the time of day stable across the
+/// clock change (Europe/Berlin, last Sunday in March/October). If the time
+/// falls into the skipped hour (e.g. 02:30 on the March change day), Dart
+/// moves it to the next valid time (03:30), so the alarm rings a little later
+/// instead of not at all. In the repeated autumn hour the first pass counts.
 class AlarmSchedule {
   const AlarmSchedule._();
 
-  /// Schlummerdauer.
+  /// Snooze duration.
   static const Duration snooze = Duration(minutes: 9);
 
-  /// Suchfenster: eine Woche plus ein Tag Puffer.
+  /// Search window: one week plus one day of buffer.
   static const int _searchDays = 8;
 
-  /// Naechster Klingelzeitpunkt strikt nach [now]. `null`, wenn die Regel
-  /// deaktiviert ist.
+  /// Next ring time strictly after [now]. `null` if the rule is disabled.
   ///
-  /// Ohne Wochentage (einmalig): heute, falls die Uhrzeit noch bevorsteht,
-  /// sonst morgen. Mit Wochentagen: der naechste passende Tag (ISO 1 = Montag).
+  /// Without weekdays (one-off): today if the time is still ahead, otherwise
+  /// tomorrow. With weekdays: the next matching day (ISO 1 = Monday).
   static DateTime? nextOccurrence(AlarmRule rule, DateTime now) {
     if (!rule.enabled) return null;
     if (!rule.repeats && rule.firesAt != null) {
-      // Einmalig mit festem Termin: nie auf einen spaeteren Tag verschieben.
+      // One-off with a fixed date: never move it to a later day.
       final at = rule.firesAt!;
       return at.isAfter(now) ? at : null;
     }
@@ -46,7 +44,7 @@ class AlarmSchedule {
     return null;
   }
 
-  /// Frueheste Klingelzeit aller Regeln, `null` ohne aktive Regel.
+  /// Earliest ring time of all rules, `null` without an active rule.
   static DateTime? nextOf(Iterable<AlarmRule> rules, DateTime now) {
     DateTime? best;
     for (final rule in rules) {
@@ -56,12 +54,12 @@ class AlarmSchedule {
     return best;
   }
 
-  /// Zeitpunkt nach dem Schlummern.
+  /// Time after snoozing.
   static DateTime snoozeUntil(DateTime now) => now.add(snooze);
 
-  /// Faelligkeitspruefung fuer Desktop/Web, wo ein Timer die Wanduhr alle
-  /// ~15 s abfragt: War zwischen [previousCheck] (exklusiv) und [now]
-  /// (inklusiv) ein Klingelzeitpunkt? Faengt Ruhezustand und Uhrspruenge ab.
+  /// Due check for desktop/web, where a timer polls the wall clock every
+  /// ~15 s: was there a ring time between [previousCheck] (exclusive) and
+  /// [now] (inclusive)? Covers sleep mode and clock jumps.
   static bool isDue(
     AlarmRule rule, {
     required DateTime previousCheck,
@@ -71,10 +69,9 @@ class AlarmSchedule {
     return next != null && !next.isAfter(now);
   }
 
-  /// Legt bei einmaligen, eingeschalteten Regeln den festen Termin
-  /// ([AlarmRule.firesAt]) fest, wenn er fehlt oder Uhrzeit/Schalter gegenueber
-  /// [previous] geaendert wurden. Alle anderen Regeln bleiben unveraendert;
-  /// wiederkehrende Regeln verlieren einen alten Termin.
+  /// Sets the fixed date ([AlarmRule.firesAt]) on one-off, enabled rules when
+  /// it is missing or the time/switch changed compared to [previous]. All
+  /// other rules stay unchanged; repeating rules lose an old date.
   static List<AlarmRule> withFiresAt(
     List<AlarmRule> next,
     List<AlarmRule> previous,
@@ -103,8 +100,8 @@ class AlarmSchedule {
     return <AlarmRule>[for (final r in next) fix(r)];
   }
 
-  /// Regel nach dem Klingeln: Einmalige Wecker schalten sich aus,
-  /// wiederkehrende bleiben unveraendert.
+  /// Rule after ringing: one-off alarms switch themselves off, repeating
+  /// ones stay unchanged.
   static AlarmRule afterFired(AlarmRule rule) =>
       rule.repeats ? rule : rule.copyWith(enabled: false);
 }

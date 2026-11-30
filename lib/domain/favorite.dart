@@ -9,11 +9,11 @@ class Favorite {
     this.savedAt,
   });
 
-  /// Liest den eigenen Speicherstand und das Format der Web-App
+  /// Reads the app's own stored state and the web app format
   /// (`key`, `station`, `title`, `artist`, `artwork`, `stationLogo`).
   ///
-  /// Tolerant: gibt `null` zurueck, wenn Titel oder Sender nicht bestimmbar
-  /// sind. Ein fehlender Schluessel wird nach der Web-App-Regel neu gebildet.
+  /// Tolerant: returns `null` if the title or the station cannot be
+  /// determined. A missing key is rebuilt by the web app rule.
   static Favorite? tryFromJson(Object? json) {
     if (json is! Map) return null;
     final title = _text(json['title']);
@@ -39,7 +39,7 @@ class Favorite {
     );
   }
 
-  /// Schluessel exakt wie die Web-App: stationSlug:artist:title, lowercase.
+  /// Key exactly like the web app: stationSlug:artist:title, lowercase.
   final String key;
   final String stationSlug;
   final String title;
@@ -47,7 +47,7 @@ class Favorite {
   final String? artworkUrl;
   final String? stationLogoUrl;
 
-  /// null bei aus der Web-App migrierten Favoriten ohne Datum.
+  /// null for favorites migrated from the web app without a date.
   final DateTime? savedAt;
 
   Favorite copyWith({
@@ -68,8 +68,8 @@ class Favorite {
     savedAt: savedAt ?? this.savedAt,
   );
 
-  /// Superset des Web-App-Formats (`station`, `artwork`, `stationLogo`), damit
-  /// ein Rueckwechsel zur Web-App die Eintraege weiter lesen kann.
+  /// Superset of the web app format (`station`, `artwork`, `stationLogo`), so
+  /// that switching back to the web app can still read the entries.
   Map<String, Object?> toJson() => <String, Object?>{
     'key': key,
     'station': stationSlug,

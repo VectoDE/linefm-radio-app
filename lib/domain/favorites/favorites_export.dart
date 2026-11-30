@@ -6,7 +6,7 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 
 enum ExportFormat { csv, text }
 
-/// Spaltenkoepfe des CSV-Exports je Sprache.
+/// Column headers of the CSV export per language.
 class FavoritesExportLabels {
   const FavoritesExportLabels({
     required this.title,
@@ -15,7 +15,7 @@ class FavoritesExportLabels {
     required this.savedAt,
   });
 
-  /// Spaltenkoepfe aus den ARB-Dateien.
+  /// Column headers from the ARB files.
   factory FavoritesExportLabels.fromLocalizations(AppLocalizations l10n) =>
       FavoritesExportLabels(
         title: l10n.exportColumnTitle,
@@ -40,12 +40,12 @@ class FavoritesExportLabels {
   final String savedAt;
 }
 
-/// Export der Favoriten: CSV (UTF-8 mit BOM, Semikolon, CRLF; oeffnet in
-/// deutschem Excel direkt korrekt) oder Textliste.
+/// Export of the favorites: CSV (UTF-8 with BOM, semicolon, CRLF; opens
+/// correctly in German Excel right away) or a text list.
 class FavoritesExport {
   const FavoritesExport._();
 
-  /// Byte Order Mark, damit Excel UTF-8 erkennt.
+  /// Byte order mark so that Excel recognizes UTF-8.
   static const String bom = '﻿';
 
   static String build(
@@ -76,10 +76,10 @@ class FavoritesExport {
       })
       .join('\n');
 
-  /// Feldmaskierung nach RFC 4180 (Anfuehrungszeichen verdoppeln, Feld
-  /// einklammern bei Trenner, Anfuehrungszeichen und Zeilenumbruch) plus
-  /// Schutz vor Formel-Einschleusung in Tabellenkalkulationen: Felder, die mit
-  /// `=`, `+`, `-`, `@`, Tab oder CR beginnen, erhalten ein vorangestelltes `'`.
+  /// Field escaping per RFC 4180 (double the quotes, wrap the field when it
+  /// contains the separator, quotes or a line break) plus protection against
+  /// formula injection in spreadsheets: fields starting with `=`, `+`, `-`,
+  /// `@`, tab or CR get a leading `'`.
   static String escapeCsv(String value) {
     var v = value;
     if (v.isNotEmpty && '=+-@\t\r'.contains(v[0])) v = "'$v";
@@ -92,7 +92,7 @@ class FavoritesExport {
     return v;
   }
 
-  /// `yyyy-MM-dd HH:mm` in lokaler Zeit; leer ohne Datum.
+  /// `yyyy-MM-dd HH:mm` in local time; empty without a date.
   static String formatDate(DateTime? date) {
     if (date == null) return '';
     final d = date.toLocal();

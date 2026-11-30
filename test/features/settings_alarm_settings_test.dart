@@ -12,8 +12,8 @@ import 'feature_host.dart';
 import 'settings_alarm_helpers.dart';
 
 void main() {
-  group('Einstellungen', () {
-    testWidgets('zeigt die Web-Texte im Wortlaut', (tester) async {
+  group('settings', () {
+    testWidgets('shows the web texts verbatim', (tester) async {
       useSize(tester, 420, 2600);
       await tester.pumpWidget(FeatureHost().app(const SettingsScreen()));
       await tester.pump();
@@ -41,9 +41,7 @@ void main() {
       }
     });
 
-    testWidgets('Fußzeile öffnet die Erklärung zur Barrierefreiheit', (
-      tester,
-    ) async {
+    testWidgets('footer opens the accessibility statement', (tester) async {
       useSize(tester, 420, 2600);
       for (final (locale, label, url) in <(Locale, String, String)>[
         (
@@ -68,7 +66,7 @@ void main() {
       }
     });
 
-    testWidgets('Schalter schreiben in die Einstellungen', (tester) async {
+    testWidgets('switches write to the settings', (tester) async {
       useSize(tester, 420, 2600);
       final host = FeatureHost();
       await tester.pumpWidget(host.app(const SettingsScreen()));
@@ -87,7 +85,7 @@ void main() {
       expect(host.prefs.readSettings().autoplay, isFalse);
     });
 
-    testWidgets('Darstellung: Hell / Dunkel / System', (tester) async {
+    testWidgets('appearance: light / dark / system', (tester) async {
       useSize(tester, 420, 2600);
       final host = FeatureHost();
       await tester.pumpWidget(host.app(const SettingsScreen()));
@@ -103,9 +101,7 @@ void main() {
       expect(host.prefs.readSettings().themeMode, AppThemeMode.system);
     });
 
-    testWidgets('Cover-Speicher: 20 / 40 / 100 MB, Standard 40', (
-      tester,
-    ) async {
+    testWidgets('cover storage: 20 / 40 / 100 MB, default 40', (tester) async {
       useSize(tester, 420, 2600);
       final host = FeatureHost();
       await tester.pumpWidget(host.app(const SettingsScreen()));
@@ -144,7 +140,7 @@ void main() {
       expect(host.prefs.readSettings().coverCacheLimit, CoverCacheLimit.mb100);
     });
 
-    testWidgets('Tray-Zeile nur auf dem Desktop', (tester) async {
+    testWidgets('tray row only on desktop', (tester) async {
       useSize(tester, 420, 2600);
       await tester.pumpWidget(FeatureHost().app(const SettingsScreen()));
       await tester.pump();
@@ -161,7 +157,7 @@ void main() {
       expect(find.text('Beim Schließen im Tray weiterlaufen'), findsOneWidget);
     });
 
-    testWidgets('Web-Wortlaut fuer Lautstaerke und Autoplay', (tester) async {
+    testWidgets('web wording for volume and autoplay', (tester) async {
       useSize(tester, 420, 2600);
       final host = FeatureHost(
         platform: const PlatformInfo(
@@ -184,7 +180,7 @@ void main() {
       );
     });
 
-    testWidgets('Telemetrie-Zeile nur wenn konfiguriert, Widerruf moeglich', (
+    testWidgets('telemetry row only if configured, revocation possible', (
       tester,
     ) async {
       useSize(tester, 420, 2600);
@@ -211,7 +207,7 @@ void main() {
       );
     });
 
-    testWidgets('Speicher loeschen: Rueckfrage, dann alles weg', (
+    testWidgets('clear storage: confirmation, then everything gone', (
       tester,
     ) async {
       useSize(tester, 420, 2600);
@@ -231,7 +227,7 @@ void main() {
       await tester.tap(find.text('Speicher löschen'));
       await tester.pumpAndSettle();
       expect(find.text('Speicher löschen?'), findsOneWidget);
-      // Dialog hat einen Namen am Knoten mit role alertDialog (Web:
+      // Dialog has a name on the node with role alertDialog (web:
       // aria-label am role="alertdialog", axe aria-dialog-name).
       final semantics = tester.ensureSemantics();
       final dialogNode = tester.getSemantics(find.byType(AlertDialog));
@@ -247,7 +243,7 @@ void main() {
       expect(roleData.flagsCollection.namesRoute, isTrue);
       semantics.dispose();
 
-      // Abbrechen laesst alles stehen.
+      // Cancel leaves everything in place.
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();
       expect(host.prefs.storageConsent, isTrue);
@@ -263,7 +259,7 @@ void main() {
       expect(find.text('Speicher gelöscht.'), findsOneWidget);
     });
 
-    testWidgets('Speicher loeschen behaelt "Cover laden: aus"', (tester) async {
+    testWidgets('clear storage keeps "Load cover: off"', (tester) async {
       useSize(tester, 420, 2600);
       final host = FeatureHost(
         noopAlarm: false,
@@ -288,7 +284,7 @@ void main() {
       expect(host.prefs.readSettings(), const AppSettings(loadArtwork: false));
     });
 
-    testWidgets('Footer-Links: Rechtstexte in der App, Website extern', (
+    testWidgets('footer links: legal texts in the app, website external', (
       tester,
     ) async {
       useSize(tester, 420, 2600);
@@ -307,7 +303,7 @@ void main() {
       expect(find.text('RECHTSSEITE'), findsOneWidget);
     });
 
-    testWidgets('Hellmodus rendert ohne Fehler', (tester) async {
+    testWidgets('light mode renders without errors', (tester) async {
       useSize(tester, 420, 2600);
       await tester.pumpWidget(
         FeatureHost().app(const SettingsScreen(), brightness: Brightness.light),
@@ -316,7 +312,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('neuer Wecker: Abbrechen in der Zeitauswahl legt nichts an', (
+    testWidgets('new alarm: cancel in the time picker creates nothing', (
       tester,
     ) async {
       useSize(tester, 420, 1400);
@@ -330,7 +326,7 @@ void main() {
       expect(host.prefs.readAlarms(), isEmpty);
     });
 
-    testWidgets('schmal mit grosser Schrift ohne Ueberlauf', (tester) async {
+    testWidgets('narrow with large font without overflow', (tester) async {
       useSize(tester, 320, 2600);
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

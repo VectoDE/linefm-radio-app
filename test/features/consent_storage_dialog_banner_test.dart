@@ -11,7 +11,7 @@ import 'consent_storage_helpers.dart';
 import 'feature_host.dart';
 
 void main() {
-  group('Einwilligungsdialog', () {
+  group('consent dialog', () {
     test('shouldAskTelemetryConsent', () {
       expect(
         shouldAskTelemetryConsent(consentRequired: false, decision: null),
@@ -31,7 +31,7 @@ void main() {
       );
     });
 
-    testWidgets('ohne konfigurierte Telemetrie erscheint kein Dialog', (
+    testWidgets('without configured telemetry no dialog appears', (
       tester,
     ) async {
       final host = confirmedHost();
@@ -42,7 +42,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
     });
 
-    testWidgets('mit Telemetrie erscheint er, beide Knoepfe gleichwertig', (
+    testWidgets('with telemetry it appears, both buttons equal', (
       tester,
     ) async {
       final host = confirmedHost(config: telemetryConfig);
@@ -57,12 +57,12 @@ void main() {
       final decline = find.widgetWithText(OutlinedButton, 'Ablehnen');
       expect(allow, findsOneWidget);
       expect(decline, findsOneWidget);
-      // Gleiche Groesse, gleicher Knopftyp, keine Vorauswahl.
+      // Same size, same button type, no preselection.
       expect(tester.getSize(allow), tester.getSize(decline));
       expect(find.byType(FilledButton), findsNothing);
     });
 
-    testWidgets('Erlauben speichert die Einwilligung', (tester) async {
+    testWidgets('Allow saves the consent', (tester) async {
       final host = confirmedHost(config: telemetryConfig);
       await tester.pumpWidget(
         host.app(const TelemetryConsentGate(child: Text('App'))),
@@ -74,7 +74,7 @@ void main() {
       expect(host.prefs.readTelemetryConsent(), isTrue);
     });
 
-    testWidgets('Ablehnen speichert false', (tester) async {
+    testWidgets('Decline saves false', (tester) async {
       final host = confirmedHost(config: telemetryConfig);
       await tester.pumpWidget(
         host.app(const TelemetryConsentGate(child: Text('App'))),
@@ -85,7 +85,7 @@ void main() {
       expect(host.prefs.readTelemetryConsent(), isFalse);
     });
 
-    testWidgets('bereits entschieden: kein erneutes Fragen', (tester) async {
+    testWidgets('already decided: no asking again', (tester) async {
       final host = confirmedHost(config: telemetryConfig);
       await host.prefs.writeTelemetryConsent(value: false);
       await tester.pumpWidget(
@@ -95,7 +95,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
     });
 
-    testWidgets('Datenschutz-Link oeffnet den Rechtstext', (tester) async {
+    testWidgets('privacy link opens the legal text', (tester) async {
       final host = confirmedHost(
         config: telemetryConfig,
         legalLoader: (p) async => '{"title":"DS","updated":"","blocks":[{"type":"h1","text":"Datenschutz-Seite"}]}',
@@ -110,8 +110,8 @@ void main() {
     });
   });
 
-  group('Speicher-Hinweis als Banner (nur Web)', () {
-    testWidgets('Browser: Banner mit Web-Wortlaut, kein Popup', (tester) async {
+  group('storage notice as a banner (web only)', () {
+    testWidgets('browser: banner with web wording, no popup', (tester) async {
       final host = FeatureHost(platform: web);
       await tester.pumpWidget(
         host.app(const TelemetryConsentGate(child: StorageNotice())),
@@ -131,7 +131,7 @@ void main() {
       expect(find.byType(StorageNoticeDialog), findsNothing);
     });
 
-    testWidgets('App und Desktop: kein Banner', (tester) async {
+    testWidgets('app and desktop: no banner', (tester) async {
       for (final p in TargetPlatform.values) {
         final host = FeatureHost(
           platform: PlatformInfo(isWeb: false, platform: p),
@@ -143,7 +143,7 @@ void main() {
       }
     });
 
-    testWidgets('Verstanden bestaetigt und blendet aus', (tester) async {
+    testWidgets('Understood confirms and hides', (tester) async {
       final host = FeatureHost(platform: web);
       await tester.pumpWidget(host.app(const StorageNotice()));
       await tester.pump();
@@ -153,7 +153,7 @@ void main() {
       expect(find.text('Verstanden'), findsNothing);
     });
 
-    testWidgets('bereits bestaetigt: nichts zu sehen', (tester) async {
+    testWidgets('already confirmed: nothing to see', (tester) async {
       final host = FeatureHost(platform: web);
       await host.prefs.setStorageConsent(value: true);
       await tester.pumpWidget(host.app(const StorageNotice()));
@@ -161,7 +161,7 @@ void main() {
       expect(find.text('Verstanden'), findsNothing);
     });
 
-    testWidgets('Speicher loeschen bringt den Banner zurueck', (tester) async {
+    testWidgets('clearing storage brings the banner back', (tester) async {
       final host = FeatureHost(config: telemetryConfig, platform: web);
       await host.prefs.setStorageConsent(value: true);
       await host.prefs.writeTelemetryConsent(value: true);

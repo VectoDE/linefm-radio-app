@@ -9,7 +9,7 @@ import 'history_favorites_helpers.dart';
 
 void main() {
   group('FavoritesHeaderButton', () {
-    testWidgets('Badge zeigt Anzahl, Semantik mit Zaehler, Tippen navigiert', (
+    testWidgets('badge shows count, semantics with counter, tap navigates', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -34,7 +34,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('ohne Favoriten kein Badge, ab 100 "99+"', (tester) async {
+    testWidgets('without favorites no badge, from 100 "99+"', (tester) async {
       final ctx = await pumpScreen(
         tester,
         const Align(

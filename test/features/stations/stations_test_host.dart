@@ -110,7 +110,7 @@ class Harness {
   );
 }
 
-/// Wie `pumpAndSettle`, aber ohne auf Endlos-Animationen (Lauftext,
+/// Like `pumpAndSettle`, but without waiting for endless animations (marquee,
 /// Wiedergabe-Balken) zu warten.
 Future<void> settle(WidgetTester tester) async {
   await tester.pump();

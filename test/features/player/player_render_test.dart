@@ -14,9 +14,9 @@ import 'package:linefm_radio/ui/theme/theme.dart';
 import 'package:linefm_radio/ui/widgets/cover_image.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Rendert den Player in mehreren Groessen nach `build/p13_screens/*.png`
-/// (zur Sichtpruefung gegen die Web-App, kein Pixelvergleich: Schriftglaettung
-/// unterscheidet sich je Plattform). Der Test sichert, dass kein Layoutfehler
+/// Renders the player at several sizes to `build/p13_screens/*.png`
+/// (for visual checking against the web app, no pixel comparison: font smoothing
+/// differs per platform). The test ensures that no layout error
 /// (Overflow) auftritt.
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> files) async {
@@ -173,8 +173,8 @@ void main() {
   ];
 
   for (final c in cases) {
-    testWidgets('rendert ${c.name} ohne Layoutfehler', (tester) async {
-      // Flutter-Tests zeichnen Schatten sonst als harte Flaechen.
+    testWidgets('renders ${c.name} without layout errors', (tester) async {
+      // Flutter tests would otherwise draw shadows as hard areas.
       debugDisableShadows = false;
       addTearDown(() => debugDisableShadows = true);
       tester.view.physicalSize = c.size;
@@ -214,7 +214,7 @@ void main() {
           ),
         ),
       );
-      // Senderlogo vorladen, sonst bleibt nur das Kuerzel sichtbar.
+      // Preload the station logo, otherwise only the abbreviation shows.
       await tester.runAsync(() async {
         await precacheImage(
           AssetImage(c.data.station.logoAsset!),
@@ -236,7 +236,7 @@ void main() {
     });
   }
 
-  testWidgets('Covergroesse haengt nur von der Panelbreite ab', (tester) async {
+  testWidgets('cover size depends only on the panel width', (tester) async {
     Future<double> coverAt(Size size) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;

@@ -16,7 +16,7 @@ void setSize(WidgetTester tester, double width, [double height = 900]) {
 }
 
 void main() {
-  testWidgets('zeigt Ueberschrift, 6 Karten und Ticker', (tester) async {
+  testWidgets('shows heading, 6 cards and ticker', (tester) async {
     setSize(tester, 390);
     final h = Harness();
     addTearDown(h.container.dispose);
@@ -30,7 +30,7 @@ void main() {
     expect(find.text("James Hype - I Was Lovin' You"), findsWidgets);
   });
 
-  testWidgets('Karte hat Screenreader-Label mit laufendem Titel', (
+  testWidgets('card has a screen reader label with the running title', (
     tester,
   ) async {
     setSize(tester, 390);
@@ -50,9 +50,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Tippen: Sender waehlen, Player oeffnen, abspielen, Ereignis', (
-    tester,
-  ) async {
+  testWidgets('tap: choose station, open player, play, event', (tester) async {
     setSize(tester, 390);
     final h = Harness();
     addTearDown(h.container.dispose);
@@ -68,7 +66,7 @@ void main() {
     expect(h.sink.events, contains('play {station: linefmrap}'));
   });
 
-  testWidgets('gleicher Sender, der spielt: nur Player oeffnen', (
+  testWidgets('same station that is playing: only open the player', (
     tester,
   ) async {
     setSize(tester, 390);
@@ -88,7 +86,7 @@ void main() {
     expect(h.sink.events, isEmpty);
   });
 
-  testWidgets('breit: kein Navigationswechsel, Raster mit 2 Spalten', (
+  testWidgets('wide: no navigation change, grid with 2 columns', (
     tester,
   ) async {
     setSize(tester, 1000);
@@ -99,7 +97,7 @@ void main() {
 
     final a = tester.getTopLeft(find.text('LINEFM +MAIN'));
     final b = tester.getTopLeft(find.text('LINEFM +RAP'));
-    expect(b.dy, a.dy, reason: 'zweite Karte steht neben der ersten');
+    expect(b.dy, a.dy, reason: 'second card sits next to the first');
 
     await tester.tap(find.text('LINEFM +RAP'));
     await settle(tester);
@@ -107,7 +105,7 @@ void main() {
     expect(h.playback.state.status, PlayerStatus.playing);
   });
 
-  testWidgets('Long-Press: Sender teilen mit Link', (tester) async {
+  testWidgets('long press: share station with link', (tester) async {
     setSize(tester, 390);
     final h = Harness();
     addTearDown(h.container.dispose);
@@ -124,7 +122,7 @@ void main() {
     expect(h.shared.single, contains('https://app.linefm.de/?station=fobfm'));
   });
 
-  test('stationShareUrl entfernt doppelten Schraegstrich', () {
+  test('stationShareUrl removes a double slash', () {
     expect(
       stationShareUrl('https://app.linefm.de/', stationsCatalog.first),
       'https://app.linefm.de/?station=linefm',

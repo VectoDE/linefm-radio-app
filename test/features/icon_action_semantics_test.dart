@@ -7,7 +7,7 @@ import 'package:linefm_radio/features/history/icon_action.dart';
 import 'package:linefm_radio/ui/theme/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Screenreader-Aktivierung des Umschalters "Song merken" (Herz je Zeile).
+/// Screen reader activation of the "Remember song" toggle (heart per row).
 void main() {
   Future<void> pump(WidgetTester tester, {required bool initial}) async {
     var on = initial;
@@ -28,9 +28,7 @@ void main() {
     );
   }
 
-  testWidgets('Screenreader-Tap schaltet um, Zustand als Schalter', (
-    tester,
-  ) async {
+  testWidgets('screen reader tap toggles, state as a switch', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester, initial: false);
 
@@ -52,7 +50,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Mausklick schaltet ebenfalls um', (tester) async {
+  testWidgets('mouse click also toggles', (tester) async {
     await pump(tester, initial: false);
     await tester.tap(find.byType(IconAction));
     await tester.pump();

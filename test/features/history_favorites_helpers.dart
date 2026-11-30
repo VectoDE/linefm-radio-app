@@ -67,8 +67,8 @@ class Share extends NoopShareService {
   }
 }
 
-/// Lauftext laeuft endlos, deshalb kein `pumpAndSettle`: erst Frame, dann 1 s
-/// (Einblenden, Sheets und Entfernen dauern hoechstens 0,5 s).
+/// The marquee runs endlessly, hence no `pumpAndSettle`: first a frame, then 1 s
+/// (fade-in, sheets and removal take at most 0.5 s).
 Future<void> settle(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
@@ -131,8 +131,8 @@ pumpScreen(
   bool disableAnimations = false,
   double textScale = 1,
 }) async {
-  // material_ui und Cupertino-Delegate kollidieren (P01-Bericht 2); die reine
-  // Debug-Warnung zur Sprache de wuerde sonst jeden Test fehlschlagen lassen.
+  // material_ui and Cupertino delegate collide (P01 report 2); the pure
+  // debug warning about the language de would otherwise fail every test.
   final previousOnError = FlutterError.onError;
   FlutterError.onError = (details) {
     if (details.exceptionAsString().contains('localization delegates')) return;

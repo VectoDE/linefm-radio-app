@@ -20,7 +20,7 @@ import 'settings_alarm_helpers.dart';
 void main() {
   final l10n = AppLocalizationsDe();
 
-  group('Sleeptimer', () {
+  group('sleep timer', () {
     Future<(FeatureHost, FakeSleepTimer)> pumpRow(
       WidgetTester tester, {
       Track? track,
@@ -42,7 +42,9 @@ void main() {
       return (host, fake);
     }
 
-    testWidgets('Auswahl startet den Timer, Status laeuft mit', (tester) async {
+    testWidgets('selection starts the timer, status keeps running', (
+      tester,
+    ) async {
       final (host, fake) = await pumpRow(tester);
       expect(find.text('Kein Sleeptimer aktiv.'), findsOneWidget);
 
@@ -62,7 +64,7 @@ void main() {
       expect(find.text('Sleeptimer abgelaufen.'), findsOneWidget);
     });
 
-    testWidgets('Ende des Songs und Aus', (tester) async {
+    testWidgets('end of song and off', (tester) async {
       final (_, fake) = await pumpRow(
         tester,
         track: Track(
@@ -86,9 +88,7 @@ void main() {
       expect(find.text('Kein Sleeptimer aktiv.'), findsOneWidget);
     });
 
-    testWidgets('Live-Sendung: Ende des Songs gesperrt mit Hinweis', (
-      tester,
-    ) async {
+    testWidgets('live show: end of song locked with a notice', (tester) async {
       final (_, fake) = await pumpRow(
         tester,
         track: const Track(artist: 'A', title: 'Live'),
@@ -101,7 +101,7 @@ void main() {
       expect(fake.started, isEmpty);
     });
 
-    test('Statuswortlaut', () {
+    test('status wording', () {
       final now = DateTime(2026, 11, 18, 6);
       expect(
         sleepTimerStatusText(l10n, const SleepTimerState(), now),
@@ -126,8 +126,8 @@ void main() {
     });
   });
 
-  group('Wecker', () {
-    testWidgets('Hinweis je Plattform', (tester) async {
+  group('alarm', () {
+    testWidgets('notice per platform', (tester) async {
       useSize(tester, 420, 1200);
       final cases = <(PlatformInfo, String)>[
         (
@@ -157,7 +157,7 @@ void main() {
       }
     });
 
-    testWidgets('hinzufuegen, bearbeiten, loeschen', (tester) async {
+    testWidgets('add, edit, delete', (tester) async {
       useSize(tester, 420, 1400);
       final alarms = RecordingAlarms();
       final host = FeatureHost(
@@ -171,13 +171,13 @@ void main() {
 
       await tester.tap(find.text('Wecker hinzufügen'));
       await tester.pumpAndSettle();
-      // U2: zuerst die Uhrzeit (Vorgabe 07:00) bestaetigen.
+      // U2: first confirm the time (default 07:00).
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(host.prefs.readAlarms(), hasLength(1));
       expect(host.prefs.readAlarms().single.hour, 7);
       expect(alarms.calls, isNotEmpty);
-      // Jetzt 06:00 -> naechster Wecker heute 07:00.
+      // Now 06:00 -> next alarm today 07:00.
       expect(find.text('Nächster Wecker: 07:00'), findsOneWidget);
 
       await tester.tap(find.text('Mo'));
@@ -187,7 +187,7 @@ void main() {
       expect(host.prefs.readAlarms().single.weekdays, <int>{1, 3});
       expect(find.text('Mo, Mi'), findsOneWidget);
 
-      // A5: Loeschknopf mit Knopf-Rolle, Label genau einmal, Semantik-Tap.
+      // A5: delete button with button role, label exactly once, semantics tap.
       final handle = tester.ensureSemantics();
       await tester.pump();
       expect(find.semantics.byLabel('Wecker 07:00 löschen'), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
       expect(alarms.calls.last, isEmpty);
     });
 
-    testWidgets('neuer Wecker: Abbrechen in der Zeitauswahl legt nichts an', (
+    testWidgets('new alarm: cancel in the time picker creates nothing', (
       tester,
     ) async {
       useSize(tester, 420, 1400);
@@ -217,7 +217,7 @@ void main() {
       expect(host.prefs.readAlarms(), isEmpty);
     });
 
-    testWidgets('schmal mit grosser Schrift ohne Ueberlauf', (tester) async {
+    testWidgets('narrow with large font without overflow', (tester) async {
       useSize(tester, 320, 2600);
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -236,7 +236,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Android: fehlende Freigabe zeigt den Erklaerdialog', (
+    testWidgets('Android: missing permission shows the explanation dialog', (
       tester,
     ) async {
       useSize(tester, 420, 1400);
@@ -253,7 +253,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Wecker hinzufügen'));
       await tester.pumpAndSettle();
-      // U2: zuerst die Uhrzeit (Vorgabe 07:00) bestaetigen.
+      // U2: first confirm the time (default 07:00).
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(find.text('Wecker braucht eine Freigabe'), findsOneWidget);
@@ -262,7 +262,7 @@ void main() {
       expect(opened, 1);
     });
 
-    testWidgets('Einstellungen zeigen die naechste Weckzeit', (tester) async {
+    testWidgets('settings show the next alarm time', (tester) async {
       useSize(tester, 420, 2600);
       final host = FeatureHost();
       await host.prefs.writeAlarms(const <AlarmRule>[

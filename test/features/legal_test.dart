@@ -26,13 +26,13 @@ List<String> _texts(LegalDocument d, Set<String> providers) => <String>[
 
 void main() {
   group('LegalDocument', () {
-    test('ignoriert unbekannte Blocktypen', () {
+    test('ignores unknown block types', () {
       final d = LegalDocument.parse(_doc);
       expect(d.blocks, hasLength(6));
       expect(d.title, 'Test');
     });
 
-    test('requires gegen AppConfig gefiltert', () {
+    test('requires filtered against AppConfig', () {
       final d = LegalDocument.parse(_doc);
       expect(_texts(d, activeLegalProviders(const AppConfig())), <String>[
         'Titel',
@@ -61,7 +61,7 @@ void main() {
       );
     });
 
-    test('Filter entspricht dem Web-Generator fuer alle Kombinationen', () {
+    test('filter matches the web generator for all combinations', () {
       const names = <String>['umami', 'sentry', 'firebase'];
       const requirements = <Object?>[
         null,
@@ -87,20 +87,20 @@ void main() {
           expect(
             legalRequirementMet(list, providers),
             generator.requirementMet(r, providers),
-            reason: '$r mit $providers',
+            reason: '$r with $providers',
           );
         }
       }
     });
 
-    test('Sprache: Deutsch bleibt Deutsch, sonst Englisch', () {
+    test('language: German stays German, otherwise English', () {
       expect(legalLanguageFor(const Locale('de')), 'de');
       expect(legalLanguageFor(const Locale('de', 'AT')), 'de');
       expect(legalLanguageFor(const Locale('en')), 'en');
       expect(legalLanguageFor(const Locale('fr')), 'en');
     });
 
-    test('Erklärung zur Barrierefreiheit je Sprache', () {
+    test('accessibility statement per language', () {
       expect(
         accessibilityStatementUrl('https://app.linefm.de', 'de'),
         'https://app.linefm.de/barrierefreiheit/',
@@ -113,12 +113,12 @@ void main() {
   });
 
   group('loadLegalDocument', () {
-    test('Fallback Englisch, wenn die Sprachdatei fehlt', () async {
+    test('fallback English when the language file is missing', () async {
       final asked = <String>[];
       final d = await loadLegalDocument(
         (path) async {
           asked.add(path);
-          if (path.contains('/de/')) throw const FileSystemException('fehlt');
+          if (path.contains('/de/')) throw const FileSystemException('missing');
           return _doc;
         },
         LegalKind.privacy,
@@ -131,7 +131,7 @@ void main() {
       ]);
     });
 
-    test('kaputte Datei faellt ebenfalls auf Englisch zurueck', () async {
+    test('broken file also falls back to English', () async {
       final d = await loadLegalDocument(
         (path) async => path.contains('/de/') ? '{kaputt' : _doc,
         LegalKind.imprint,
@@ -140,10 +140,10 @@ void main() {
       expect(d.blocks, isNotEmpty);
     });
 
-    test('Englisch ohne Datei wirft', () {
+    test('English without file throws', () {
       expect(
         loadLegalDocument(
-          (path) async => throw const FileSystemException('fehlt'),
+          (path) async => throw const FileSystemException('missing'),
           LegalKind.imprint,
           'en',
         ),
@@ -151,23 +151,20 @@ void main() {
       );
     });
 
-    test(
-      'echte Assets: alle vier Dateien laden und enthalten Inhalt',
-      () async {
-        Future<String> disk(String path) => File(path).readAsString();
-        for (final kind in LegalKind.values) {
-          for (final lang in <String>['de', 'en']) {
-            final d = await loadLegalDocument(disk, kind, lang);
-            expect(d.blocks.length, greaterThan(5), reason: '$kind $lang');
-            expect(d.title, isNotEmpty);
-          }
+    test('real assets: all four files load and contain content', () async {
+      Future<String> disk(String path) => File(path).readAsString();
+      for (final kind in LegalKind.values) {
+        for (final lang in <String>['de', 'en']) {
+          final d = await loadLegalDocument(disk, kind, lang);
+          expect(d.blocks.length, greaterThan(5), reason: '$kind $lang');
+          expect(d.title, isNotEmpty);
         }
-      },
-    );
+      }
+    });
   });
 
   group('LegalScreen', () {
-    testWidgets('zeigt Impressum, Platzhalter bleiben sichtbar', (
+    testWidgets('shows legal notice, placeholders stay visible', (
       tester,
     ) async {
       final host = FeatureHost(
@@ -181,7 +178,7 @@ void main() {
       expect(find.textContaining('{{BETREIBER_NAME}}'), findsWidgets);
     });
 
-    testWidgets('Datenschutz ohne Telemetrie hat keinen Umami-Abschnitt', (
+    testWidgets('privacy without telemetry has no Umami section', (
       tester,
     ) async {
       useSize(tester, 400, 30000);
@@ -208,7 +205,7 @@ void main() {
       expect(find.textContaining('Umami'), findsWidgets);
     });
 
-    testWidgets('Englisch bei englischer Sprache', (tester) async {
+    testWidgets('English when the language is English', (tester) async {
       final host = FeatureHost(
         legalLoader: (path) async => File(path).readAsStringSync(),
       );

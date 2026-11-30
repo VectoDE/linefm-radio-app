@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Rueckfalltexte des Homescreen-Widgets (Englisch, Entscheidung 15).
-         Sobald die App gelaufen ist, schreibt sie die Texte in der
-         App-Sprache in den Widget-Speicher. -->
+    <!-- Fallback texts of the home screen widget (English, decision 15).
+         Once the app has run, it writes the texts in the app language
+         into the widget storage. -->
     <string name="widget_description">Station, current song and play button</string>
     <string name="widget_idle">Tap to play</string>
     <string name="widget_play">Start stream</string>

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Plattform fuer plattformabhaengige Texte und Zeilen (Web-Wortlaut,
-/// Tray nur Desktop, Wecker-Hinweise). Tests ueberschreiben den Provider.
+/// Platform for platform-dependent texts and rows (web wording,
+/// tray desktop only, alarm notices). Tests override the provider.
 @immutable
 class PlatformInfo {
   const PlatformInfo({required this.isWeb, required this.platform});

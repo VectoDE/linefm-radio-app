@@ -34,7 +34,7 @@ part 'settings_sections.dart';
 /// marquee, remember volume, play on start, appearance (system /
 /// light / dark), tray (desktop only), sleep timer, alarm, statistics and
 /// error reports (only with configured telemetry), clear storage,
-/// about section (version, credits, licences) and footer with "Ein Angebot von" + RadioGruppe logo.
+/// about section (version, credits, licences) and footer with "A service of" + RadioGruppe logo.
 ///
 /// Pure content without its own scaffold; the shell puts it into the frame.
 class SettingsScreen extends ConsumerWidget {

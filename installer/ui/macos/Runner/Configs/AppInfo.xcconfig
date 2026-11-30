@@ -13,7 +13,7 @@ PRODUCT_BUNDLE_IDENTIFIER = de.linefm.setup
 // The copyright displayed in application information
 // Years: first year up to the build year. tool/copyright_xcconfig.dart writes
 // Copyright.xcconfig before every macOS build; the line below is the fallback
-// (first year only) for builds that skip it. Source: cmake/copyright-first-year.txt.
+// (first year only) for builds that skip it. Source: config/copyright.example.yaml (or copyright.yaml).
 LF_COPYRIGHT_YEARS = 2026
 #include? "Copyright.xcconfig"
 

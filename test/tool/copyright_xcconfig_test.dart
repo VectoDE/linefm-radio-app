@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/copyright_config.dart';
 import '../../tool/copyright_xcconfig.dart';
 
 void main() {
@@ -19,9 +20,16 @@ void main() {
       expect(buildDate(const <String, String>{}).year, greaterThan(2025));
     });
 
-    test('the year source holds exactly one year', () {
-      final text = File('cmake/copyright-first-year.txt').readAsStringSync();
-      expect(int.tryParse(text.trim()), isNotNull);
+    test('copyrightYears: a fixed year ignores the build year', () {
+      expect(
+        copyrightYears(2026, DateTime.utc(2030), continuing: false),
+        '2026',
+      );
+    });
+
+    test('the settings file is valid', () {
+      final text = File('config/copyright.example.yaml').readAsStringSync();
+      expect(CopyrightConfig.parse(text).firstYear, 2026);
     });
   });
 }

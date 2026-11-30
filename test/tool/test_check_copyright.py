@@ -32,9 +32,23 @@ class CheckCopyrightTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_first_year(self) -> None:
-        self.assertEqual(cc.first_year("2026\n"), "2026")
-        self.assertIsNone(cc.first_year("2026-2027"))
+        self.assertEqual(cc.first_year("firstYear: 2026\ncontinuing: true\n"), "2026")
+        self.assertEqual(cc.first_year("firstYear: 2026 # first\n"), "2026")
+        self.assertIsNone(cc.first_year("firstYear: 2026-2027\n"))
+        self.assertIsNone(cc.first_year("firstYear: 26\n"))
         self.assertIsNone(cc.first_year(""))
+
+    def test_continuing(self) -> None:
+        self.assertEqual(cc.continuing("continuing: true\n"), "true")
+        self.assertEqual(cc.continuing("continuing: false # fixed\n"), "false")
+        self.assertIsNone(cc.continuing("continuing: yes\n"))
+        self.assertIsNone(cc.continuing(""))
+
+    def test_index_fallback(self) -> None:
+        good = "&copy; <!--copyright-years-->2026<!--/copyright-years--> X"
+        self.assertEqual(cc.check_index(good, "2026"), [])
+        self.assertEqual(len(cc.check_index(good, "2027")), 1)
+        self.assertEqual(len(cc.check_index("&copy; __COPYRIGHT_YEARS__", "2026")), 1)
 
     def test_xcconfig_ok(self) -> None:
         self.assertEqual(cc.check_xcconfig("a", GOOD_XCCONFIG, "2026"), [])
@@ -45,8 +59,10 @@ class CheckCopyrightTest(unittest.TestCase):
         self.assertEqual(len(cc.check_xcconfig("a", GOOD_XCCONFIG, "2027")), 1)
 
     def test_reader_flags_year_literal(self) -> None:
-        self.assertEqual(cc.check_reader("a", "// copyright-first-year.txt\n"), [])
-        self.assertEqual(len(cc.check_reader("a", "copyright-first-year.txt\nconst int copyrightFirstYear = 2026;")), 1)
+        self.assertEqual(cc.check_reader("a", "// copyright.example.yaml\n"), [])
+        self.assertEqual(cc.check_reader("a", "import 'copyright_config.dart';", "copyright_config.dart"), [])
+        self.assertEqual(len(cc.check_reader("a", "nothing")), 1)
+        self.assertEqual(len(cc.check_reader("a", "copyright.example.yaml\nconst int copyrightFirstYear = 2026;")), 1)
         self.assertEqual(len(cc.check_reader("a", "set(LF_COPYRIGHT_FIRST_YEAR 2026)")), 2)
 
     def test_license_keeps_first_year(self) -> None:

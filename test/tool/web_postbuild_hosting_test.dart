@@ -95,7 +95,7 @@ void main() {
       expect(copyrightYears(DateTime.utc(2026, 11, 19)), '2026');
       expect(copyrightYears(DateTime.utc(2027)), '2026-2027');
       final index = File('web/index.html').readAsStringSync();
-      expect(index, contains(copyrightYearsPlaceholder));
+      expect(index, contains(copyrightYearsStart));
     });
 
     test('checked-in sitemap: lastmod, no hreflang en', () {

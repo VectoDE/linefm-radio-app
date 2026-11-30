@@ -33,6 +33,8 @@ import 'dart:io';
 import 'package:linefm_radio/domain/stations_config.dart';
 import 'package:yaml/yaml.dart';
 
+import 'copyright_config.dart';
+
 /// Type and default value of a key.
 sealed class _Type {
   const _Type();
@@ -47,9 +49,17 @@ class _Str extends _Type {
 }
 
 class _Bool extends _Type {
-  const _Bool();
+  const _Bool([this.standard = false]);
   @override
-  bool get standard => false;
+  final bool standard;
+}
+
+class _Int extends _Type {
+  const _Int(this.min, this.max, this.standard);
+  final int min;
+  final int max;
+  @override
+  final int standard;
 }
 
 class _OneOf extends _Type {
@@ -86,6 +96,10 @@ const Map<String, Map<String, _Type>> _schemas = <String, Map<String, _Type>>{
     'GA4_MEASUREMENT_ID': _Str(r'^$|^G-[A-Z0-9]+$'),
     'TRUST_GRIDINSOFT_URL': _https,
     'STATIONS_URL': _https,
+  },
+  'copyright': <String, _Type>{
+    'firstYear': _Int(copyrightMinYear, copyrightMaxYear, 2026),
+    'continuing': _Bool(true),
   },
   'features': <String, _Type>{'showListenerCount': _bool},
   'operator': <String, _Type>{
@@ -254,6 +268,10 @@ List<String> _checkSchema(
       case _Bool():
         if (value is! bool) {
           errors.add('"$key" must be true or false (without quotes).');
+        }
+      case _Int(:final min, :final max):
+        if (value is! int || value < min || value > max) {
+          errors.add('"$key" must be a whole number from $min to $max.');
         }
       case _OneOf(:final values):
         if (value is! String || !values.contains(value)) {

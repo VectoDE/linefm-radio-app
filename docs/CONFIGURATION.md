@@ -25,6 +25,7 @@ Alle Einstellungen, die beim Bauen der App festgelegt werden, liegen im Ordner [
 | `features.example.yaml` → `features.yaml` | Schalter. `showListenerCount`: Hörerzahl im Player zeigen (`true`/`false`, Standard `false`) | ja |
 | `operator.example.yaml` → `operator.yaml` | Betreiberangaben fürs Impressum | noch nicht, nur Schema |
 | `telemetry.example.yaml` → `telemetry.yaml` | Telemetrie getrennt von `app.yaml` | noch nicht, nur Schema; heute stehen die Werte in `app.yaml` |
+| `copyright.example.yaml` → `copyright.yaml` | Copyright-Zeile aller Builds: `firstYear` (Jahr der Erstveröffentlichung, 1990 bis 2100, Standard `2026`), `continuing` (`true` = bis zum Baujahr, z. B. `2026-2027`, `false` = immer nur das erste Jahr, Standard `true`). Fehlt `copyright.yaml`, gilt die Beispieldatei. Details: [Copyright-Zeile](#copyright-zeile) | ja (Web-Build, Windows, macOS) |
 | `trustpilot.example.yaml` → `trustpilot.yaml` | Trustpilot: `profileUrl` (Profilseite, schaltet alles ein), `businessUnitId` und `templateId` (nur für das Widget). Fehlt die Datei oder ist `profileUrl` leer, zeigt nichts Trustpilot. Details: [Trustpilot](#trustpilot) | ja (als `TRUST_TRUSTPILOT_URL`, `TRUSTPILOT_*`) |
 | `updater.example.yaml` → `updater.yaml` | Desktop-Updater der direkten Downloads: `enabled` (`true`/`false`, Standard `false`), `channel` (`auto`, `stable`, `rc`, `beta`, `alpha`, Standard `auto`). Store-Builds setzen immer `UPDATER_ENABLED=false`. Details: [Desktop-Updater](de/desktop-updater.md) | ja (als `UPDATER_ENABLED`, `UPDATER_CHANNEL`) |
 
@@ -57,6 +58,22 @@ Jeder Änderungsvorschlag führt `dart run tool/check_config.dart` aus. Geprüft
 - `app.example.yaml` enthält jeden Wert, den der App-Code liest.
 - Die Senderliste besteht die strenge Prüfung der App (Kürzel `^[a-z0-9_-]{1,64}$`, Farbe `#RRGGBB`, Logos nur von erlaubten Hosts).
 - Unbekannte Dateien im Ordner sind ein Fehler, damit ein Tippfehler im Dateinamen auffällt.
+
+## Copyright-Zeile
+
+Eine Quelle für alle Builds: `config/copyright.yaml`, ersatzweise `config/copyright.example.yaml`.
+
+```yaml
+firstYear: 2026
+continuing: true
+```
+
+- `firstYear` ist das Jahr der Erstveröffentlichung (ganze Zahl von 1990 bis 2100).
+- `continuing: true` hängt das Baujahr an (`2026`, ab 2027 `2026-2027`). `continuing: false` zeigt immer nur das erste Jahr. Das Baujahr folgt `SOURCE_DATE_EPOCH`, reproduzierbare Builds bleiben reproduzierbar.
+- Web: `tool/web_postbuild.dart` ersetzt den Text zwischen den Markern `<!--copyright-years-->` in `web/index.html`. Lokale und Dev-Builds zeigen dort das erste Jahr als lesbaren Rückfall, nie einen Platzhalter.
+- Windows (App, Setup-UI, Setup-Engine): `cmake/copyright.cmake` liest dieselbe Datei. macOS: `tool/copyright_xcconfig.dart` schreibt `Copyright.xcconfig` vor jedem `flutter build macos`.
+- `dart run tool/check_config.dart` prüft Typ und Grenzen, `python3 tool/check_copyright.py` (CI) prüft, dass keine Stelle ein eigenes Jahr trägt und der Rückfall in `web/index.html` zum ersten Jahr passt. `LICENSE` bleibt bewusst statisch beim ersten Jahr und muss zu `firstYear` passen.
+- Die App selbst zeigt keine Copyright-Zeile mit Jahr, nur die Web-Fußzeile und die Anwendungsinformationen der Desktop-Builds.
 
 ## Trustpilot
 

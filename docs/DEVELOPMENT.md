@@ -29,7 +29,7 @@ Die Version steht in `.fvmrc` (`3.50.0`). FVM liest die Datei, wenn du es nutzt 
 
 ### Copyright-Jahre: eine Quelle
 
-Das erste Jahr steht nur in `cmake/copyright-first-year.txt`. Windows (`cmake/copyright.cmake`), Web (`tool/web_postbuild.dart`) und macOS lesen es und hängen das Baujahr an (`2026` oder `2026-2027`). macOS bekommt die Jahre aus `Copyright.xcconfig`, die `dart tool/copyright_xcconfig.dart` vor jedem `flutter build macos` schreibt (nicht eingecheckt, `AppInfo.xcconfig` hat die Rückfallzeile mit dem ersten Jahr). `LICENSE` bleibt bewusst statisch beim ersten Jahr. `python3 tool/check_copyright.py` (CI, Job „Analyze“) schlägt fehl, wenn eine Stelle ein eigenes Jahr trägt oder ein macOS-Build den Generator auslässt. Neues Startjahr: nur die Textdatei und `LICENSE` ändern.
+Das erste Jahr und ob die Zeile bis zum Baujahr weiterläuft, stehen nur in `config/copyright.yaml` (ersatzweise `config/copyright.example.yaml`, siehe [Konfiguration](CONFIGURATION.md#copyright-zeile)). Windows (`cmake/copyright.cmake`), Web (`tool/web_postbuild.dart`) und macOS lesen sie und hängen bei `continuing: true` das Baujahr an (`2026` oder `2026-2027`). macOS bekommt die Jahre aus `Copyright.xcconfig`, die `dart tool/copyright_xcconfig.dart` vor jedem `flutter build macos` schreibt (nicht eingecheckt, `AppInfo.xcconfig` hat die Rückfallzeile mit dem ersten Jahr). `LICENSE` bleibt bewusst statisch beim ersten Jahr. `python3 tool/check_copyright.py` (CI, Job „Analyze“) schlägt fehl, wenn eine Stelle ein eigenes Jahr trägt oder ein macOS-Build den Generator auslässt. Neues Startjahr: nur `firstYear` und `LICENSE` ändern.
 
 ### Aufgaben-Starter: `tool/task.dart`
 

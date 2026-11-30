@@ -1,6 +1,7 @@
-// Writes Copyright.xcconfig for the macOS runners: LF_COPYRIGHT_YEARS is the
-// first year from cmake/copyright-first-year.txt up to the build year, like the
-// web and Windows builds. AppInfo.xcconfig includes the file, Xcode cannot
+// Writes Copyright.xcconfig for the macOS runners: LF_COPYRIGHT_YEARS follows
+// config/copyright.yaml (config/copyright.example.yaml without it): the first
+// year, up to the build year when the range continues, like the web and Windows
+// builds. AppInfo.xcconfig includes the file, Xcode cannot
 // compute a year on its own. Call it before every `flutter build macos`.
 //
 // Usage: dart tool/copyright_xcconfig.dart [output-dir ...]
@@ -8,13 +9,15 @@
 // honours SOURCE_DATE_EPOCH, so reproducible builds stay reproducible.
 import 'dart:io';
 
+import 'copyright_config.dart';
+
 const outputs = <String>[
   'macos/Runner/Configs',
   'installer/ui/macos/Runner/Configs',
 ];
 
-String copyrightYears(int first, DateTime build) =>
-    build.year > first ? '$first-${build.year}' : '$first';
+String copyrightYears(int first, DateTime build, {bool continuing = true}) =>
+    CopyrightConfig(firstYear: first, continuing: continuing).years(build);
 
 DateTime buildDate(Map<String, String> env) {
   final epoch = int.tryParse(env['SOURCE_DATE_EPOCH'] ?? '');
@@ -25,13 +28,14 @@ DateTime buildDate(Map<String, String> env) {
 
 void main(List<String> args) {
   final root = File.fromUri(Platform.script).parent.parent.path;
-  final source = File('$root/cmake/copyright-first-year.txt');
-  final first = int.tryParse(source.readAsStringSync().trim());
-  if (first == null) {
-    stderr.writeln('copyright_xcconfig: ${source.path} holds no year');
+  final CopyrightConfig config;
+  try {
+    config = CopyrightConfig.load(root);
+  } on CopyrightConfigException catch (e) {
+    stderr.writeln('copyright_xcconfig: $e');
     exit(1);
   }
-  final years = copyrightYears(first, buildDate(Platform.environment));
+  final years = config.years(buildDate(Platform.environment));
   final dirs = args.isEmpty ? outputs.map((d) => '$root/$d').toList() : args;
   for (final dir in dirs) {
     File('$dir/Copyright.xcconfig').writeAsStringSync(

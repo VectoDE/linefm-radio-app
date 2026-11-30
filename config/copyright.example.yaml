@@ -1,0 +1,15 @@
+# Copyright line of every build (web footer and start screen, Windows and macOS
+# application information, installers). One source for all builds.
+# Usage: copy the file, save it as copyright.yaml, fill in the values.
+# If copyright.yaml is missing, the values here apply.
+# Guide: docs/CONFIGURATION.md
+
+# Year of the first publication, the start of the copyright line.
+# Required. Format: four-digit year between 1990 and 2100. Default: 2026.
+# Example: 2026
+firstYear: 2026
+
+# Whether the line runs on up to the year of the build.
+# Optional. Values: true (2026-2027, the build year moves on) or false (always
+# only the first year, 2026). Default: true. Example: false
+continuing: true

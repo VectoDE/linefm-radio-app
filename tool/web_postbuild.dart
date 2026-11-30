@@ -38,6 +38,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'copyright_config.dart';
+
 const String defaultBaseUrl = 'https://app.linefm.de';
 const String cspPlaceholder = '__CSP_CONNECT_EXTRA__';
 const String cspScriptPlaceholder = '__CSP_SCRIPT_EXTRA__';
@@ -157,26 +159,11 @@ String renderTrustpilotLink(String text, String? url) {
 const String canvasKitMarker = '/*__CANVASKIT_BASE_URL__*/';
 const String buildIdPlaceholder = '__BUILD_ID__';
 
-/// Placeholder for the year range of the copyright line in index.html.
-const String copyrightYearsPlaceholder = '__COPYRIGHT_YEARS__';
-
-/// File holding the first year of the copyright line, the single source for all
-/// builds (cmake/copyright.cmake, tool/copyright_xcconfig.dart). Relative to the
-/// project folder, the working directory of build and tests.
-const String copyrightFirstYearFile = 'cmake/copyright-first-year.txt';
-
-/// First year of the copyright line, read from [copyrightFirstYearFile].
-int get copyrightFirstYear {
-  final f = File(copyrightFirstYearFile);
-  if (!f.existsSync()) {
-    throw PostbuildException('$copyrightFirstYearFile is missing');
-  }
-  final year = int.tryParse(f.readAsStringSync().trim());
-  if (year == null) {
-    throw PostbuildException('$copyrightFirstYearFile holds no year');
-  }
-  return year;
-}
+/// Marks the year range of the copyright line in index.html. The text between
+/// the markers is a readable fallback for dev and local builds; the build
+/// replaces it with the range from config/copyright(.example).yaml.
+const String copyrightYearsStart = '<!--copyright-years-->';
+const String copyrightYearsEnd = '<!--/copyright-years-->';
 
 const String firebaseConnectSources =
     'https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com';
@@ -560,11 +547,24 @@ DateTime buildDate([Map<String, String>? env]) {
       : DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true);
 }
 
-/// Year range of the copyright line: first year to the year of the build, with
-/// the same year only one (e.g. `2026` or `2026-2027`).
+/// Year range of the copyright line, see [CopyrightConfig.years].
 String copyrightYears(DateTime build) {
-  final first = copyrightFirstYear;
-  return build.year > first ? '$first-${build.year}' : '$first';
+  try {
+    return CopyrightConfig.load().years(build);
+  } on CopyrightConfigException catch (e) {
+    throw PostbuildException('$e');
+  }
+}
+
+/// Replaces the text between the copyright markers with [years]; the markers
+/// stay, so a second run gives the same result.
+String renderCopyrightYears(String text, String years) {
+  final start = text.indexOf(copyrightYearsStart);
+  final end = text.indexOf(copyrightYearsEnd);
+  if (start < 0 || end < start) {
+    throw PostbuildException('index.html: copyright markers are missing');
+  }
+  return text.replaceRange(start + copyrightYearsStart.length, end, years);
 }
 
 /// Replaces the default domain with another base URL (text files only).
@@ -915,10 +915,7 @@ List<String> runPostbuild(PostbuildOptions o) {
             ? '${o.config['TRUST_TRUSTPILOT_URL']}'
             : null,
       );
-      text = text.replaceAll(
-        copyrightYearsPlaceholder,
-        copyrightYears(buildDate()),
-      );
+      text = renderCopyrightYears(text, copyrightYears(buildDate()));
     }
     if (name == 'sitemap.xml') {
       text = renderSitemapLastmod(text, buildDate());

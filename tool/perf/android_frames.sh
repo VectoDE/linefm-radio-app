@@ -15,7 +15,9 @@
 # before each gesture and dumped after it. tool/perf/sf_latency.mjs turns
 # the dumps of a phase into total frames, janky frames and the 50th/90th/
 # 95th/99th percentile frame time. The emulator renders with SwiftShader
-# (no GPU): values compare builds, they are not phone values.
+# (no GPU) and shows only a few frames per second: values compare builds,
+# they are not phone values. presentedFrames counts the buffers shown,
+# totalFrames the frame times that could be measured from them.
 # Navigation entries are found by their accessibility label through
 # `uiautomator dump`; without a hit the bottom row is tapped at four evenly
 # spaced points. Needs adb, jq, node, a booted emulator and the installed app.
@@ -113,14 +115,17 @@ gesture() {
   adb shell dumpsys SurfaceFlinger --latency "$q" | tr -d '\r'
 }
 
+# The emulator renders with SwiftShader and presents a frame only every
+# few hundred milliseconds, so gestures are slow and the windows long:
+# a short window holds one frame and no frame time at all.
 swipe() {
-  adb shell input swipe "$cx" "$1" "$cx" "$2" 250
-  sleep 0.6
+  adb shell input swipe "$cx" "$1" "$cx" "$2" 1500
+  sleep 1.5
 }
 
 tap() {
   adb shell input tap "$1" "$2"
-  sleep 1.2
+  sleep 3
 }
 
 results='[]'

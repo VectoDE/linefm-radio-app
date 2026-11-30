@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/track.dart';
+import 'package:linefm_radio/features/player/player_schedule.dart';
 import 'package:linefm_radio/features/player/player_strings.dart';
 import 'package:linefm_radio/ui/theme/station_style.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
@@ -34,6 +35,7 @@ class PlayerViewData {
     this.listeners,
     this.isFavorite = false,
     this.marquee = true,
+    this.schedule,
   });
 
   final Station station;
@@ -49,6 +51,9 @@ class PlayerViewData {
 
   /// Setting "Marquee for long titles".
   final bool marquee;
+
+  /// Schedule section below the controls; `null` hides it.
+  final ScheduleViewData? schedule;
 }
 
 /// Player screen (spec 4.1/4.2): large cover, title and artist, the three
@@ -75,6 +80,7 @@ class PlayerView extends StatelessWidget {
     required this.onPreviousStation,
     this.onClose,
     this.onRetry,
+    this.onRetrySchedule,
     this.castSlot,
     this.airPlaySlot,
     this.onSleepTimer,
@@ -97,6 +103,9 @@ class PlayerView extends StatelessWidget {
   /// Closes the player (phone). `null` disables the swipe gesture.
   final VoidCallback? onClose;
   final VoidCallback? onRetry;
+
+  /// Reloads the schedule after an error.
+  final VoidCallback? onRetrySchedule;
 
   /// Slots from P19 (Chromecast) and P17 (AirPlay). Empty slots take
   /// no space.
@@ -130,6 +139,7 @@ class PlayerView extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     final reduce = MediaQuery.disableAnimationsOf(context);
     final station = data.station;
+    final schedule = data.schedule;
     final fg = StationStyle.onPlayerBody(station.color, colors, brightness);
     final gradient = StationStyle.playerGradient(
       station.color,
@@ -180,71 +190,88 @@ class PlayerView extends StatelessWidget {
 
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(gutter, topInset, gutter, bottomInset),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: math.max(0, height - topInset - bottomInset),
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    SizedBox(height: gap),
-                    cover,
-                    SizedBox(height: gapBelow),
-                    _StationLine(
-                      name: station.displayName,
-                      live: playing,
-                      liveLabel: strings.live,
-                      color: fg,
+          child: Column(
+            children: <Widget>[
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max(0, height - topInset - bottomInset),
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        SizedBox(height: gap),
+                        cover,
+                        SizedBox(height: gapBelow),
+                        _StationLine(
+                          name: station.displayName,
+                          live: playing,
+                          liveLabel: strings.live,
+                          color: fg,
+                        ),
+                        const SizedBox(height: LinefmSpace.md),
+                        _TrackInfo(
+                          data: data,
+                          strings: strings,
+                          color: fg,
+                          viewportWidth: width,
+                        ),
+                        if (data.listeners != null) ...<Widget>[
+                          const SizedBox(height: LinefmSpace.lg),
+                          _ListenerBadge(
+                            text: strings.listeners(data.listeners!),
+                            color: fg,
+                          ),
+                        ],
+                        SizedBox(height: short ? 16 : 24),
+                        _Controls(
+                          data: data,
+                          strings: strings,
+                          color: fg,
+                          onShuffle: onShuffle,
+                          onTogglePlayback: onTogglePlayback,
+                          onToggleFavorite: onToggleFavorite,
+                        ),
+                        _StatusLine(
+                          status: data.status,
+                          strings: strings,
+                          color: fg,
+                          onRetry: onRetry,
+                        ),
+                        const SizedBox(height: LinefmSpace.sm),
+                        _SecondaryRow(
+                          data: data,
+                          strings: strings,
+                          color: fg,
+                          onShare: onShare,
+                          onOpenMusicLinks: onOpenMusicLinks,
+                          castSlot: castSlot,
+                          airPlaySlot: airPlaySlot,
+                          onSleepTimer: onSleepTimer,
+                          sleepTimerActive: sleepTimerActive,
+                        ),
+                        const SizedBox(height: LinefmSpace.md),
+                      ],
                     ),
-                    const SizedBox(height: LinefmSpace.md),
-                    _TrackInfo(
-                      data: data,
-                      strings: strings,
-                      color: fg,
-                      viewportWidth: width,
-                    ),
-                    if (data.listeners != null) ...<Widget>[
-                      const SizedBox(height: LinefmSpace.lg),
-                      _ListenerBadge(
-                        text: strings.listeners(data.listeners!),
-                        color: fg,
-                      ),
-                    ],
-                    SizedBox(height: short ? 16 : 24),
-                    _Controls(
-                      data: data,
-                      strings: strings,
-                      color: fg,
-                      onShuffle: onShuffle,
-                      onTogglePlayback: onTogglePlayback,
-                      onToggleFavorite: onToggleFavorite,
-                    ),
-                    _StatusLine(
-                      status: data.status,
-                      strings: strings,
-                      color: fg,
-                      onRetry: onRetry,
-                    ),
-                    const SizedBox(height: LinefmSpace.sm),
-                    _SecondaryRow(
-                      data: data,
-                      strings: strings,
-                      color: fg,
-                      onShare: onShare,
-                      onOpenMusicLinks: onOpenMusicLinks,
-                      castSlot: castSlot,
-                      airPlaySlot: airPlaySlot,
-                      onSleepTimer: onSleepTimer,
-                      sleepTimerActive: sleepTimerActive,
-                    ),
-                    const SizedBox(height: LinefmSpace.md),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              if (schedule != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: LinefmSpace.xl),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: ScheduleSection(
+                      data: schedule,
+                      strings: strings.schedule,
+                      color: fg,
+                      onRetry: onRetrySchedule,
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
       },

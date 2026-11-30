@@ -1,3 +1,4 @@
+import 'package:linefm_radio/features/player/player_schedule.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 
 /// All texts of the player screen. The widgets read no localization
@@ -27,6 +28,7 @@ class PlayerStrings {
     required this.musicSpotify,
     required this.musicYouTubeMusic,
     required this.linkOpenError,
+    required this.schedule,
     this.sleepTimer = 'Sleeptimer',
   });
 
@@ -58,6 +60,7 @@ class PlayerStrings {
     musicSpotify: l10n.musicSpotify,
     musicYouTubeMusic: l10n.musicYouTubeMusic,
     linkOpenError: l10n.linkOpenError,
+    schedule: ScheduleStrings.of(l10n),
   );
 
   final String coverAlt;
@@ -83,4 +86,7 @@ class PlayerStrings {
   final String musicSpotify;
   final String musicYouTubeMusic;
   final String linkOpenError;
+
+  /// Texts of the schedule section.
+  final ScheduleStrings schedule;
 }

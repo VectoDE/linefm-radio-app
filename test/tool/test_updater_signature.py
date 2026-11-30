@@ -15,8 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "tool" / "release" / "updater_signature.sh"
-BASH = shutil.which("bash")
-OPENSSL = shutil.which("openssl")
+BASH = shutil.which("bash") or ""
+OPENSSL = shutil.which("openssl") or ""
 
 SEED = bytes((i * 7 + 3) % 256 for i in range(32))
 PUBLIC = "dVxMuSVsp83ErP3Gz+7ahJAX5bn5UU6ZGRvWfgsNQnY="

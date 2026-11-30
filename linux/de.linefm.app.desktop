@@ -14,6 +14,6 @@ Keywords=radio;webradio;music;stream;linefm;
 Keywords[de]=Radio;Webradio;Musik;Stream;LINEFM;
 MimeType=x-scheme-handler/linefm;
 StartupNotify=true
-# Muss der GTK-Anwendungs-ID entsprechen (APPLICATION_ID in CMakeLists.txt),
-# damit Shell, Hotkeys und Wayland das Fenster dieser Datei zuordnen.
+# Must match the GTK application ID (APPLICATION_ID in CMakeLists.txt),
+# so that shell, hotkeys and Wayland assign the window to this file.
 StartupWMClass=de.linefm.app

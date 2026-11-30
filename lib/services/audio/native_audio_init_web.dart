@@ -1,7 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 
-/// Web: HTML-Audio ueber just_audio_web, Media Session ueber
-/// audio_service_web. Nichts zusaetzlich zu initialisieren.
+/// Web: HTML audio via just_audio_web, media session via
+/// audio_service_web. Nothing additional to initialize.
 void initNativeAudioBackend() {}
 
 Future<Object?> attachDesktopMediaControls(AudioHandler handler) async => null;

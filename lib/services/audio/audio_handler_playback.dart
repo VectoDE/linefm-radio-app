@@ -29,7 +29,7 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
         _reconnectAttempt = 0;
         _markPlaying();
       case RadioSignal.buffering:
-        // Kurzes Nachpuffern im laufenden Betrieb aendert den Status nicht.
+        // A short rebuffer during operation does not change the status.
         break;
       case RadioSignal.ended:
       case RadioSignal.error:
@@ -62,13 +62,13 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
   void _onFailure(String reason) {
     final station = _desired;
     if (station == null) return;
-    // Mehrfachmeldung desselben Abbruchs, Neuverbindung ist schon geplant.
+    // Repeated report of the same drop, reconnect is already scheduled.
     if (_reconnectTimer?.isActive ?? false) return;
     _errorMessage = reason;
     _timeoutTimer?.cancel();
     _minDurationTimer?.cancel();
-    // Erstes Verbinden gescheitert: sofort Fehler (UI zeigt Retry).
-    // Abbruch einer laufenden Wiedergabe: automatisch neu verbinden.
+    // First connect failed: error immediately (UI shows retry).
+    // Drop of a running playback: reconnect automatically.
     final wasEstablished =
         _state.status == PlayerStatus.playing ||
         _state.status == PlayerStatus.reconnecting;

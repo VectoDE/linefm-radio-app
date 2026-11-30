@@ -4,23 +4,23 @@ import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/track.dart';
 
-/// Vertrag zwischen App-Logik und Audio-Dienst. LinefmAudioHandler
-/// implementiert ihn; Tests nutzen einen Double aus test/support.
+/// Contract between app logic and audio service. LinefmAudioHandler
+/// implements it; tests use a double from test/support.
 abstract interface class PlaybackService {
   PlayerUiState get state;
 
   Stream<PlayerUiState> get stateStream;
 
-  /// Setzt die Quelle, verbindet und spielt.
+  /// Sets the source, connects and plays.
   Future<void> playStation(Station station);
 
-  /// Live-Radio: Stop statt Pause, gibt den Stream frei.
+  /// Live radio: stop instead of pause, releases the stream.
   Future<void> stopPlayback();
 
-  /// 0.1 bis 1.0 (Player-Ebene).
+  /// 0.1 to 1.0 (player level).
   Future<void> setVolume(double volume);
 
-  /// Aktualisiert Benachrichtigung, Sperrbildschirm, Android Auto.
+  /// Updates notification, lock screen, Android Auto.
   Future<void> updateNowPlaying(Station station, Track? track);
 
   Future<void> dispose();

@@ -22,19 +22,19 @@ part 'audio_handler_browse.dart';
 part 'audio_handler_playback.dart';
 part 'audio_handler_session.dart';
 
-/// Liefert die Stream-URL einer Station (Spec 3.3: `stream_url` aus der
-/// API, Rueckfall `https://stream.laut.fm/{slug}`).
+/// Returns the stream URL of a station (spec 3.3: `stream_url` from the
+/// API, fallback `https://stream.laut.fm/{slug}`).
 typedef StreamUrlResolver = Future<Uri> Function(Station station);
 
 Future<Uri> _fallbackStreamUrl(Station station) async =>
     Uri.parse(station.fallbackStreamUrl);
 
-/// Audio-Handler auf Basis audio_service + just_audio (Spec 2.2, 3.3).
+/// Audio handler based on audio_service + just_audio (spec 2.2, 3.3).
 ///
-/// Live-Radio: Stop statt Pause, Play verbindet neu. Sobald der Stream
-/// spielt, wechselt der Status sofort auf `playing`; [minConnectDuration]
-/// ist standardmaessig null und verzoegert den Ton nicht kuenstlich.
-/// Nach Netzverlust bis zu 5 Neuverbindungen ([ReconnectPolicy]).
+/// Live radio: stop instead of pause, play reconnects. As soon as the stream
+/// plays, the status switches to `playing` immediately; [minConnectDuration]
+/// is null by default and does not delay the sound artificially.
+/// After network loss up to 5 reconnects ([ReconnectPolicy]).
 class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   LinefmAudioHandler({
     RadioPlayer? player,
@@ -54,8 +54,8 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   final Duration minConnectDuration;
   final Duration connectTimeout;
 
-  /// Kann von der App-Schicht gesetzt werden, um `stream_url` aus der
-  /// laut.fm-API zu verwenden.
+  /// Can be set by the app layer to use `stream_url` from the
+  /// laut.fm API.
   StreamUrlResolver streamUrlResolver;
 
   late final StreamSubscription<RadioSignal> _signalSub;
@@ -67,21 +67,21 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   PlayerUiState _state = const PlayerUiState();
   String? _errorMessage;
 
-  /// Station, die laufen soll (null = gestoppt).
+  /// Station that should be playing (null = stopped).
   Station? _desired;
 
-  /// Zuletzt gespielte bzw. von der App gemeldete Station (Android Auto
-  /// "recent", Play ohne Auswahl).
+  /// Last played or app-reported station (Android Auto
+  /// "recent", play without selection).
   Station? _recent;
 
-  /// Favoriten-Sender fuer das Auto-Menue.
+  /// Favorite stations for the car menu.
   List<Station> _favoriteStations = const <Station>[];
 
-  /// Letzter bekannter Titel je Station (Slug).
+  /// Last known title per station (slug).
   final Map<String, Track?> _tracks = <String, Track?>{};
 
-  /// Erhoeht sich bei jedem neuen Verbindungsauftrag; alte Auftraege
-  /// erkennen daran, dass sie verworfen sind.
+  /// Increases with every new connect request; old requests
+  /// recognise by it that they have been discarded.
   int _generation = 0;
   int _reconnectAttempt = 0;
   DateTime? _connectStartedAt;
@@ -100,11 +100,11 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   @override
   Stream<PlayerUiState> get stateStream => _controller.stream;
 
-  /// Zuletzt gespielte Station (fuer Android Auto "recent").
+  /// Last played station (for Android Auto "recent").
   Station? get recentStation => _recent;
 
-  /// Die App meldet die gespeicherte letzte Station, damit Android Auto und
-  /// die Play-Taste ohne vorherige Auswahl einen Sender kennen.
+  /// The app reports the saved last station so that Android Auto and
+  /// the play button know a station without a prior selection.
   set recentStation(Station? station) {
     if (station == null) return;
     _setRecent(station);
@@ -115,17 +115,17 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     }
   }
 
-  /// Favoriten-Sender fuer das Auto-Menue (Reihenfolge der Senderliste).
+  /// Favorite stations for the car menu (order of the station list).
   List<Station> get favoriteStations => _favoriteStations;
 
-  /// Zuletzt gemeldete Favoriten-Slugs (auch fuer gerade nicht gelistete
-  /// Sender).
+  /// Last reported favorite slugs (also for stations that are currently not
+  /// listed).
   Set<String> _favoriteSlugs = const <String>{};
 
-  /// Die Senderliste hat sich geaendert (nachgeladene Fassung):
-  /// Auto-Menue (Android Auto, CarPlay) neu laden, Favoriten neu zuordnen.
-  /// Eine laufende Wiedergabe bleibt unberuehrt, auch wenn ihr Sender
-  /// entfernt wurde.
+  /// The station list has changed (reloaded version):
+  /// reload the car menu (Android Auto, CarPlay), reassign favorites.
+  /// A running playback stays untouched, even if its station
+  /// was removed.
   void stationsChanged() {
     final next = FavoriteStationsLogic.stations(_favoriteSlugs);
     if (!_sameStations(next, _favoriteStations)) {
@@ -136,8 +136,8 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     _notifyBrowseChanged(BrowseTree.rootId);
   }
 
-  /// Die App meldet die gemerkten Sender (Slugs); Android Auto zeigt sie im
-  /// Ordner "Favoriten-Sender". Das Menue wird neu geladen.
+  /// The app reports the remembered stations (slugs); Android Auto shows them in the
+  /// folder "Favorite stations". The menu is reloaded.
   set favoriteStationSlugs(Set<String> slugs) {
     _favoriteSlugs = slugs;
     final next = FavoriteStationsLogic.stations(slugs);
@@ -146,7 +146,7 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     _notifyBrowseChanged(BrowseTree.favoriteStationsId);
   }
 
-  /// Letzte Fehlermeldung (technisch, nicht fuer die UI gedacht).
+  /// Last error message (technical, not meant for the UI).
   String? get lastError => _errorMessage;
 
   @override
@@ -200,9 +200,9 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   @override
   Future<void> updateNowPlaying(Station station, Track? track) async {
     _tracks[station.slug] = track;
-    // Laeuft nichts, zeigt die Benachrichtigung den in der App
-    // gewaehlten Sender (_recent), nicht den zuletzt gespielten
-    // (_state.station); sonst bliebe dort der Titel des alten Senders stehen.
+    // If nothing is playing, the notification shows the station chosen in the
+    // app (_recent), not the last played one
+    // (_state.station); otherwise the title of the old station would stay there.
     final current = _desired ?? _recent ?? _state.station;
     if (current == null || current == station) {
       mediaItem.add(BrowseTree.stationItem(station, track: track));
@@ -234,8 +234,8 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     await playStation(station);
   }
 
-  /// Pause gibt es bei Live-Radio nicht: Benachrichtigung, Kopfhoerer- und
-  /// Medientasten stoppen.
+  /// There is no pause with live radio: notification, headphone and
+  /// media buttons stop.
   @override
   Future<void> pause() => stopPlayback();
 
@@ -283,7 +283,7 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     );
   }
 
-  /// Ordnernamen in der Systemsprache (Rueckfall Englisch).
+  /// Folder names in the system language (fallback English).
   static AutoMenuTitles autoMenuTitles([Locale? locale]) {
     final l10n = lookupAppLocalizations(
       _supportedLocale(locale ?? effectiveSystemLocale()),
@@ -298,7 +298,7 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
       ? Locale(locale.languageCode)
       : const Locale('en');
 
-  /// Android Auto zeigt nur lokale Bilder, dort die gebuendelten Logos.
+  /// Android Auto shows only local images, there the bundled logos.
   static Uri _browseArt(Station station) => _isAndroid
       ? BrowseTree.androidResourceArt(station)
       : BrowseTree.defaultArt(station);
@@ -346,7 +346,7 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     String name, [
     Map<String, dynamic>? extras,
   ]) async {
-    // MPRIS (Linux) meldet Lautstaerkeaenderungen als "dbusVolume".
+    // MPRIS (Linux) reports volume changes as "dbusVolume".
     if (name == 'dbusVolume') {
       final value = extras?['value'];
       if (value is num) await setVolume(value.toDouble());
@@ -356,8 +356,8 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
 
   // ------------------------------------------------------- audio_session
 
-  /// Konfiguriert die Audio-Sitzung (Musik, Unterbrechungen, Kopfhoerer
-  /// abgezogen). Einmal nach dem Erzeugen aufrufen.
+  /// Configures the audio session (music, interruptions, headphones
+  /// unplugged). Call once after creation.
   Future<void> initSession() async {
     final session = await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration.music());
@@ -366,7 +366,7 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
       ..add(session.becomingNoisyEventStream.listen((_) => stopPlayback()));
   }
 
-  /// Fuer Tests: simuliert ein Unterbrechungsereignis.
+  /// For tests: simulates an interruption event.
   void debugInterrupt({required bool begin, bool duck = false}) =>
       _onInterruption(
         AudioInterruptionEvent(
@@ -381,8 +381,8 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
   static String userErrorMessage([String? languageCode]) =>
       systemLocalizations(languageCode).playerStreamError;
 
-  /// Abbildung auf den audio_service-Zustand (Benachrichtigung,
-  /// Sperrbildschirm, Android Auto, Media Session, MPRIS).
+  /// Mapping onto the audio_service state (notification,
+  /// lock screen, Android Auto, media session, MPRIS).
   static PlaybackState playbackStateFor(
     PlayerStatus status, {
     String? errorMessage,

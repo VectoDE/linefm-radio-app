@@ -1,5 +1,5 @@
-/// Wartezeiten fuer automatische Neuverbindungen nach Netzverlust
-/// (Spec 3.3: bis zu 5 Versuche nach 2/4/8/16/30 s).
+/// Wait times for automatic reconnects after network loss
+/// (spec 3.3: up to 5 attempts after 2/4/8/16/30 s).
 class ReconnectPolicy {
   const ReconnectPolicy({
     this.delays = const <Duration>[
@@ -15,8 +15,8 @@ class ReconnectPolicy {
 
   int get maxAttempts => delays.length;
 
-  /// Wartezeit vor Versuch [attempt] (0-basiert) oder `null`, wenn
-  /// alle Versuche verbraucht sind.
+  /// Wait time before attempt [attempt] (0-based) or `null` if
+  /// all attempts are used up.
   Duration? delayFor(int attempt) {
     if (attempt < 0 || attempt >= delays.length) return null;
     return delays[attempt];

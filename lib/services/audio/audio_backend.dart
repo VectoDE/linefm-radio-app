@@ -10,23 +10,23 @@ import 'package:linefm_radio/services/audio/native_audio_init_io.dart'
 import 'package:linefm_radio/services/audio/playback_service.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 
-/// Kanal-ID der Android-Wiedergabe-Benachrichtigung.
+/// Channel ID of the Android playback notification.
 const String audioNotificationChannelId = 'de.linefm.app.audio';
 
-/// MPRIS-Name unter Linux (packaging/flathub, packaging/snap).
+/// MPRIS name on Linux (packaging/flathub, packaging/snap).
 const String mprisName = 'linefm_radio';
 
 bool get _isLinux => !kIsWeb && defaultTargetPlatform == TargetPlatform.linux;
 
-/// Einfarbiges Statusleisten-Icon (Android-Ressource aus P05).
+/// Monochrome status bar icon (Android resource from P05).
 const String audioNotificationIcon = 'drawable/ic_stat_linefm';
 
-/// Haelt die Desktop-Medienbruecke (Windows-SMTC) am Leben.
+/// Keeps the desktop media bridge (Windows SMTC) alive.
 Object? _desktopMediaControls;
 
-/// Initialisiert das Audio-Backend (media_kit unter Windows/Linux,
-/// AudioService.init, Audio-Sitzung, Windows-SMTC) und liefert den Dienst
-/// fuer den ProviderScope.
+/// Initializes the audio backend (media_kit on Windows/Linux,
+/// AudioService.init, audio session, Windows SMTC) and returns the service
+/// for the ProviderScope.
 Future<PlaybackService> initAudio() async {
   initNativeAudioBackend();
 
@@ -35,9 +35,9 @@ Future<PlaybackService> initAudio() async {
     handler = await AudioService.init<LinefmAudioHandler>(
       builder: LinefmAudioHandler.new,
       config: AudioServiceConfig(
-        // Unter Linux bildet audio_service_mpris daraus den MPRIS-Namen
-        // (org.mpris.MediaPlayer2.<ID>.instance<PID>) und die Anzeige im
-        // Medien-Widget; Flatpak --own-name und Snap-Slot erwarten
+        // On Linux audio_service_mpris builds the MPRIS name from this
+        // (org.mpris.MediaPlayer2.<ID>.instance<PID>) and the display in the
+        // media widget; Flatpak --own-name and the Snap slot expect
         // "linefm_radio".
         androidNotificationChannelId: _isLinux
             ? mprisName
@@ -48,27 +48,27 @@ Future<PlaybackService> initAudio() async {
         androidNotificationIcon: audioNotificationIcon,
         androidNotificationOngoing: true,
         notificationColor: LinefmPalette.ink,
-        // Live-Radio: kein Vor-/Zuruecksetzen per Zeitsprung.
+        // Live radio: no skipping forward/back by time jump.
         fastForwardInterval: const Duration(seconds: 1),
         rewindInterval: const Duration(seconds: 1),
         androidBrowsableRootExtras: BrowseTree.rootExtras,
       ),
     );
   } on Object catch (e) {
-    // Ohne Systemintegration weiter abspielen statt gar nicht.
-    logInfo('AudioService.init fehlgeschlagen: $e');
+    // Keep playing without system integration instead of not at all.
+    logInfo('AudioService.init failed: $e');
     handler = LinefmAudioHandler();
   }
 
   try {
     await handler.initSession();
   } on Object catch (e) {
-    logInfo('Audio-Sitzung nicht konfiguriert: $e');
+    logInfo('Audio session not configured: $e');
   }
 
   _desktopMediaControls ??= await attachDesktopMediaControls(handler);
   return handler;
 }
 
-/// Kanalname der Wiedergabe-Benachrichtigung aus der ARB.
+/// Channel name of the playback notification from the ARB.
 String _channelName() => systemLocalizations().notificationChannelName;

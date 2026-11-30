@@ -39,6 +39,6 @@
     {"type": "h2", "text": "Legal"},
     {"type": "link", "text": "Imprint", "url": "https://app.linefm.de/legal-notice/en/"},
     {"type": "link", "text": "Privacy", "url": "https://app.linefm.de/privacy/en/"},
-    {"type": "link", "text": "License", "url": "https://app.linefm.de/lizenz/en/"}
+    {"type": "link", "text": "License", "url": "https://app.linefm.de/license/en/"}
   ]
 }

@@ -47,12 +47,12 @@ void main() {
         (
           const Locale('de'),
           'Barrierefreiheit',
-          'https://app.linefm.de/barrierefreiheit/',
+          'https://app.linefm.de/accessibility/',
         ),
         (
           const Locale('en'),
           'Accessibility',
-          'https://app.linefm.de/barrierefreiheit/en/',
+          'https://app.linefm.de/accessibility/en/',
         ),
       ]) {
         final host = FeatureHost();

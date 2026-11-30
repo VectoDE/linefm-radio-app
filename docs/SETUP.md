@@ -1914,12 +1914,12 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 ### 17.4 Barrierefreiheit (BFSG)
 
 - Wer: Betreiber entscheidet, Entwickler setzt um.
-- Was: Es gibt eine freiwillige Erklärung zur Barrierefreiheit als Seite `/barrierefreiheit/` (de und en) in der Web-App, Inhalt aus [ACCESSIBILITY.md](ACCESSIBILITY.md) (Schritt 3.2). Unabhängig davon klärst du mit dem Anwalt, ob das BFSG (Barrierefreiheitsstärkungsgesetz) Pflichten auslöst. Kleinstunternehmen mit Dienstleistungen sind ausgenommen (nach dem Gesetz: weniger als 10 Beschäftigte und höchstens 2 Millionen Euro Jahresumsatz oder Bilanzsumme). Ob das auf LineFM Studios zutrifft, entscheidet der Anwalt.
+- Was: Es gibt eine freiwillige Erklärung zur Barrierefreiheit als Seite `/accessibility/` (de und en) in der Web-App, Inhalt aus [ACCESSIBILITY.md](ACCESSIBILITY.md) (Schritt 3.2). Unabhängig davon klärst du mit dem Anwalt, ob das BFSG (Barrierefreiheitsstärkungsgesetz) Pflichten auslöst. Kleinstunternehmen mit Dienstleistungen sind ausgenommen (nach dem Gesetz: weniger als 10 Beschäftigte und höchstens 2 Millionen Euro Jahresumsatz oder Bilanzsumme). Ob das auf LineFM Studios zutrifft, entscheidet der Anwalt.
 - Wozu: Seit 28.06.2025 gelten die Anforderungen für bestimmte Dienstleistungen im elektronischen Geschäftsverkehr. Ob eine kostenlose Radio-App darunter fällt, ist eine Rechtsfrage.
-- Wo eintragen: Kontakt und Antwortfrist für Barrieren lieferst du (Anhang B), der Entwickler trägt sie in `docs/ACCESSIBILITY.md` ein. Die Seite `/barrierefreiheit/` baut der Entwickler und verlinkt sie im Fuß der Web-App und in der App unter "Über".
+- Wo eintragen: Kontakt und Antwortfrist für Barrieren lieferst du (Anhang B), der Entwickler trägt sie in `docs/ACCESSIBILITY.md` ein. Die Seite `/accessibility/` baut der Entwickler und verlinkt sie im Fuß der Web-App und in der App unter "Über".
 - Woher: Anwalt. Gesetzestext: <https://www.gesetze-im-internet.de/bfsg/>.
-- Prüfschritt: `https://app.linefm.de/barrierefreiheit/` und `/en/barrierefreiheit/` antworten mit 200 (der Statuscode für "Seite gefunden", der Entwickler prüft das) und zeigen keine Platzhalter in doppelten Klammern. Die BFSG-Einschätzung des Anwalts liegt schriftlich vor und bestätigt die freiwillige Erklärung.
-- Wenn es nicht klappt: Der Anwalt sieht Pflichten nach dem BFSG: Die freiwillige Erklärung reicht dann nicht, mit dem Entwickler einen Plan und eine Frist abstimmen. Die Seite `/barrierefreiheit/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum.
+- Prüfschritt: `https://app.linefm.de/accessibility/` und `/accessibility/en/` antworten mit 200 (der Statuscode für "Seite gefunden", der Entwickler prüft das) und zeigen keine Platzhalter in doppelten Klammern. Die BFSG-Einschätzung des Anwalts liegt schriftlich vor und bestätigt die freiwillige Erklärung.
+- Wenn es nicht klappt: Der Anwalt sieht Pflichten nach dem BFSG: Die freiwillige Erklärung reicht dann nicht, mit dem Entwickler einen Plan und eine Frist abstimmen. Die Seite `/accessibility/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum.
 - Nur für Nachfragen: Store-Regeln [W-06](STORE-POLICIES.de.md#w-06)
 - [ ] erledigt
 
@@ -1955,7 +1955,7 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 - Wozu: Als Händler braucht jede App einen Link zu Nutzungsbedingungen (Apple und Google, Schritt 17.5). Google zeigt ab 1. März 2027 den Link öffentlich.
 - Wo eintragen:
   1. Der Anwalt liefert den Text, du gibst ihn frei.
-  2. Der Entwickler legt die Seite an. Die Adresse folgt dem Muster der anderen Rechtsseiten (`/legal-notice/`, `/barrierefreiheit/`, `/lizenz/`). Die Adresse nennt dir der Entwickler, sobald die Seite erreichbar ist.
+  2. Der Entwickler legt die Seite an. Die Adresse folgt dem Muster der anderen Rechtsseiten (`/legal-notice/`, `/accessibility/`, `/license/`). Die Adresse nennt dir der Entwickler, sobald die Seite erreichbar ist.
   3. Du trägst die Adresse in App Store Connect und in der Play Console bei den Nutzungsbedingungen ein (Schritt 17.5).
 - Woher: Anwalt. Eine fertige Vorlage gibt es im Repository nicht.
 - Prüfschritt: Du öffnest die Adresse im Browser und siehst den freigegebenen Text ohne Platzhalter in doppelten Klammern, auf Deutsch und auf Englisch. Dieselbe Adresse steht in den Store-Konsolen.
@@ -2001,15 +2001,15 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 - Nur für Nachfragen: Store-Regeln [D-03](STORE-POLICIES.de.md#d-03), [G-02](STORE-POLICIES.de.md#g-02), [M-28](STORE-POLICIES.de.md#m-28)
 - [ ] erledigt
 
-### 17.9 Lizenzen und Seite /lizenz/
+### 17.9 Lizenzen und Seite /license/
 
 - Wer: Entwickler.
-- Was: Die Seite `/lizenz/` (de und en) in der Web-App nennt die Lizenz der App und alle Fremdlizenzen (libmpv und FFmpeg, zwei Abspiel-Bausteine in der App, und die Pakete aus [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)). Ihre URL steht in der Flathub-Metainfo und kann in den Store-Einträgen stehen.
+- Was: Die Seite `/license/` (de und en) in der Web-App nennt die Lizenz der App und alle Fremdlizenzen (libmpv und FFmpeg, zwei Abspiel-Bausteine in der App, und die Pakete aus [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)). Ihre URL steht in der Flathub-Metainfo und kann in den Store-Einträgen stehen.
 - Wozu: LGPL und GPL verlangen Lizenztext und Hinweis auf den Quellcode der Bibliotheken. Flathub prüft die Lizenz-URL.
 - Wo eintragen: nichts von Hand, die Seite kommt mit dem Web-Build. Du gibst den Wortlaut zur App-Lizenz frei (Schritt 2.5).
 - Woher: Repo.
-- Prüfschritt: `https://app.linefm.de/lizenz/` und `/en/lizenz/` antworten mit 200. In der App öffnet "Lizenzen" die Liste.
-- Wenn es nicht klappt: Die Seite `/lizenz/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum. Eine Lizenz fehlt in der Liste: Den Entwickler fragen, er ergänzt [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+- Prüfschritt: `https://app.linefm.de/license/` und `/license/en/` antworten mit 200. In der App öffnet "Lizenzen" die Liste.
+- Wenn es nicht klappt: Die Seite `/license/` antwortet nicht mit 200: Die Web-Version wurde noch nicht neu gebaut, bitte den Entwickler darum. Eine Lizenz fehlt in der Liste: Den Entwickler fragen, er ergänzt [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 - Nur für Nachfragen: Store-Regeln [F-07](STORE-POLICIES.de.md#f-07), [W-04](STORE-POLICIES.de.md#w-04)
 - [ ] vom Entwickler bestätigt
 

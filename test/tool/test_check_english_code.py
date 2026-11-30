@@ -23,7 +23,7 @@ class NameTest(unittest.TestCase):
             self.assertEqual(len(cc.check_name(path)), 1, path)
 
     def test_english_and_allowed_names_pass(self) -> None:
-        for path in ("lib/features/player/player_screen.dart", "web/lizenz/index.html",
+        for path in ("lib/features/player/player_screen.dart", "web/license/index.html",
                      "fastlane/metadata/de-DE/title.txt"):
             self.assertEqual(cc.check_name(path), [], path)
 

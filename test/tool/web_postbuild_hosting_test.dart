@@ -102,7 +102,7 @@ void main() {
       final xml = File('web/sitemap.xml').readAsStringSync();
       expect(xml, contains('<lastmod>'));
       // Home page: no English HTML (only ?lang=en); the info pages
-      // /lizenz/ and /support/ have their own English pages.
+      // /license/ and /support/ have their own English pages.
       final root = xml.substring(0, xml.indexOf('</url>'));
       expect(root, isNot(contains('hreflang="en"')));
       expect(

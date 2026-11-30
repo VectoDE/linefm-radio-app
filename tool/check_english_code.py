@@ -63,10 +63,8 @@ NAME_WORDS = GERMAN_WORDS | {
 # Paths that keep a German name on purpose.
 ALLOWED_PATHS = re.compile(
     r"^(?:"
-    # Public web paths and their page sources: target names not decided yet.
-    r"web/(?:lizenz|barrierefreiheit)/|tool/pages/(?:de|en)/(?:lizenz|barrierefreiheit)\.json$"
     # Store locale folders are named by the store (de-DE).
-    r"|fastlane/metadata/de-DE/"
+    r"fastlane/metadata/de-DE/"
     r")"
 )
 

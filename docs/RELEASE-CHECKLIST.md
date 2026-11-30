@@ -211,7 +211,7 @@ Die Schritte dazu stehen in [SETUP.md](SETUP.md), Abschnitte 17 bis 20. Die Stor
 - [ ] Markenlage LINEFM geprüft (Schritt 17.6).
 - [ ] laut.fm-Vereinbarung beim Kunden griffbereit, Hinweis für Prüfer in jeder Einreichung vermerkt (Schritt 17.7).
 - [ ] Schriftliche Freigaben Radio3FM und FobFM abgelegt (Schritt 17.8).
-- [ ] `/lizenz/` (de und en) erreichbar, Fremdlizenzen vollständig ([F-07](STORE-POLICIES.de.md#f-07), [W-04](STORE-POLICIES.de.md#w-04), Schritt 17.9).
+- [ ] `/license/` (de und en) erreichbar, Fremdlizenzen vollständig ([F-07](STORE-POLICIES.de.md#f-07), [W-04](STORE-POLICIES.de.md#w-04), Schritt 17.9).
 - [ ] Altersfreigabe überall 13+ (IARC bei Google und Microsoft), Zielgruppe 13+, OARS "Kraftausdrücke: moderat", keine Kinderzielgruppe ([G-19](STORE-POLICIES.de.md#g-19), [G-20](STORE-POLICIES.de.md#g-20), [A-17](STORE-POLICIES.de.md#a-17), [M-18](STORE-POLICIES.de.md#m-18), [F-10](STORE-POLICIES.de.md#f-10)).
 - [ ] Jugendschutz: Anwalt hat entschieden, ob ein Jugendschutzbeauftragter nach § 7 JMStV bestellt wird oder LineFM Studios der FSM beitritt (Schritt 17.10, [D-06](STORE-POLICIES.de.md#d-06), [D-07](STORE-POLICIES.de.md#d-07)).
 - [ ] GEMA/GVL: schriftliche Bestätigung von laut.fm liegt vor (Schritt 2.1).
@@ -219,7 +219,7 @@ Die Schritte dazu stehen in [SETUP.md](SETUP.md), Abschnitte 17 bis 20. Die Stor
 - [ ] Meldeweg für Datenpannen (72 Stunden) in INCIDENT.md eingetragen (Schritt 17.12).
 - [ ] Speicherdauern in Diensten, Datenschutzerklärung, Verzeichnis und Store-Formularen gleich (Schritt 17.13).
 - [ ] Externe Links (YouTube Music, Spotify, radiogruppe.de, laut.fm, iTunes, `cdn.linefm.de`) in der Datenschutzerklärung genannt (Schritt 17.2).
-- [ ] Freiwillige Erklärung zur Barrierefreiheit unter `/barrierefreiheit/` (de und en) erreichbar, Anwalt hat bestätigt (Schritt 17.4, [W-06](STORE-POLICIES.de.md#w-06)).
+- [ ] Freiwillige Erklärung zur Barrierefreiheit unter `/accessibility/` (de und en) erreichbar, Anwalt hat bestätigt (Schritt 17.4, [W-06](STORE-POLICIES.de.md#w-06)).
 
 ### E2. Konten, Kosten und Steuern
 

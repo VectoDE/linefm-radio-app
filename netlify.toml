@@ -66,12 +66,12 @@
     Cache-Control = "no-cache"
 
 [[headers]]
-  for = "/impressum/*"
+  for = "/legal-notice/*"
   [headers.values]
     Cache-Control = "no-cache"
 
 [[headers]]
-  for = "/datenschutz/*"
+  for = "/privacy/*"
   [headers.values]
     Cache-Control = "no-cache"
 
@@ -189,6 +189,31 @@
   for = "/.well-known/assetlinks.json"
   [headers.values]
     Content-Type = "application/json"
+
+# Former German paths of the legal pages: permanent redirect to the English paths.
+[[redirects]]
+  from = "/impressum"
+  to = "/legal-notice/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/impressum/*"
+  to = "/legal-notice/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/datenschutz"
+  to = "/privacy/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/datenschutz/*"
+  to = "/privacy/:splat"
+  status = 301
+  force = true
 
 # SPA fallback (path strategy). Existing files win; unlike nginx, a missing file with an
 # extension also gets index.html because Netlify rules cannot exclude extensions.

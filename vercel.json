@@ -121,7 +121,7 @@
       ]
     },
     {
-      "source": "/impressum/(.*)",
+      "source": "/legal-notice/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -130,7 +130,7 @@
       ]
     },
     {
-      "source": "/datenschutz/(.*)",
+      "source": "/privacy/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -344,6 +344,18 @@
           "value": "application/json"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/impressum/:path*",
+      "destination": "/legal-notice/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/datenschutz/:path*",
+      "destination": "/privacy/:path*",
+      "statusCode": 301
     }
   ],
   "rewrites": [

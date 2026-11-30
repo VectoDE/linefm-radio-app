@@ -53,7 +53,7 @@ void main() {
 
   group('Rechtstexte', () {
     test('de und en haben gleiche Struktur und gueltige Blocktypen', () {
-      for (final String kind in <String>['impressum', 'datenschutz']) {
+      for (final String kind in <String>['legal-notice', 'privacy']) {
         final List<Object?> de =
             legalDoc('de', kind)['blocks']! as List<Object?>;
         final List<Object?> en =
@@ -90,7 +90,7 @@ void main() {
           .toSet();
       final Set<String> used = <String>{};
       for (final String lang in <String>['de', 'en']) {
-        for (final String kind in <String>['impressum', 'datenschutz']) {
+        for (final String kind in <String>['legal-notice', 'privacy']) {
           used.addAll(
             findPlaceholders(
               File('assets/legal/$lang/$kind.json').readAsStringSync(),
@@ -103,10 +103,10 @@ void main() {
     });
 
     test('Datenschutz blendet Telemetrie je Anbieter ein und aus', () {
-      final Map<String, Object?> doc = legalDoc('de', 'datenschutz');
+      final Map<String, Object?> doc = legalDoc('de', 'privacy');
       String render(Set<String> p) => renderPage(
         doc,
-        kind: 'datenschutz',
+        kind: 'privacy',
         lang: 'de',
         baseUrl: 'https://app.linefm.de',
         providers: p,
@@ -125,10 +125,10 @@ void main() {
 
     test('Datenschutz mit ga4: eigene Varianten, auch ohne Telemetrie', () {
       for (final String lang in <String>['de', 'en']) {
-        final Map<String, Object?> doc = legalDoc(lang, 'datenschutz');
+        final Map<String, Object?> doc = legalDoc(lang, 'privacy');
         String render(Set<String> p) => renderPage(
           doc,
-          kind: 'datenschutz',
+          kind: 'privacy',
           lang: lang,
           baseUrl: 'https://app.linefm.de',
           providers: p,
@@ -164,8 +164,8 @@ void main() {
 
     test('Seite: Grundgeruest, hreflang, noindex bei offenen Platzhaltern', () {
       final String html = renderPage(
-        legalDoc('en', 'impressum'),
-        kind: 'impressum',
+        legalDoc('en', 'legal-notice'),
+        kind: 'legal-notice',
         lang: 'en',
         baseUrl: 'https://app.linefm.de/',
         providers: <String>{},
@@ -177,7 +177,7 @@ void main() {
       expect(
         html,
         contains(
-          '<link rel="canonical" href="https://app.linefm.de/impressum/en/">',
+          '<link rel="canonical" href="https://app.linefm.de/legal-notice/en/">',
         ),
       );
       expect(html, contains('hreflang="x-default"'));
@@ -196,8 +196,8 @@ void main() {
           k: k == 'BETREIBER_EMAIL' ? 'kontakt@example.org' : 'X',
       };
       final String html = renderPage(
-        legalDoc('de', 'impressum'),
-        kind: 'impressum',
+        legalDoc('de', 'legal-notice'),
+        kind: 'legal-notice',
         lang: 'de',
         baseUrl: 'https://app.linefm.de',
         providers: <String>{},
@@ -209,7 +209,7 @@ void main() {
     });
 
     test('Tags sind ausgewogen', () {
-      for (final String kind in <String>['impressum', 'datenschutz']) {
+      for (final String kind in <String>['legal-notice', 'privacy']) {
         for (final String lang in <String>['de', 'en']) {
           final String html = renderPage(
             legalDoc(lang, kind),
@@ -237,11 +237,11 @@ void main() {
   });
 
   group('Eingecheckte Seiten', () {
-    // web/impressum und web/datenschutz liegen im Repo, damit lokale Builds
+    // web/legal-notice und web/privacy liegen im Repo, damit lokale Builds
     // und Plesk-Uploads Rechtstexte haben. Sie muessen dem Generator ohne
     // Werte und ohne Telemetrie entsprechen; sonst liefern sie alten Text.
     // Neu erzeugen: dart run tool/gen_legal_html.dart
-    for (final String kind in <String>['impressum', 'datenschutz']) {
+    for (final String kind in <String>['legal-notice', 'privacy']) {
       for (final String lang in <String>['de', 'en']) {
         test('$kind/$lang entspricht der Generator-Ausgabe', () {
           final String dir = lang == 'de' ? 'web/$kind' : 'web/$kind/en';

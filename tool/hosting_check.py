@@ -65,9 +65,9 @@ PROBES: list[tuple[str, str]] = [
     ("/robots.txt", HOUR),
     ("/sitemap.xml", HOUR),
     ("/llms.txt", HOUR),
-    ("/impressum/", NO_CACHE),
-    ("/impressum/index.html", NO_CACHE),
-    ("/datenschutz/", NO_CACHE),
+    ("/legal-notice/", NO_CACHE),
+    ("/legal-notice/index.html", NO_CACHE),
+    ("/privacy/", NO_CACHE),
     ("/lizenz/", NO_CACHE),
     ("/support/en/", NO_CACHE),
     ("/barrierefreiheit/", NO_CACHE),
@@ -388,12 +388,19 @@ def smoke(args) -> list[str]:
     for path in ("/gibtsnicht.js", "/assets/gibtsnicht.png", "/main.00000000.dart.wasm"):
         status, _, _ = client.get(path)
         check(status == 404, f"{path}: status {status}, expected 404")
-    if (web / "impressum").is_dir():
-        for path in ("/impressum/", "/impressum/index.html", "/datenschutz/", "/lizenz/", "/support/", "/support/en/"):
+    if (web / "legal-notice").is_dir():
+        for path in ("/legal-notice/", "/legal-notice/index.html", "/privacy/", "/lizenz/", "/support/", "/support/en/"):
             status, _, _ = client.get(path)
             check(status == 200, f"{path}: status {status}, expected 200")
-        status, _, _ = client.get("/impressum/gibtsnicht")
-        check(status == 404, f"/impressum/gibtsnicht: status {status}, expected 404 (no SPA fallback for legal pages)")
+        status, _, _ = client.get("/legal-notice/gibtsnicht")
+        check(status == 404, f"/legal-notice/gibtsnicht: status {status}, expected 404 (no SPA fallback for legal pages)")
+        # Former German paths redirect permanently to the English ones.
+        for old_path, new_path in (("/impressum/", "/legal-notice/"), ("/datenschutz/en/", "/privacy/en/"),
+                                   ("/impressum", "/legal-notice/")):
+            status, hdrs, _ = client.get(old_path)
+            location = hget(hdrs, "Location") or ""
+            check(status == 301 and location.endswith(new_path),
+                  f"{old_path}: status {status}, Location {location}, expected 301 to {new_path}")
 
     # 6. Hosting and hidden files are never served (nginx answers 404, Apache denies with 403).
     for path in ("/_headers", "/_redirects", "/.htaccess", "/.git/config", "/.env"):

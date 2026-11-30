@@ -454,7 +454,7 @@ Alle Punkte hier sind Vorprüfung, keine Rechtsberatung. Lass Wortlaut und Folge
 
 ## 3. Rechtstexte und Pflichtangaben
 
-Die Rechtstexte liegen als Entwurf in der App und als Webseiten vor. Die Betreiberdaten werden aus `https://linefm.de/impressum` übernommen. Du bestätigst und ergänzt sie. Nach dem Ausrollen liegen die Seiten unter `https://app.linefm.de/impressum/` und `https://app.linefm.de/datenschutz/`. Die Adresse der Datenschutzerklärung (`https://app.linefm.de/datenschutz/`) brauchst du in allen Stores. Sie wird erst erreichbar, wenn die Web-App läuft (Phase 4), und gilt dann für Google Play, Microsoft Store, Flathub und Snap.
+Die Rechtstexte liegen als Entwurf in der App und als Webseiten vor. Die Betreiberdaten werden aus `https://linefm.de/impressum` übernommen. Du bestätigst und ergänzt sie. Nach dem Ausrollen liegen die Seiten unter `https://app.linefm.de/legal-notice/` und `https://app.linefm.de/privacy/`. Die Adresse der Datenschutzerklärung (`https://app.linefm.de/privacy/`) brauchst du in allen Stores. Sie wird erst erreichbar, wenn die Web-App läuft (Phase 4), und gilt dann für Google Play, Microsoft Store, Flathub und Snap.
 
 ### 3.1 Pflicht-Platzhalter ausfüllen
 
@@ -530,7 +530,7 @@ Die Rechtstexte liegen als Entwurf in der App und als Webseiten vor. Die Betreib
 - Wozu: Die Texte sind ein Entwurf nach Stand November 2026. Offen sind das Rundfunkrecht (im Medienstaatsvertrag, MStV, geht es darum, ob ein Angebot wie deins als Rundfunk gilt oder unter die Bagatellgrenze fällt), der Speicher-Hinweis in den installierten Apps (ein Hinweisfenster statt eines Banners wie auf Webseiten) und der Wortlaut des Einwilligungsdialogs (Teil A4 der Freigabe-Checkliste).
 - Wo eintragen: Teil A4 und C der Freigabe-Checkliste.
 - Woher: Anwalt.
-- Prüfschritt: `https://app.linefm.de/impressum/` und `https://app.linefm.de/datenschutz/` sind im Browser erreichbar, zeigen keinen Platzhalter in doppelten geschweiften Klammern mehr und tragen kein `noindex` (Letzteres bestätigt dir der Entwickler, bevor du den Haken setzt).
+- Prüfschritt: `https://app.linefm.de/legal-notice/` und `https://app.linefm.de/privacy/` sind im Browser erreichbar, zeigen keinen Platzhalter in doppelten geschweiften Klammern mehr und tragen kein `noindex` (Letzteres bestätigt dir der Entwickler, bevor du den Haken setzt).
 - Wenn es nicht klappt: Seite zeigt noch `{{`: Schritt 3.1 ist nicht vollständig oder die Web-Version wurde danach nicht neu gebaut.
 - [ ] erledigt
 
@@ -814,7 +814,7 @@ Quellen: [Play Console](https://play.google.com/console), Signierung in [packagi
 
 - Wer: Betreiber trägt ein. Die Prüfung der Werbe-ID führt der Entwickler aus (Anhang G, Abschnitt 6.5).
 - Was: In der Play Console zuerst die App `LINEFM Radio` anklicken, dann im Menü links "Monitor and improve" > "Policy and programs" > "App content". Die Seite hat zwei Reiter: "Needs attention" für offene Erklärungen und "Actioned" für erledigte. Du gibst diese Erklärungen ab:
-  1. Datenschutzerklärung: Die Adresse `https://app.linefm.de/datenschutz/` steht oben in Abschnitt 3 und gilt für alle Stores.
+  1. Datenschutzerklärung: Die Adresse `https://app.linefm.de/privacy/` steht oben in Abschnitt 3 und gilt für alle Stores.
   2. Werbung: "nein". Die App selbst bindet keine Werbung ein, Werbespots im Programm kommen von den Sendern. Zur Werbung zählen laut Google auch Anzeigen aus SDKs von Dritten, falsche Angaben können zur Sperre führen (<https://support.google.com/googleplay/android-developer/answer/9859455>, abgerufen 27.11.2026). 
   3. Zielgruppe: "13 und älter" (keine Kinder).
   4. Altersfreigabe über den IARC-Fragebogen (Fragen zu Gewalt, Sprache und Ähnlichem, aus denen Google die Altersfreigabe berechnet). Der Antwortvorschlag steht unten. Ein festes Ziel wie 13+ wählst du im Fragebogen nicht, die Einstufung ergibt sich aus deinen Antworten. Empfehlung: 13+ ist gewollt, und die Antwort zu "Derbe Sprache" bleibt wahrheitsgemäß "Ja, gelegentlich" (Tabelle unten). Das bestätigst du mit dem Anwalt (Schritt 17.10). Ohne Altersfreigabe kann Google die App entfernen.
@@ -1059,7 +1059,7 @@ Quelle: [packaging/windows/README.md](../packaging/windows/README.md).
 - Was: Im Partner Center (<https://aka.ms/submitwindowsapp>) `LINEFM Radio` anklicken und die Einreichung öffnen. Dort diese Punkte ausfüllen:
   1. Beschreibung und 300 x 300-Logo, mindestens ein Screenshot. Texte aus [STORE-TEXTE.md](STORE-TEXTE.md), Abschnitt "Microsoft Store". Screenshots müssen echte PNG-Dateien sein und die aktuelle Version zeigen. Auch sichtbare Songtitel in Screenshots prüfen, sie müssen zur Einstufung ab 13 passen.
   2. Altersfreigabe: Seite "Age ratings", den IARC-Fragebogen beantworten (derselbe Fragenkatalog wie bei Google, übernimm die Antworten aus Schritt 6.5), dann "Save and generate". Die Einstufung ergibt sich aus den Antworten, ein festes 13+ wählst du nicht. Gewünscht ist die Einstufung ab 13 wie in allen Stores. Ob sie so herauskommt, prüfst du danach und entscheidest mit dem Anwalt (Schritt 17.10, offen).
-  3. Datenschutz-URL: Seite "Properties", Abschnitt "Privacy policy". Bei Desktop-Apps ist sie laut Microsoft immer Pflicht. Die Adresse `https://app.linefm.de/datenschutz/` steht oben in Abschnitt 3.
+  3. Datenschutz-URL: Seite "Properties", Abschnitt "Privacy policy". Bei Desktop-Apps ist sie laut Microsoft immer Pflicht. Die Adresse `https://app.linefm.de/privacy/` steht oben in Abschnitt 3.
   4. Support-Kontakt: Properties, "Support info", Adresse aus Schritt 20.1.
   5. "Notes for certification" (Hinweise für die Zertifizierung): Schritt 7.5.
   6. Werbung: In den Produkteigenschaften "nein" (kein Werbe-SDK, Spots kommen von den Sendern).
@@ -1552,7 +1552,7 @@ Die Angaben müssen zur Datenschutzerklärung passen. Im Zweifel anwaltlich prü
 - Was: Im Einreichungsformular des Microsoft Store (Partner Center) die Datenschutz-URL (Adresse der Datenschutzerklärung) und die Altersfreigabe angeben.
 - Wozu: Pflichtfelder im Partner Center.
 - Wo eintragen: Partner Center (<https://partner.microsoft.com/dashboard>), deine App > Einreichung > Eigenschaften und Altersfreigabe. Im Abschnitt "Privacy policy" gibst du zuerst an, ob die App personenbezogene Daten abruft, sammelt oder überträgt (wahrheitsgemäß beantworten, Telemetrie und Cast mitbedenken). Einen eigenen Datenfragebogen wie bei Google nennt die Microsoft-Doku nicht (Stand 26.11.2026). Gibt es ihn im Formular doch, beantworte ihn wie in Schritt 13.1.
-- Woher: Als Datenschutz-URL trägst du `https://app.linefm.de/datenschutz/` ein. Dieselbe Adresse gilt für alle Stores und steht vollständig oben in Abschnitt 3 (Google Play: Schritt 6.5, Microsoft: Schritt 7.4, Linux: Schritt 13.3).
+- Woher: Als Datenschutz-URL trägst du `https://app.linefm.de/privacy/` ein. Dieselbe Adresse gilt für alle Stores und steht vollständig oben in Abschnitt 3 (Google Play: Schritt 6.5, Microsoft: Schritt 7.4, Linux: Schritt 13.3).
 - Prüfschritt: Du öffnest die Datenschutz-URL im Browser, die Datenschutzerklärung lädt. Die Einreichung hat keine offenen Pflichtfelder.
 - Wenn es nicht klappt: Pflichtfeld unklar: Die Hilfe-Links neben dem Feld lesen, im Zweifel den Entwickler fragen.
 - [ ] erledigt
@@ -1863,11 +1863,11 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 ### 17.1 Impressum nach § 5 DDG
 
 - Wer: Betreiber liefert die Werte, Entwickler trägt sie ein.
-- Was: Das Impressum (die Pflichtseite mit deinen Firmendaten) vollständig machen, auf der Web-App unter `/impressum/` (deutsch und englisch) und in der App. Es enthält: Name, Rechtsform (zum Beispiel GmbH), ladungsfähige Anschrift (eine Hausanschrift, an der man dir Post zustellen kann, kein Postfach), vertretungsberechtigte Person, E-Mail, einen zweiten schnellen Kontaktweg (Telefon), Register und USt-IdNr., falls vorhanden, sowie die verantwortliche Person für Inhalte nach § 18 MStV (Medienstaatsvertrag).
+- Was: Das Impressum (die Pflichtseite mit deinen Firmendaten) vollständig machen, auf der Web-App unter `/legal-notice/` (deutsch und englisch) und in der App. Es enthält: Name, Rechtsform (zum Beispiel GmbH), ladungsfähige Anschrift (eine Hausanschrift, an der man dir Post zustellen kann, kein Postfach), vertretungsberechtigte Person, E-Mail, einen zweiten schnellen Kontaktweg (Telefon), Register und USt-IdNr., falls vorhanden, sowie die verantwortliche Person für Inhalte nach § 18 MStV (Medienstaatsvertrag).
 - Wozu: Pflicht für jede Website und App, die geschäftlich betrieben wird (das Gesetz nennt das "geschäftsmäßiges Telemedium"). Google, Apple und Microsoft verlangen dieselben Angaben zusätzlich in ihrer Verwaltungsoberfläche, der Store-Konsole (Schritt 17.5).
 - Wo eintragen: Du lieferst die Werte wie in Schritt 3.1 beschrieben (Liste in Anhang B), der Entwickler trägt sie ein. Verwende in allen Store-Konsolen dieselbe Anschrift, Buchstabe für Buchstabe.
 - Woher: Handelsregister bzw. Gewerbeanmeldung, eigene Unterlagen.
-- Prüfschritt: Die Seite `/impressum/` zeigt keine Stellen mit doppelten geschweiften Klammern wie `{{BETREIBER_NAME}}` (das sind noch nicht ausgefüllte Platzhalter). Die Anschrift im Impressum und im D-U-N-S-Eintrag (deine Firmenkennnummer, Schritt 18.1) stimmt überein. Die Gleichheit in Play Console, App Store Connect und Partner Center prüfst du erst in Schritt 16.1 (Abnahme), wenn die Konten stehen.
+- Prüfschritt: Die Seite `/legal-notice/` zeigt keine Stellen mit doppelten geschweiften Klammern wie `{{BETREIBER_NAME}}` (das sind noch nicht ausgefüllte Platzhalter). Die Anschrift im Impressum und im D-U-N-S-Eintrag (deine Firmenkennnummer, Schritt 18.1) stimmt überein. Die Gleichheit in Play Console, App Store Connect und Partner Center prüfst du erst in Schritt 16.1 (Abnahme), wenn die Konten stehen.
 - Wenn es nicht klappt: Du kennst eine Angabe nicht (zum Beispiel die USt-IdNr.): Was es für LineFM Studios nicht gibt, trägst du wie in Schritt 3.1 als "Nicht zutreffend." ein (nie leer lassen). Alles andere findest du im Handelsregisterauszug oder fragst du den Steuerberater. Das Impressum zeigt noch Platzhalter in doppelten Klammern: Eine Angabe fehlt in der Werte-Datei `legal_values.json` (Schritt 3.1), sag es dem Entwickler. Ob alles rechtlich passt, bestätigt der Anwalt.
 - [ ] erledigt
 
@@ -1955,7 +1955,7 @@ Vorprüfung, keine Rechtsberatung. Jeden Punkt lässt du von einem Anwalt bestä
 - Wozu: Als Händler braucht jede App einen Link zu Nutzungsbedingungen (Apple und Google, Schritt 17.5). Google zeigt ab 1. März 2027 den Link öffentlich.
 - Wo eintragen:
   1. Der Anwalt liefert den Text, du gibst ihn frei.
-  2. Der Entwickler legt die Seite an. Die Adresse folgt dem Muster der anderen Rechtsseiten (`/impressum/`, `/barrierefreiheit/`, `/lizenz/`). Die Adresse nennt dir der Entwickler, sobald die Seite erreichbar ist.
+  2. Der Entwickler legt die Seite an. Die Adresse folgt dem Muster der anderen Rechtsseiten (`/legal-notice/`, `/barrierefreiheit/`, `/lizenz/`). Die Adresse nennt dir der Entwickler, sobald die Seite erreichbar ist.
   3. Du trägst die Adresse in App Store Connect und in der Play Console bei den Nutzungsbedingungen ein (Schritt 17.5).
 - Woher: Anwalt. Eine fertige Vorlage gibt es im Repository nicht.
 - Prüfschritt: Du öffnest die Adresse im Browser und siehst den freigegebenen Text ohne Platzhalter in doppelten Klammern, auf Deutsch und auf Englisch. Dieselbe Adresse steht in den Store-Konsolen.
@@ -2265,7 +2265,7 @@ Das Betriebshandbuch mit Deploy, Rollback und Wiederherstellung ist [betrieb/RUN
 - Wo eintragen: Die Variable `WEB_BASE_URL` (Schritt 5.2) aktiviert den Monitor. Zusätzlich brauchst du einen externen Monitor, weil `uptime.yml` mit GitHub zusammen ausfallen kann.
   - Empfehlung: UptimeRobot Free. 50 Monitore, Prüfung alle 5 Minuten, laut Anbieter auch für kommerzielle Projekte (<https://uptimerobot.com/pricing/>, abgerufen 26.11.2026). Das Konto legt LineFM Studios an, mit dem gemeinsamen Alarm-Postfach. Better Stack Free (10 Monitore, E-Mail-Alarm) passt nicht, weil es laut Preisseite nur für private Projekte gilt (<https://betterstack.com/pricing>, abgerufen 26.11.2026).
   - Wichtig: Im Gratis-Tarif gibt es laut UptimeRobot-Hilfe nur einen E-Mail-Kanal pro Konto (<https://help.uptimerobot.com/en/articles/11360953-personal-notification-channels>, abgerufen 26.11.2026). Nimm als Konto-Adresse deshalb ein gemeinsam gelesenes Postfach oder einen Verteiler (eine Adresse, die an mehrere Personen weiterleitet), zum Beispiel `betrieb@linefm.de`. Mindestens zwei Personen sollten ihn empfangen. Dein Mail-Anbieter ist der Plesk-Server von `linefm.de` (Schritt 1.7): Eine reine Weiterleitung legst du dort an, indem du beim Anlegen der Adresse unter "Mail" > "Create Email Address" das Häkchen "Mailbox" abschaltest (<https://docs.plesk.com/en-US/obsidian/customer-guide/quick-start-with-plesk/set-up-mail-accounts/1-create-mail-account.69277/>, abgerufen 27.11.2026). Wo die Weiterleitungsziele eingetragen werden, siehst du im Plesk-Formular. Eine zweite Einzeladresse bräuchte einen kostenpflichtigen "Notify-only"-Platz.
-  - Monitore: `https://app.linefm.de/`, `https://app.linefm.de/datenschutz/`, `https://cdn.linefm.de/images/icons/main.png`, `https://api.laut.fm/`. Alarm per E-Mail an den gemeinsamen Verteiler (der Kanal geht laut Hilfeartikel an die Registrierungsadresse). SMS oder Anruf kosten Guthaben. Ob und welche der fünf Integrationen (zum Beispiel Slack) im Gratis-Tarif frei sind, zeigt die Seite nicht.
+  - Monitore: `https://app.linefm.de/`, `https://app.linefm.de/privacy/`, `https://cdn.linefm.de/images/icons/main.png`, `https://api.laut.fm/`. Alarm per E-Mail an den gemeinsamen Verteiler (der Kanal geht laut Hilfeartikel an die Registrierungsadresse). SMS oder Anruf kosten Guthaben. Ob und welche der fünf Integrationen (zum Beispiel Slack) im Gratis-Tarif frei sind, zeigt die Seite nicht.
   - Nach dem Anlegen mit einem Testalarm prüfen.
 - Woher: entfällt.
 - Prüfschritt: Du siehst unter Actions den Ablauf "Uptime" grün. Im externen Monitor einen Monitor kurz pausieren bzw. auf eine falsche URL stellen: die Alarm-Mail kommt an. Absturzberichte in Sentry, Firebase Crashlytics und Play Console (Android Vitals) einmal pro Woche ansehen.

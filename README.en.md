@@ -42,7 +42,7 @@ All stations in one app, free and without an account.
 - German and English (system language or set in the settings), light and dark, for phone, tablet and desktop. Why only two languages: [Languages](#languages).
 - Links: `https://app.linefm.de/?station=<station>` and `linefm://play?station=<station>` open a station directly.
 
-Privacy: favorites, history and settings stay on your device. Statistics and crash reports are active only if the operator turns them on, and then only with your consent. On the web, the operator can also set up reach measurement with Google Analytics; that runs only if you agree separately. The legal notice and privacy policy are in the app and at `/impressum/` and `/datenschutz/` on the website.
+Privacy: favorites, history and settings stay on your device. Statistics and crash reports are active only if the operator turns them on, and then only with your consent. On the web, the operator can also set up reach measurement with Google Analytics; that runs only if you agree separately. The legal notice and privacy policy are in the app and at `/legal-notice/` and `/privacy/` on the website.
 
 Report bugs and share ideas in the tickets area or in Discussions of this repository.
 

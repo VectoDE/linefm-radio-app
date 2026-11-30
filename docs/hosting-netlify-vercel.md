@@ -24,7 +24,7 @@ Wichtig: Nach jeder Änderung der Telemetrie-Einstellungen neu bauen und neu ren
 2. `netlify deploy --dir build/web --prod`.
 3. Netlify setzt ETag selbst, komprimiert (Brotli, gzip) und liefert `.wasm` als `application/wasm`.
 
-Grenze: Die SPA-Regel ist ein nicht erzwungener 200-Rewrite auf `/index.html`. Vorhandene Dateien, auch `/impressum/` und `/datenschutz/`, gehen vor. Eine fehlende Datei mit Endung liefert deshalb `index.html` statt 404, weil Netlify-Regeln Endungen nicht ausschließen können.
+Grenze: Die SPA-Regel ist ein nicht erzwungener 200-Rewrite auf `/index.html`. Vorhandene Dateien, auch `/legal-notice/` und `/privacy/`, gehen vor. Eine fehlende Datei mit Endung liefert deshalb `index.html` statt 404, weil Netlify-Regeln Endungen nicht ausschließen können.
 
 ## Vercel
 
@@ -73,7 +73,7 @@ Important: after any telemetry change, rebuild and re-render, otherwise the CSP 
 2. `netlify deploy --dir build/web --prod`.
 3. Netlify sets ETag itself, compresses (Brotli, gzip) and serves `.wasm` as `application/wasm`.
 
-Limit: the SPA rule is a non-forced 200 rewrite to `/index.html`. Existing files, including `/impressum/` and `/datenschutz/`, win. A missing file with an extension therefore returns `index.html` instead of 404, because Netlify rules cannot exclude extensions.
+Limit: the SPA rule is a non-forced 200 rewrite to `/index.html`. Existing files, including `/legal-notice/` and `/privacy/`, win. A missing file with an extension therefore returns `index.html` instead of 404, because Netlify rules cannot exclude extensions.
 
 ### Vercel
 

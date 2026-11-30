@@ -7,12 +7,12 @@ import 'package:linefm_radio/core/config/app_config.dart';
 
 /// Art des Rechtstexts. Die Dateinamen entsprechen `assets/legal/{de,en}/`.
 enum LegalKind {
-  imprint('impressum'),
-  privacy('datenschutz');
+  imprint('legal-notice'),
+  privacy('privacy');
 
   const LegalKind(this.assetName);
 
-  /// Dateiname ohne Endung, zugleich Pfad der Web-Seite (`/impressum/`).
+  /// Dateiname ohne Endung, zugleich Pfad der Web-Seite (`/legal-notice/`).
   final String assetName;
 
   /// Pfad der statischen Web-Seite, als Link-Ziel fuer die Semantik.

@@ -24,13 +24,13 @@ Jeder Punkt nennt die Stelle, an der der heutige Text oder die Umsetzung steht.
 
 ### Impressum und Medienrecht
 
-1. Impressum nach § 5 DDG, Angaben nach § 18 Abs. 2 MStV und § 27a UStG. Texte: [assets/legal/de/impressum.json](../assets/legal/de/impressum.json) (verbindlich), [assets/legal/en/impressum.json](../assets/legal/en/impressum.json), Web: [web/impressum/index.html](../web/impressum/index.html). Die Platzhalter füllt LineFM Studios über [assets/legal/placeholders.json](../assets/legal/placeholders.json). Bis zur Prüfung zeigen App und Web oben den Hinweis „ENTWURF“.
+1. Impressum nach § 5 DDG, Angaben nach § 18 Abs. 2 MStV und § 27a UStG. Texte: [assets/legal/de/legal-notice.json](../assets/legal/de/legal-notice.json) (verbindlich), [assets/legal/en/legal-notice.json](../assets/legal/en/legal-notice.json), Web: [web/legal-notice/index.html](../web/legal-notice/index.html). Die Platzhalter füllt LineFM Studios über [assets/legal/placeholders.json](../assets/legal/placeholders.json). Bis zur Prüfung zeigen App und Web oben den Hinweis „ENTWURF“.
 2. MStV: Ist die App ein journalistisch-redaktionelles Telemedium im Sinne von § 18 Abs. 2 MStV, und wer ist verantwortlich? Zuständige Aufsicht (Landesmedienanstalt).
 3. Formulierung zu Anbieter und Entwickler im Abschnitt „Über diese App“ (Betreiber, RadioGruppe, LineFM Studios, Entwickler Tim Hauke).
 
 ### Datenschutz (DSGVO, TDDDG)
 
-4. Datenschutzerklärung insgesamt: [assets/legal/de/datenschutz.json](../assets/legal/de/datenschutz.json), Web: [web/datenschutz/index.html](../web/datenschutz/index.html). Blöcke mit `requires` erscheinen nur, wenn der jeweilige Dienst konfiguriert ist (Erklärung im Feld `reviewNote` der Datei).
+4. Datenschutzerklärung insgesamt: [assets/legal/de/privacy.json](../assets/legal/de/privacy.json), Web: [web/privacy/index.html](../web/privacy/index.html). Blöcke mit `requires` erscheinen nur, wenn der jeweilige Dienst konfiguriert ist (Erklärung im Feld `reviewNote` der Datei).
 5. Rolle von laut.fm: Die App lädt Stream und Titeldaten direkt von laut.fm. Eigene Verantwortung von LAUT AG, Auftragsverarbeitung oder gemeinsame Verantwortung?
 6. Google Cast auf Android und iOS: SDK startet erst beim ersten Tippen auf den Cast-Knopf. Ausnahme Android: Das Plugin kann das SDK beim Beenden der App initialisieren, auch ohne Nutzung. Reicht Offenlegen, oder braucht es nach § 25 TDDDG eine Einwilligung? Gemeinsame Verantwortung mit Google (Art. 26 DSGVO)? Technik: [ENTWICKLUNG.md](ENTWICKLUNG.md), Abschnitt Google Cast; Code: `lib/services/cast/`.
 7. Google Cast im Web: Das Skript von www.gstatic.com wird erst nach Einwilligung geladen, die Entscheidung liegt in `localStorage` (`linefm.googleCast`), Widerruf in den Einstellungen mit einmaligem Neuladen. Code: [web/cast.js](../web/cast.js). Text: Datenschutzerklärung, Abschnitt 7.

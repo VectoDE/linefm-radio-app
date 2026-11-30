@@ -51,7 +51,7 @@ Automatische Werkzeuge finden nur einen Teil der Probleme. Ein grüner axe-Lauf 
 ### Eine Barriere melden
 
 - Öffne ein Issue mit der Vorlage [„Barriere melden“](https://github.com/VectoDE/linefm-radio-app/issues/new?template=accessibility.yml).
-- Oder schreib an die Kontaktadresse des Betreibers. Die Adresse steht im Impressum, in der App und auf der Web-Seite unter `/impressum/`, und kommt aus der Betreiber-Konfiguration. Hier tragen wir sie nicht fest ein.
+- Oder schreib an die Kontaktadresse des Betreibers. Die Adresse steht im Impressum, in der App und auf der Web-Seite unter `/legal-notice/`, und kommt aus der Betreiber-Konfiguration. Hier tragen wir sie nicht fest ein.
 
 Nenn bitte Gerät, Betriebssystem, App-Version und Hilfstechnik (zum Beispiel NVDA mit Firefox) und was du tun wolltest.
 
@@ -112,7 +112,7 @@ Automatic tools find only part of the problems. A green axe run tells you nothin
 ### Report a barrier
 
 - Open an issue with the ["Accessibility barrier"](https://github.com/VectoDE/linefm-radio-app/issues/new?template=accessibility.yml) template.
-- Or write to the operator's contact address. The address is in the legal notice, in the app and on the website at `/impressum/`, and comes from the operator configuration. We do not hard-code it here.
+- Or write to the operator's contact address. The address is in the legal notice, in the app and on the website at `/legal-notice/`, and comes from the operator configuration. We do not hard-code it here.
 
 Please include your device, operating system, app version and assistive technology (for example NVDA with Firefox), and what you were trying to do.
 

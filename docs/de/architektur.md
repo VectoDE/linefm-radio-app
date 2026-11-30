@@ -52,6 +52,6 @@ Es gibt kein eigenes Backend und keine Konten ([ADR 0001](../adr/0001-kein-backe
 | Android | just_audio, audio_service | Widget, Android Auto, Chromecast |
 | iOS, macOS | just_audio, audio_service | AirPlay und CarPlay vorbereitet |
 | Windows, Linux | just_audio mit media_kit | Tray, Mini-Fenster, Tastenkürzel; Windows mit Mediensteuerung |
-| Web | just_audio | Links mit `?station=`, Rechtsseiten unter `/impressum/` und `/datenschutz/` |
+| Web | just_audio | Links mit `?station=`, Rechtsseiten unter `/legal-notice/` und `/privacy/` (die früheren Pfade `/impressum/` und `/datenschutz/` leiten mit 301 um) |
 
 Begründung der Audio-Wahl: [ADR 0007](../adr/0007-audio-just-audio-audio-service-media-kit.md).

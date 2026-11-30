@@ -153,8 +153,8 @@ void main() {
 
     test('Rechtsseiten tragen kein JSON-LD, Navigation fuehrt zu allen', () {
       final String imprint = renderPage(
-        _infoDoc('de', 'impressum'),
-        kind: 'impressum',
+        _infoDoc('de', 'legal-notice'),
+        kind: 'legal-notice',
         lang: 'de',
         baseUrl: 'https://app.linefm.de',
         providers: <String>{},

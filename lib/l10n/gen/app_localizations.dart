@@ -1130,6 +1130,54 @@ abstract class AppLocalizations {
   /// **'Open-Source-Lizenzen'**
   String get aboutLicenses;
 
+  /// No description provided for @settingTrustpilotTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewertungen von Trustpilot anzeigen'**
+  String get settingTrustpilotTitle;
+
+  /// No description provided for @settingTrustpilotBodyOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlaubt. Die Web-Version zeigt das Bewertungs-Widget von Trustpilot. Du kannst das jederzeit widerrufen; die Seite lädt dann einmal neu.'**
+  String get settingTrustpilotBodyOn;
+
+  /// No description provided for @settingTrustpilotBodyOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht erlaubt. Die Seite lädt nichts von Trustpilot. Der Link zum Profil funktioniert trotzdem.'**
+  String get settingTrustpilotBodyOff;
+
+  /// No description provided for @trustpilotConsentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewertungen von Trustpilot'**
+  String get trustpilotConsentTitle;
+
+  /// No description provided for @trustpilotConsentIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir würden dir gern unsere Bewertungen bei Trustpilot direkt in der Web-Version zeigen. Dafür binden wir das Bewertungs-Widget (TrustBox) von Trustpilot ein.'**
+  String get trustpilotConsentIntro;
+
+  /// No description provided for @trustpilotConsentRecipient.
+  ///
+  /// In de, this message translates to:
+  /// **'Anbieter ist Trustpilot A/S (Kopenhagen, Dänemark). Beim Laden des Widgets erhält Trustpilot deine IP-Adresse und Angaben zu Browser und Gerät.'**
+  String get trustpilotConsentRecipient;
+
+  /// No description provided for @trustpilotConsentTransfer.
+  ///
+  /// In de, this message translates to:
+  /// **'Trustpilot kann Daten auch in Ländern außerhalb der EU verarbeiten. Einzelheiten stehen in der Datenschutzerklärung von Trustpilot.'**
+  String get trustpilotConsentTransfer;
+
+  /// No description provided for @trustpilotConsentOutro.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Frage ist freiwillig und getrennt von den anderen. Ohne deine Zustimmung lädt die Seite nichts von Trustpilot; ein einfacher Link zum Profil bleibt. Du kannst die Einwilligung jederzeit in den Einstellungen mit Wirkung für die Zukunft widerrufen.'**
+  String get trustpilotConsentOutro;
+
   /// No description provided for @trustGridinsoft.
   ///
   /// In de, this message translates to:
@@ -1139,7 +1187,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustTrustpilot.
   ///
   /// In de, this message translates to:
-  /// **'Bewertungen bei Trustpilot'**
+  /// **'LINEFM bei Trustpilot bewerten'**
   String get trustTrustpilot;
 
   /// No description provided for @alarmTitle.

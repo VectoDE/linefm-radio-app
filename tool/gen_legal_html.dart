@@ -2,7 +2,7 @@
 // engines) from assets/legal/{de,en}/*.json.
 //
 // Usage (in the repo root):
-//   dart run tool/gen_legal_html.dart [--providers=umami,sentry,firebase,ga4,trustpilot]
+//   dart run tool/gen_legal_html.dart [--providers=umami,sentry,firebase,ga4,trustpilot,trustpilot-widget]
 //       [--values=legal_values.json] [--base-url=https://app.linefm.de]
 //       [--out=web] [--strict] [--fill-assets]
 //
@@ -26,11 +26,13 @@ const Set<String> telemetryProviders = <String>{'umami', 'sentry', 'firebase'};
 
 /// Further providers with their own consent that do not fall under
 /// `telemetry`: `ga4` = reach measurement with Google (GTM/GA4, web only),
-/// `trustpilot` = reviews widget (only with config/trustpilot.yaml).
+/// `trustpilot` = profile link (config/trustpilot.yaml), `trustpilot-widget` =
+/// additionally the consent-gated TrustBox in the web version.
 const Set<String> knownProviders = <String>{
   ...telemetryProviders,
   'ga4',
   'trustpilot',
+  'trustpilot-widget',
 };
 
 /// Loose placeholder pattern, character for character identical to

@@ -635,10 +635,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutLicenses => 'Open-Source-Lizenzen';
 
   @override
+  String get settingTrustpilotTitle => 'Bewertungen von Trustpilot anzeigen';
+
+  @override
+  String get settingTrustpilotBodyOn =>
+      'Erlaubt. Die Web-Version zeigt das Bewertungs-Widget von Trustpilot. Du kannst das jederzeit widerrufen; die Seite lädt dann einmal neu.';
+
+  @override
+  String get settingTrustpilotBodyOff =>
+      'Nicht erlaubt. Die Seite lädt nichts von Trustpilot. Der Link zum Profil funktioniert trotzdem.';
+
+  @override
+  String get trustpilotConsentTitle => 'Bewertungen von Trustpilot';
+
+  @override
+  String get trustpilotConsentIntro =>
+      'Wir würden dir gern unsere Bewertungen bei Trustpilot direkt in der Web-Version zeigen. Dafür binden wir das Bewertungs-Widget (TrustBox) von Trustpilot ein.';
+
+  @override
+  String get trustpilotConsentRecipient =>
+      'Anbieter ist Trustpilot A/S (Kopenhagen, Dänemark). Beim Laden des Widgets erhält Trustpilot deine IP-Adresse und Angaben zu Browser und Gerät.';
+
+  @override
+  String get trustpilotConsentTransfer =>
+      'Trustpilot kann Daten auch in Ländern außerhalb der EU verarbeiten. Einzelheiten stehen in der Datenschutzerklärung von Trustpilot.';
+
+  @override
+  String get trustpilotConsentOutro =>
+      'Diese Frage ist freiwillig und getrennt von den anderen. Ohne deine Zustimmung lädt die Seite nichts von Trustpilot; ein einfacher Link zum Profil bleibt. Du kannst die Einwilligung jederzeit in den Einstellungen mit Wirkung für die Zukunft widerrufen.';
+
+  @override
   String get trustGridinsoft => 'Website-Prüfung bei Gridinsoft';
 
   @override
-  String get trustTrustpilot => 'Bewertungen bei Trustpilot';
+  String get trustTrustpilot => 'LINEFM bei Trustpilot bewerten';
 
   @override
   String get alarmTitle => 'Wecker';

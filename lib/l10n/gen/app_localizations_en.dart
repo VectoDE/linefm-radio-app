@@ -632,10 +632,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLicenses => 'Open-source licenses';
 
   @override
+  String get settingTrustpilotTitle => 'Show reviews from Trustpilot';
+
+  @override
+  String get settingTrustpilotBodyOn =>
+      'Allowed. The web version shows the Trustpilot reviews widget. You can withdraw this at any time; the page then reloads once.';
+
+  @override
+  String get settingTrustpilotBodyOff =>
+      'Not allowed. The page loads nothing from Trustpilot. The link to the profile still works.';
+
+  @override
+  String get trustpilotConsentTitle => 'Reviews from Trustpilot';
+
+  @override
+  String get trustpilotConsentIntro =>
+      'We would like to show you our Trustpilot reviews right in the web version. For this we embed the Trustpilot reviews widget (TrustBox).';
+
+  @override
+  String get trustpilotConsentRecipient =>
+      'The provider is Trustpilot A/S (Copenhagen, Denmark). When the widget loads, Trustpilot receives your IP address and details about your browser and device.';
+
+  @override
+  String get trustpilotConsentTransfer =>
+      'Trustpilot may also process data in countries outside the EU. Details are in Trustpilot\'s privacy policy.';
+
+  @override
+  String get trustpilotConsentOutro =>
+      'This question is voluntary and separate from the others. Without your consent the page loads nothing from Trustpilot; a plain link to the profile stays. You can withdraw your consent at any time in the settings, with effect for the future.';
+
+  @override
   String get trustGridinsoft => 'Website check at Gridinsoft';
 
   @override
-  String get trustTrustpilot => 'Reviews on Trustpilot';
+  String get trustTrustpilot => 'Rate LINEFM on Trustpilot';
 
   @override
   String get alarmTitle => 'Alarm';

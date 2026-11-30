@@ -190,7 +190,10 @@ runs:
         # and web app only; the store check only knows the telemetry providers).
         $legal = @($providers)
         if ($cfg['GTM_ID'] -or $cfg['GA4_MEASUREMENT_ID']) { $legal += 'ga4' }
-        if ($cfg['TRUST_TRUSTPILOT_URL']) { $legal += 'trustpilot' }
+        if ($cfg['TRUST_TRUSTPILOT_URL']) {
+          $legal += 'trustpilot'
+          if ($cfg['TRUSTPILOT_BUSINESS_UNIT_ID'] -and $cfg['TRUSTPILOT_TEMPLATE_ID']) { $legal += 'trustpilot-widget' }
+        }
         "legal_providers=$($legal -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
         "providers=$($providers -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
         "firebase=$(if ($cfg['FIREBASE_ENABLED'] -eq $true) { 'true' } else { 'false' })" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8

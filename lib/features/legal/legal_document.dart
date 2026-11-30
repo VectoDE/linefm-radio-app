@@ -132,6 +132,7 @@ Set<String> activeLegalProviders(AppConfig config) => <String>{
   if (config.firebaseConfigured) 'firebase',
   if (config.googleAnalyticsConfigured) 'ga4',
   if (config.trustpilotConfigured) 'trustpilot',
+  if (config.trustpilotWidgetConfigured) 'trustpilot-widget',
 };
 
 /// Providers that fall under `telemetry` (dialog "Statistics and

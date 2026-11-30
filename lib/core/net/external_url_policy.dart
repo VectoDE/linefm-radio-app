@@ -35,6 +35,7 @@ const Set<String> externalHostAllowlist = <String>{
   // Linked from the privacy policy.
   'policies.google.com',
   'support.google.com',
+  'corporate.trustpilot.com',
   'www.dataprivacyframework.gov',
 };
 

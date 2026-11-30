@@ -2,23 +2,23 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <!--
-	Standard-Entitlements (CARPLAY_ENABLED = NO). Mit CARPLAY_ENABLED = YES
-	nimmt Xcode stattdessen Runner-CarPlay.entitlements (gleicher Inhalt plus
-	com.apple.developer.carplay-audio). Beide Dateien gleich halten.
-	Siehe ios/README.md.
+	Default entitlements (CARPLAY_ENABLED = NO). With CARPLAY_ENABLED = YES
+	Xcode uses Runner-CarPlay.entitlements instead (same content plus
+	com.apple.developer.carplay-audio). Keep both files in sync.
+	See ios/README.md.
 -->
 <dict>
-	<!-- Daten fuer das Homescreen-Widget (home_widget). -->
+	<!-- Data for the home screen widget (home_widget). -->
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.de.linefm.app</string>
 	</array>
 	<!--
-		Universal Links (https://app.linefm.de/?station=...): vorbereitet, aber
-		aus. Voraussetzung: apple-app-site-association unter
-		https://app.linefm.de/.well-known/ mit "<TEAM_ID>.de.linefm.app" und
-		Associated Domains im App-ID-Profil. Dann diesen Block einkommentieren
-		(auch in Runner-CarPlay.entitlements).
+		Universal links (https://app.linefm.de/?station=...): prepared, but
+		off. Prerequisite: apple-app-site-association at
+		https://app.linefm.de/.well-known/ with "<TEAM_ID>.de.linefm.app" and
+		Associated Domains in the App ID profile. Then uncomment this block
+		(also in Runner-CarPlay.entitlements).
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:app.linefm.de</string>

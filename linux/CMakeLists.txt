@@ -136,9 +136,9 @@ if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
     COMPONENT Runtime)
 endif()
 
-# Desktop-Integration (Paket P18): Starter, AppStream-Metainfo und Icons
-# landen im Bundle unter share/ (Flatpak, Snap und .deb uebernehmen sie von
-# dort in ihr Dateisystem-Layout). Die Dateinamen entsprechen APPLICATION_ID.
+# Desktop integration (package P18): launcher, AppStream metainfo and icons
+# end up in the bundle under share/ (Flatpak, Snap and .deb take them from
+# there into their file system layout). The file names match APPLICATION_ID.
 set(INSTALL_BUNDLE_SHARE_DIR "${CMAKE_INSTALL_PREFIX}/share")
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/${APPLICATION_ID}.desktop"

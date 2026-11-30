@@ -42,16 +42,16 @@
 			</array>
 		</dict>
 	</array>
-	<!-- Links (linefm://, spaeter Universal Links) gehen als
-	     Routeninformation an Flutter (DeepLinkObserver). -->
+	<!-- Links (linefm://, later universal links) go to Flutter as
+	     route information (DeepLinkObserver). -->
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>
-	<!-- Nur HTTPS/TLS des Systems, keine eigene Verschluesselung. -->
+	<!-- Only the system's HTTPS/TLS, no encryption of its own. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<!-- Uebersetzt in de.lproj/en.lproj/InfoPlist.strings. -->
+	<!-- Translated in de.lproj/en.lproj/InfoPlist.strings. -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>LINEFM Radio searches your network for Chromecast devices so you can play the station there.</string>
 	<key>NSBonjourServices</key>
@@ -69,8 +69,8 @@
 		<false/>
 		<key>UISceneConfigurations</key>
 		<dict>
-			<!-- Telefon: Fenster mit der gemeinsamen FlutterEngine
-			     (SceneDelegate.swift, ohne Storyboard). -->
+			<!-- Phone: window with the shared FlutterEngine
+			     (SceneDelegate.swift, no storyboard). -->
 			<key>UIWindowSceneSessionRoleApplication</key>
 			<array>
 				<dict>
@@ -82,8 +82,8 @@
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
 				</dict>
 			</array>
-			<!-- CarPlay-Audio (iOS 14+). Wird erst mit dem Entitlement
-			     com.apple.developer.carplay-audio verbunden (CARPLAY_ENABLED). -->
+			<!-- CarPlay audio (iOS 14+). Only connected with the entitlement
+			     com.apple.developer.carplay-audio (CARPLAY_ENABLED). -->
 			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
 			<array>
 				<dict>

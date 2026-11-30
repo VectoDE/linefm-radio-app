@@ -39,6 +39,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 mkdir -p "$(dirname "$out")"
+# Raw SurfaceFlinger output per run and phase, kept as evidence next to the JSON.
+raw="$(dirname "$out")/android-frames-raw"
+mkdir -p "$raw"
 
 if ! command -v adb >/dev/null 2>&1; then
   sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -129,6 +132,7 @@ for i in $(seq 1 "$runs"); do
   for _ in $(seq 1 200); do first_frame_seen && break; sleep 0.2; done
   sleep 5
 
+  adb shell dumpsys SurfaceFlinger --list | tr -d '' >"$raw/$label-run$i-layers.txt"
   layer="$(surface_layer)"
   if [ -z "$layer" ]; then
     echo "no valid SurfaceFlinger layer SurfaceView[$package/$package$activity] found" >&2
@@ -140,6 +144,7 @@ for i in $(seq 1 "$runs"); do
     scroll_dump+="$(gesture swipe $((height * 70 / 100)) $((height * 30 / 100)))"$'\n'
     scroll_dump+="$(gesture swipe $((height * 30 / 100)) $((height * 70 / 100)))"$'\n'
   done
+  printf '%s' "$scroll_dump" >"$raw/$label-run$i-scroll.txt"
   scroll="$(printf '%s' "$scroll_dump" | node "$here/sf_latency.mjs")"
 
   points="$(nav_points)"
@@ -148,6 +153,7 @@ for i in $(seq 1 "$runs"); do
     [ -n "$x" ] || continue
     pages_dump+="$(gesture tap "$x" "$y" </dev/null)"$'\n'
   done <<<"$points"
+  printf '%s' "$pages_dump" >"$raw/$label-run$i-pages.txt"
   pages="$(printf '%s' "$pages_dump" | node "$here/sf_latency.mjs")"
 
   echo "Run $i: scroll $scroll | page change $pages"

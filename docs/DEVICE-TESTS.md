@@ -2,7 +2,7 @@
 
 Stand: 27.11.2026. Getestet wurde der Debug-Build vom aktuellen `main` im Android-Emulator, auf einem Emulator ohne Google-Dienste, die Web-Fassung in Microsoft Edge und die Windows-Fassung über den Integrationstest in der CI. Echte Telefone waren nicht im Spiel.
 
-Die Belege liegen unter [`assets/geraetetests/`](assets/geraetetests/).
+Die Belege liegen unter [`assets/device-tests/`](assets/device-tests/).
 
 ## Testumgebung
 
@@ -128,15 +128,15 @@ Nicht durchgeführt. Die Desktop Head Unit liegt im SDK (`extras/google/auto/des
 
 Je Sprache sieben Bilder, 1080 × 1920 (9:16). Google Play erlaubt höchstens 2:1. Die echte Anzeige von 1080 × 2400 liegt darüber, deshalb lief der Emulator dafür mit `wm size 1080x1920`.
 
-| Datei (de-DE) | Datei (en-US) | Inhalt |
-|---|---|---|
-| `1_sender.png` | `1_stations.png` | Senderliste, dunkel |
-| `2_player.png` | `2_player.png` | Player, dunkel |
-| `3_verlauf.png` | `3_history.png` | Verlauf, dunkel |
-| `4_favoriten.png` | `4_favorites.png` | Favoriten, dunkel |
-| `5_wecker.png` | `5_alarm.png` | Wecker, dunkel |
-| `6_player_hell.png` | `6_player_light.png` | Player, hell |
-| `7_sender_hell.png` | `7_stations_light.png` | Senderliste, hell |
+| Datei (de-DE und en-US) | Inhalt |
+|---|---|
+| `1_stations.png` | Senderliste, dunkel |
+| `2_player.png` | Player, dunkel |
+| `3_history.png` | Verlauf, dunkel |
+| `4_favorites.png` | Favoriten, dunkel |
+| `5_alarm.png` | Wecker, dunkel |
+| `6_player_light.png` | Player, hell |
+| `7_stations_light.png` | Senderliste, hell |
 
 Die Bilder zeigen echte App-Daten mit laufendem Programm. „Cover laden“ war ausgeschaltet, deshalb sind nur die Senderlogos von LINEFM zu sehen, keine Albumcover. Titel und Interpreten aus dem Programm stehen als Text in den Bildern. Die Statusleiste lief im Demo-Modus von Android (feste Uhrzeit, voller Akku, keine Benachrichtigungen).
 

@@ -300,19 +300,19 @@ Die Schrittnummern bleiben stabil. In dieser Reihenfolge arbeitest du sie ab, we
      - Hast du einen Wert in den Secrets oder Variablen geändert, der die Web-Version betrifft (zum Beispiel `LEGAL_VALUES_JSON`), schreib dem Entwickler auf dem Kontaktweg von oben. Er stößt den Neubau an, und du siehst im Reiter "Actions" einen neuen Lauf "Deploy Web".
   So sieht die Übersicht aus (Stand 27.11.2026, ohne Anmeldung aufgenommen, daher ohne Knopf "Run workflow"; mit Schreibrecht erscheint er über der Lauf-Liste):
 
-  ![Seite "Actions" im Repository: links die Liste aller Abläufe, rechts die letzten Läufe mit grünem Haken oder rotem Kreuz](assets/einrichtung/actions-uebersicht.png)
+  ![Seite "Actions" im Repository: links die Liste aller Abläufe, rechts die letzten Läufe mit grünem Haken oder rotem Kreuz](assets/setup/actions-overview.png)
 
   Ein einzelner Ablauf, hier "Release". Jede Zeile ist ein Lauf, Haken oder Kreuz stehen links, Dauer und Zeitpunkt rechts:
 
-  ![Ablauf "Release" in der Liste: 46 Läufe, die neuesten oben, grüne Haken und rote Kreuze links, Branch main in der Mitte](assets/einrichtung/actions-release-ablauf.png)
+  ![Ablauf "Release" in der Liste: 46 Läufe, die neuesten oben, grüne Haken und rote Kreuze links, Branch main in der Mitte](assets/setup/actions-release-flow.png)
 
   Die fertigen Versionen stehen unter Releases. Die obere ist die neueste, "Pre-release" bedeutet Vorabversion (nur zum Testen):
 
-  ![Seite "Releases": neueste Version 0.1.0-alpha.31 mit Kennzeichen Pre-release, Änderungsliste und links die Liste älterer Versionen](assets/einrichtung/releases-uebersicht.png)
+  ![Seite "Releases": neueste Version 0.1.0-alpha.31 mit Kennzeichen Pre-release, Änderungsliste und links die Liste älterer Versionen](assets/setup/releases-overview.png)
 
   Die Entwicklerseite auf GitHub Pages (<https://vectode.github.io/linefm-radio-app/>) sieht so aus. Sie wird vom Ablauf "Pages" veröffentlicht:
 
-  ![Entwicklerseite auf GitHub Pages mit dem Titel LINEFM Radio](assets/einrichtung/pages-entwicklerseite.png)
+  ![Entwicklerseite auf GitHub Pages mit dem Titel LINEFM Radio](assets/setup/pages-developer-page.png)
 
   Nicht abgebildet: Die Seiten "Settings" > "Secrets and variables" und "Settings" > "Environments" sowie die Freigabe "Review deployments" sind nur mit Anmeldung und Rechten am Repository sichtbar. Ein Bild könnte Secret-Namen oder Konten zeigen, deshalb sind sie nur als Text beschrieben (Schritt 1.3). Das gilt auch für die Konsolen von Google, Microsoft, Apple, Cloudflare, Flathub und Snap.
 - Woher: entfällt.

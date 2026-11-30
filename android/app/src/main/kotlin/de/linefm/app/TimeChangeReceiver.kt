@@ -5,13 +5,14 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Zeitzonen- oder Uhrzeitwechsel: Die geplanten Wecker liegen als absolute
- * Zeitpunkte im AlarmManager, "7:00 Ortszeit" stimmt danach nicht mehr. Ohne
- * Dart-Laufzeit laesst sich nicht neu planen und die App soll dafuer nicht
- * starten. Der Empfaenger merkt deshalb nur vor; die App plant beim naechsten
- * Start oder Oeffnen alles neu (AlarmBootstrap) und loescht das Merkzeichen.
+ * Time zone or clock change: the scheduled alarms are stored as absolute
+ * times in the AlarmManager, so "7:00 local time" is wrong afterwards.
+ * Rescheduling is not possible without the Dart runtime and the app should
+ * not start just for that. The receiver therefore only sets a marker; the app
+ * reschedules everything on the next start or open (AlarmBootstrap) and
+ * clears the marker.
  *
- * Grenze: Bis dahin klingeln die Wecker zum alten Zeitpunkt.
+ * Limit: until then the alarms ring at the old time.
  */
 class TimeChangeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -23,7 +24,7 @@ class TimeChangeReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        // shared_preferences legt seine Schluessel unter "flutter." ab.
+        // shared_preferences stores its keys under "flutter.".
         const val PREFS = "FlutterSharedPreferences"
         const val FLAG = "flutter.linefm-alarm-needs-reschedule"
     }

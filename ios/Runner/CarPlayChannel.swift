@@ -1,7 +1,7 @@
 import Flutter
 import Foundation
 
-/// Ein Sender im CarPlay-Menue (aus `AutoMenuFolder.toJson()` in Dart).
+/// A station in the CarPlay menu (from `AutoMenuFolder.toJson()` in Dart).
 struct CarPlayStation: Equatable {
   let id: String
   let slug: String
@@ -9,14 +9,14 @@ struct CarPlayStation: Equatable {
   let logoUrl: String?
 }
 
-/// Ein Ordner des Auto-Menues (Favoriten-Sender, Stationen, Zuletzt gehoert).
+/// A folder of the car menu (favorite stations, stations, recently played).
 struct CarPlayFolder: Equatable {
   let id: String
   let title: String
   let stations: [CarPlayStation]
 }
 
-/// Was gerade laeuft (Dart-Methode `nowPlaying`).
+/// What is playing right now (Dart method `nowPlaying`).
 struct CarPlayNowPlaying: Equatable {
   let slug: String?
   let station: String?
@@ -27,7 +27,7 @@ struct CarPlayNowPlaying: Equatable {
   static let empty = CarPlayNowPlaying(
     slug: nil, station: nil, title: nil, artist: nil, playing: false)
 
-  /// Detailtext fuer den laufenden Sender: "Kuenstler - Titel".
+  /// Detail text for the current station: "Artist - Title".
   var detailText: String? {
     switch (artist?.isEmpty == false ? artist : nil, title?.isEmpty == false ? title : nil) {
     case let (a?, t?): return "\(a) – \(t)"
@@ -43,11 +43,11 @@ protocol CarPlayChannelListener: AnyObject {
   func carPlayNowPlayingDidChange()
 }
 
-/// Native Seite des Kanals `de.linefm.app/carplay`. Vertrag: Doc-Kommentar in
+/// Native side of the channel `de.linefm.app/carplay`. Contract: doc comment in
 /// `lib/platform/carplay_bridge.dart`.
 ///
-/// Haelt den letzten Stand von Menue und laufendem Titel, damit eine
-/// CarPlay-Szene, die sich spaeter verbindet, sofort etwas zeigen kann.
+/// Keeps the latest state of menu and current track, so that a CarPlay scene
+/// that connects later can show something right away.
 final class CarPlayChannel {
   static let shared = CarPlayChannel()
   static let channelName = "de.linefm.app/carplay"
@@ -80,8 +80,8 @@ final class CarPlayChannel {
     }
   }
 
-  /// Holt das Menue aktiv (z. B. beim Verbinden der CarPlay-Szene). Laeuft
-  /// Dart noch nicht, kommt das Menue spaeter ueber `setMenu`.
+  /// Fetches the menu actively (e.g. when the CarPlay scene connects). If Dart
+  /// is not running yet, the menu arrives later through `setMenu`.
   func requestMenu() {
     channel?.invokeMethod("getMenu", arguments: nil) { [weak self] value in
       guard let self, !(value is FlutterError), (value as? NSObject) !== FlutterMethodNotImplemented
@@ -90,8 +90,8 @@ final class CarPlayChannel {
     }
   }
 
-  /// Startet einen Sender in Dart. `completion(true)`, wenn Dart den Start
-  /// angenommen hat.
+  /// Starts a station in Dart. `completion(true)` if Dart accepted the
+  /// start.
   func play(slug: String, completion: @escaping (Bool) -> Void) {
     guard let channel else {
       completion(false)

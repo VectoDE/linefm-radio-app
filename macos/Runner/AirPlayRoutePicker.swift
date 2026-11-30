@@ -2,14 +2,14 @@ import AVKit
 import Cocoa
 import FlutterMacOS
 
-/// Native Seite des AirPlay-Knopfs unter macOS. Gleicher
-/// Kanal und Platform-View-Typ wie iOS; Dart-Seite:
+/// Native side of the AirPlay button on macOS. Same
+/// channel and platform view type as iOS; Dart side:
 /// `lib/platform/airplay_button.dart` (AppKitView).
 ///
-/// Hinweis: `AVRoutePickerView` waehlt unter macOS die Ausgabe fuer einen
-/// AVPlayer. just_audio legt seinen Player intern an; ob der Picker ohne
-/// gesetzten `player` die Systemausgabe umschaltet, ist auf einem Mac noch
-/// zu pruefen (kein Mac in der Entwicklung, siehe ios/README.md).
+/// Note: on macOS `AVRoutePickerView` selects the output for an
+/// AVPlayer. just_audio creates its player internally; whether the picker
+/// switches the system output without a set `player` still has to be
+/// checked on a Mac (no Mac in development, see ios/README.md).
 enum AirPlayRoutePicker {
   static let channelName = "de.linefm.app/airplay"
   static let viewType = "de.linefm.app/airplay_route_picker"
@@ -47,7 +47,7 @@ final class AirPlayRoutePickerFactory: NSObject, FlutterPlatformViewFactory {
 }
 
 extension NSColor {
-  /// Farbe aus einem ARGB-Wert (Dart `Color.toARGB32()`).
+  /// Color from an ARGB value (Dart `Color.toARGB32()`).
   convenience init(argb: Int64) {
     self.init(
       srgbRed: CGFloat((argb >> 16) & 0xFF) / 255,

@@ -11,12 +11,6 @@ abstract final class PageInsets {
   /// Margin on expanded windows (rail layout).
   static const double expanded = LinefmSpace.xl;
 
-  /// One content width for every page (stations, history, favorites,
-  /// settings, about). Content starts at the header's left inset and stops
-  /// here; on wide windows the space to the right stays empty, so headings
-  /// line up with the word mark instead of floating in a centred column.
-  static const double maxContentWidth = 1040;
-
   /// Line length for running text (legal pages), inside the same grid.
   static const double readingWidth = 720;
 
@@ -24,15 +18,20 @@ abstract final class PageInsets {
   static double gutter(BuildContext context) =>
       WindowClass.of(context) == WindowClass.expanded ? expanded : compact;
 
-  /// Horizontal padding for a content area [width] wide: the page margin on
-  /// the left (aligned with the header), and on the right whatever keeps the
-  /// content at most [maxWidth] wide.
+  /// Horizontal padding for a content area [width] wide.
+  ///
+  /// Without [maxWidth] the content spans the full width with the page
+  /// margin on both sides, so lists sit evenly between the edges on wide
+  /// windows and the left edge stays aligned with the header. With
+  /// [maxWidth] (running text) the left margin stays and the right one grows
+  /// so the content is at most [maxWidth] wide.
   static EdgeInsets horizontal(
     BuildContext context,
     double width, {
-    double maxWidth = maxContentWidth,
+    double? maxWidth,
   }) {
     final base = gutter(context);
+    if (maxWidth == null) return EdgeInsets.symmetric(horizontal: base);
     final rest = width - base - maxWidth;
     return EdgeInsets.only(left: base, right: rest > base ? rest : base);
   }

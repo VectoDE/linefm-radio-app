@@ -109,6 +109,17 @@ class RepositoryAllowListTest(unittest.TestCase):
         self.assertEqual(len(hits(self.LINE, allow=allow, job="Android")), 1)
 
 
+    HARDEN_LINE = "Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT"
+
+    def test_harden_runner_log_stream_warning_is_allowed_for_prefixed_macos_jobs(self) -> None:
+        allow, problems = cbl.load_allowlist(cbl.DEFAULT_ALLOWLIST)
+        self.assertEqual(problems, [])
+        # Job log files are named after the full job name, workflow prefix included.
+        for job in ("Build___macOS_setup_UI", "macOS_Gatekeeper__title_bar_and_icon"):
+            self.assertEqual(hits(self.HARDEN_LINE, allow=allow, job=job), [], job)
+        self.assertEqual(len(hits(self.HARDEN_LINE, allow=allow, job="Build___Windows")), 1)
+
+
 class AnnotationTest(unittest.TestCase):
     def test_levels(self) -> None:
         text = "\n".join([

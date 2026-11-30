@@ -126,15 +126,17 @@ void main() {
 
   group('About section in the settings', () {
     setUp(() {});
-    testWidgets('credits in German verbatim', (tester) async {
+    testWidgets('credits in German verbatim without the credit line', (
+      tester,
+    ) async {
       useSize(tester, 420, 5000);
       final host = FeatureHost();
       await tester.pumpWidget(host.app(const SettingsScreen()));
       await tester.pumpAndSettle();
       final handle = tester.ensureSemantics();
       await tester.pump();
-      expect(madeByText(), findsOneWidget);
-      expect(find.bySemanticsLabel('Made by Tim Hauke with ♥'), findsOneWidget);
+      expect(madeByText(), findsNothing);
+      expect(find.bySemanticsLabel('Made by Tim Hauke with ♥'), findsNothing);
       handle.dispose();
       expect(find.text('Ein Angebot von'), findsOneWidget);
       expect(
@@ -148,14 +150,16 @@ void main() {
       expect(find.text('Entwicklungsversion (?)'), findsOneWidget);
     });
 
-    testWidgets('credits in English verbatim', (tester) async {
+    testWidgets('credits in English verbatim without the credit line', (
+      tester,
+    ) async {
       useSize(tester, 420, 5000);
       final host = FeatureHost();
       await tester.pumpWidget(
         host.app(const SettingsScreen(), locale: const Locale('en')),
       );
       await tester.pumpAndSettle();
-      expect(madeByText(), findsOneWidget);
+      expect(madeByText(), findsNothing);
       expect(find.text('A service of'), findsOneWidget);
       expect(
         find.text('Developed by Tim Hauke for LineFM Studios'),
@@ -175,18 +179,6 @@ void main() {
       await tester.tap(
         find.text('Entwickelt von Tim Hauke für LineFM Studios'),
       );
-      await tester.pump();
-      expect(host.opened.single.toString(), 'https://github.com/VectoDE');
-    });
-
-    testWidgets('author in the credit line is a link to GitHub', (
-      tester,
-    ) async {
-      useSize(tester, 420, 5000);
-      final host = FeatureHost();
-      await tester.pumpWidget(host.app(const SettingsScreen()));
-      await tester.pumpAndSettle();
-      await tester.tapOnText(find.textRange.ofSubstring('Tim Hauke').first);
       await tester.pump();
       expect(host.opened.single.toString(), 'https://github.com/VectoDE');
     });

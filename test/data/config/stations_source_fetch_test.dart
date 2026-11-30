@@ -52,7 +52,7 @@ void main() {
       );
 
   group('parseUrl', () {
-    test('nur https mit Host, ohne Zugangsdaten und fremden Port', () {
+    test('only https with host, without credentials and foreign port', () {
       expect(StationsUpdater.parseUrl(''), isNull);
       expect(StationsUpdater.parseUrl('http://app.linefm.de/s.json'), isNull);
       expect(StationsUpdater.parseUrl('https://u:p@app.linefm.de/s'), isNull);
@@ -66,7 +66,7 @@ void main() {
     });
   });
 
-  test('ohne Adresse kein Abruf', () async {
+  test('without an address no fetch', () async {
     var calls = 0;
     final u = StationsUpdater(
       url: null,
@@ -81,7 +81,7 @@ void main() {
     expect(calls, 0);
   });
 
-  test('neue Fassung wird uebernommen und gespeichert', () async {
+  test('new version is adopted and saved', () async {
     final prefs = InMemoryPrefsStore();
     final u = updater(
       checked((_) async => json(withExtra(), etag: '"v2"')),
@@ -94,18 +94,18 @@ void main() {
         jsonDecode(prefs.readStationsCache()!) as Map<String, Object?>;
     expect(cache['etag'], '"v2"');
 
-    // Naechster Start: gespeicherte Fassung sofort, ohne Netz.
+    // Next start: saved version immediately, without network.
     installBundledStations(parseStationsConfig(fixture));
     expect(stationBySlug('neuersender'), isNull);
     final next = updater(
-      checked((_) async => throw StateError('kein Netz')),
+      checked((_) async => throw StateError('no network')),
       prefs: prefs,
     );
     expect(next.applyCached(), isTrue);
     expect(stationBySlug('neuersender'), isNotNull);
   });
 
-  test('ETag: If-None-Match und 304 behalten die Liste', () async {
+  test('ETag: If-None-Match and 304 keep the list', () async {
     final prefs = InMemoryPrefsStore();
     await updater(
       checked((_) async => json(withExtra(), etag: '"v2"')),
@@ -124,7 +124,7 @@ void main() {
     expect(stationBySlug('neuersender'), isNotNull);
   });
 
-  test('gespeicherte Fassung gilt nicht nach App-Update', () async {
+  test('saved version does not apply after an app update', () async {
     final prefs = InMemoryPrefsStore();
     await updater(
       checked((_) async => json(withExtra())),
@@ -142,7 +142,7 @@ void main() {
     expect(stationBySlug('neuersender'), isNull);
   });
 
-  group('verworfen, mitgelieferte Liste bleibt', () {
+  group('discarded, bundled list stays', () {
     Future<void> rejects(http.Response response) async {
       final before = List.of(stationsCatalog);
       final outcome = await updater(checked((_) async => response)).refresh();
@@ -150,7 +150,7 @@ void main() {
       expect(sameStationList(stationsCatalog, before), isTrue);
     }
 
-    test('Weiterleitung', () async {
+    test('redirect', () async {
       await rejects(
         http.Response(
           '',
@@ -160,9 +160,9 @@ void main() {
       );
     });
 
-    test('Fehlerstatus', () => rejects(http.Response('x', 500)));
+    test('error status', () => rejects(http.Response('x', 500)));
 
-    test('kein JSON', () async {
+    test('no JSON', () async {
       await rejects(
         http.Response(
           fixture,
@@ -172,20 +172,20 @@ void main() {
       );
     });
 
-    test('ungueltiges Schema', () async {
+    test('invalid schema', () async {
       await rejects(json(fixture.replaceFirst('#4B4B7D', 'blau')));
     });
 
-    test('leere Liste', () async {
+    test('empty list', () async {
       await rejects(json('{"schemaVersion": 1, "sender": []}'));
     });
 
-    test('zu gross', () async {
+    test('too large', () async {
       await rejects(json(' ' * (stationsConfigMaxBytes + 10)));
     });
   });
 
-  test('Netzfehler: Liste bleibt, kein Absturz', () async {
+  test('network error: list stays, no crash', () async {
     final before = List.of(stationsCatalog);
     final outcome = await updater(
       checked((_) async => throw const SocketException('offline')),
@@ -194,7 +194,7 @@ void main() {
     expect(sameStationList(stationsCatalog, before), isTrue);
   });
 
-  test('readLimited bricht bei zu vielen Bytes ab', () async {
+  test('readLimited aborts on too many bytes', () async {
     final stream = Stream<List<int>>.fromIterable(<List<int>>[
       List<int>.filled(10, 1),
       List<int>.filled(10, 1),

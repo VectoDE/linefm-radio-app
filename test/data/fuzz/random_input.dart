@@ -1,22 +1,22 @@
-// Kleiner, deterministischer Zufallsgenerator fuer Robustheitstests der
-// Parser. Bewusst ohne zusaetzliches Paket: dart:math reicht,
-// und der feste Seed macht jeden Fehlschlag reproduzierbar.
+// Small, deterministic random generator for robustness tests of the
+// parsers. Deliberately without an extra package: dart:math is enough,
+// and the fixed seed makes every failure reproducible.
 import 'dart:convert';
 import 'dart:math';
 
-/// Erzeugt beliebige JSON-artige Werte, Texte und kaputte JSON-Dokumente.
+/// Generates arbitrary JSON-like values, texts and broken JSON documents.
 ///
-/// [keys] steuert, welche Feldnamen in Maps bevorzugt vorkommen, damit die
-/// Werte tief in die Parser hineinreichen statt sofort verworfen zu werden.
+/// [keys] controls which field names are preferred in maps, so that the
+/// values reach deep into the parsers instead of being discarded at once.
 class RandomInput {
   RandomInput(int seed, {this.keys = const <String>[]}) : _rng = Random(seed);
 
   final Random _rng;
   final List<String> keys;
 
-  /// Randfaelle fuer Texte: leer, Leerraum, Steuer- und Formatzeichen,
+  /// Edge cases for texts: empty, whitespace, control and format characters,
   /// Emoji, Surrogat-Haelften, sehr lang, URL-Varianten, Zeitstempel nahe
-  /// am laut.fm-Format und ausserhalb des gueltigen Bereichs.
+  /// near the laut.fm format and outside the valid range.
   static const List<String> edgeStrings = <String>[
     '',
     ' ',
@@ -60,8 +60,8 @@ class RandomInput {
     '(((((((((((((((((((((((((((((((((',
   ];
 
-  /// Randfaelle fuer Zahlen, darunter Werte, die `jsonDecode` aus Texten
-  /// wie `1e999` erzeugt (Unendlich) und Grenzen von `int`/`double`.
+  /// Edge cases for numbers, including values that `jsonDecode` produces from
+  /// texts such as `1e999` (infinity) and limits of `int`/`double`.
   static final List<Object> edgeNumbers = <Object>[
     0,
     -0.0,
@@ -88,7 +88,7 @@ class RandomInput {
 
   T pick<T>(List<T> items) => items[_rng.nextInt(items.length)];
 
-  /// Zufaelliger Text aus Randfaellen, Mutationen davon und Zufallszeichen.
+  /// Random text from edge cases, mutations of them and random characters.
   String string() {
     switch (_rng.nextInt(4)) {
       case 0:
@@ -116,9 +116,9 @@ class RandomInput {
       case 0:
         return _rng.nextInt(0x20); // Steuerzeichen
       case 1:
-        return 0x80 + _rng.nextInt(0x780); // Latin-1 bis Kyrillisch usw.
+        return 0x80 + _rng.nextInt(0x780); // Latin-1 up to Cyrillic etc.
       case 2:
-        return 0xD800 + _rng.nextInt(0x800); // einzelne Surrogate
+        return 0xD800 + _rng.nextInt(0x800); // single surrogates
       case 3:
         return pick(const <int>[0x22, 0x5C, 0x7B, 0x7D, 0x5B, 0x5D, 0x3A]);
       default:
@@ -126,7 +126,7 @@ class RandomInput {
     }
   }
 
-  /// Zahl aus Randfaellen oder zufaellig.
+  /// Number from edge cases or random.
   Object number() {
     switch (_rng.nextInt(3)) {
       case 0:
@@ -138,8 +138,8 @@ class RandomInput {
     }
   }
 
-  /// Beliebiger JSON-artiger Wert bis zur Tiefe [depth]. Mit [finite] nur
-  /// Zahlen, die `jsonEncode` kodieren kann.
+  /// Arbitrary JSON-like value up to depth [depth]. With [finite] only
+  /// Numbers that `jsonEncode` can encode.
   Object? value({int depth = 4, bool finite = false}) {
     final kind = depth <= 0 ? _rng.nextInt(5) : _rng.nextInt(7);
     switch (kind) {
@@ -164,7 +164,7 @@ class RandomInput {
     }
   }
 
-  /// Map mit bevorzugten [keys] und gelegentlich fremden Schluesseln.
+  /// Map with preferred [keys] and occasionally foreign keys.
   Map<String, Object?> map({int depth = 4, bool finite = false}) {
     final result = <String, Object?>{};
     for (var i = _rng.nextInt(8); i > 0; i--) {
@@ -174,8 +174,8 @@ class RandomInput {
     return result;
   }
 
-  /// Kaputte Variante eines Textes: abgeschnitten, Zeichen ersetzt,
-  /// eingefuegt, geloescht, verdoppelt oder mit Unendlich-Zahl ersetzt.
+  /// Broken variant of a text: truncated, characters replaced,
+  /// inserted, deleted, doubled or replaced with an infinite number.
   String mutate(String text) {
     if (text.isEmpty) return _randomChars(1 + _rng.nextInt(3));
     var result = text;
@@ -200,7 +200,7 @@ class RandomInput {
     return result;
   }
 
-  /// JSON-Text: gueltig, gueltig mit Unendlich-Zahlen oder kaputt.
+  /// JSON text: valid, valid with infinite numbers or broken.
   String jsonText({int depth = 4}) {
     final valid = jsonEncode(value(depth: depth, finite: true));
     switch (_rng.nextInt(3)) {
@@ -214,7 +214,7 @@ class RandomInput {
   }
 }
 
-/// Kurze Darstellung eines Eingabewerts fuer Fehlermeldungen.
+/// Short representation of an input value for error messages.
 String describe(Object? input) {
   final text = input is String ? jsonEncode(input) : input.toString();
   return text.length > 300 ? '${text.substring(0, 300)}...' : text;

@@ -1,15 +1,15 @@
-// Zufallsbasierte Robustheitstests (property-based) fuer die
-// Parser der laut.fm-API und der iTunes-Suche.
+// Random-based robustness tests (property-based) for the
+// parsers of the laut.fm API and the iTunes search.
 //
-// Eigenschaft: Beliebige, auch kaputte Eingaben fuehren nie zu einer
-// Exception. Einzige erlaubte Ausnahme ist der definierte Fehlertyp
-// LautApiException von HttpLautApi. Die Werte stammen aus einem eigenen
-// Generator (random_input.dart) mit festem Seed; ein Fehlschlag nennt Seed,
-// Durchlauf und Eingabe und ist damit lokal nachstellbar.
+// Property: any input, even broken, never leads to an
+// exception. The only allowed exception is the defined error type
+// LautApiException of HttpLautApi. The values come from a dedicated
+// generator (random_input.dart) with a fixed seed; a failure names seed,
+// iteration and input and can therefore be reproduced locally.
 //
-// Hinweis: OpenSSF Scorecard erkennt fuer Dart keine Fuzzing-Integration.
-// Diese Tests zaehlen dort nicht als Fuzzing, decken aber dieselbe Klasse
-// von Fehlern ab (siehe SECURITY.md).
+// Note: OpenSSF Scorecard detects no fuzzing integration for Dart.
+// These tests do not count as fuzzing there, but cover the same class
+// of errors (see SECURITY.md).
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -24,8 +24,8 @@ import 'parser_robustness_helpers.dart';
 import 'random_input.dart';
 
 void main() {
-  group('HttpLautApi mit beliebigen Antworten', () {
-    test('liefert Ergebnis oder LautApiException, nichts anderes', () async {
+  group('HttpLautApi with arbitrary responses', () {
+    test('returns a result or LautApiException, nothing else', () async {
       final gen = RandomInput(seed + 30, keys: lautKeys);
       final seeds = fixtures('test/fixtures/laut');
       for (var run = 0; run < runs ~/ 10; run++) {

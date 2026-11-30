@@ -8,8 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'shared_prefs_store_helpers.dart';
 
 void main() {
-  group('ohne Speicher-Bestaetigung wird nichts geschrieben', () {
-    test('Standardwerte beim Lesen', () async {
+  group('nothing is written without storage consent', () {
+    test('defaults on read', () async {
       final s = await open();
       expect(s.storageConsent, isFalse);
       expect(s.readFavorites(), isEmpty);
@@ -21,7 +21,7 @@ void main() {
       expect(s.readCoverCache(), isNull);
     });
 
-    test('alle write*-Aufrufe sind wirkungslos, auch nach Neustart', () async {
+    test('all write* calls have no effect, even after restart', () async {
       final s = await open();
       await s.writeFavorites(<Favorite>[fav('T')]);
       await s.writeVolume(0.5);
@@ -42,7 +42,7 @@ void main() {
     });
 
     test(
-      'Altdaten ohne Bestaetigung werden beim Start entfernt (wie Web-App)',
+      'old data without consent is removed on start (like the web app)',
       () async {
         final s = await open(<String, Object>{
           'linefm-favorites': '[]',
@@ -58,14 +58,14 @@ void main() {
     );
   });
 
-  group('nach Bestaetigung', () {
-    test('Bestaetigung bleibt ueber Neustart erhalten', () async {
+  group('after consent', () {
+    test('consent survives a restart', () async {
       final s = await openConsented();
       expect(s.storageConsent, isTrue);
       expect((await reopen()).storageConsent, isTrue);
     });
 
-    test('Favoriten: Rundlauf mit Reihenfolge', () async {
+    test('favorites: round trip with order', () async {
       final s = await openConsented();
       final list = <Favorite>[fav('Neu'), fav('Alt')];
       await s.writeFavorites(list);
@@ -73,7 +73,7 @@ void main() {
       expect((await reopen()).readFavorites(), list);
     });
 
-    test('Favoriten: kaputter Speicher ergibt leere Liste', () async {
+    test('favorites: broken storage yields an empty list', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'linefm-storage-notice-dismissed': true,
         'linefm-favorites': '{kaputt',
@@ -82,7 +82,7 @@ void main() {
       expect(s.readFavorites(), isEmpty);
     });
 
-    test('Lautstaerke: Rundlauf, Begrenzung 0..1', () async {
+    test('volume: round trip, limit 0..1', () async {
       final s = await openConsented();
       await s.writeVolume(0.7);
       expect(s.readVolume(), 0.7);
@@ -94,20 +94,17 @@ void main() {
       expect(s.readVolume(), 0.0);
     });
 
-    test(
-      'Lautstaerke wird nur gemerkt, wenn "Lautstaerke merken" an ist',
-      () async {
-        final s = await openConsented();
-        await s.writeVolume(0.4);
-        await s.writeSettings(const AppSettings(rememberVolume: false));
-        expect(s.readVolume(), isNull);
-        await s.writeVolume(0.9);
-        await s.writeSettings(const AppSettings());
-        expect(s.readVolume(), 0.4);
-      },
-    );
+    test('volume is remembered only if "remember volume" is on', () async {
+      final s = await openConsented();
+      await s.writeVolume(0.4);
+      await s.writeSettings(const AppSettings(rememberVolume: false));
+      expect(s.readVolume(), isNull);
+      await s.writeVolume(0.9);
+      await s.writeSettings(const AppSettings());
+      expect(s.readVolume(), 0.4);
+    });
 
-    test('Einstellungen: Rundlauf aller Felder', () async {
+    test('settings: round trip of all fields', () async {
       final s = await openConsented();
       const settings = AppSettings(
         marquee: false,
@@ -123,14 +120,14 @@ void main() {
       expect((await reopen()).readSettings(), settings);
     });
 
-    test('letzte Station', () async {
+    test('last station', () async {
       final s = await openConsented();
       await s.writeLastStation('radio3fm');
       expect(s.readLastStation(), 'radio3fm');
       expect((await reopen()).readLastStation(), 'radio3fm');
     });
 
-    test('Wecker: Rundlauf, kaputte Eintraege werden uebersprungen', () async {
+    test('alarm: round trip, broken entries are skipped', () async {
       final s = await openConsented();
       final alarms = <AlarmRule>[
         const AlarmRule(
@@ -173,7 +170,7 @@ void main() {
       expect((await SharedPrefsStore.open()).readAlarms(), isEmpty);
     });
 
-    test('Telemetrie-Einwilligung: ja, nein, undefiniert', () async {
+    test('telemetry consent: yes, no, undefined', () async {
       final s = await openConsented();
       expect(s.readTelemetryConsent(), isNull);
       await s.writeTelemetryConsent(value: true);
@@ -185,7 +182,7 @@ void main() {
       expect(s.readTelemetryConsent(), isNull);
     });
 
-    test('Cover-Cache', () async {
+    test('cover cache', () async {
       final s = await openConsented();
       await s.writeCoverCache('{"a":"b"}');
       expect(s.readCoverCache(), '{"a":"b"}');
@@ -193,8 +190,8 @@ void main() {
     });
   });
 
-  group('Speicher loeschen', () {
-    test('clearAll setzt alles inklusive Bestaetigung zurueck', () async {
+  group('clear storage', () {
+    test('clearAll resets everything including consent', () async {
       final s = await openConsented();
       await s.writeFavorites(<Favorite>[fav('T')]);
       await s.writeVolume(0.5);
@@ -219,7 +216,7 @@ void main() {
       expect((await reopen()).storageConsent, isFalse);
     });
 
-    test('Bestaetigung widerrufen loescht die Daten', () async {
+    test('revoking consent deletes the data', () async {
       final s = await openConsented();
       await s.writeLastStation('fobfm');
       await s.setStorageConsent(value: false);
@@ -229,7 +226,7 @@ void main() {
       expect(prefs.getKeys(), isEmpty);
     });
 
-    test('nach clearAll kann erneut bestaetigt werden', () async {
+    test('consent can be given again after clearAll', () async {
       final s = await openConsented();
       await s.clearAll();
       await s.setStorageConsent(value: true);

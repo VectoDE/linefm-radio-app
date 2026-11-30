@@ -18,7 +18,7 @@ const _other =
 
 void main() {
   group('TrafficGuard', () {
-    test('Plattformregel: nur Desktop', () {
+    test('platform rule: desktop only', () {
       expect(
         TrafficGuard.platformAllowsWebSocket(TargetPlatform.windows),
         true,
@@ -32,7 +32,7 @@ void main() {
       expect(TrafficGuard.platformAllowsWebSocket(TargetPlatform.iOS), false);
     });
 
-    test('gleitendes 60-s-Fenster und Budget', () {
+    test('sliding 60-s window and budget', () {
       final clock = FakeClock(DateTime.utc(2026));
       final guard = TrafficGuard(
         maxKbPerMinute: 100,
@@ -53,7 +53,7 @@ void main() {
       expect(guard.allowed, isTrue);
     });
 
-    test('gemessenes laut.fm-Volumen ueberschreitet die mobile Schwelle', () {
+    test('measured laut.fm volume exceeds the mobile threshold', () {
       // 2240 KB/min gemessen (test/fixtures/laut/ws_measurement_*.json).
       final clock = FakeClock(DateTime.utc(2026));
       final guard = TrafficGuard(
@@ -75,7 +75,7 @@ void main() {
     });
   });
 
-  test('Backoff 2 s -> 60 s mit Jitter unter 1 s', () {
+  test('backoff 2 s -> 60 s with jitter under 1 s', () {
     final socket = WebSocketSongChangeSocket(random: Random(1));
     expect(socket.backoffFor(1).inSeconds, 2);
     expect(socket.backoffFor(2).inSeconds, 4);
@@ -84,7 +84,7 @@ void main() {
     expect(socket.backoffFor(20).inSeconds, 60);
   });
 
-  group('gegen lokalen WebSocket-Server', () {
+  group('against local WebSocket server', () {
     late HttpServer server;
     late List<WebSocket> clients;
 
@@ -113,7 +113,7 @@ void main() {
       expect(cond(), isTrue);
     }
 
-    test('liefert nur unsere Wechsel aus JSONL-Frames', () async {
+    test('delivers only our changes from JSONL frames', () async {
       final socket = WebSocketSongChangeSocket(
         uri: uri(),
         guard: TrafficGuard(platformAllowed: true),
@@ -133,7 +133,7 @@ void main() {
       expect(socket.state, SongChangeSocketState.idle);
     });
 
-    test('Traffic-Budget ueberschritten -> getrennt, nur Polling', () async {
+    test('traffic budget exceeded -> disconnected, polling only', () async {
       final socket = WebSocketSongChangeSocket(
         uri: uri(),
         guard: TrafficGuard(maxKbPerMinute: 1, platformAllowed: true),
@@ -145,7 +145,7 @@ void main() {
       await socket.dispose();
     });
 
-    test('Plattform gesperrt -> keine Verbindung', () async {
+    test('platform blocked -> no connection', () async {
       final socket = WebSocketSongChangeSocket(
         uri: uri(),
         guard: TrafficGuard(platformAllowed: false),
@@ -157,7 +157,7 @@ void main() {
       await socket.dispose();
     });
 
-    test('Verbindungsabbruch -> Reconnect, 3 Fehlschlaege -> Pause', () async {
+    test('connection drop -> reconnect, 3 failures -> pause', () async {
       final socket = WebSocketSongChangeSocket(
         uri: uri(),
         guard: TrafficGuard(platformAllowed: true),
@@ -173,7 +173,7 @@ void main() {
       await clients.last.close();
       await until(() => clients.length == 2);
       expect(states, contains(SongChangeSocketState.reconnecting));
-      // Server weg: weitere Versuche scheitern bis zur Pause.
+      // Server gone: further attempts fail until the pause.
       await server.close(force: true);
       await clients.last.close();
       await until(() => socket.state == SongChangeSocketState.coolingDown);

@@ -43,7 +43,7 @@ void main() {
     );
   });
 
-  test('max-age minus Age wird respektiert', () async {
+  test('max-age minus Age is respected', () async {
     final cache = cacheWith(
       (_) => http.Response(
         '1',
@@ -65,18 +65,21 @@ void main() {
     expect(requests, hasLength(2));
   });
 
-  test('ohne max-age gilt Expires minus Date (laut.fm current_song)', () {
-    final received = DateTime.utc(2026, 11, 18, 20, 0, 5);
-    final until = HttpCache.freshUntil(<String, String>{
-      'cache-control': 'public, must-revalidate',
-      'date': 'Wed, 18 Nov 2026 20:13:00 GMT',
-      'expires': 'Wed, 18 Nov 2026 20:13:57 GMT',
-      'age': '97',
-    }, received);
-    expect(until, received.add(const Duration(seconds: 57)));
-  });
+  test(
+    'without max-age, Expires minus Date applies (laut.fm current_song)',
+    () {
+      final received = DateTime.utc(2026, 11, 18, 20, 0, 5);
+      final until = HttpCache.freshUntil(<String, String>{
+        'cache-control': 'public, must-revalidate',
+        'date': 'Wed, 18 Nov 2026 20:13:00 GMT',
+        'expires': 'Wed, 18 Nov 2026 20:13:57 GMT',
+        'age': '97',
+      }, received);
+      expect(until, received.add(const Duration(seconds: 57)));
+    },
+  );
 
-  test('abgelaufenes Expires und no-cache sind sofort veraltet', () {
+  test('expired Expires and no-cache are stale immediately', () {
     final received = DateTime.utc(2026);
     expect(
       HttpCache.freshUntil(<String, String>{
@@ -94,7 +97,7 @@ void main() {
     expect(HttpCache.freshUntil(const <String, String>{}, received), received);
   });
 
-  test('HTTP-Datum ohne dart:io', () {
+  test('HTTP date without dart:io', () {
     expect(
       HttpCache.parseHttpDate('Wed, 18 Nov 2026 20:11:28 GMT'),
       DateTime.utc(2026, 11, 18, 20, 11, 28),
@@ -106,7 +109,7 @@ void main() {
     expect(HttpCache.parseHttpDate('kaputt'), isNull);
   });
 
-  test('304 nutzt den Cache und sendet Bedingungs-Header', () async {
+  test('304 uses the cache and sends conditional headers', () async {
     var calls = 0;
     final cache = cacheWith((r) {
       calls++;
@@ -137,32 +140,29 @@ void main() {
       requests.last.headers['If-Modified-Since'],
       'Wed, 18 Nov 2026 20:00:00 GMT',
     );
-    // 304 hat die Frische erneuert.
+    // 304 has renewed the freshness.
     clock.advance(const Duration(seconds: 30));
     await cache.get(_uri);
     expect(requests, hasLength(2));
   });
 
-  test(
-    'Web-Modus: keine Bedingungs-Header (CORS-Preflight vermeiden)',
-    () async {
-      final cache = cacheWith(
-        (_) => http.Response(
-          '1',
-          200,
-          headers: <String, String>{'etag': 'W/"x"', 'date': 'x'},
-        ),
-        conditional: false,
-      );
-      await cache.get(_uri);
-      await cache.get(_uri);
-      expect(requests, hasLength(2));
-      expect(requests.last.headers.containsKey('If-None-Match'), isFalse);
-      expect(requests.last.headers.containsKey('If-Modified-Since'), isFalse);
-    },
-  );
+  test('web mode: no conditional headers (avoid CORS preflight)', () async {
+    final cache = cacheWith(
+      (_) => http.Response(
+        '1',
+        200,
+        headers: <String, String>{'etag': 'W/"x"', 'date': 'x'},
+      ),
+      conditional: false,
+    );
+    await cache.get(_uri);
+    await cache.get(_uri);
+    expect(requests, hasLength(2));
+    expect(requests.last.headers.containsKey('If-None-Match'), isFalse);
+    expect(requests.last.headers.containsKey('If-Modified-Since'), isFalse);
+  });
 
-  test('Deduplizierung: gleiche URL in Arbeit -> eine Anfrage', () async {
+  test('deduplication: same URL in flight -> one request', () async {
     final gate = Completer<void>();
     final cache = cacheWith((_) async {
       await gate.future;
@@ -176,7 +176,7 @@ void main() {
     expect(requests, hasLength(1));
   });
 
-  test('Netzwerkfehler liefert veralteten Eintrag, sonst Exception', () async {
+  test('network error returns a stale entry, otherwise exception', () async {
     var fail = false;
     final cache = cacheWith((_) {
       if (fail) throw http.ClientException('offline');
@@ -193,14 +193,14 @@ void main() {
     );
   });
 
-  test('Fehlerstatus wird nicht gecacht', () async {
+  test('error status is not cached', () async {
     final cache = cacheWith((_) => http.Response('nope', 503));
     await cache.get(_uri);
     await cache.get(_uri);
     expect(requests, hasLength(2));
   });
 
-  test('HttpLautApi baut URLs und wirft bei HTTP-Fehlern', () async {
+  test('HttpLautApi builds URLs and throws on HTTP errors', () async {
     final api = HttpLautApi(
       cache: cacheWith((r) {
         if (r.url.path.endsWith('/listeners')) return http.Response('5', 200);
@@ -217,7 +217,7 @@ void main() {
     );
   });
 
-  test('HttpLautApi.schedule: URL, Parsing, leerer Body und Fehler', () async {
+  test('HttpLautApi.schedule: URL, parsing, empty body and error', () async {
     final body = File('test/fixtures/laut/linefmrap_schedule.json')
         .readAsStringSync();
     final api = HttpLautApi(

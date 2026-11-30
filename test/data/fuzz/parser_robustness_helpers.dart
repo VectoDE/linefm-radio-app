@@ -4,12 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'random_input.dart';
 
-/// Fester Seed; mit `--dart-define=FUZZ_SEED=<n>` laesst sich lokal ein
-/// anderer Lauf erzeugen, die CI nutzt immer diesen Wert.
+/// Fixed seed; with `--dart-define=FUZZ_SEED=<n>` a different
+/// run can be produced locally, CI always uses this value.
 const int seed = int.fromEnvironment('FUZZ_SEED', defaultValue: 20261121);
 
-/// Durchlaeufe je synchroner Eigenschaft (lokal per FUZZ_RUNS erhoehbar).
-/// Quelle: Umgebungsvariable FUZZ_RUNS (CI), sonst --dart-define, sonst 2000.
+/// Iterations per synchronous property (can be raised locally via FUZZ_RUNS).
+/// Source: environment variable FUZZ_RUNS (CI), otherwise --dart-define, otherwise 2000.
 final int runs =
     int.tryParse(Platform.environment['FUZZ_RUNS'] ?? '') ??
     const int.fromEnvironment('FUZZ_RUNS', defaultValue: 2000);
@@ -61,8 +61,8 @@ bool isHttpUrl(String url) {
   return uri != null && (uri.isScheme('https') || uri.isScheme('http'));
 }
 
-/// Fuehrt [body] aus und meldet eine Exception mit Seed, Durchlauf und
-/// Eingabe, damit der Fall reproduzierbar ist.
+/// Runs [body] and reports an exception with seed, iteration and
+/// input so that the case is reproducible.
 T noThrow<T>(String what, int run, Object? input, T Function() body) {
   try {
     return body();
@@ -74,7 +74,7 @@ T noThrow<T>(String what, int run, Object? input, T Function() body) {
   }
 }
 
-/// Echte Antworten aus test/fixtures als Ausgangspunkt fuer Mutationen.
+/// Real responses from test/fixtures as a starting point for mutations.
 List<String> fixtures(String dir) => <String>[
   for (final f in Directory(dir).listSync())
     if (f is File && f.path.endsWith('.json')) f.readAsStringSync(),

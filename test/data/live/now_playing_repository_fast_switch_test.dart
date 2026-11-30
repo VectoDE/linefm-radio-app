@@ -48,7 +48,7 @@ void main() {
         periodicTimer: sched.periodic,
       );
 
-  test('dispose beendet Timer und Streams', () async {
+  test('dispose ends timers and streams', () async {
     final r = repo();
     var done = false;
     r.watchStations().listen((_) {}, onDone: () => done = true);
@@ -62,9 +62,9 @@ void main() {
     expect(api.calls, isEmpty);
   });
 
-  group('schneller Senderwechsel', () {
+  group('fast station switch', () {
     test(
-      'verspaetete Antwort des alten Senders aendert den neuen nicht',
+      'late response of the old station does not change the new one',
       () async {
         final api = GatedApi()
           ..current.addAll(<String, Track?>{
@@ -86,7 +86,7 @@ void main() {
         await settle();
         expect(seen[third.slug]?.title, '${third.slug}-1');
 
-        // Ab jetzt haengen alle Antworten, bis der Test sie freigibt.
+        // From now on all responses hang until the test releases them.
         api.gated = true;
         clock.setTo(t0.add(const Duration(minutes: 1)));
         r
@@ -97,7 +97,7 @@ void main() {
         await settle();
         expect(api.pending.keys, containsAll(<String>['current:${rap.slug}']));
 
-        // Neuer Sender antwortet zuerst, der alte erst danach.
+        // New station answers first, the old one only afterwards.
         api.release(
           'current:${third.slug}',
           song('${third.slug}-2', startMin: 1),
@@ -108,7 +108,7 @@ void main() {
           song('${rap.slug}-2', startMin: 1, lengthSec: 600),
         );
         await settle();
-        // Restliche Antworten (Verlauf, Hoerer) freigeben.
+        // Release the remaining responses (history, listeners).
         for (final key in api.pending.keys.toList()) {
           api.release(key, null);
         }
@@ -116,8 +116,8 @@ void main() {
 
         expect(seen[third.slug]?.title, '${third.slug}-2');
         expect(seen[rap.slug]?.title, '${rap.slug}-2');
-        // ends_at-Timer gilt dem aktiven Sender (third-2, 180 s), nicht der
-        // verspaeteten Antwort von rap (600 s).
+        // ends_at timer applies to the active station (third-2, 180 s), not to the
+        // late response of rap (600 s).
         final thirdEnd = seen[third.slug]!.endsAt!;
         expect(
           r.lastEndsAtDelay,
@@ -131,39 +131,46 @@ void main() {
       },
     );
 
-    test('abgelaufener Titel des neuen Senders wird sofort neutral', () async {
-      final api = GatedApi()
-        ..current.addAll(<String, Track?>{
-          for (final s in stationsCatalog) s.slug: song('${s.slug}-1'),
-        });
-      final r = LiveNowPlayingRepository(
-        artwork: const NoopArtworkService(),
-        api: api,
-        clock: clock,
-        timer: sched.one,
-        periodicTimer: sched.periodic,
-      );
-      Track? rapTrack;
-      final sub = r.watchTrack(rap).listen((t) => rapTrack = t);
-      await settle();
-      expect(rapTrack?.title, '${rap.slug}-1');
+    test(
+      'expired title of the new station becomes neutral immediately',
+      () async {
+        final api = GatedApi()
+          ..current.addAll(<String, Track?>{
+            for (final s in stationsCatalog) s.slug: song('${s.slug}-1'),
+          });
+        final r = LiveNowPlayingRepository(
+          artwork: const NoopArtworkService(),
+          api: api,
+          clock: clock,
+          timer: sched.one,
+          periodicTimer: sched.periodic,
+        );
+        Track? rapTrack;
+        final sub = r.watchTrack(rap).listen((t) => rapTrack = t);
+        await settle();
+        expect(rapTrack?.title, '${rap.slug}-1');
 
-      // rap-1 endete um Minute 3; die App war lange auf einem anderen Sender.
-      api.gated = true;
-      clock.setTo(t0.add(const Duration(minutes: 20)));
-      r.setActiveStation(rap);
-      await settle();
-      expect(rapTrack, isNull, reason: 'kein Titel vom Stand vor 17 Minuten');
+        // rap-1 ended at minute 3; the app had been on another station for a long time.
+        api.gated = true;
+        clock.setTo(t0.add(const Duration(minutes: 20)));
+        r.setActiveStation(rap);
+        await settle();
+        expect(
+          rapTrack,
+          isNull,
+          reason: 'no title from the state 17 minutes ago',
+        );
 
-      api.release('current:${rap.slug}', song('${rap.slug}-9', startMin: 19));
-      await settle();
-      expect(rapTrack?.title, '${rap.slug}-9');
+        api.release('current:${rap.slug}', song('${rap.slug}-9', startMin: 19));
+        await settle();
+        expect(rapTrack?.title, '${rap.slug}-9');
 
-      await sub.cancel();
-      r.dispose();
-    });
+        await sub.cancel();
+        r.dispose();
+      },
+    );
 
-    test('Socket-Ereignis des alten Senders aendert den Titel des neuen '
+    test('socket event of the old station changes the title of the new '
         'nicht', () async {
       final r = repo();
       final seen = <String, List<String?>>{
@@ -176,7 +183,7 @@ void main() {
       ];
       await settle();
 
-      // Wechsel A (linefm) -> B (linefmrap).
+      // Switch A (linefm) -> B (linefmrap).
       r.setActiveStation(rap);
       await settle();
       final delayForB = r.lastEndsAtDelay;
@@ -184,8 +191,8 @@ void main() {
       expect(shownForB, '${rap.slug}-1');
       final emissionsForB = seen[rap.slug]!.length;
 
-      // Sofortiges Ereignis fuer A: nur A aendert sich, B bleibt unberuehrt
-      // und der ends_at-Timer gilt weiter B.
+      // Immediate event for A: only A changes, B stays untouched
+      // and the ends_at timer keeps applying to B.
       socket.controller.add(
         SongChange(
           stationSlug: main.slug,
@@ -200,8 +207,8 @@ void main() {
       });
       expect(r.lastEndsAtDelay, delayForB);
 
-      // Angekuendigtes Ereignis fuer A (kommt erst nach Start an): auch dann
-      // bleibt B stehen und der Timer von B unveraendert.
+      // Announced event for A (arrives only after the start): even then
+      // B stays put and B's timer is unchanged.
       socket.controller.add(
         SongChange(
           stationSlug: main.slug,
@@ -222,7 +229,7 @@ void main() {
       });
       expect(r.lastEndsAtDelay, delayForB);
 
-      // Gegenprobe: ein Ereignis fuer B wird weiterhin angezeigt.
+      // Control check: an event for B is still shown.
       socket.controller.add(
         SongChange(stationSlug: rap.slug, track: song('B-neu')),
       );

@@ -109,7 +109,8 @@ flutter run -d windows --dart-define-from-file=config/app.json
 | `UMAMI_URL`, `UMAMI_WEBSITE_ID`, `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `FIREBASE_*` | Telemetrie, siehe [telemetry.md](telemetry.md) |
 | `WS_ENABLED` | laut.fm-WebSocket, Standard `false` (siehe unten) |
 | `GSC_VERIFICATION` | Search-Console-Token für die Web-Version |
-| `TRUST_GRIDINSOFT_URL`, `TRUST_TRUSTPILOT_URL` | Links für Vertrauens-Badges, leer = kein Badge |
+| `TRUST_GRIDINSOFT_URL` | Link für das Gridinsoft-Badge, leer = kein Badge |
+| `TRUST_TRUSTPILOT_URL`, `TRUSTPILOT_BUSINESS_UNIT_ID`, `TRUSTPILOT_TEMPLATE_ID` | kommen aus `config/trustpilot.yaml` (nicht aus `app.yaml`), leer = Trustpilot aus, siehe [Konfiguration](CONFIGURATION.md#trustpilot) |
 
 Die Werte sind im Binary lesbar. Keine Geheimnisse hinein. Ohne Telemetrie-Werte sendet die App nichts.
 

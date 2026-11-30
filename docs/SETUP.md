@@ -1390,7 +1390,7 @@ Das gilt nur für die Web-Version. Alles ist aus, solange du keine Werte einträ
 - Wer: Betreiber legt das Konto an, Entwickler bindet das Badge ein.
 - Was: Kostenloses Unternehmenskonto bei Trustpilot (Bewertungsportal) anlegen, das Profil für die Domain beanspruchen und nur das kostenlose Widget (ein kleiner Bewertungskasten, bei Trustpilot "TrustBox" genannt) oder einen Link zum Profil einbinden. Kein bezahlter Tarif.
 - Wozu: Öffentliche Bewertungen als Vertrauenssignal.
-- Wo eintragen: GitHub-Variable `TRUST_TRUSTPILOT_URL` (Weg: Schritt 1.3): die Adresse der Profilseite, meist `https://de.trustpilot.com/review/<Domain>`. Öffne dein Profil im Browser und kopiere die Adresse aus der Adresszeile.
+- Wo eintragen: Datei `config/trustpilot.yaml` im Repository (Vorlage `config/trustpilot.example.yaml`, Beschreibung in [Konfiguration](CONFIGURATION.md#trustpilot)). `profileUrl` ist die Adresse der Profilseite, meist `https://de.trustpilot.com/review/<Domain>`; öffne dein Profil im Browser und kopiere die Adresse aus der Adresszeile. Für das Widget kommen `businessUnitId` und `templateId` aus dem erzeugten TrustBox-Code dazu. Die README-Badges setzt `python3 tool/trustpilot_readme.py --write`.
 - Woher: Ablauf:
   1. Unternehmenskonto mit Firmen-E-Mail anlegen: <https://business.trustpilot.com/signup>. Es ist ein anderes Konto als ein normales Bewerterprofil.
   2. Domain `linefm.de` angeben und das Profil beanspruchen. Trustpilot verlangt einen Nachweis, dass die Domain dir gehört, folge den Hinweisen am Bildschirm.
@@ -1399,7 +1399,7 @@ Das gilt nur für die Web-Version. Alles ist aus, solange du keine Werte einträ
   5. Regeln für Logo und Badge: <https://corporate.trustpilot.com/legal/for-businesses/legal-brand-guidelines> (abgerufen 26.11.2026). Ohne passenden Tarif darf der TrustScore (die Sternebewertung) nicht auf der eigenen Seite gezeigt werden, und manche Widgets gibt es nur in bezahlten Tarifen. Wähle deshalb nur ein Widget, das im Gratis-Konto frei verfügbar ist, sonst zeige nur einen Link zum Profil.
   6. Die Schritte zum Beanspruchen und zur Domainbestätigung zeigt dir Trustpilot am Bildschirm. Welche Widgets im Gratis-Tarif frei sind, siehst du bei der Auswahl. Zeige nur Dinge, die echt sind.
 - Prüfschritt: Das Profil ist im Business-Bereich sichtbar. Der Link oder das Widget in der Web-App öffnet das Profil.
-- Wenn es nicht klappt: Trustpilot bietet für das kostenlose Konto kein passendes Widget an oder verweigert die Sterne: Das ist eine Tarifsache, und wir buchen keinen bezahlten Tarif. Setze nur einen Textlink zum Profil. Existiert noch kein Profil mit Bewertungen, zeigst du nichts (Variable leer).
+- Wenn es nicht klappt: Trustpilot bietet für das kostenlose Konto kein passendes Widget an oder verweigert die Sterne: Das ist eine Tarifsache, und wir buchen keinen bezahlten Tarif. Setze nur einen Textlink zum Profil. Existiert noch kein Profil mit Bewertungen, zeigst du nichts (Datei `config/trustpilot.yaml` fehlt oder `profileUrl` leer).
 - [ ] erledigt
 
 ---
@@ -2511,7 +2511,6 @@ Das ist eine Nachschlageliste. Du füllst sie nicht auf einmal aus, die Schritte
 | `FEATURES_JSON` | V | Funktionsschalter (`showListenerCount`), Standard alles aus, siehe [Konfiguration](CONFIGURATION.md) | z. B. `{"showListenerCount": true}` | 9.4 |
 | `GA4_MEASUREMENT_ID` | V | GA4 (Web) | analytics.google.com, Datenstreams | 10.2 |
 | `TRUST_GRIDINSOFT_URL` | V | Vertrauens-Badge | Profil bei Gridinsoft | 11.1 |
-| `TRUST_TRUSTPILOT_URL` | V | Vertrauens-Badge | Profil bei Trustpilot | 11.2 |
 | `GPG_PRIVATE_KEY` | S | Signierte Releases (optional) | `gpg --armor --export-secret-keys <ID>` | 12.2 |
 | `NVD_API_KEY` | S | OWASP dependency-check im Workflow `dast.yml` (optional, ohne Schlüssel wird der Job übersprungen) | kostenloser Schlüssel von nvd.nist.gov/developers/request-an-api-key | 12.5 |
 | `UPDATER_ED25519_PRIVATE_KEY` (Schritt 19.3) | S (Umgebung `release`) | signiert SHA256SUMS.txt für den Updater der direkten Downloads (Windows-Setup, macOS-DMG, Setup-AppImage), nie in Store-Builds | Base64 des 32-Byte-Ed25519-Seeds, Befehl in docs/de/desktop-updater.md | 19.3 |
@@ -2563,7 +2562,7 @@ Zum Nachschlagen. So prüfst du einen Eintrag: Ablauf unter <https://github.com/
 |---|---|---|
 | Release | bei jeder Änderung auf `main` | Android-, Windows- und Apple-Signierschlüssel, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE` |
 | Build | als Teil von "Release" | `LEGAL_VALUES_JSON`, `FEATURES_JSON`, `WEB_BASE_URL`, Telemetrie-, Google- und Badge-Variablen, `ANDROID_CERT_SHA256`, `BUILD_NUMBER_OFFSET`, Signierschlüssel |
-| Pages | bei Änderungen an der App auf `main` | `LEGAL_VALUES_JSON`, `FEATURES_JSON`, `GTM_ID`, `GA4_MEASUREMENT_ID`, `GSC_VERIFICATION`, `UMAMI_URL`, `UMAMI_WEBSITE_ID`, `TRUST_GRIDINSOFT_URL`, `TRUST_TRUSTPILOT_URL`, `PAGESPEED_API_KEY` |
+| Pages | bei Änderungen an der App auf `main` | `LEGAL_VALUES_JSON`, `FEATURES_JSON`, `GTM_ID`, `GA4_MEASUREMENT_ID`, `GSC_VERIFICATION`, `UMAMI_URL`, `UMAMI_WEBSITE_ID`, `TRUST_GRIDINSOFT_URL`, `PAGESPEED_API_KEY` |
 | Store Google Play | ab 1.0.0 automatisch, sonst "Run workflow" | `PLAY_SERVICE_ACCOUNT_JSON` |
 | Store Microsoft | ab 1.0.0 automatisch, sonst "Run workflow" | `MS_STORE_TENANT_ID`, `MS_STORE_SELLER_ID`, `MS_STORE_CLIENT_ID`, `MS_STORE_CLIENT_SECRET`, `MS_STORE_PRODUCT_ID`, `MS_STORE_IDENTITY_NAME`, `MS_STORE_PUBLISHER`, `MS_STORE_PUBLISHER_DISPLAY_NAME` |
 | Store Snap | ab 1.0.0 automatisch, sonst "Run workflow" | `SNAPCRAFT_STORE_CREDENTIALS` |

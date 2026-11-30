@@ -6,9 +6,9 @@ Alle Einstellungen, die beim Bauen der App festgelegt werden, liegen im Ordner [
 
 - Im Repository liegt jede Datei nur als vollständiges Beispiel: `<thema>.example.yaml`. Alle Schlüssel sind da, jeweils mit dem Standardwert (leer bzw. aus).
 - Wer etwas nutzen will, kopiert die Beispieldatei, entfernt `.example` aus dem Namen und füllt die Werte aus. Beispiel: `features.example.yaml` kopieren und als `features.yaml` speichern.
-- Echte Dateien (ohne `example`) kommen nie ins Repository, `.gitignore` schließt sie aus.
+- Echte Dateien (ohne `example`) kommen nie ins Repository, `.gitignore` schließt sie aus. Ausnahme: `trustpilot.yaml` gehört ins Repository, weil sie nur öffentliche Kennungen enthält.
 - Fehlt eine echte Datei, gilt der sichere Standard: Die Funktion ist aus.
-- Einzige Ausnahme ist die Senderliste `stations.yaml`. Sie liegt gefüllt im Repository, damit die App ohne weitere Dateien funktioniert. Anleitung: [Sender verwalten](MANAGING-STATIONS.md).
+- Weitere Ausnahme ist die Senderliste `stations.yaml`. Sie liegt gefüllt im Repository, damit die App ohne weitere Dateien funktioniert. Anleitung: [Sender verwalten](MANAGING-STATIONS.md).
 
 ## YAML in drei Regeln
 
@@ -25,6 +25,7 @@ Alle Einstellungen, die beim Bauen der App festgelegt werden, liegen im Ordner [
 | `features.example.yaml` → `features.yaml` | Schalter. `showListenerCount`: Hörerzahl im Player zeigen (`true`/`false`, Standard `false`) | ja |
 | `operator.example.yaml` → `operator.yaml` | Betreiberangaben fürs Impressum | noch nicht, nur Schema |
 | `telemetry.example.yaml` → `telemetry.yaml` | Telemetrie getrennt von `app.yaml` | noch nicht, nur Schema; heute stehen die Werte in `app.yaml` |
+| `trustpilot.example.yaml` → `trustpilot.yaml` | Trustpilot: `profileUrl` (Profilseite, schaltet alles ein), `businessUnitId` und `templateId` (nur für das Widget). Fehlt die Datei oder ist `profileUrl` leer, zeigt nichts Trustpilot. Details: [Trustpilot](#trustpilot) | ja (als `TRUST_TRUSTPILOT_URL`, `TRUSTPILOT_*`) |
 | `updater.example.yaml` → `updater.yaml` | Desktop-Updater der direkten Downloads: `enabled` (`true`/`false`, Standard `false`), `channel` (`auto`, `stable`, `rc`, `beta`, `alpha`, Standard `auto`). Store-Builds setzen immer `UPDATER_ENABLED=false`. Details: [Desktop-Updater](de/desktop-updater.md) | ja (als `UPDATER_ENABLED`, `UPDATER_CHANNEL`) |
 
 Alle Werte landen in der fertigen App und sind dort lesbar. Trage also nur öffentliche Kennungen ein, keine Passwörter oder geheimen Schlüssel.
@@ -56,6 +57,28 @@ Jeder Änderungsvorschlag führt `dart run tool/check_config.dart` aus. Geprüft
 - `app.example.yaml` enthält jeden Wert, den der App-Code liest.
 - Die Senderliste besteht die strenge Prüfung der App (Kürzel `^[a-z0-9_-]{1,64}$`, Farbe `#RRGGBB`, Logos nur von erlaubten Hosts).
 - Unbekannte Dateien im Ordner sind ein Fehler, damit ein Tippfehler im Dateinamen auffällt.
+
+## Trustpilot
+
+Alles ist eingebaut und bleibt unsichtbar, bis eine echte `config/trustpilot.yaml` im Repository liegt (Vorlage: `config/trustpilot.example.yaml`). Es gibt keine zweite Quelle: Die frühere Variable `TRUST_TRUSTPILOT_URL` in `app.yaml` und in den GitHub-Variablen entfällt.
+
+```yaml
+profileUrl: "https://www.trustpilot.com/review/linefm.de"
+businessUnitId: "<24 Hexzeichen>"
+templateId: "<24 Hexzeichen>"
+```
+
+| Stufe | Bedingung | Was erscheint |
+|---|---|---|
+| Aus | Datei fehlt, ist leer oder `profileUrl` ist leer | Nichts: kein Link, kein Widget, kein Badge, keine Texte in Einwilligung und Datenschutzerklärung, strenge CSP |
+| Link | nur `profileUrl` | Eintrag „LINEFM bei Trustpilot bewerten“ in den Einstellungen (öffnet das Profil erst auf Tipp), schlichter Link in der Fußzeile der Ladeseite, Badge in beiden READMEs, Absatz zum Link in der Datenschutzerklärung |
+| Widget | `profileUrl`, `businessUnitId` und `templateId` | zusätzlich nur in der Web-Version: eigene Einwilligung (Dialog beim Start, Schalter in den Einstellungen, Widerruf lädt die Seite einmal neu), danach die TrustBox in „Über die App“; CSP erlaubt `widget.trustpilot.com` in `script-src` und `frame-src`; Abschnitt zum Widget in der Datenschutzerklärung |
+
+- Prüfung: `dart run tool/check_config.dart` (https-Adresse auf `www.trustpilot.com` oder `de.trustpilot.com`, Pfad `/review/<Domain>`; IDs mit 24 Hexzeichen). Eine leere echte Datei gilt als gültig und heißt „aus“.
+- Bauwerte: `check_config --defines` und `.github/actions/write-config` lesen die Datei und setzen `TRUST_TRUSTPILOT_URL`, `TRUSTPILOT_BUSINESS_UNIT_ID`, `TRUSTPILOT_TEMPLATE_ID`; `tool/web_postbuild.dart` leitet daraus Link und CSP ab.
+- README-Badge: `python3 tool/trustpilot_readme.py --write` setzt das Badge aus der Datei in `README.md` und `README.en.md` (zwischen den Marken `trustpilot:start` und `trustpilot:end`) und entfernt es wieder; `python3 tool/trustpilot_readme.py` ohne Option prüft nur, die CI ruft das auf.
+- Datenschutzerklärung: Die Anbieter-Schlüssel `trustpilot` (Link) und `trustpilot-widget` (Widget) schalten die Blöcke mit `requires` frei. Der Wortlaut ist ein Entwurf und braucht die Anwaltsprüfung, siehe [Material für den Anwalt](LAWYER-BRIEFING.md).
+- Konto, Profil und Auswahl des Gratis-Widgets: [Einrichtung, Schritt 11.2](SETUP.md).
 
 ## Ein neues Thema ergänzen
 

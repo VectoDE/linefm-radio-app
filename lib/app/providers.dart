@@ -74,15 +74,12 @@ final lautApiProvider = Provider<LautApi>(
   (ref) => throw UnimplementedError('lautApiProvider must be overridden'),
 );
 
-/// Schedule of a station (slug); empty on error or without a schedule.
+/// Schedule of a station (slug); empty without a schedule. Errors surface as
+/// an error state so the view can offer a retry.
 final stationScheduleProvider =
-    FutureProvider.family<List<ScheduleSlot>, String>((ref, slug) async {
-      try {
-        return await ref.watch(lautApiProvider).schedule(slug);
-      } on Exception {
-        return const <ScheduleSlot>[];
-      }
-    });
+    FutureProvider.family<List<ScheduleSlot>, String>(
+      (ref, slug) => ref.watch(lautApiProvider).schedule(slug),
+    );
 
 /// Set by productionOverrides(); tests use their own doubles.
 final artworkProvider = Provider<ArtworkService>(

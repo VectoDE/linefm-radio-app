@@ -161,6 +161,38 @@ void main() {
         }
       }
     });
+    test(
+      'imprint states the draft marker and the attribution condition',
+      () async {
+        Future<String> disk(String path) => File(path).readAsString();
+        const Map<String, (String, String)> expected =
+            <String, (String, String)>{
+              'de': (
+                'ENTWURF',
+                'Nennung des Entwicklers Tim Hauke und mit einem Link',
+              ),
+              'en': (
+                'DRAFT',
+                'attribution to the developer, Tim Hauke, and a link',
+              ),
+            };
+        for (final MapEntry<String, (String, String)> e in expected.entries) {
+          final d = await loadLegalDocument(disk, LegalKind.imprint, e.key);
+          final List<String> texts = <String>[for (final b in d.blocks) b.text];
+          expect(
+            texts.any((t) => t.startsWith(e.value.$1)),
+            isTrue,
+            reason: 'draft marker ${e.key}',
+          );
+          final int at = texts.indexWhere((t) => t.contains(e.value.$2));
+          expect(at, isNonNegative, reason: 'attribution sentence ${e.key}');
+          final next = d.blocks[at + 1];
+          expect(next.type, LegalBlockType.link, reason: e.key);
+          expect(next.text, 'Tim Hauke');
+          expect(next.url, 'https://github.com/VectoDE');
+        }
+      },
+    );
   });
 
   group('LegalScreen', () {

@@ -26,7 +26,7 @@
     {"type": "h2", "text": "Über diese App"},
     {"type": "p", "text": "LINEFM Radio spielt die Programme des Webradios LINEFM und der Partnersender Radio3FM und FobFM. Radio3FM und FobFM sind Sender anderer Betreiber, keine LINEFM-Sender. LineFM ist ein Angebot der RadioGruppe Deutschland im Auftrag der LINEFM Gruppe. LineFM Studios gehört Julian Gebauer."},
     {"type": "link", "text": "radiogruppe.de", "url": "https://radiogruppe.de"},
-    {"type": "p", "text": "Die App wurde von Tim Hauke für LineFM Studios entwickelt."},
+    {"type": "p", "text": "Die App wurde von Tim Hauke für LineFM Studios entwickelt. Die Nutzung der App ist nur unter Nennung des Entwicklers Tim Hauke und mit einem Link auf ihn gestattet."},
     {"type": "link", "text": "Tim Hauke", "url": "https://github.com/VectoDE"},
     {"type": "h2", "text": "Musik und Lizenz"},
     {"type": "p", "text": "Die Programme laufen über die Plattform laut.fm. Die Lizenzierung der gesendeten Musik liegt bei den jeweiligen Sendern beziehungsweise bei laut.fm. Die App gibt den Stream von laut.fm wieder und zeigt die dort bereitgestellten Titelinformationen an. Sie speichert und vervielfältigt keine Musik."},

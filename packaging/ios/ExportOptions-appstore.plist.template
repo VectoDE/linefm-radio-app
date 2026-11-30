@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- ExportOptions fuer den App-Store-/TestFlight-Export (flutter build ipa
-     mit Option export-options-plist, oder xcodebuild exportArchive).
-     Platzhalter in doppelten geschweiften Klammern vor dem Einsatz ersetzen
-     (siehe packaging/ios/README.md). Keine echten Werte committen. -->
+<!-- ExportOptions for the App Store / TestFlight export (flutter build ipa
+     with the export-options-plist option, or xcodebuild exportArchive).
+     Replace placeholders in double curly braces before use
+     (see packaging/ios/README.md). Do not commit real values. -->
 <plist version="1.0">
 <dict>
   <key>method</key>

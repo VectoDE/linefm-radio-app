@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- ExportOptions fuer Ad-Hoc-Verteilung an registrierte Testgeraete.
-     "release-testing" ist der Methodenname ab Xcode 15.3 (frueher "ad-hoc").
-     Platzhalter vor dem Einsatz ersetzen (siehe packaging/ios/README.md).
-     Keine echten Werte committen. -->
+<!-- ExportOptions for ad-hoc distribution to registered test devices.
+     "release-testing" is the method name since Xcode 15.3 (formerly "ad-hoc").
+     Replace placeholders before use (see packaging/ios/README.md).
+     Do not commit real values. -->
 <plist version="1.0">
 <dict>
   <key>method</key>

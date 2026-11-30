@@ -1,16 +1,16 @@
-# Flatpak-Manifest fuer LINEFM Radio (Flathub-Einreichung vorbereitet).
+# Flatpak manifest for LINEFM Radio (Flathub submission prepared).
 #
-# Das Modul "linefm-radio" installiert den fertigen Linux-Release-Tarball aus
-# dem GitHub-Release (Build aus build.yml, Inhalt direkt im Archiv-Wurzelverzeichnis).
-# URL und SHA256 setzt .github/workflows/flathub-prep.yml je Release.
-# Zeilen mit "# release-tarball" nicht umbenennen, der Workflow sucht danach.
+# The "linefm-radio" module installs the prebuilt Linux release tarball from
+# the GitHub release (built by build.yml, contents directly in the archive root).
+# URL and SHA256 are set by .github/workflows/flathub-prep.yml for each release.
+# Do not rename lines marked "# release-tarball", the workflow searches for them.
 #
-# Wichtig: Flathub baut regulaer aus Quellcode. Ein vorgebautes Binaer-Tarball
-# ist dort nur unter Einschraenkungen oder mit Ausnahme akzeptiert, siehe
-# packaging/flathub/README.md. Dieses Manifest ist ungetestet, weil es unter
-# Windows nicht gebaut werden kann (flatpak-builder braucht Linux).
+# Important: Flathub normally builds from source. A prebuilt binary tarball
+# is only accepted there with restrictions or as an exception, see
+# packaging/flathub/README.md. This manifest is untested because it cannot
+# be built on Windows (flatpak-builder needs Linux).
 #
-# Lokal testen (Linux):
+# Test locally (Linux):
 #   flatpak install flathub org.gnome.Platform//50 org.gnome.Sdk//50
 #   flatpak-builder --user --install --force-clean build-dir packaging/flathub/de.linefm.app.yml
 #   flatpak run de.linefm.app
@@ -21,24 +21,24 @@ sdk: org.gnome.Sdk
 command: linefm_radio
 
 finish-args:
-  # Streams und Metadaten (laut.fm, iTunes-Cover) laden.
+  # Load streams and metadata (laut.fm, iTunes covers).
   - --share=network
-  # IPC: X11-Shared-Memory (MIT-SHM) fuer den X11-Fallback, sonst Darstellungsfehler.
+  # IPC: X11 shared memory (MIT-SHM) for the X11 fallback, otherwise rendering errors.
   - --share=ipc
   - --socket=pulseaudio
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Tray-Symbol (StatusNotifierItem) und Benachrichtigungen.
+  # Tray icon (StatusNotifierItem) and notifications.
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.Notifications
-  # MPRIS: Medientasten und Sperrbildschirm-Steuerung. audio_service_mpris
-  # meldet org.mpris.MediaPlayer2.<Kanal-ID>.instance<PID>; die Kanal-ID ist
-  # unter Linux "linefm_radio" (lib/services/audio/audio_backend.dart).
+  # MPRIS: media keys and lock screen controls. audio_service_mpris
+  # reports org.mpris.MediaPlayer2.<channel ID>.instance<PID>; on Linux the
+  # channel ID is "linefm_radio" (lib/services/audio/audio_backend.dart).
   - --own-name=org.mpris.MediaPlayer2.linefm_radio.*
 
 modules:
-  # libmpv fuer just_audio_media_kit (media_kit_libs_linux nutzt die System-libmpv).
+  # libmpv for just_audio_media_kit (media_kit_libs_linux uses the system libmpv).
   - name: libass
     buildsystem: autotools
     config-opts:
@@ -87,7 +87,7 @@ modules:
       - -Dc_args=-w
       - -Dcpp_args=-w
     sources:
-      # Git statt Tarball, damit die Submodule (glad usw.) mitkommen.
+      # Git instead of a tarball so the submodules (glad etc.) come along.
       - type: git
         url: https://code.videolan.org/videolan/libplacebo.git
         tag: v7.387.0
@@ -99,8 +99,8 @@ modules:
   - name: mpv
     buildsystem: meson
     config-opts:
-      # Nur LGPL-Teile bauen: libmpv wird mit einer proprietaeren App ausgeliefert.
-      # Siehe docs/THIRD-PARTY-LICENSES.md. Ungetestet (kein Linux-Build moeglich).
+      # Build LGPL parts only: libmpv ships with a proprietary app.
+      # See docs/THIRD-PARTY-LICENSES.md. Untested (no Linux build possible).
       - -Dgpl=false
       - -Dlibmpv=true
       - -Dcplayer=false
@@ -140,9 +140,9 @@ modules:
         url: https://github.com/VectoDE/linefm-radio-app/releases/download/vX.Y.Z/linefm-radio-X.Y.Z-linux-x64.tar.gz # release-tarball
         sha256: '0000000000000000000000000000000000000000000000000000000000000000' # release-tarball
         strip-components: 0
-      # Lizenztext ("Alle Rechte vorbehalten"); Flathub verlangt
-      # ihn unter /app/share/licenses/<App-ID>/. Tag mit dem Release-Tarball
-      # gleich halten; aendert sich LICENSE, sha256 neu berechnen.
+      # Licence text ("All rights reserved"); Flathub requires
+      # it under /app/share/licenses/<app ID>/. Keep the tag the same as the
+      # release tarball; if LICENSE changes, recompute the sha256.
       - type: file
         url: https://raw.githubusercontent.com/VectoDE/linefm-radio-app/vX.Y.Z/LICENSE # release-tag
         sha256: 54837bc1544bcfb1ba07fd40ca0550b8528fb1080fabb9759a09b73e4b422d8b

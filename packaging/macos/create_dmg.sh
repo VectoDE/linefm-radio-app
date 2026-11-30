@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Erstellt das unsignierte DMG fuer LINEFM Radio.
+# Creates the unsigned DMG for LINEFM Radio.
 #
-# Aufruf (Vertrag mit build.yml):
-#   bash packaging/macos/create_dmg.sh "<Pfad zur .app>" "<Ziel.dmg>"
+# Usage (contract with build.yml):
+#   bash packaging/macos/create_dmg.sh "<path to .app>" "<target.dmg>"
 #
-# Inhalt: die App, Verknuepfung "Applications", die Oeffnen-Anleitung.
-# Nutzt "create-dmg" (https://github.com/create-dmg/create-dmg, brew install
-# create-dmg) fuer Fensterlayout und Hintergrund, wenn vorhanden; sonst
-# faellt das Skript auf hdiutil zurueck (gleicher Inhalt, ohne Layout).
-# Signieren und Notarisieren macht build.yml danach, nicht dieses Skript.
+# Contents: the app, an "Applications" shortcut, the how-to-open instructions.
+# Uses "create-dmg" (https://github.com/create-dmg/create-dmg, brew install
+# create-dmg) for window layout and background when available; otherwise
+# the script falls back to hdiutil (same contents, no layout).
+# Signing and notarizing is done by build.yml afterwards, not by this script.
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
-  echo "Aufruf: $0 <App.app> <Ziel.dmg>" >&2
+  echo "Usage: $0 <App.app> <target.dmg>" >&2
   exit 2
 fi
 
@@ -25,7 +25,7 @@ README_SRC="$HERE/README.txt"
 BACKGROUND="$HERE/dmg-background.png"
 
 if [ ! -d "$APP_PATH" ]; then
-  echo "App nicht gefunden: $APP_PATH" >&2
+  echo "App not found: $APP_PATH" >&2
   exit 1
 fi
 
@@ -69,13 +69,13 @@ if command -v create-dmg >/dev/null 2>&1; then
       args+=(--background "$BACKGROUND")
     fi
   fi
-  # create-dmg legt die Applications-Verknuepfung selbst an (--app-drop-link).
+  # create-dmg creates the Applications shortcut itself (--app-drop-link).
   create-dmg "${args[@]}" "$DMG_PATH" "$STAGING"
 else
-  echo "create-dmg nicht gefunden, nutze hdiutil (ohne Fensterlayout)." >&2
+  echo "create-dmg not found, using hdiutil (no window layout)." >&2
   ln -s /Applications "$STAGING/Applications"
   hdiutil create -volname "$VOLNAME" -srcfolder "$STAGING" -ov -format UDZO "$DMG_PATH"
 fi
 
 hdiutil verify "$DMG_PATH"
-echo "DMG erstellt: $DMG_PATH"
+echo "DMG created: $DMG_PATH"

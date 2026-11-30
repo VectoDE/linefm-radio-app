@@ -746,7 +746,6 @@ flowchart LR
     a_build_yml_linux["Linux (x64 tar.gz, deb, rpm, AppImage, installer)<br/>dist-linux<br/>.AppImage, .tar.gz"]
     a_build_yml_windows["Windows (ZIP, MSIX, Installer)<br/>dist-windows<br/>.exe, .msix, .zip"]
     a_build_yml_macos["macOS (DMG)<br/>dist-macos<br/>.dmg"]
-    a_build_yml_ios_ios["ios: nur Kompilierprüfung, kein Paket"]
   end
   subgraph wf_flatpak_check["Flatpak check / flatpak-check.yml"]
     a_flatpak_check_yml_bundle["Linux bundle<br/>linux-bundle<br/>.tar.gz"]
@@ -1507,7 +1506,6 @@ flowchart LR
     a_build_yml_linux["Linux (x64 tar.gz, deb, rpm, AppImage, installer)<br/>dist-linux<br/>.AppImage, .tar.gz"]
     a_build_yml_windows["Windows (ZIP, MSIX, Installer)<br/>dist-windows<br/>.exe, .msix, .zip"]
     a_build_yml_macos["macOS (DMG)<br/>dist-macos<br/>.dmg"]
-    a_build_yml_ios_ios["ios: compile check only, no package"]
   end
   subgraph wf_flatpak_check["Flatpak check / flatpak-check.yml"]
     a_flatpak_check_yml_bundle["Linux bundle<br/>linux-bundle<br/>.tar.gz"]

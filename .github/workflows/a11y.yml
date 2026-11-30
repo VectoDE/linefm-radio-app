@@ -119,6 +119,15 @@ jobs:
         timeout-minutes: 5
         run: node icons.mjs --web ../../build/web --out out-icons
 
+      # Manifest and installability as Chrome DevTools reports them (CDP
+      # Page.getAppManifest and Page.getInstallabilityErrors); Lighthouse has
+      # no PWA category any more. Also requires narrow and wide screenshots
+      # and shortcuts in the manifest.
+      - name: Web app manifest and installability
+        working-directory: tool/a11y
+        timeout-minutes: 5
+        run: node installability.mjs --web ../../build/web --out out-install
+
       - name: CSP without IDs has no Google sources
         run: |
           if grep -q "googletagmanager" build/hosting/nginx/snippets/linefm-headers.conf; then
@@ -145,6 +154,15 @@ jobs:
         with:
           name: axe-report-${{ github.sha }}
           path: tool/a11y/out/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload installability report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-installability-${{ github.sha }}
+          path: tool/a11y/out-install/
           retention-days: 30
           if-no-files-found: warn
 

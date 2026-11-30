@@ -1055,6 +1055,18 @@ jobs:
           dart tool/copyright_xcconfig.dart
           flutter build macos $FLUTTER_BUILD_FLAGS --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
+      - name: Privacy report (macOS bundle)
+        run: python3 tool/check_bundle_privacy.py "$APP_PATH" --out out/privacy-macos
+
+      - name: Upload privacy report (macOS)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: privacy-report-macos-${{ github.sha }}
+          path: out/privacy-macos/
+          retention-days: 30
+          if-no-files-found: warn
+
       - name: Import Developer ID certificate
         if: needs.meta.outputs.sign_macos == 'true'
         env:
@@ -1355,6 +1367,22 @@ jobs:
           done
           check "Widget binary contains group.de.linefm.app" 'grep -qF "group.de.linefm.app" "$RUNNER_TEMP/widget.strings"'
           exit "$fail"
+
+      # Privacy report of the built bundle: manifests of the app, the widget
+      # extension and every embedded framework (plugins, Swift packages), with
+      # Apple's SDK list and the CoreBluetooth usage check. Xcode's own archive
+      # report exists only in the Organizer, so the bundle is read directly.
+      - name: Privacy report (iOS bundle)
+        run: python3 tool/check_bundle_privacy.py build/ios/iphoneos/Runner.app --out out/privacy-ios
+
+      - name: Upload privacy report (iOS)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: privacy-report-ios-${{ github.sha }}
+          path: out/privacy-ios/
+          retention-days: 30
+          if-no-files-found: warn
 
       - name: Result
         run: |

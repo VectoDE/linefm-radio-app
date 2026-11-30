@@ -103,6 +103,19 @@ class StartBudgetTest(unittest.TestCase):
         write(self.dir, "android-start-current.json", android([None, None]))
         self.assertEqual(run(self.dir)[0], 1)
 
+    def test_web_row_names_the_runner_cpu(self) -> None:
+        write(self.dir, "web-perf.json", {
+            "stats": {"mobile.cold": {"lcp": {"median": 700}}, "desktop.cold": {"lcp": {"median": 120}}},
+            "shards": [
+                {"part": "mobile-load", "phases": ["load"], "environment": {"cpu": {"model": "CPU M"}}},
+                {"part": "desktop", "phases": ["load", "interaction"], "environment": {"cpu": {"model": "CPU D"}}},
+            ],
+        })
+        code, out = run(self.dir)
+        self.assertEqual(code, 0)
+        self.assertIn("| Web desktop: LCP, first visit (ms) | 120 | 150 (CPU D) | ok |", out)
+        self.assertIn("| Web mobile: LCP, first visit (ms) | 700 | 750 (CPU M) | ok |", out)
+
 
 if __name__ == "__main__":
     unittest.main()

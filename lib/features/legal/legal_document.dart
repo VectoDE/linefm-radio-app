@@ -19,6 +19,17 @@ enum LegalKind {
   Uri get webUri => Uri(path: '/$assetName/');
 }
 
+/// Accessibility statement on the web version (`/barrierefreiheit/`, English
+/// under `/barrierefreiheit/en/`). [lang] as from [legalLanguageFor].
+String accessibilityStatementUrl(String webBaseUrl, String lang) {
+  final base = webBaseUrl.endsWith('/')
+      ? webBaseUrl.substring(0, webBaseUrl.length - 1)
+      : webBaseUrl;
+  return lang == 'de'
+      ? '$base/barrierefreiheit/'
+      : '$base/barrierefreiheit/en/';
+}
+
 enum LegalBlockType { h1, h2, p, ul, link, mail }
 
 /// Ein Block der Rechtstext-JSON (Spec 4.7): `h1`, `h2`, `p`, `ul`, `link`,

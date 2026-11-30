@@ -432,6 +432,8 @@ String renderPage(
   final String enUrl = '$base${pagePath(kind, 'en')}';
   final String switchUrl = other == 'de' ? deUrl : enUrl;
   final String css = lang == 'de' ? 'legal.css' : '../legal.css';
+  // Without an icon link browsers request /favicon.ico, which does not exist.
+  final String icon = lang == 'de' ? '../favicon.png' : '../../favicon.png';
   final bool isDraft = openPlaceholders(doc, providers, values).isNotEmpty;
   final String title = '${doc['title']}';
   final String desc =
@@ -465,6 +467,7 @@ String renderPage(
 <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}">
 <link rel="alternate" hreflang="x-default" href="${escapeHtml(deUrl)}">
 <link rel="stylesheet" href="$css">
+<link rel="icon" type="image/png" sizes="48x48" href="$icon">
 $jsonLd</head>
 <body>
 ${isLegal || draftInfoKinds.contains(kind) ? '<!-- ENTWURF: Rechtstext muss vor Veroeffentlichung anwaltlich geprueft werden. -->\n' : ''}<header class="site-header">

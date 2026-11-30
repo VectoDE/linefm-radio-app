@@ -182,6 +182,7 @@ void main() {
       );
       expect(html, contains('hreflang="x-default"'));
       expect(html, contains('href="../legal.css"'));
+      expect(html, contains('href="../../favicon.png"'));
       expect(html, endsWith('</html>\n'));
     });
 

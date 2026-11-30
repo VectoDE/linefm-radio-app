@@ -99,6 +99,17 @@ void main() {
       expect(legalLanguageFor(const Locale('en')), 'en');
       expect(legalLanguageFor(const Locale('fr')), 'en');
     });
+
+    test('Erklärung zur Barrierefreiheit je Sprache', () {
+      expect(
+        accessibilityStatementUrl('https://app.linefm.de', 'de'),
+        'https://app.linefm.de/barrierefreiheit/',
+      );
+      expect(
+        accessibilityStatementUrl('https://example.org/', 'en'),
+        'https://example.org/barrierefreiheit/en/',
+      );
+    });
   });
 
   group('loadLegalDocument', () {

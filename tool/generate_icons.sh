@@ -120,7 +120,7 @@ cat > "$RES/mipmap-anydpi-v26/$n.xml" <<EOF
 EOF
 done
 
-# 5. iOS (ohne Alpha) --------------------------------------------------------
+# 5. iOS (no alpha) ----------------------------------------------------------
 IOS=ios/Runner/Assets.xcassets/AppIcon.appiconset
 for f in "$IOS"/Icon-App-*.png; do
   b="$(basename "$f" .png)"; spec="${b#Icon-App-}"
@@ -130,7 +130,7 @@ for f in "$IOS"/Icon-App-*.png; do
     -background "$C_RIGHT" -alpha remove -alpha off -strip -define png:color-type=2 "$f"
 done
 
-# 5b. iOS-Startbild: Icon als Kreis (wie Android-Splash), 112 pt, transparent auf #0F1221
+# 5b. iOS launch image: icon as a circle (like the Android splash), 112 pt, transparent on #0F1221
 # (Hintergrund setzt LaunchScreen.storyboard).
 LI=ios/Runner/Assets.xcassets/LaunchImage.imageset
 for k in 1 2 3; do

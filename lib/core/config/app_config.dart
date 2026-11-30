@@ -70,7 +70,7 @@ class AppConfig {
   /// Empty for local builds: the app then shows "Entwicklungsversion".
   final String appVersion;
 
-  /// Short commit ID of local builds (APP_COMMIT, from tool/bauen.*).
+  /// Short commit ID of local builds (APP_COMMIT, from tool/build.*).
   final String appCommit;
 
   /// Not a release build: no version set.

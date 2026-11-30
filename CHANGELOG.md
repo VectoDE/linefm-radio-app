@@ -21,7 +21,7 @@ Erste Version. Noch in keinem Store veröffentlicht, das Datum wird beim Release
 - Optionale, selbst gehostete Telemetrie (Umami, GlitchTip) nach Einwilligung.
 - Rechtstexte (Entwurf) und Erklärung zur Barrierefreiheit (Entwurf), die Erklärung auch über die Fußzeile der Einstellungen erreichbar.
 - Pipelines für Build, Release und Store-Upload (GitHub Actions).
-- Anleitung [Bauen und Starten](docs/BAUEN-UND-STARTEN.md) für Betreiber: Bau über GitHub Actions, lokal bauen, Ergebnisse öffnen. Start-Skripte `tool/bauen.ps1` und `tool/bauen.sh`.
+- Anleitung [Bauen und Starten](docs/BAUEN-UND-STARTEN.md) für Betreiber: Bau über GitHub Actions, lokal bauen, Ergebnisse öffnen. Start-Skripte `tool/build.ps1` und `tool/build.sh`.
 
 - Konfigurationsordner `config/`: thematisch getrennte YAML-Dateien mit Kommentar über jedem Schlüssel, im Repository nur als vollständige `*.example.yaml` (Ausnahme: die Senderliste). Prüfwerkzeug `tool/check_config.dart`, läuft in der CI. Anleitung [Konfiguration](docs/KONFIGURATION.md).
 - Schalter `showListenerCount` in `config/features.yaml`: Die Hörerzahl im Player ist optional und standardmäßig aus.

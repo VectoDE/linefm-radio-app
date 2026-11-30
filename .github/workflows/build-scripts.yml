@@ -1,20 +1,20 @@
 name: Build scripts
 
-# Proves that the start scripts tool/bauen.ps1 (Windows PowerShell 5.1) and tool/bauen.sh
+# Proves that the start scripts tool/build.ps1 (Windows PowerShell 5.1) and tool/build.sh
 # (bash) really build the web version. Runs only when the scripts or this workflow
 # change, and on manual trigger.
 
 on:
   pull_request:
     paths:
-      - tool/bauen.sh
-      - tool/bauen.ps1
+      - tool/build.sh
+      - tool/build.ps1
       - .github/workflows/build-scripts.yml
   push:
     branches: [main]
     paths:
-      - tool/bauen.sh
-      - tool/bauen.ps1
+      - tool/build.sh
+      - tool/build.ps1
       - .github/workflows/build-scripts.yml
   workflow_dispatch:
 
@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   windows:
-    name: bauen.ps1 (Windows, web)
+    name: build.ps1 (Windows, web)
     # Heavy job: skipped on stack change proposals except the top one (label full-ci).
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: windows-latest
@@ -50,15 +50,15 @@ jobs:
       - name: Invalid target is rejected with exit code 2
         shell: powershell
         run: |
-          powershell -NoProfile -File tool\bauen.ps1 -Ziel invalid
+          powershell -NoProfile -File tool\build.ps1 -Target invalid
           if ($LASTEXITCODE -ne 2) { throw "Exit code $LASTEXITCODE instead of 2" }
           exit 0
 
       - name: Build web (build only)
         shell: powershell
         run: |
-          powershell -NoProfile -File tool\bauen.ps1 -Ziel web
-          if ($LASTEXITCODE -ne 0) { throw "bauen.ps1 reported exit code $LASTEXITCODE" }
+          powershell -NoProfile -File tool\build.ps1 -Target web
+          if ($LASTEXITCODE -ne 0) { throw "build.ps1 reported exit code $LASTEXITCODE" }
           exit 0
 
       - name: Check result
@@ -70,7 +70,7 @@ jobs:
           echo "build/web/index.html present"
 
   linux:
-    name: bauen.sh (Linux, web)
+    name: build.sh (Linux, web)
     # Heavy job: skipped on stack change proposals except the top one (label full-ci).
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
@@ -92,17 +92,17 @@ jobs:
         uses: ./.github/actions/setup-flutter
 
       - name: Check syntax
-        run: bash -n tool/bauen.sh
+        run: bash -n tool/build.sh
 
       - name: Invalid target is rejected with exit code 2
         run: |
           set +e
-          tool/bauen.sh invalid
+          tool/build.sh invalid
           code=$?
           [ "$code" -eq 2 ] || { echo "Exit code $code instead of 2"; exit 1; }
 
       - name: Build web (build only)
-        run: tool/bauen.sh web
+        run: tool/build.sh web
 
       - name: Check result
         run: |

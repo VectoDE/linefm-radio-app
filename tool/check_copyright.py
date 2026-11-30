@@ -35,7 +35,7 @@ MACOS_BUILDS = (
     ".github/workflows/store-apple.yml",
     ".github/workflows/widget-evidence.yml",
     "installer/macos/build.sh",
-    "tool/bauen.sh",
+    "tool/build.sh",
 )
 GENERATOR = "tool/copyright_xcconfig.dart"
 

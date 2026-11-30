@@ -34,7 +34,7 @@ Alle Werte landen in der fertigen App und sind dort lesbar. Trage also nur öffe
 1. Beispieldatei kopieren und umbenennen, z. B. `config/features.example.yaml` → `config/features.yaml`.
 2. Werte eintragen, z. B. `showListenerCount: true`.
 3. Prüfen: `dart run tool/check_config.dart`. Jede Datei bekommt `OK` oder eine Meldung mit Zeile und Fehler.
-4. Bauen mit `tool/bauen.ps1` (Windows) bzw. `tool/bauen.sh`, siehe [Bauen und Starten](BAUEN-UND-STARTEN.md). Die Skripte prüfen `app.yaml`, `features.yaml` und `updater.yaml` und erzeugen daraus die Bauwerte `config/app.json`.
+4. Bauen mit `tool/build.ps1` (Windows) bzw. `tool/build.sh`, siehe [Bauen und Starten](BAUEN-UND-STARTEN.md). Die Skripte prüfen `app.yaml`, `features.yaml` und `updater.yaml` und erzeugen daraus die Bauwerte `config/app.json`.
 
 Ohne Skript: `dart run tool/check_config.dart --defines config/app.json`, danach `flutter build <ziel> --dart-define-from-file=config/app.json`. `config/app.json` ist eine erzeugte Datei, nicht von Hand bearbeiten.
 

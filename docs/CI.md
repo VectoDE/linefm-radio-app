@@ -180,8 +180,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  j_windows["bauen.ps1 (Windows, web)"]
-  j_linux["bauen.sh (Linux, web)"]
+  j_windows["build.ps1 (Windows, web)"]
+  j_linux["build.sh (Linux, web)"]
   j_log_gate{{"Log gate"}}
   j_windows -.-> j_log_gate
   j_linux -.-> j_log_gate
@@ -950,8 +950,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  j_windows["bauen.ps1 (Windows, web)"]
-  j_linux["bauen.sh (Linux, web)"]
+  j_windows["build.ps1 (Windows, web)"]
+  j_linux["build.sh (Linux, web)"]
   j_log_gate{{"Log gate"}}
   j_windows -.-> j_log_gate
   j_linux -.-> j_log_gate

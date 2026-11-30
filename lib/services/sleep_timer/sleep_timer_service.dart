@@ -6,7 +6,7 @@ import 'package:linefm_radio/domain/sleep_timer/sleep_timer_logic.dart';
 import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/services/audio/playback_service.dart';
 
-/// Sleeptimer mit Ausblenden und "Ende des Songs" (Spec 4.2 Nr. 9).
+/// Sleep timer with fade-out and "End of song" (spec 4.2 no. 9).
 abstract interface class SleepTimerService {
   SleepTimerState get state;
 
@@ -19,24 +19,24 @@ abstract interface class SleepTimerService {
   Future<void> dispose();
 }
 
-/// Ist "Ende des Songs" moeglich? Nur, wenn der laufende Titel ein bekanntes
-/// Ende in der Zukunft hat. Bei Live-Sendungen (`live: true`) kennt laut.fm
-/// die Laenge nicht; der Parser verwirft dort den Platzhalter-`ends_at`, der
-/// Titel hat dann kein Ende und die Option bleibt gesperrt.
+/// Is "End of song" possible? Only if the current title has a known
+/// end in the future. For live broadcasts (`live: true`) laut.fm does not know
+/// the length; the parser discards the placeholder `ends_at` there, the
+/// title then has no end and the option stays locked.
 bool sleepTimerEndOfSongAvailable(Track? track, DateTime now) {
   final end = track?.endsAt;
   return end != null && end.isAfter(now);
 }
 
-/// Echter Sleeptimer: zaehlt gegen die [Clock], blendet die Lautstaerke in
-/// den letzten [SleepTimerLogic.fadeLead] linear aus, stoppt die Wiedergabe
-/// und stellt danach die Lautstaerke wieder her, damit der naechste Start
-/// nicht stumm ist. Nach Ablauf bleibt der Zustand "abgelaufen" stehen
-/// (Endzeit in der Vergangenheit), bis der Nutzer neu waehlt oder abbricht.
+/// Real sleep timer: counts against the [Clock], fades the volume out linearly in
+/// the last [SleepTimerLogic.fadeLead], stops the playback
+/// and then restores the volume so that the next start
+/// is not silent. After expiry the state "expired" stays
+/// (end time in the past) until the user chooses again or cancels.
 ///
-/// "Ende des Songs": [tracks] meldet Titelwechsel. Wechselt der Titel, ist der
-/// Song zu Ende (auch wenn `ends_at` etwas abwich), und es wird gestoppt;
-/// bleibt es derselbe Song mit neuem `ends_at`, wird die Endzeit korrigiert.
+/// "End of song": [tracks] reports title changes. If the title changes, the
+/// song is over (even if `ends_at` differed slightly), and playback stops;
+/// if it is the same song with a new `ends_at`, the end time is corrected.
 class DefaultSleepTimerService implements SleepTimerService {
   DefaultSleepTimerService({
     required this._clock,
@@ -58,7 +58,7 @@ class DefaultSleepTimerService implements SleepTimerService {
   Timer? _timer;
   Track? _startTrack;
 
-  /// Lautstaerke vor dem Ausblenden; `null`, solange nicht ausgeblendet wird.
+  /// Volume before the fade-out; `null` as long as no fade is running.
   double? _baseVolume;
   bool _disposed = false;
 
@@ -74,7 +74,7 @@ class DefaultSleepTimerService implements SleepTimerService {
     final now = _clock.now();
     if (mode is SleepTimerEndOfSong &&
         !sleepTimerEndOfSongAvailable(currentTrack, now)) {
-      // Live-Sendung oder Songende unbekannt: nicht moeglich, kein Timer.
+      // Live broadcast or song end unknown: not possible, no timer.
       _stopTicking();
       _startTrack = null;
       _emit(SleepTimerLogic.off);
@@ -98,8 +98,8 @@ class DefaultSleepTimerService implements SleepTimerService {
     _emit(SleepTimerLogic.cancel());
   }
 
-  /// Ein Zeitschritt: Ablauf pruefen, sonst ausblenden. Oeffentlich, damit
-  /// Tests ohne echte Uhr einzelne Schritte ausloesen koennen.
+  /// One time step: check expiry, otherwise fade out. Public so that
+  /// tests can trigger single steps without a real clock.
   Future<void> tick() async {
     if (_disposed || !_state.isActive) return;
     final now = _clock.now();
@@ -123,13 +123,13 @@ class DefaultSleepTimerService implements SleepTimerService {
       await _playback.stopPlayback();
     }
     await _restoreVolume();
-    // Zustand bleibt "abgelaufen" (Endzeit erreicht), die UI zeigt das an.
+    // State stays "expired" (end time reached), the UI shows that.
     _emit(_state);
   }
 
   void _onTrack(Track? track) {
-    // Nur bei laufendem Timer: nach Ablauf oder Abbruch ist der Titelwechsel
-    // ohne Bedeutung (sonst stoppt ein spaeterer Start faelschlich erneut).
+    // Only with a running timer: after expiry or cancel the title change
+    // is meaningless (otherwise a later start would wrongly stop again).
     if (_disposed || _timer == null || _state.mode is! SleepTimerEndOfSong) {
       return;
     }
@@ -138,7 +138,7 @@ class DefaultSleepTimerService implements SleepTimerService {
     final sameSong =
         track.artist == started.artist && track.title == started.title;
     if (!sameSong) {
-      // Titelwechsel: der Song ist zu Ende.
+      // Title change: the song is over.
       _state = _state.copyWith(endsAt: _clock.now());
       unawaited(tick());
       return;

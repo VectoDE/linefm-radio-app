@@ -86,7 +86,7 @@ dismiss_notice() {
   local xml b
   xml="$(adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '\r' || true)"
   b="$(printf '%s' "$xml" | grep -oE '(content-desc|text)="(Got it|Verstanden)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' |
-    sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | head -n 1)"
+    sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | head -n 1 || true)"
   [ -n "$b" ] || return 0
   local x1 y1 x2 y2
   read -r x1 y1 x2 y2 <<<"$b"

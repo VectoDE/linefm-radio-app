@@ -3,7 +3,7 @@
 
 Input: the JSON of `xcrun xcresulttool get test-results tests --path X`.
 Every node of type "Failure Message" is listed under its test case; for
-the iOS accessibility audit that is one line per audit issue (element,
+the iOS accessibility audit that is one line per audit finding (element,
 audit type, description).
 
 Usage: python3 tool/a11y/xcresult_failures.py tests.json

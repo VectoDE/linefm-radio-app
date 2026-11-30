@@ -542,9 +542,9 @@ jobs:
           fi
 
       # On failure, print the failure messages of the result bundle (each
-      # audit issue: element, audit type, description) to the log and the
+      # audit finding: element, audit type, description) to the log and the
       # step summary, so the cause is readable without Xcode.
-      - name: Failing audit issues
+      - name: Failing audit findings
         if: ${{ failure() }}
         shell: bash
         run: |

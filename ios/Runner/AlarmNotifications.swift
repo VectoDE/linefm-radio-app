@@ -67,15 +67,15 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
     }
   }
 
-  // MARK: - Planen
+  // MARK: - Scheduling
 
   /// All identifiers that can belong to an alarm ID.
   static func identifiers(for id: String) -> [String] {
     ["\(id)#once"] + (1...7).map { "\(id)#\($0)" }
   }
 
-  /// ISO-Wochentag (1 = Montag ... 7 = Sonntag) -> Calendar-Wochentag
-  /// (1 = Sonntag ... 7 = Samstag).
+  /// ISO weekday (1 = Monday ... 7 = Sunday) -> Calendar weekday
+  /// (1 = Sunday ... 7 = Saturday).
   static func calendarWeekday(iso: Int) -> Int {
     iso % 7 + 1
   }

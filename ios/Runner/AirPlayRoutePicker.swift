@@ -5,7 +5,7 @@ import UIKit
 /// Native side of the AirPlay button. Dart side:
 /// `lib/platform/airplay_button.dart`.
 ///
-/// * MethodChannel `de.linefm.app/airplay`, Methode `isAvailable` -> true.
+/// * MethodChannel `de.linefm.app/airplay`, method `isAvailable` -> true.
 /// * PlatformView `de.linefm.app/airplay_route_picker` with
 ///   `creationParams {tintColor: Int (ARGB), activeTintColor: Int (ARGB)}`.
 ///

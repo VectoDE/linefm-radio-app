@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App languages for the per-app language setting (Android 13+). Muss zu
-     lib/l10n/app_*.arb passen. -->
+<!-- App languages for the per-app language setting (Android 13+). Must match
+     lib/l10n/app_*.arb. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="de" />
     <locale android:name="en" />

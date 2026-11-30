@@ -46,7 +46,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     lists = []
   }
 
-  // MARK: - Listen
+  // MARK: - Lists
 
   private func makeLists() -> [CPListTemplate] {
     let folders = CarPlayChannel.shared.folders

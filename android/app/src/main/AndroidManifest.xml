@@ -102,7 +102,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Android Auto (Medien-App) -->
+        <!-- Android Auto (media app) -->
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
@@ -112,7 +112,7 @@
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="com.felnanuke.google_cast.GoogleCastOptionsProvider" />
 
-        <!-- Homescreen-Widget (Platzhalter, Paket P16) -->
+        <!-- Home screen widget (placeholder, package P16) -->
         <receiver
             android:name=".widget.LinefmWidgetProvider"
             android:exported="false">

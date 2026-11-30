@@ -1,6 +1,6 @@
 import 'package:web/web.dart' as web;
 
-/// Setzt das lang-Attribut des Dokuments (z. B. `de`, `en`).
+/// Sets the document's lang attribute (e.g. `de`, `en`).
 void setDocumentLang(String languageCode) {
   final root = web.document.documentElement;
   if (root != null && root.getAttribute('lang') != languageCode) {

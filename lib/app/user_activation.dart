@@ -1,4 +1,4 @@
-// Web: Hat der Nutzer schon mit der Seite interagiert (Autoplay-Sperre der
-// Browser)? Auf allen anderen Plattformen immer `true`.
+// Web: has the user already interacted with the page (browser autoplay
+// block)? Always `true` on all other platforms.
 export 'user_activation_stub.dart'
     if (dart.library.js_interop) 'user_activation_web.dart';

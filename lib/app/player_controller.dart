@@ -15,8 +15,8 @@ import 'package:linefm_radio/platform/deep_links.dart';
 import 'package:linefm_radio/services/audio/audio_handler.dart';
 import 'package:linefm_radio/services/audio/playback_service.dart';
 
-/// Grobe Klasse fuer die Hoerdauer beim Ereignis `stop` (keine genauen
-/// Werte, Datensparsamkeit, Spec 2.3).
+/// Coarse bucket for the listening duration on the `stop` event (no exact
+/// values, data minimisation).
 String secondsBucket(int seconds) {
   if (seconds < 10) return '<10';
   if (seconds < 60) return '10-59';
@@ -27,21 +27,22 @@ String secondsBucket(int seconds) {
   return '3600+';
 }
 
-/// Wiedergabe-Logik der App (Web-App: togglePlayback, selectStation,
-/// startStation, shuffleStation) plus alles, was an der Wiedergabe haengt:
+/// Playback logic of the app (web app: togglePlayback, selectStation,
+/// startStation, shuffleStation) plus everything tied to playback:
 ///
-/// - Telemetrie `play`, `stop` {station, seconds_bucket} und `error_stream`
-///   an genau EINER Stelle. Grundlage ist der Zustand des Audio-Dienstes,
-///   deshalb zaehlen auch Starts ueber Benachrichtigung, Medientasten,
-///   Android Auto, Wecker und Autoplay; Neuverbindungen zaehlen nicht doppelt.
-/// - Startet das System (Android Auto, Medientasten) einen anderen Sender,
-///   folgt die gewaehlte Station.
-/// - Titel und Sender gehen an Benachrichtigung/Sperrbildschirm und das
-///   Homescreen-Widget.
-/// - Stream-URL aus der laut.fm-API (`stream_url`), Rueckfall
+/// - Telemetry `play`, `stop` {station, seconds_bucket} and `error_stream` in
+///   exactly ONE place. It is based on the audio service state, so starts via
+///   notification, media keys, Android Auto, alarm and autoplay count too;
+///   reconnects do not count twice.
+/// - If the system (Android Auto, media keys) starts a different station, the
+///   selected station follows.
+/// - Title and station go to the notification/lock screen and the home screen
+///   widget.
+/// - Stream URL from the laut.fm API (`stream_url`), fallback
 ///   `https://stream.laut.fm/{slug}`.
-/// - Start: gemerkte Lautstaerke, `?station=` im Link, Autoplay (abschaltbar;
-///   im Web erst nach der ersten Nutzeraktion, Autoplay-Sperre der Browser).
+/// - Startup: remembered volume, `?station=` in the link, autoplay
+///   (switchable; on the web only after the first user action, browser
+///   autoplay block).
 class PlayerController {
   PlayerController(this._ref) {
     final service = _ref.read(playbackServiceProvider);
@@ -52,8 +53,9 @@ class PlayerController {
         ..streamUrlResolver = _resolveStreamUrl
         ..recentStation = _ref.read(activeStationProvider);
     }
-    // Favoriten-Sender laden; der Notifier meldet sie beim Aufbau an den
-    // Audio-Dienst (Android-Auto-Ordner), auch ohne Stations-Screen.
+    // Load favorite stations; the notifier reports them to the audio service
+    // when it is built (Android Auto folder), even without the stations
+    // screen.
     _ref.read(favoriteStationsProvider);
     _ref
       ..listen<Station>(activeStationProvider, (_, next) {
@@ -88,18 +90,18 @@ class PlayerController {
 
   PlaybackService get _service => _ref.read(playbackServiceProvider);
 
-  // ------------------------------------------------------------ Steuerung
+  // ------------------------------------------------------------ Control
 
-  /// Waehlt die Station, ohne abzuspielen.
+  /// Selects the station without playing it.
   Future<void> selectStation(Station station) async {
     _ref.read(activeStationProvider.notifier).select(station);
   }
 
-  /// Waehlt die Station und spielt sie ab.
+  /// Selects the station and plays it.
   ///
-  /// Web ohne bisherige Nutzeraktion (Wecker, Link, Autoplay): Der Browser
-  /// wuerde den Ton blockieren. Dann bleibt es bei der Auswahl, und die Shell
-  /// zeigt "Radio starten" ([autoplayBlockedProvider]).
+  /// Web without a prior user action (alarm, link, autoplay): the browser
+  /// would block the audio. The selection then stays as is, and the shell
+  /// shows "Radio starten" ([autoplayBlockedProvider]).
   Future<void> startStation(Station station) async {
     perfMark('play-request:${station.slug}');
     _userStarted = true;
@@ -113,7 +115,7 @@ class PlayerController {
     await _service.playStation(station);
   }
 
-  /// Play/Stop fuer die gewaehlte Station (Live-Radio: Stop statt Pause).
+  /// Play/stop for the selected station (live radio: stop instead of pause).
   Future<void> togglePlayback() async {
     final state = _service.state;
     final active = _ref.read(activeStationProvider);
@@ -124,7 +126,7 @@ class PlayerController {
       _userStarted = true;
       await _service.stopPlayback();
     } else if (_ref.read(castServiceProvider).state.isPlayingMedia) {
-      // Lokal still, der Sender laeuft am Cast-Geraet: Stop beendet ihn dort.
+      // Silent locally, the station plays on the cast device: stop ends it there.
       _userStarted = true;
       await _ref.read(castServiceProvider).stopMedia();
     } else {
@@ -134,17 +136,17 @@ class PlayerController {
 
   Future<void> stop() => _service.stopPlayback();
 
-  /// Spielt eine zufaellige ANDERE Station (Web-App-Verhalten).
+  /// Plays a random OTHER station (web app behavior).
   Future<void> shuffleStation([Random? random]) async {
     final current = _ref.read(activeStationProvider);
     final others = stationsCatalog.where((s) => s != current).toList();
-    // Nur ein Sender in der Liste: nichts zu mischen.
+    // Only one station in the list: nothing to shuffle.
     if (others.isEmpty) return;
     final next = others[(random ?? Random()).nextInt(others.length)];
     await startStation(next);
   }
 
-  /// Lautstaerke 0.1 bis 1.0; gemerkt, wenn "Lautstaerke merken" an ist.
+  /// Volume 0.1 to 1.0; remembered if "remember volume" is on.
   Future<void> setVolume(double volume) async {
     await _service.setVolume(volume);
     if (_ref.read(settingsProvider).rememberVolume) {
@@ -152,10 +154,10 @@ class PlayerController {
     }
   }
 
-  // ---------------------------------------------------------------- Start
+  // ---------------------------------------------------------------- Startup
 
-  /// Einmal beim Start der Shell. [launchUri]: Start-Link (Web `Uri.base`),
-  /// [web]: Autoplay erst nach der ersten Nutzeraktion.
+  /// Once when the shell starts. [launchUri]: launch link (web `Uri.base`),
+  /// [web]: autoplay only after the first user action.
   ///
   /// [untilForeground] completes once the app UI is in the foreground.
   /// Android Auto can start the app without its activity (media browser
@@ -194,8 +196,8 @@ class PlayerController {
     if (state.isPlaying || state.isBusy) return;
     if (web) {
       _autoplayPending = true;
-      // Ohne bisherige Nutzeraktion blockiert der Browser den Ton: grosser
-      // Knopf "Radio starten" (Spec 2.2); jede andere Aktion startet auch.
+      // Without a prior user action the browser blocks audio: big
+      // "Radio starten" button; any other action starts playback too.
       if (!_ref.read(userActivationProvider)()) {
         _setAutoplayBlocked(value: true);
       }
@@ -204,10 +206,10 @@ class PlayerController {
     await _service.playStation(_ref.read(activeStationProvider));
   }
 
-  /// Erste Nutzeraktion im Web: Autoplay nachholen, sofern der Nutzer nicht
-  /// selbst gerade etwas gestartet oder gestoppt hat. Kurze Verzoegerung,
-  /// damit der Tipp zuerst seine eigene Aktion ausloesen kann; die
-  /// Nutzeraktivierung des Browsers gilt einige Sekunden.
+  /// First user action on the web: catch up on autoplay unless the user has
+  /// just started or stopped something themselves. Short delay so the tap can
+  /// trigger its own action first; the browser's user activation lasts a few
+  /// seconds.
   void onUserInteraction() {
     if (!_autoplayPending) return;
     _autoplayPending = false;
@@ -219,10 +221,10 @@ class PlayerController {
     });
   }
 
-  /// Wartet auf eine Nutzeraktion fuer das Web-Autoplay (Tests/Diagnose).
+  /// Waiting for a user action for web autoplay (tests/diagnostics).
   bool get autoplayPending => _autoplayPending;
 
-  // ------------------------------------------------------------- intern
+  // ------------------------------------------------------------- internal
 
   void _setAutoplayBlocked({required bool value}) {
     if (_ref.read(autoplayBlockedProvider) == value) return;
@@ -260,8 +262,8 @@ class PlayerController {
       _event('error_stream', <String, Object>{'station': after.slug});
     }
 
-    // Vom System gestarteter Sender (Android Auto, Medientasten, Wecker):
-    // die Auswahl folgt der Wiedergabe.
+    // Station started by the system (Android Auto, media keys, alarm): the
+    // selection follows playback.
     if (isActive &&
         (switched || !wasActive) &&
         _ref.read(activeStationProvider) != after) {
@@ -305,7 +307,7 @@ class PlayerController {
         .ignore();
   }
 
-  /// laut.fm selbst oder eine Subdomain davon.
+  /// laut.fm itself or a subdomain of it.
   @visibleForTesting
   static bool isLautFmHost(String host) {
     final h = host.toLowerCase();
@@ -326,15 +328,15 @@ class PlayerController {
           .streamUrl(station.slug)
           .timeout(const Duration(seconds: 4));
       final uri = url == null ? null : Uri.tryParse(url);
-      // Nur Streams von laut.fm (keine fremden Stream-Hosts,
-      // auch nicht ueber eine veraenderte API-Antwort).
+      // Only streams from laut.fm (no foreign stream hosts, not even via a
+      // tampered API response).
       if (uri != null && uri.scheme == 'https' && isLautFmHost(uri.host)) {
         _streamUrls[station.slug] = uri;
         perfMark('stream-url:api:${station.slug}');
         return uri;
       }
     } on Object catch (e) {
-      logError('stream_url nicht ermittelt, Rueckfall', e);
+      logError('stream_url not resolved, falling back', e);
     }
     perfMark('stream-url:fallback:${station.slug}');
     return fallback;

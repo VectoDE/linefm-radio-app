@@ -1,2 +1,2 @@
-/// Ausserhalb des Webs gibt es keine Autoplay-Sperre.
+/// There is no autoplay block outside the web.
 bool hasUserActivation() => true;

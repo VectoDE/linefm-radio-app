@@ -23,38 +23,38 @@ import 'package:linefm_radio/ui/widgets/focus_scroll_into_view.dart';
 import 'package:linefm_radio/ui/widgets/lifecycle_ticker_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Sprache aus `?lang=de|en` (Web, hreflang-Varianten), sonst `null`
-/// (Systemsprache).
+/// Language from `?lang=de|en` (web, hreflang variants), otherwise `null`
+/// (system language).
 Locale? localeFromQuery(Uri uri) => switch (uri.queryParameters['lang']) {
   'de' => const Locale('de'),
   'en' => const Locale('en'),
   _ => null,
 };
 
-/// Deutsch bleibt Deutsch, alles andere faellt auf Englisch zurueck.
+/// German stays German, everything else falls back to English.
 Locale resolveAppLocale(Locale? locale) =>
     locale?.languageCode == 'de' ? const Locale('de') : const Locale('en');
 
-/// Sprache der Oberflaeche, Rangfolge (hoechste zuerst):
+/// UI language, in order of precedence (highest first):
 ///
-/// 1. Wahl in den Einstellungen waehrend dieser Sitzung ([urlLocale] ist dann
-///    schon verworfen),
-/// 2. `?lang=de|en` der Start-Adresse (Web, hreflang-Varianten),
-/// 3. gespeicherte Wahl in den Einstellungen,
-/// 4. `null`: Systemsprache, Rueckfall Englisch ([resolveAppLocale]).
+/// 1. choice in the settings during this session ([urlLocale] is already
+///    discarded then),
+/// 2. `?lang=de|en` of the launch URL (web, hreflang variants),
+/// 3. saved choice in the settings,
+/// 4. `null`: system language, falling back to English ([resolveAppLocale]).
 Locale? chooseLocale({Locale? urlLocale, required AppLanguage language}) {
   if (urlLocale != null) return urlLocale;
   final code = language.code;
   return code == null ? null : Locale(code);
 }
 
-/// Wurzel der App: Theme hell/dunkel/System aus den Einstellungen, Sprache
-/// (Einstellung, `?lang=` im Web, sonst System; siehe [chooseLocale]),
-/// Ladebildschirm und Einwilligungsdialog um die Shell.
+/// App root: light/dark/system theme from the settings, language (setting,
+/// `?lang=` on the web, otherwise system; see [chooseLocale]), loading screen
+/// and consent dialog around the shell.
 class LinefmApp extends ConsumerStatefulWidget {
   const LinefmApp({super.key, this.launchUri});
 
-  /// Start-Adresse (Web: `Uri.base`), fuer `?lang=`.
+  /// Launch URL (web: `Uri.base`), for `?lang=`.
   final Uri? launchUri;
 
   @override
@@ -62,8 +62,8 @@ class LinefmApp extends ConsumerStatefulWidget {
 }
 
 class _LinefmAppState extends ConsumerState<LinefmApp> {
-  /// `?lang=` der Start-Adresse; faellt weg, sobald der Nutzer in den
-  /// Einstellungen eine Sprache waehlt, damit die Wahl sofort wirkt.
+  /// `?lang=` of the launch URL; dropped as soon as the user picks a language
+  /// in the settings, so the choice takes effect at once.
   Locale? _urlLocale;
 
   @override
@@ -84,8 +84,8 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
       appLanguageOverride = next.code;
       if (previous == null || previous == next) return;
       if (_urlLocale != null) setState(() => _urlLocale = null);
-      // Benachrichtigungstexte geplanter Wecker entstehen beim Planen: neu
-      // planen, damit sie die neue Sprache tragen.
+      // Notification texts of scheduled alarms are built when scheduling:
+      // reschedule so they carry the new language.
       unawaited(
         ref
             .read(alarmCoordinatorProvider)
@@ -96,9 +96,9 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
     ref.listen(settingsProvider.select((s) => s.coverCacheLimit), (_, next) {
       unawaited(CoverImage.diskCache?.setMaxBytes(next.bytes));
     });
-    // Nachgeladene Senderliste: Wecker neu planen, damit
-    // Mitteilungstext und Link einen entfernten Sender durch den Ersatz
-    // ersetzen, den der Wecker beim Klingeln spielt.
+    // Reloaded station list: reschedule alarms so the notification text and
+    // link replace a removed station with the substitute the alarm plays
+    // when it rings.
     ref.listen(stationsCatalogProvider, (previous, next) {
       if (previous == null) return;
       unawaited(

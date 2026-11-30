@@ -58,7 +58,7 @@ class _StorageNoticeSlot extends ConsumerWidget {
   }
 }
 
-/// "No connection. LINEFM keeps trying." (spec 4.2 no. 14).
+/// "No connection. LINEFM keeps trying.".
 class _OfflineBanner extends ConsumerWidget {
   const _OfflineBanner();
 

@@ -1,6 +1,6 @@
 part of 'providers.dart';
 
-// ----------------------------------------------------------- Persistiert
+// ----------------------------------------------------------- Persisted
 
 class FavoritesNotifier extends Notifier<List<Favorite>> {
   @override
@@ -20,8 +20,8 @@ class FavoritesNotifier extends Notifier<List<Favorite>> {
     );
   }
 
-  /// "Rueckgaengig" nach dem Entfernen: setzt [favorite] wieder an
-  /// [index]. Ist er inzwischen wieder da, bleibt die Liste unveraendert.
+  /// "Undo" after removal: puts [favorite] back at [index]. If it is back
+  /// in the meantime, the list stays unchanged.
   void restore(Favorite favorite, int index) {
     if (FavoritesLogic.contains(state, favorite.key)) return;
     final next = <Favorite>[...state]
@@ -32,8 +32,8 @@ class FavoritesNotifier extends Notifier<List<Favorite>> {
     );
   }
 
-  /// Fuehrt importierte Favoriten mit den vorhandenen zusammen (Doppelte
-  /// zaehlen einmal) und liefert die Zahl der neuen.
+  /// Merges imported favorites with the existing ones (duplicates count
+  /// once) and returns the number of new ones.
   int importFavorites(List<Favorite> imported) {
     final merged = FavoritesImport.merge(state, imported);
     state = merged.favorites;
@@ -64,7 +64,7 @@ final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(
   SettingsNotifier.new,
 );
 
-/// Speicher-Bestaetigung (Speicher-Hinweis, auf allen Plattformen).
+/// Storage confirmation (storage notice, on all platforms).
 class StorageConsentNotifier extends Notifier<bool> {
   @override
   bool build() => ref.read(prefsProvider).storageConsent;
@@ -79,7 +79,7 @@ final storageConsentProvider = NotifierProvider<StorageConsentNotifier, bool>(
   StorageConsentNotifier.new,
 );
 
-/// null = noch nicht entschieden.
+/// null = not decided yet.
 class TelemetryConsentNotifier extends Notifier<bool?> {
   @override
   bool? build() => ref.read(prefsProvider).readTelemetryConsent();
@@ -96,13 +96,13 @@ final telemetryConsentProvider =
       TelemetryConsentNotifier.new,
     );
 
-// ------------------------------------------------------- Timer, Wecker, Cast
+// ------------------------------------------------------- Timer, alarm, cast
 
 class SleepTimerNotifier extends Notifier<SleepTimerState> {
   @override
   SleepTimerState build() {
     final service = ref.watch(sleepTimerServiceProvider);
-    // Ablauf, Ausblenden und Restzeit meldet der Dienst selbst.
+    // The service itself reports expiry, fade-out and remaining time.
     final sub = service.states.listen((s) => state = s);
     ref.onDispose(sub.cancel);
     return service.state;
@@ -130,7 +130,7 @@ class AlarmNotifier extends Notifier<List<AlarmRule>> {
   @override
   List<AlarmRule> build() {
     final stored = ref.read(prefsProvider).readAlarms();
-    // Aeltere einmalige Regeln ohne festen Termin bekommen ihn jetzt.
+    // Older one-off rules without a fixed date get one now.
     return AlarmSchedule.withFiresAt(
       stored,
       stored,
@@ -139,7 +139,7 @@ class AlarmNotifier extends Notifier<List<AlarmRule>> {
   }
 
   Future<void> setRules(List<AlarmRule> rules) async {
-    // Einmalige Regeln bekommen beim Einschalten/Aendern ihren festen Termin.
+    // One-off rules get their fixed date when switched on/changed.
     final next = AlarmSchedule.withFiresAt(
       rules,
       state,

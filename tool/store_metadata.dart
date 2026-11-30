@@ -318,7 +318,9 @@ List<String> checkInSync(
   }
   for (final String k in actual.keys) {
     if (!expected.containsKey(k)) {
-      problems.add('fastlane/metadata/$k is unknown (not in STORE-LISTINGS.md)');
+      problems.add(
+        'fastlane/metadata/$k is unknown (not in STORE-LISTINGS.md)',
+      );
     }
   }
   return problems;

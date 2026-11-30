@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-/// Auf Plattformen ohne Dateizugriff nicht verfuegbar.
+/// Not available on platforms without file access.
 Future<String> saveToDownloadFolder(String fileName, Uint8List bytes) =>
-    Future<String>.error(UnsupportedError('Kein Download-Ordner verfuegbar.'));
+    Future<String>.error(UnsupportedError('No downloads folder available.'));
 
-/// Auf Plattformen ohne Browser nicht verfuegbar.
+/// Not available on platforms without a browser.
 void triggerBrowserDownload(String fileName, Uint8List bytes, String mime) =>
-    throw UnsupportedError('Kein Browser-Download verfuegbar.');
+    throw UnsupportedError('No browser download available.');

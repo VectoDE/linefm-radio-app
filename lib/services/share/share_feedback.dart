@@ -4,13 +4,13 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum ShareFeedbackKind {
-  /// Text liegt in der Zwischenablage (Teilen nicht verfuegbar).
+  /// Text is in the clipboard (sharing not available).
   copied,
 
-  /// Datei liegt im Download-Ordner ([ShareFeedback.path]).
+  /// File is in the downloads folder ([ShareFeedback.path]).
   savedTo,
 
-  /// Teilen ist fehlgeschlagen.
+  /// Sharing failed.
   failed,
 }
 
@@ -21,9 +21,9 @@ class ShareFeedback {
   final String? path;
 }
 
-/// Rueckmeldungen des Teilen-Dienstes an die Oberflaeche. Statisch, damit der
-/// Dienst (in `providers.dart` ohne Kontext gebaut) und der Hoerer in der App
-/// ohne weitere Verdrahtung zusammenfinden.
+/// Feedback of the share service to the UI. Static, so that the
+/// service (built in `providers.dart` without context) and the listener in the app
+/// find each other without further wiring.
 class ShareFeedbackBus {
   ShareFeedbackBus._();
 
@@ -35,14 +35,14 @@ class ShareFeedbackBus {
   static void emit(ShareFeedback feedback) => _controller.add(feedback);
 }
 
-/// Zeigt die Rueckmeldungen als SnackBar. Gehoert unterhalb von `MaterialApp`
-/// (z. B. im `builder`), damit Sprache und ScaffoldMessenger vorhanden sind.
+/// Shows the feedback as a SnackBar. Belongs below `MaterialApp`
+/// (e.g. in the `builder`) so that language and ScaffoldMessenger exist.
 class ShareFeedbackListener extends StatefulWidget {
   const ShareFeedbackListener({super.key, required this.child, this.stream});
 
   final Widget child;
 
-  /// Nur fuer Tests; Standard ist [ShareFeedbackBus.stream].
+  /// Only for tests; default is [ShareFeedbackBus.stream].
   @visibleForTesting
   final Stream<ShareFeedback>? stream;
 

@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-/// Download-Ordner des Nutzers: Windows `%USERPROFILE%\Downloads`, Linux
-/// `XDG_DOWNLOAD_DIR` aus `~/.config/user-dirs.dirs` (sonst `~/Downloads`),
-/// macOS `~/Downloads`. `null`, wenn kein Ordner ermittelbar ist.
+/// The user's downloads folder: Windows `%USERPROFILE%\Downloads`, Linux
+/// `XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs` (otherwise `~/Downloads`),
+/// macOS `~/Downloads`. `null` if no folder can be determined.
 Directory? downloadDirectory({
   Map<String, String>? environment,
   String Function(String path)? readFile,
@@ -35,7 +35,7 @@ String? _xdgDownloads(String home, String Function(String path) readFile) {
   }
 }
 
-/// Freier Dateiname: haengt " (1)", " (2)" ... an, statt zu ueberschreiben.
+/// Free file name: appends " (1)", " (2)" ... instead of overwriting.
 String uniqueFileName(String fileName, bool Function(String name) exists) {
   if (!exists(fileName)) return fileName;
   final dot = fileName.lastIndexOf('.');
@@ -48,8 +48,8 @@ String uniqueFileName(String fileName, bool Function(String name) exists) {
   return fileName;
 }
 
-/// Schreibt die Datei in den Download-Ordner (legt ihn bei Bedarf an) und
-/// liefert den vollen Pfad.
+/// Writes the file to the downloads folder (creating it if needed) and
+/// returns the full path.
 Future<String> saveToDownloadFolder(
   String fileName,
   Uint8List bytes, {
@@ -57,7 +57,7 @@ Future<String> saveToDownloadFolder(
 }) async {
   final dir = into ?? downloadDirectory();
   if (dir == null) {
-    throw const FileSystemException('Download-Ordner nicht gefunden');
+    throw const FileSystemException('Downloads folder not found');
   }
   await dir.create(recursive: true);
   final name = uniqueFileName(
@@ -69,6 +69,6 @@ Future<String> saveToDownloadFolder(
   return file.path;
 }
 
-/// Nur im Browser verfuegbar.
+/// Only available in the browser.
 void triggerBrowserDownload(String fileName, Uint8List bytes, String mime) =>
-    throw UnsupportedError('Kein Browser-Download verfuegbar.');
+    throw UnsupportedError('No browser download available.');

@@ -1,7 +1,7 @@
 import 'package:linefm_radio/domain/track.dart';
 
-/// Links zu Musikdiensten (Spec 2.2). Apple Music nutzt trackViewUrl aus dem
-/// iTunes-Treffer, die anderen sind Such-Links.
+/// Links to music services (spec 2.2). Apple Music uses trackViewUrl from the
+/// iTunes hit, the others are search links.
 class MusicLinks {
   const MusicLinks._();
 

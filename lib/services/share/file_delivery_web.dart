@@ -4,11 +4,11 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
-/// Im Browser gibt es keinen frei waehlbaren Ordner.
+/// In the browser there is no freely selectable folder.
 Future<String> saveToDownloadFolder(String fileName, Uint8List bytes) =>
-    Future<String>.error(UnsupportedError('Kein Download-Ordner verfuegbar.'));
+    Future<String>.error(UnsupportedError('No downloads folder available.'));
 
-/// Startet einen Datei-Download ueber einen unsichtbaren Anker mit Blob-URL.
+/// Starts a file download via an invisible anchor with a blob URL.
 void triggerBrowserDownload(String fileName, Uint8List bytes, String mime) {
   final blob = web.Blob(
     <JSAny>[bytes.toJS].toJS,
@@ -22,6 +22,6 @@ void triggerBrowserDownload(String fileName, Uint8List bytes, String mime) {
   web.document.body!.append(anchor);
   anchor.click();
   anchor.remove();
-  // Der Browser braucht die URL noch kurz, um den Download zu starten.
+  // The browser still needs the URL briefly to start the download.
   Timer(const Duration(seconds: 10), () => web.URL.revokeObjectURL(url));
 }

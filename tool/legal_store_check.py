@@ -48,7 +48,7 @@ PLACEHOLDER_PATTERN = (
     r"[ \t\u00A0\u3000]*[}\uFF5D][ \t\u00A0\u3000]*[}\uFF5D]"
 )
 PLACEHOLDER = re.compile(PLACEHOLDER_PATTERN)
-KINDS = ("legal-notice", "privacy")
+KINDS = ("legal_notice", "privacy")
 LANGS = ("de", "en")
 AAB_PREFIX = "base/assets/flutter_assets/assets/legal"
 TELEMETRY_PROVIDERS = frozenset({"umami", "sentry", "firebase"})

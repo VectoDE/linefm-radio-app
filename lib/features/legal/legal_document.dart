@@ -7,27 +7,29 @@ import 'package:linefm_radio/core/config/app_config.dart';
 
 /// Kind of legal text. The file names correspond to `assets/legal/{de,en}/`.
 enum LegalKind {
-  imprint('legal-notice'),
-  privacy('privacy');
+  imprint('legal_notice', 'legal-notice'),
+  privacy('privacy', 'privacy');
 
-  const LegalKind(this.assetName);
+  const LegalKind(this.assetName, this.webPath);
 
-  /// File name without extension, also the path of the web page (`/legal-notice/`).
+  /// File name without extension (snake_case).
   final String assetName;
 
+  /// Public path segment of the web page (`/legal-notice/`). The asset JSON
+  /// carries the same value in its `path` field.
+  final String webPath;
+
   /// Path of the static web page, as link target for the semantics.
-  Uri get webUri => Uri(path: '/$assetName/');
+  Uri get webUri => Uri(path: '/$webPath/');
 }
 
-/// Accessibility statement on the web version (`/barrierefreiheit/`, English
-/// under `/barrierefreiheit/en/`). [lang] as from [legalLanguageFor].
+/// Accessibility statement on the web version (`/accessibility/`, English
+/// under `/accessibility/en/`). [lang] as from [legalLanguageFor].
 String accessibilityStatementUrl(String webBaseUrl, String lang) {
   final base = webBaseUrl.endsWith('/')
       ? webBaseUrl.substring(0, webBaseUrl.length - 1)
       : webBaseUrl;
-  return lang == 'de'
-      ? '$base/barrierefreiheit/'
-      : '$base/barrierefreiheit/en/';
+  return lang == 'de' ? '$base/accessibility/' : '$base/accessibility/en/';
 }
 
 enum LegalBlockType { h1, h2, p, ul, link, mail }

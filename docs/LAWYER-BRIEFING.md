@@ -24,7 +24,7 @@ Jeder Punkt nennt die Stelle, an der der heutige Text oder die Umsetzung steht.
 
 ### Impressum und Medienrecht
 
-1. Impressum nach § 5 DDG, Angaben nach § 18 Abs. 2 MStV und § 27a UStG. Texte: [assets/legal/de/legal-notice.json](../assets/legal/de/legal-notice.json) (verbindlich), [assets/legal/en/legal-notice.json](../assets/legal/en/legal-notice.json), Web: [web/legal-notice/index.html](../web/legal-notice/index.html). Die Platzhalter füllt LineFM Studios über [assets/legal/placeholders.json](../assets/legal/placeholders.json). Bis zur Prüfung zeigen App und Web oben den Hinweis „ENTWURF“.
+1. Impressum nach § 5 DDG, Angaben nach § 18 Abs. 2 MStV und § 27a UStG. Texte: [assets/legal/de/legal_notice.json](../assets/legal/de/legal_notice.json) (verbindlich), [assets/legal/en/legal_notice.json](../assets/legal/en/legal_notice.json), Web: [web/legal-notice/index.html](../web/legal-notice/index.html). Die Platzhalter füllt LineFM Studios über [assets/legal/placeholders.json](../assets/legal/placeholders.json). Bis zur Prüfung zeigen App und Web oben den Hinweis „ENTWURF“.
 2. MStV: Ist die App ein journalistisch-redaktionelles Telemedium im Sinne von § 18 Abs. 2 MStV, und wer ist verantwortlich? Zuständige Aufsicht (Landesmedienanstalt).
 3. Formulierung zu Anbieter und Entwickler im Abschnitt „Über diese App“ (Betreiber, RadioGruppe, LineFM Studios, Entwickler Tim Hauke).
 

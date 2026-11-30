@@ -264,15 +264,11 @@ const Map<String, Map<String, String>> _ui = <String, Map<String, String>>{
 const List<String> legalKinds = <String>['legal-notice', 'privacy'];
 
 /// Information pages without placeholders (tool/pages), indexable.
-const List<String> infoKinds = <String>[
-  'lizenz',
-  'support',
-  'barrierefreiheit',
-];
+const List<String> infoKinds = <String>['license', 'support', 'accessibility'];
 
 /// Information pages that still need a legal review: draft marker in the
 /// page, placeholders from the operator data, noindex while any is open.
-const List<String> draftInfoKinds = <String>['barrierefreiheit'];
+const List<String> draftInfoKinds = <String>['accessibility'];
 
 /// Sitemap with the draft info pages: entries of [draftInfoKinds] are listed
 /// only when [indexable] (no open placeholder, same rule as noindex).
@@ -316,8 +312,12 @@ String sitemapWithDraftPages(
 
 /// Source JSON of a page.
 String docPath(String kind, String lang) => legalKinds.contains(kind)
-    ? 'assets/legal/$lang/$kind.json'
+    ? 'assets/legal/$lang/${legalAssetName(kind)}.json'
     : 'tool/pages/$lang/$kind.json';
+
+/// File name (snake_case, without extension) of a legal text. The public
+/// web path (`legal-notice`) is stored in the `path` field of the JSON.
+String legalAssetName(String kind) => kind.replaceAll('-', '_');
 
 /// Path of the page: de under /KIND/, en under /KIND/en/.
 String pagePath(String kind, String lang) =>
@@ -482,9 +482,9 @@ ${isLegal || draftInfoKinds.contains(kind) ? '<!-- ENTWURF: Rechtstext muss vor 
 <nav aria-label="${ui['nav']}">
 <a href="${pagePath('legal-notice', lang)}"${kind == 'legal-notice' ? ' aria-current="page"' : ''}>${ui['imprint']}</a>
 <a href="${pagePath('privacy', lang)}"${kind == 'privacy' ? ' aria-current="page"' : ''}>${ui['privacy']}</a>
-<a href="${pagePath('lizenz', lang)}"${kind == 'lizenz' ? ' aria-current="page"' : ''}>${ui['license']}</a>
+<a href="${pagePath('license', lang)}"${kind == 'license' ? ' aria-current="page"' : ''}>${ui['license']}</a>
 <a href="${pagePath('support', lang)}"${kind == 'support' ? ' aria-current="page"' : ''}>${ui['support']}</a>
-<a href="${pagePath('barrierefreiheit', lang)}"${kind == 'barrierefreiheit' ? ' aria-current="page"' : ''}>${ui['a11y']}</a>
+<a href="${pagePath('accessibility', lang)}"${kind == 'accessibility' ? ' aria-current="page"' : ''}>${ui['a11y']}</a>
 <a href="${escapeHtml(switchUrl)}" hreflang="$other" lang="$other">${ui['switchLabel']}</a>
 </nav>
 </header>
@@ -604,6 +604,13 @@ Future<void> main(List<String> args) async {
   for (final String kind in <String>[...legalKinds, ...infoKinds]) {
     for (final String lang in <String>['de', 'en']) {
       final Map<String, Object?> doc = _readDoc(docPath(kind, lang));
+      if (legalKinds.contains(kind) && doc['path'] != kind) {
+        stderr.writeln(
+          'gen_legal_html: ERROR: ${docPath(kind, lang)} must carry "path": "$kind".',
+        );
+        exitCode = 2;
+        return;
+      }
       allOpen.addAll(openPlaceholders(doc, providers, values));
       final String dir = lang == 'de' ? '$out/$kind' : '$out/$kind/en';
       _write(
@@ -624,7 +631,7 @@ Future<void> main(List<String> args) async {
   if (args.contains('--fill-assets')) {
     for (final String lang in <String>['de', 'en']) {
       for (final String kind in <String>['legal-notice', 'privacy']) {
-        final File f = File('assets/legal/$lang/$kind.json');
+        final File f = File(docPath(kind, lang));
         f.writeAsStringSync(substituteJsonText(f.readAsStringSync(), values));
       }
     }

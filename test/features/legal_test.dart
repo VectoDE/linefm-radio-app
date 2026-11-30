@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
@@ -103,11 +104,11 @@ void main() {
     test('accessibility statement per language', () {
       expect(
         accessibilityStatementUrl('https://app.linefm.de', 'de'),
-        'https://app.linefm.de/barrierefreiheit/',
+        'https://app.linefm.de/accessibility/',
       );
       expect(
         accessibilityStatementUrl('https://example.org/', 'en'),
-        'https://example.org/barrierefreiheit/en/',
+        'https://example.org/accessibility/en/',
       );
     });
   });
@@ -193,6 +194,22 @@ void main() {
         }
       },
     );
+  });
+
+  group('legal asset files', () {
+    test('snake_case file names carry the public web path in "path"', () {
+      for (final LegalKind kind in LegalKind.values) {
+        expect(kind.assetName, matches(RegExp(r'^[a-z]+(_[a-z]+)*$')));
+        for (final String lang in <String>['de', 'en']) {
+          final Map<String, Object?> json = jsonDecode(
+            File('assets/legal/$lang/${kind.assetName}.json')
+                .readAsStringSync(),
+          ) as Map<String, Object?>;
+          expect(json['path'], kind.webPath, reason: '$lang/${kind.assetName}');
+        }
+        expect(kind.webUri.path, '/${kind.webPath}/');
+      }
+    });
   });
 
   group('LegalScreen', () {

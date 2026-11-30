@@ -93,7 +93,8 @@ void main() {
         for (final String kind in <String>['legal-notice', 'privacy']) {
           used.addAll(
             findPlaceholders(
-              File('assets/legal/$lang/$kind.json').readAsStringSync(),
+              File('assets/legal/$lang/${legalAssetName(kind)}.json')
+                  .readAsStringSync(),
             ),
           );
         }

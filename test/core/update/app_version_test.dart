@@ -119,6 +119,31 @@ void main() {
       }
     });
 
+    test('a breaking change after 1.0 starts a beta of the next major', () {
+      expect(
+        nextVersion(
+          last: v('v1.4.2'),
+          allowed: ReleaseStage.stable,
+          change: ChangeKind.major,
+        ).toString(),
+        '2.0.0-beta.1',
+      );
+      expect(
+        nextVersion(
+          last: v('v2.0.0-beta.1'),
+          allowed: ReleaseStage.rc,
+        ).toString(),
+        '2.0.0-beta.2',
+      );
+      expect(
+        nextVersion(
+          last: v('v2.0.0-beta.2'),
+          allowed: ReleaseStage.stable,
+        ).toString(),
+        '2.0.0',
+      );
+    });
+
     test('every further merge is a patch release in 0.x', () {
       expect(
         nextVersion(
@@ -257,7 +282,7 @@ void main() {
           allowed: ReleaseStage.stable,
           change: changeKindOf(['feat!: new']),
         ).toString(),
-        '2.0.0',
+        '2.0.0-beta.1',
       );
     });
 

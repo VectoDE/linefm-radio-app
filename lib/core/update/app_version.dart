@@ -208,7 +208,8 @@ const SemVer firstVersion = SemVer(0, 1, 0);
 ///   - otherwise a patch bump (0.1.0 -> 0.1.1).
 /// - 1.0.0-rc.N: rc.N+1 until nothing is open, then 1.0.0. A ticket that
 ///   opens again never moves the version back.
-/// - From 1.0.0: SemVer bump after [change].
+/// - From 1.0.0: SemVer bump after [change]; a breaking change starts the
+///   next major as X.0.0-beta.1, which then counts up like an rc.
 SemVer nextVersion({
   required SemVer? last,
   required ReleaseStage allowed,
@@ -235,7 +236,7 @@ SemVer nextVersion({
   }
   if (current == ReleaseStage.stable) {
     return switch (change) {
-      ChangeKind.major => SemVer(last.major + 1, 0, 0),
+      ChangeKind.major => SemVer(last.major + 1, 0, 0, 'beta.1'),
       ChangeKind.minor => SemVer(last.major, last.minor + 1, 0),
       ChangeKind.patch => SemVer(last.major, last.minor, last.patch + 1),
     };

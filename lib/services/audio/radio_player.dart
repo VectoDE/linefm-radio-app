@@ -25,6 +25,11 @@ enum RadioSignal {
 abstract interface class RadioPlayer {
   Stream<RadioSignal> get signals;
 
+  /// Ticks whenever new audio data arrives (buffered position grows or
+  /// stream metadata comes in). Backends that cannot report this never
+  /// tick; the stall watchdog then relies on [signals] alone.
+  Stream<void> get progress;
+
   /// Loads [url] without starting playback. Throws on load errors.
   ///
   /// Loading and starting are separate so the handler can check,
@@ -64,6 +69,8 @@ class JustAudioRadioPlayer implements RadioPlayer {
       (_) {},
       onError: (Object _) => _emit(RadioSignal.error),
     );
+    _bufferSub = _player.bufferedPositionStream.listen(_onBuffered);
+    _icySub = _player.icyMetadataStream.listen((_) => _tick());
   }
 
   final AudioPlayer _player;
@@ -71,10 +78,27 @@ class JustAudioRadioPlayer implements RadioPlayer {
       StreamController<RadioSignal>.broadcast();
   late final StreamSubscription<PlayerState> _stateSub;
   late final StreamSubscription<PlaybackEvent> _eventSub;
+  late final StreamSubscription<Duration> _bufferSub;
+  late final StreamSubscription<IcyMetadata?> _icySub;
+  final StreamController<void> _progress = StreamController<void>.broadcast();
   RadioSignal? _last;
+  Duration _lastBuffered = Duration.zero;
 
   @override
   Stream<RadioSignal> get signals => _signals.stream;
+
+  @override
+  Stream<void> get progress => _progress.stream;
+
+  void _onBuffered(Duration buffered) {
+    if (buffered <= _lastBuffered) return;
+    _lastBuffered = buffered;
+    _tick();
+  }
+
+  void _tick() {
+    if (!_progress.isClosed) _progress.add(null);
+  }
 
   void _emit(RadioSignal signal) {
     // Always report errors, otherwise only changes.
@@ -100,6 +124,7 @@ class JustAudioRadioPlayer implements RadioPlayer {
   @override
   Future<void> load(Uri url) async {
     _last = null;
+    _lastBuffered = Duration.zero;
     await _player.setAudioSource(AudioSource.uri(url));
   }
 
@@ -122,7 +147,10 @@ class JustAudioRadioPlayer implements RadioPlayer {
   Future<void> dispose() async {
     await _stateSub.cancel();
     await _eventSub.cancel();
+    await _bufferSub.cancel();
+    await _icySub.cancel();
     await _signals.close();
+    await _progress.close();
     await _player.dispose();
   }
 }

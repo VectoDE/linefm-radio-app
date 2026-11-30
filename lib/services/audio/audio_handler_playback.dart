@@ -27,16 +27,40 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
       case RadioSignal.playing:
         _timeoutTimer?.cancel();
         _reconnectAttempt = 0;
+        _stallTimer?.cancel();
+        if (_progressSeen) _armStallWatchdog();
         _markPlaying();
       case RadioSignal.buffering:
-        // A short rebuffer during operation does not change the status.
-        break;
+        // A short rebuffer during operation does not change the status,
+        // but one that never ends is a silent drop (e.g. at a track change).
+        if (_state.status == PlayerStatus.playing) _armStallWatchdog();
       case RadioSignal.ended:
       case RadioSignal.error:
         _onFailure(signal.name);
       case RadioSignal.idle:
-        break;
+        // The backend released the stream on its own (some backends report
+        // the end of a live stream as idle instead of completed). Stops and
+        // switches leave the playing status first, so this is a drop.
+        if (_state.status == PlayerStatus.playing) _onFailure('idle');
     }
+  }
+
+  void _onProgress() {
+    if (_desired == null) return;
+    _progressSeen = true;
+    if (_state.status == PlayerStatus.playing) _armStallWatchdog();
+  }
+
+  /// (Re)starts the stall watchdog for the current connection.
+  void _armStallWatchdog() {
+    _stallTimer?.cancel();
+    final gen = _generation;
+    _stallTimer = Timer(stallTimeout, () {
+      if (gen != _generation || _desired == null) return;
+      if (_state.status != PlayerStatus.playing) return;
+      logInfo('Playback stalled for ${stallTimeout.inSeconds} s, reconnecting');
+      _onFailure('stall');
+    });
   }
 
   void _markPlaying() {
@@ -67,6 +91,7 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
     _errorMessage = reason;
     _timeoutTimer?.cancel();
     _minDurationTimer?.cancel();
+    _stallTimer?.cancel();
     // First connect failed: error immediately (UI shows retry).
     // Drop of a running playback: reconnect automatically.
     final wasEstablished =
@@ -84,6 +109,11 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
       return;
     }
     _reconnectAttempt++;
+    _progressSeen = false;
+    logInfo(
+      'Stream dropped ($reason), reconnect $_reconnectAttempt/'
+      '${reconnectPolicy.maxAttempts} in ${delay.inMilliseconds} ms',
+    );
     final gen = ++_generation;
     _emit(_state.copyWith(status: PlayerStatus.reconnecting));
     unawaited(_player.stop().catchError((Object _) {}));
@@ -116,6 +146,7 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
     _reconnectTimer?.cancel();
     _timeoutTimer?.cancel();
     _minDurationTimer?.cancel();
+    _stallTimer?.cancel();
   }
 
   void _emit(PlayerUiState s) {

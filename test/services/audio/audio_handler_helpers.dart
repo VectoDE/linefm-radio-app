@@ -27,6 +27,16 @@ class FakeRadioPlayer implements RadioPlayer {
 
   void emit(RadioSignal s) => _signals.add(s);
 
+  final StreamController<void> _progress = StreamController<void>.broadcast(
+    sync: true,
+  );
+
+  @override
+  Stream<void> get progress => _progress.stream;
+
+  /// Simulates arriving audio data.
+  void tick() => _progress.add(null);
+
   @override
   Future<void> load(Uri url) async {
     opened.add(url);
@@ -56,7 +66,10 @@ class FakeRadioPlayer implements RadioPlayer {
   Future<void> setVolume(double v) async => volume = v;
 
   @override
-  Future<void> dispose() => _signals.close();
+  Future<void> dispose() async {
+    await _signals.close();
+    await _progress.close();
+  }
 }
 
 const ms = Duration(milliseconds: 1);
@@ -64,9 +77,11 @@ const ms = Duration(milliseconds: 1);
 LinefmAudioHandler handler(
   FakeRadioPlayer player, {
   Duration minConnect = Duration.zero,
+  Duration stall = const Duration(seconds: 15),
 }) => LinefmAudioHandler(
   player: player,
   minConnectDuration: minConnect,
+  stallTimeout: stall,
   connectTimeout: const Duration(milliseconds: 200),
   reconnectPolicy: const ReconnectPolicy(
     delays: <Duration>[ms, ms, ms, ms, ms],

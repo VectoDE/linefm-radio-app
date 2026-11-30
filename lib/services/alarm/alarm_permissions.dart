@@ -4,36 +4,36 @@ import 'package:flutter/services.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/features/alarm/alarm_hooks.dart';
 
-/// Systemfreigaben des Android-Weckers.
+/// System permissions of the Android alarm.
 ///
-/// `SCHEDULE_EXACT_ALARM` (Android 12+, ab 14 standardmaessig verweigert) ist
-/// die einzige Genauigkeits-Berechtigung der App; `USE_EXACT_ALARM` wird nicht
-/// verwendet (Play erlaubt sie nur Wecker-/Kalender-Apps als Kernfunktion,
-/// Spec 2.2). `USE_FULL_SCREEN_INTENT` (Android 14+) steht fuer das
-/// Vollbild-Wecken; fehlt sie, faellt der Wecker auf eine Benachrichtigung
-/// hoher Prioritaet zurueck.
+/// `SCHEDULE_EXACT_ALARM` (Android 12+, denied by default from 14) is
+/// the only precision permission of the app; `USE_EXACT_ALARM` is not
+/// used (Play allows it only for alarm/calendar apps as a core function,
+/// spec 2.2). `USE_FULL_SCREEN_INTENT` (Android 14+) stands for
+/// full-screen waking; if it is missing, the alarm falls back to a
+/// high-priority notification.
 abstract interface class AlarmPermissionGateway {
-  /// Darf die App genaue Alarme planen? (vor Android 12 immer ja)
+  /// May the app schedule exact alarms? (always yes before Android 12)
   Future<bool> canScheduleExactAlarms();
 
-  /// Oeffnet die Systemeinstellung "Alarme und Erinnerungen".
+  /// Opens the system setting "Alarms & reminders".
   Future<void> openExactAlarmSettings();
 
-  /// Darf die App Vollbild-Benachrichtigungen zeigen? (vor Android 14 ja)
+  /// May the app show full-screen notifications? (yes before Android 14)
   Future<bool> canUseFullScreenIntent();
 
-  /// Oeffnet die Systemeinstellung "Vollbild-Benachrichtigungen".
+  /// Opens the system setting "Full-screen notifications".
   Future<void> openFullScreenIntentSettings();
 
-  /// Mitteilungen erlauben (Android 13+, fuer die Weck-Benachrichtigung).
+  /// Allow notifications (Android 13+, for the alarm notification).
   Future<void> requestNotifications();
 
-  /// Hat sich seit dem letzten Aufruf Zeitzone oder Uhrzeit geaendert? Liest
-  /// und loescht das Merkzeichen des nativen `TimeChangeReceiver`.
+  /// Has the time zone or clock changed since the last call? Reads
+  /// and clears the marker of the native `TimeChangeReceiver`.
   Future<bool> consumeRescheduleFlag();
 }
 
-/// Kanal zu `AlarmChannel.kt` (android/app/src/main/kotlin/de/linefm/app).
+/// Channel to `AlarmChannel.kt` (android/app/src/main/kotlin/de/linefm/app).
 class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
   const SystemAlarmPermissionGateway();
 
@@ -47,7 +47,7 @@ class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
     } on MissingPluginException {
       return true;
     } on PlatformException catch (e) {
-      logInfo('Wecker-Freigabe $method: $e');
+      logInfo('Alarm permission $method: $e');
       return true;
     }
   }
@@ -56,9 +56,9 @@ class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
     try {
       await _channel.invokeMethod<void>(method);
     } on MissingPluginException {
-      // Keine native Seite (Test, Desktop).
+      // No native side (test, desktop).
     } on PlatformException catch (e) {
-      logInfo('Wecker-Freigabe $method: $e');
+      logInfo('Alarm permission $method: $e');
     }
   }
 
@@ -86,7 +86,7 @@ class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
     } on MissingPluginException {
       return false;
     } on PlatformException catch (e) {
-      logInfo('Wecker-Merkzeichen: $e');
+      logInfo('Alarm marker: $e');
       return false;
     }
   }
@@ -95,9 +95,9 @@ class SystemAlarmPermissionGateway implements AlarmPermissionGateway {
 bool get _isAndroid =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-/// Ist der Wecker auf dieser Plattform voll einsatzfaehig? Nur Android kennt
-/// eine fehlende Freigabe; sonst immer `true`. Fragt zusaetzlich nach der
-/// Mitteilungs-Erlaubnis.
+/// Is the alarm fully usable on this platform? Only Android knows
+/// a missing permission; otherwise always `true`. Additionally asks for the
+/// notification permission.
 Future<bool> alarmPermissionCheck(
   AlarmPermissionGateway gateway, {
   bool? isAndroid,
@@ -107,7 +107,7 @@ Future<bool> alarmPermissionCheck(
   return gateway.canScheduleExactAlarms();
 }
 
-/// Oeffnet die Systemeinstellung fuer genaue Alarme (nur Android).
+/// Opens the system setting for exact alarms (Android only).
 Future<void> alarmOpenSystemSettings(
   AlarmPermissionGateway gateway, {
   bool? isAndroid,
@@ -116,8 +116,8 @@ Future<void> alarmOpenSystemSettings(
   await gateway.openExactAlarmSettings();
 }
 
-/// Stiller Stand beider Freigaben (ohne Rueckfrage), fuer den dauerhaften
-/// Hinweis im Wecker-Screen.
+/// Silent state of both permissions (without asking), for the persistent
+/// notice on the alarm screen.
 Future<AlarmPermissionStatus> alarmPermissionStatus(
   AlarmPermissionGateway gateway, {
   bool? isAndroid,
@@ -129,7 +129,7 @@ Future<AlarmPermissionStatus> alarmPermissionStatus(
   );
 }
 
-/// Zeitzone/Uhrzeit seit dem letzten Mal geaendert (nur Android).
+/// Time zone/clock changed since the last time (Android only).
 Future<bool> alarmConsumeRescheduleFlag(
   AlarmPermissionGateway gateway, {
   bool? isAndroid,
@@ -138,7 +138,7 @@ Future<bool> alarmConsumeRescheduleFlag(
   return gateway.consumeRescheduleFlag();
 }
 
-/// Oeffnet die Systemeinstellung fuer Vollbild-Benachrichtigungen (Android).
+/// Opens the system setting for full-screen notifications (Android).
 Future<void> alarmOpenFullScreenSettings(
   AlarmPermissionGateway gateway, {
   bool? isAndroid,

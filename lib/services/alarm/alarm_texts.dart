@@ -1,11 +1,11 @@
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 
-/// Texte der System-Benachrichtigung des Weckers (Android-Dienst und iOS-
-/// Mitteilung laufen ausserhalb des Widget-Baums, daher ohne BuildContext).
-/// Quelle sind die ARB-Dateien: `alarmNotificationTitle`,
-/// `alarmDismiss`, `alarmSnooze`, `alarmNotificationBody`. Folgt der
-/// Systemsprache: Deutsch, sonst Englisch.
+/// Texts of the system notification of the alarm (Android service and iOS
+/// notification run outside the widget tree, hence without BuildContext).
+/// The source is the ARB files: `alarmNotificationTitle`,
+/// `alarmDismiss`, `alarmSnooze`, `alarmNotificationBody`. Follows the
+/// system language: German, otherwise English.
 class AlarmTexts {
   const AlarmTexts({
     required this.title,

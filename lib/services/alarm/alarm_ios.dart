@@ -7,23 +7,23 @@ import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/alarm/alarm_texts.dart';
 
-/// iOS: lokale Mitteilung mit Systemton (`UNCalendarNotificationTrigger`,
-/// Stunde/Minute, Wochentage, `repeats: true`). iOS startet keine App zu
-/// fester Zeit; Antippen der Mitteilung oeffnet `linefm://play?station=slug`
-/// und startet den Sender ueber die Deep-Link-Auswertung. Kein Hintergrund-
-/// Audio-Trick (App-Review 2.5.4).
+/// iOS: local notification with system sound (`UNCalendarNotificationTrigger`,
+/// hour/minute, weekdays, `repeats: true`). iOS does not start an app at a
+/// fixed time; tapping the notification opens `linefm://play?station=slug`
+/// and starts the station via the deep link handling. No background
+/// audio trick (App Review 2.5.4).
 ///
-/// Dart-Seite des Kanals `de.linefm.app/alarm_ios`. Native Seite (Swift,
-/// Paket P17) muss folgende Methoden bereitstellen:
+/// Dart side of the channel `de.linefm.app/alarm_ios`. The native side (Swift,
+/// package P17) must provide the following methods:
 ///
 /// * `requestPermission` -> `bool` (UNUserNotificationCenter, alert + sound)
-/// * `schedule` mit `{id, hour, minute, weekdays (Liste von Ints)
-///   (ISO 1 = Montag, leer = einmalig), title: String, body: String,
-///   url: String}` -> ersetzt Mitteilungen mit dieser `id` (je Wochentag eine
-///   Kennung `id#wochentag`); Ton `UNNotificationSound.default`.
-/// * `cancel` mit `{id: String}` -> entfernt alle zugehoerigen Mitteilungen.
-/// * `retain` mit `{ids: Liste von Strings}` -> entfernt alle Mitteilungen
-///   der App-Weckerregeln, deren `id` nicht in der Liste steht.
+/// * `schedule` with `{id, hour, minute, weekdays (list of ints)
+///   (ISO 1 = Monday, empty = one-time), title: String, body: String,
+///   url: String}` -> replaces notifications with this `id` (one
+///   identifier `id#weekday` per weekday); sound `UNNotificationSound.default`.
+/// * `cancel` with `{id: String}` -> removes all related notifications.
+/// * `retain` with `{ids: list of strings}` -> removes all notifications
+///   of the app alarm rules whose `id` is not in the list.
 class IosAlarmPlatform implements AlarmPlatform {
   IosAlarmPlatform({MethodChannel? channel, this._texts})
     : _channel = channel ?? const MethodChannel(channelName);
@@ -49,7 +49,7 @@ class IosAlarmPlatform implements AlarmPlatform {
       return;
     }
     final texts = _texts ?? AlarmTexts.system();
-    // Entfernter Sender: wie der Wecker selbst der erste der Liste.
+    // Removed station: like the alarm itself the first of the list.
     final station = alarmStationFor(rule.stationSlug);
     try {
       await _channel.invokeMethod<bool>('requestPermission');
@@ -63,7 +63,7 @@ class IosAlarmPlatform implements AlarmPlatform {
         'url': 'linefm://play?station=${station.slug}',
       });
     } on MissingPluginException {
-      logInfo('Wecker iOS: nativer Kanal $channelName fehlt.');
+      logInfo('Alarm iOS: native channel $channelName missing.');
     }
   }
 
@@ -74,7 +74,7 @@ class IosAlarmPlatform implements AlarmPlatform {
         'id': ruleId,
       });
     } on MissingPluginException {
-      logInfo('Wecker iOS: nativer Kanal $channelName fehlt.');
+      logInfo('Alarm iOS: native channel $channelName missing.');
     }
   }
 
@@ -92,7 +92,7 @@ class IosAlarmPlatform implements AlarmPlatform {
         'ids': knownRuleIds.toList(),
       });
     } on MissingPluginException {
-      logInfo('Wecker iOS: nativer Kanal $channelName fehlt.');
+      logInfo('Alarm iOS: native channel $channelName missing.');
     }
   }
 

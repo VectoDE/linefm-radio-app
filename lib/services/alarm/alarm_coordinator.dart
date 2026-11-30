@@ -14,16 +14,16 @@ import 'package:linefm_radio/services/audio/playback_service.dart';
 
 part 'alarm_types.dart';
 
-/// Initialisiert die Plattform-Seite des Weckers vor `runApp` (Android:
-/// Paket `alarm`; sonst nichts).
+/// Initializes the platform side of the alarm before `runApp` (Android:
+/// `alarm` package; otherwise nothing).
 Future<void> initAlarm() => platforms.initAlarmPlatform();
 
 Future<void> _systemBeep() => SystemSound.play(SystemSoundType.alert);
 
-/// Weckerverhalten: Plant Regeln, startet beim Klingeln den Sender mit
-/// Lautstaerke-Rampe und beendet den Weckton erst, wenn der Stream der
-/// Ziel-Station wirklich spielt. Scheitert der Stream (offline), klingelt der
-/// Weckton weiter (kein stilles Verschlafen, Spec 2.2).
+/// Alarm behaviour: schedules rules, on ringing starts the station with a
+/// volume ramp and ends the alarm tone only when the stream of the
+/// target station is actually playing. If the stream fails (offline), the
+/// alarm tone keeps ringing (no silent oversleeping, spec 2.2).
 class DefaultAlarmCoordinator implements AlarmCoordinator {
   DefaultAlarmCoordinator({
     required this.platform,
@@ -48,20 +48,20 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
   final Clock _clock;
   final PlaybackService _playback;
 
-  /// Waehlt und startet einen Sender (App-Weg ueber den PlayerController).
+  /// Selects and starts a station (app path via the PlayerController).
   final Future<void> Function(Station station) startStation;
 
-  /// Aktuelle Regeln (aus dem Speicher; funktioniert auch nach Kaltstart).
+  /// Current rules (from storage; also works after a cold start).
   final List<AlarmRule> Function() rules;
 
-  /// Speichert eine geaenderte Regel (einmaliger Wecker nach dem Klingeln,
-  /// verpasster Termin): schaltet sie aus.
+  /// Saves a changed rule (one-time alarm after ringing,
+  /// missed occurrence): switches it off.
   final Future<void> Function(AlarmRule updated)? onRuleFired;
 
-  /// Desktop: Fenster zeigen und fokussieren.
+  /// Desktop: show and focus the window.
   final Future<void> Function()? bringToFront;
 
-  /// Ersatzton, wenn weder Plattform-Ton noch Stream laufen (Desktop/Web).
+  /// Fallback tone if neither platform tone nor stream is running (desktop/web).
   final Future<void> Function() beep;
 
   final double rampStart;
@@ -80,22 +80,22 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
   Timer? _bannerTimer;
   AlarmRing? _activeRing;
 
-  /// Klingeln, das der Nutzer waehrend des Sendestarts geschlummert hat.
+  /// Ringing that the user snoozed while the station was starting.
   AlarmRing? _snoozedRing;
 
-  /// Aenderungen, die der Koordinator selbst ausloest (Einmal-Wecker schaltet
-  /// sich aus): kein Nutzer-Ausschalten.
+  /// Changes the coordinator triggers itself (one-time alarm switches
+  /// itself off): not a user switch-off.
   int _internalChange = 0;
 
-  /// Zuletzt gesehener Einschaltzustand je Regel (erkennt Ausschalten durch
-  /// den Nutzer).
+  /// Last seen enabled state per rule (detects switch-off by
+  /// the user).
   Map<String, bool> _enabledBefore = <String, bool>{};
   final Set<String> _handled = <String>{};
 
-  /// Regel-IDs, die zuletzt geplant waren (erkennt geloeschte Regeln).
+  /// Rule IDs that were scheduled last (detects deleted rules).
   Set<String> _known = <String>{};
 
-  /// Regel-IDs, fuer die gerade eine Schlummer-Wiederholung geplant ist.
+  /// Rule IDs for which a snooze repeat is currently scheduled.
   final Set<String> _snoozing = <String>{};
 
   @override
@@ -124,16 +124,16 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
     for (final rule in rules) {
       final at = rule.firesAt;
       if (rule.enabled && !rule.repeats && at != null && !at.isAfter(now)) {
-        // Einmaliger Termin liegt hinter uns (verpasst oder gerade
-        // klingelnd): ausschalten statt auf morgen zu legen.
+        // One-time occurrence is in the past (missed or currently
+        // ringing): switch off instead of moving it to tomorrow.
         await _fired(rule.copyWith(enabled: false));
         continue;
       }
       await platform.schedule(rule);
-      // Nur wenn der Nutzer die Regel selbst von an auf aus stellt, entfaellt
-      // auch ihr Schlummer-Termin. Nach einem Neustart (kein Vorzustand) oder
-      // wenn sich ein Einmal-Wecker nach dem Klingeln selbst ausschaltet, bleibt
-      // ein geschlummerter Termin erhalten.
+      // Only if the user switches the rule from on to off themselves, its
+      // snooze occurrence is dropped too. After a restart (no previous state) or
+      // if a one-time alarm switches itself off after ringing, a snoozed
+      // occurrence is kept.
       if (!rule.enabled && before[rule.id] == true && _internalChange == 0) {
         _snoozing.remove(rule.id);
         await platform.cancel('${rule.id}$snoozeSuffix');
@@ -142,14 +142,14 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
     await platform.removeOrphans(ids);
   }
 
-  /// Wecker klingelt: Sender mit Rampe starten, Ton erst bei laufendem Stream
-  /// der Ziel-Station beenden, danach naechste Termine planen. Oeffentlich
-  /// fuer Tests.
+  /// Alarm rings: start the station with a ramp, end the tone only when the stream
+  /// of the target station is running, then schedule the next occurrences. Public
+  /// for tests.
   Future<void> handleRing(AlarmRing ring) async {
     if (!_handled.add(ring.key)) return;
     final rule = _ruleById(ring.baseRuleId);
     if (rule == null) {
-      // Regel inzwischen geloescht: Ton nicht weiter klingeln lassen.
+      // Rule deleted in the meantime: do not let the tone ring on.
       await platform.silence(ring);
       return;
     }
@@ -162,14 +162,14 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
     try {
       await bringToFront?.call();
     } on Object {
-      // Fenster zeigen ist nur Komfort.
+      // Showing the window is only a convenience.
     }
 
     final ok = await _startAndAwaitPlaying(station, start);
     if (!identical(_activeRing, ring)) {
-      // Der Nutzer hat im Banner waehrend der Wartezeit geschlummert oder
-      // ausgeschaltet: weder Rampe noch Piepton. Nach Schlummern das Radio
-      // wieder stoppen, das inzwischen angelaufen sein kann.
+      // The user snoozed or switched off in the banner during the wait:
+      // neither ramp nor beep. After snoozing stop the radio
+      // again, which may have started in the meantime.
       if (identical(_snoozedRing, ring)) {
         _snoozedRing = null;
         await _playback.stopPlayback();
@@ -181,8 +181,8 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
           _startRamp(from: start, to: target);
           _armBannerTimeout();
         case AlarmRingState.snoozed:
-          // Nutzer hat in der Benachrichtigung geschlummert: Radio aus, der
-          // native Termin bleibt bestehen.
+          // User snoozed in the notification: radio off, the
+          // native occurrence stays.
           _rampTimer?.cancel();
           await _playback.stopPlayback();
           _clearRinging();
@@ -191,7 +191,7 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
           _armBannerTimeout();
       }
     } else if (!platform.ringsItself) {
-      // Ohne Stream bleiben Banner und Piepton, bis der Nutzer waehlt.
+      // Without a stream the banner and beep stay until the user chooses.
       _startBeeping();
     }
     if (ring.isSnoozeRing) {
@@ -201,7 +201,7 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
     }
   }
 
-  /// Startet den Sender und wartet auf `playing` genau dieser Station.
+  /// Starts the station and waits for `playing` of exactly this station.
   Future<bool> _startAndAwaitPlaying(Station station, double volume) async {
     final done = Completer<bool>();
     bool matches(PlayerUiState s) => s.isPlaying && s.station == station;
@@ -215,7 +215,7 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
       await startStation(station);
       await _playback.setVolume(volume);
     } on Object {
-      // Stream nicht startbar: Ton klingelt weiter, der Timer meldet false.
+      // Stream cannot be started: tone keeps ringing, the timer reports false.
     }
     if (matches(_playback.state) && !done.isCompleted) done.complete(true);
     final result = await done.future;
@@ -260,8 +260,8 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
     _bannerTimer?.cancel();
   }
 
-  /// Banner blendet sich erst aus, wenn der Stream laeuft; ohne Stream bleibt
-  /// er samt Ersatzton, bis der Nutzer Schlummern oder Aus waehlt.
+  /// Banner fades out only when the stream is running; without a stream it stays
+  /// together with the fallback tone until the user chooses snooze or off.
   void _armBannerTimeout() {
     _bannerTimer?.cancel();
     _bannerTimer = Timer(bannerTimeout, _clearRinging);
@@ -274,9 +274,9 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
     _ringing.value = null;
   }
 
-  /// Einmalige Regeln schalten sich aus, wiederkehrende bekommen neue Termine.
-  /// Ein noch klingelnder Alarm bleibt dabei unberuehrt (Plattform-Vertrag
-  /// von [AlarmPlatform.schedule]).
+  /// One-time rules switch themselves off, recurring ones get new occurrences.
+  /// A still ringing alarm stays untouched (platform contract
+  /// of [AlarmPlatform.schedule]).
   Future<void> _afterFired(AlarmRule rule) async {
     final updated = AlarmSchedule.afterFired(rule);
     if (updated != rule) {
@@ -308,8 +308,8 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
       await _playback.stopPlayback();
     }
     var at = AlarmSchedule.snoozeUntil(_clock.now());
-    // Wecker kennen nur Minuten: aufrunden, damit es nie weniger als 9 Minuten
-    // sind.
+    // Alarms only know minutes: round up so it is never less than 9
+    // minutes.
     if (at.second > 0 || at.millisecond > 0) {
       at = DateTime(at.year, at.month, at.day, at.hour, at.minute + 1);
     }

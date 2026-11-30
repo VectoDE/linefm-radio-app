@@ -8,7 +8,7 @@ import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/alarm/alarm_inapp.dart';
 import 'package:linefm_radio/services/alarm/alarm_ios.dart';
 
-/// Android: Paket `alarm`; iOS: lokale Mitteilung; Desktop: In-App-Timer.
+/// Android: `alarm` package; iOS: local notification; desktop: in-app timer.
 AlarmPlatform createAlarmPlatform({required Clock clock}) =>
     switch (defaultTargetPlatform) {
       TargetPlatform.android => AndroidAlarmPlatform(clock: clock),
@@ -16,13 +16,13 @@ AlarmPlatform createAlarmPlatform({required Clock clock}) =>
       _ => InAppAlarmPlatform(clock: clock),
     };
 
-/// Android: Paket `alarm` starten (plant gespeicherte Alarme neu und meldet
-/// bereits klingelnde). Sonst nichts.
+/// Android: start the `alarm` package (reschedules saved alarms and reports
+/// already ringing ones). Otherwise nothing.
 Future<void> initAlarmPlatform() async {
   if (defaultTargetPlatform != TargetPlatform.android) return;
   try {
     await Alarm.init();
   } on Object catch (e) {
-    logInfo('Wecker: Alarm.init fehlgeschlagen: $e');
+    logInfo('Alarm: Alarm.init failed: $e');
   }
 }

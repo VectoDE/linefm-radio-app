@@ -5,11 +5,11 @@ import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/domain/alarm/alarm_schedule.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 
-/// Desktop und Web: In-App-Timer gegen die Wanduhr. Der Wecker klingelt nur,
-/// solange die App laeuft (Desktop auch minimiert im Tray, Web nur bei
-/// offenem Tab). Die Pruefung alle [interval] (15 s) faengt Ruhezustand und
-/// Uhrspruenge ab: Faellig ist jeder Termin zwischen der letzten Pruefung und
-/// jetzt.
+/// Desktop and web: in-app timer against the wall clock. The alarm rings only
+/// while the app is running (desktop also minimized in the tray, web only with
+/// an open tab). The check every [interval] (15 s) catches sleep mode and
+/// clock jumps: every occurrence between the last check and
+/// now is due.
 class InAppAlarmPlatform implements AlarmPlatform {
   InAppAlarmPlatform({
     required this._clock,
@@ -23,9 +23,9 @@ class InAppAlarmPlatform implements AlarmPlatform {
       StreamController<AlarmRing>.broadcast();
   final Map<String, AlarmRule> _rules = <String, AlarmRule>{};
 
-  /// Zeitpunkt der letzten Pruefung je Regel (Startwert: Planungszeitpunkt,
-  /// damit ein neu gestellter Wecker nicht sofort fuer die Vergangenheit
-  /// klingelt).
+  /// Time of the last check per rule (initial value: scheduling time,
+  /// so that a newly set alarm does not ring immediately for the
+  /// past).
   final Map<String, DateTime> _since = <String, DateTime>{};
   Timer? _timer;
 
@@ -73,7 +73,7 @@ class InAppAlarmPlatform implements AlarmPlatform {
     }
   }
 
-  /// Eine Pruefung gegen die Wanduhr. Oeffentlich fuer Tests.
+  /// A check against the wall clock. Public for tests.
   void check() {
     final now = _clock.now();
     for (final rule in _rules.values.toList()) {

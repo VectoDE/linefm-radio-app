@@ -170,9 +170,16 @@ jobs:
           set -euo pipefail
           mkdir -p tool/perf/out
           base=http://127.0.0.1:8080
-          wasm=$(cd build/web && ls main.*.dart.wasm | head -n1)
-          mjs=$(cd build/web && ls main.*.dart.mjs | head -n1)
-          skwasm=$(cd build/web && ls canvaskit/*/skwasm.wasm 2>/dev/null | head -n1 || true)
+          shopt -s nullglob
+          wasms=(build/web/main.*.dart.wasm)
+          mjss=(build/web/main.*.dart.mjs)
+          skwasms=(build/web/canvaskit/*/skwasm.wasm)
+          test "${#wasms[@]}" -gt 0
+          test "${#mjss[@]}" -gt 0
+          wasm="${wasms[0]#build/web/}"
+          mjs="${mjss[0]#build/web/}"
+          skwasm="${skwasms[0]:-}"
+          skwasm="${skwasm#build/web/}"
           {
             for path in / "/$wasm" "/$mjs" ${skwasm:+"/$skwasm"} /flutter_bootstrap.js /assets/FontManifest.json; do
               echo "### $path"

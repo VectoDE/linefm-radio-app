@@ -79,7 +79,9 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tarball="$(ls dist/*-linux-x64.tar.gz | head -n1)"
+          tarballs=(dist/*-linux-x64.tar.gz)
+          tarball="${tarballs[0]}"
+          test -e "$tarball"
           name="$(basename "$tarball")"
           sha="$(sha256sum "$tarball" | cut -d' ' -f1)"
           url="https://github.com/${REPO}/releases/download/${TAG}/${name}"

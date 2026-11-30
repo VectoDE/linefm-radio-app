@@ -130,7 +130,9 @@ jobs:
         if: steps.gate.outputs.ready == 'true'
         run: |
           set -euo pipefail
-          aab="$(ls dist/*-android.aab | head -n1)"
+          aabs=(dist/*-android.aab)
+          aab="${aabs[0]}"
+          test -e "$aab"
           if ! jarsigner -verify "$aab" 2>&1 | grep -q "jar verified"; then
             echo "::error::The AAB in the release is not signed (upload key was missing at build time, see secrets ANDROID_KEYSTORE_*). Play rejects unsigned bundles."
             exit 1

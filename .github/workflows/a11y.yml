@@ -140,10 +140,12 @@ jobs:
         working-directory: tool/a11y
         run: |
           if [ -f out/axe-report.json ]; then
-            jq -r '"**axe:** \(.summary.runs) runs, \(.summary.violations) violations, \(.summary.unreachable) unreachable, \(.summary.incomplete) undecided (\(.summary.incompleteRules | join(", "))), \(.durationMs / 1000 | floor) s, Commit `\(.commit)`"' out/axe-report.json >> "$GITHUB_STEP_SUMMARY"
-            jq -r '.results[] | select(.error or ((.violations // []) | length > 0)) | "- \(.theme) \(.layout) \(.view): \(.error // ([.violations[] | "\(.id) (\(.impact))"] | join(", ")))"' out/axe-report.json >> "$GITHUB_STEP_SUMMARY"
-            printf '\nUndecided per rule (check manually):\n' >> "$GITHUB_STEP_SUMMARY"
-            jq -r '[.results[] | (.incomplete // [])[] | .id] | group_by(.) | map("- \(.[0]): \(length) views") | .[]' out/axe-report.json >> "$GITHUB_STEP_SUMMARY"
+            {
+              jq -r '"**axe:** \(.summary.runs) runs, \(.summary.violations) violations, \(.summary.unreachable) unreachable, \(.summary.incomplete) undecided (\(.summary.incompleteRules | join(", "))), \(.durationMs / 1000 | floor) s, Commit `\(.commit)`"' out/axe-report.json
+              jq -r '.results[] | select(.error or ((.violations // []) | length > 0)) | "- \(.theme) \(.layout) \(.view): \(.error // ([.violations[] | "\(.id) (\(.impact))"] | join(", ")))"' out/axe-report.json
+              printf '\nUndecided per rule (check manually):\n'
+              jq -r '[.results[] | (.incomplete // [])[] | .id] | group_by(.) | map("- \(.[0]): \(length) views") | .[]' out/axe-report.json
+            } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "**axe:** no report generated" >> "$GITHUB_STEP_SUMMARY"
           fi

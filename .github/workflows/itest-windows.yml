@@ -108,10 +108,13 @@ jobs:
         shell: bash
         run: |
           out="itest-screens"
+          shopt -s nullglob
+          shots=("$out"/*.png)
+          screens=("$out"/*-screen.png)
           {
             echo "### Windows integration test"
             if [ -d "$out" ]; then
-              echo "Screenshots: $(ls "$out"/*.png 2>/dev/null | wc -l) (of which screen captures: $(ls "$out"/*-screen.png 2>/dev/null | wc -l))"
+              echo "Screenshots: ${#shots[@]} (of which screen captures: ${#screens[@]})"
               echo
               echo '```'
               # The German words match log lines printed by the Dart test.
@@ -244,10 +247,12 @@ jobs:
         shell: bash
         run: |
           out="itest-stations"
+          shopt -s nullglob
+          shots=("$out"/*.png)
           {
             echo "### Stations variant (Windows)"
             if [ -d "$out" ]; then
-              echo "Screenshots: $(ls "$out"/*.png 2>/dev/null | wc -l)"
+              echo "Screenshots: ${#shots[@]}"
               echo
               echo '```'
               grep -E '^(Catalog|Screenshot folder)|All tests passed|Some tests failed|\[E\]' "$out/flutter-test.log" | tail -n 20 || true

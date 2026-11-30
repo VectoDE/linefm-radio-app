@@ -39,8 +39,8 @@ void main() {
         'https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ab/600x600bb.jpg',
   );
 
-  group('Widget-Daten', () {
-    test('Werte mit Titel, Status und Texten in App-Sprache', () {
+  group('widget data', () {
+    test('values with title, status and texts in the app language', () {
       final values = AndroidHomeWidgetSync.widgetValues(
         station: main,
         track: track,
@@ -59,7 +59,7 @@ void main() {
       });
     });
 
-    test('ohne Titel: title/artist leer, Englisch als Rueckfall', () {
+    test('without title: title/artist empty, English as fallback', () {
       final values = AndroidHomeWidgetSync.widgetValues(
         station: rap,
         track: null,
@@ -71,7 +71,7 @@ void main() {
       expect(values[HomeWidgetKeys.idleText], 'Tap to play');
     });
 
-    test('Cover: nur https, iTunes auf 300x300', () {
+    test('cover: only https, iTunes at 300x300', () {
       expect(
         AndroidHomeWidgetSync.coverUrlFor(track).toString(),
         'https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ab/300x300bb.jpg',
@@ -100,7 +100,7 @@ void main() {
   });
 
   group('AndroidHomeWidgetSync', () {
-    test('schreibt nur Aenderungen und laedt das Cover einmal', () async {
+    test('writes only changes and loads the cover once', () async {
       final backend = _FakeBackend();
       final fetched = <Uri>[];
       final sync = AndroidHomeWidgetSync(
@@ -119,17 +119,17 @@ void main() {
 
       backend.saved.clear();
       await sync.update(station: main, track: track, playing: false);
-      expect(backend.saved, isEmpty, reason: 'unveraendert');
+      expect(backend.saved, isEmpty, reason: 'unchanged');
       expect(backend.refreshes, 1);
 
       await sync.update(station: main, track: track, playing: true);
       expect(backend.saved, <String>[HomeWidgetKeys.playing]);
-      expect(backend.covers, 1, reason: 'gleiches Cover');
+      expect(backend.covers, 1, reason: 'same cover');
       expect(backend.refreshes, 2);
       expect(fetched, hasLength(1));
     });
 
-    test('ohne Cover wird der Pfad geloescht (Logo-Rueckfall)', () async {
+    test('without a cover the path is deleted (logo fallback)', () async {
       final backend = _FakeBackend();
       final sync = AndroidHomeWidgetSync(
         backend: backend,
@@ -142,7 +142,7 @@ void main() {
       expect(backend.covers, 0);
     });
 
-    test('Fehler im Backend werden geschluckt', () async {
+    test('errors in the backend are swallowed', () async {
       final sync = AndroidHomeWidgetSync(
         backend: _ThrowingBackend(),
         fetchCover: (url) async => null,

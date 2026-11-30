@@ -14,7 +14,7 @@ void main() {
   final main = stationsCatalog.first;
   final rap = stationsCatalog[1];
 
-  test('gestoppt, neuer Sender gewaehlt -> Benachrichtigung zeigt '
+  test('stopped, new station chosen -> notification shows '
       'dessen Titel', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
@@ -26,7 +26,7 @@ void main() {
       Track(artist: 'Alt', title: 'Alter Sender', endsAt: soon),
     );
     await h.stopPlayback();
-    // Die App meldet zuerst die Auswahl, dann deren Titel.
+    // The app reports the selection first, then its title.
     h.recentStation = rap;
     await h.updateNowPlaying(
       rap,
@@ -35,7 +35,7 @@ void main() {
     expect(h.mediaItem.value?.title, 'Neuer Sender');
   });
 
-  test('Wechsel per Medientaste zeigt keinen abgelaufenen Titel', () async {
+  test('switching via media key shows no expired title', () async {
     final player = FakeRadioPlayer();
     final h = handler(player);
     await h.updateNowPlaying(

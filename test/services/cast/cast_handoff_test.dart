@@ -29,7 +29,7 @@ void main() {
   final other = stationsCatalog[1];
 
   group('buildCastMedia', () {
-    test('http-Cover werden nicht an den Receiver gegeben', () {
+    test('http covers are not passed to the receiver', () {
       final media = buildCastMedia(
         station,
         const Track(artist: 'A', title: 'T', artworkUrl: 'http://x/y.jpg'),
@@ -69,7 +69,7 @@ void main() {
       await service.dispose();
     });
 
-    test('Sitzung steht: lokal stoppen, Sender mit Titel übergeben', () async {
+    test('session up: stop locally, hand over station with title', () async {
       await service.connect(tv);
       await settle();
       await settle();
@@ -78,7 +78,7 @@ void main() {
       expect(backend.loads.single.stationName, station.displayName);
     });
 
-    test('Titelwechsel wandert als Metadaten zum Gerät', () async {
+    test('title change travels to the device as metadata', () async {
       await service.connect(tv);
       await settle();
       handoff.onTrack(b);
@@ -87,32 +87,35 @@ void main() {
       expect(backend.loads.last.title, 'Song B');
     });
 
-    test('ohne Sitzung passiert bei Titelwechsel nichts', () async {
+    test('without a session nothing happens on a title change', () async {
       handoff.onTrack(b);
       await settle();
       expect(backend.loads, isEmpty);
     });
 
-    test('lokaler Start während Cast geht zum Gerät (Senderwechsel)', () async {
-      await service.connect(tv);
-      await settle();
-      await settle();
-      stops = 0;
-      active = other;
-      handoff.onLocalState(
-        PlayerUiState(
-          status: PlayerStatus.connecting,
-          station: other,
-          volume: 0.5,
-        ),
-      );
-      await settle();
-      await settle();
-      expect(stops, 1);
-      expect(backend.loads.last.stationName, other.displayName);
-    });
+    test(
+      'local start during cast goes to the device (station switch)',
+      () async {
+        await service.connect(tv);
+        await settle();
+        await settle();
+        stops = 0;
+        active = other;
+        handoff.onLocalState(
+          PlayerUiState(
+            status: PlayerStatus.connecting,
+            station: other,
+            volume: 0.5,
+          ),
+        );
+        await settle();
+        await settle();
+        expect(stops, 1);
+        expect(backend.loads.last.stationName, other.displayName);
+      },
+    );
 
-    test('Lautstärke des Players geht an das Cast-Gerät', () async {
+    test('volume of the player goes to the cast device', () async {
       await service.connect(tv);
       await settle();
       handoff.onLocalState(const PlayerUiState(volume: 0.5));
@@ -122,7 +125,7 @@ void main() {
       expect(backend.volumes, <double>[0.8]);
     });
 
-    test('nach Sitzungsende bleibt lokal alles still', () async {
+    test('after the session ends everything stays quiet locally', () async {
       await service.connect(tv);
       await settle();
       await service.disconnect();
@@ -143,24 +146,21 @@ void main() {
   });
 
   group('createCastService', () {
-    test(
-      'ohne Backend (Web, Desktop, ohne Play-Dienste): Noop, nie verfügbar',
-      () {
-        castBackend = null;
-        final container = ProviderContainer(
-          overrides: <Override>[
-            ...noopServiceOverrides(cast: false),
-            castServiceProvider.overrideWith(createCastService),
-          ],
-        );
-        addTearDown(container.dispose);
-        final service = container.read(castServiceProvider);
-        expect(service, isA<NoopCastService>());
-        expect(service.state.available, isFalse);
-      },
-    );
+    test('without backend (web, desktop, without Play services): no-op, never available', () {
+      castBackend = null;
+      final container = ProviderContainer(
+        overrides: <Override>[
+          ...noopServiceOverrides(cast: false),
+          castServiceProvider.overrideWith(createCastService),
+        ],
+      );
+      addTearDown(container.dispose);
+      final service = container.read(castServiceProvider);
+      expect(service, isA<NoopCastService>());
+      expect(service.state.available, isFalse);
+    });
 
-    test('mit Backend: echter Dienst, Zustand erreicht den Player, '
+    test('with backend: real service, state reaches the player, '
         'Sitzung uebergibt den Sender mit Titel', () async {
       final backend = FakeCastBackend();
       castBackend = backend;
@@ -181,16 +181,16 @@ void main() {
       await settle();
       await settle();
       expect(container.read(castPlaybackProvider).isCasting, isTrue);
-      expect(backend.loads, isNotEmpty, reason: 'Uebergabe lokal -> Cast');
+      expect(backend.loads, isNotEmpty, reason: 'handoff local -> cast');
       expect(
         backend.loads.last.title,
         isNotEmpty,
-        reason: 'Titel oder Sendername als Metadaten',
+        reason: 'title or station name as metadata',
       );
     });
   });
 
-  group('Cast erst nach Tippen', () {
+  group('cast only after tapping', () {
     final defaultFactory = castBackendFactory;
     tearDown(() {
       castBackend = null;
@@ -198,7 +198,7 @@ void main() {
       resetCastInitForTest();
     });
 
-    testWidgets('Android ohne SDK: Knopf sichtbar, Tippen startet SDK', (
+    testWidgets('Android without SDK: button visible, tapping starts the SDK', (
       tester,
     ) async {
       castBackend = null;
@@ -234,7 +234,7 @@ void main() {
         ),
       );
       expect(find.byIcon(Icons.cast), findsOneWidget);
-      expect(starts, 0, reason: 'vor dem Tippen kein SDK-Start');
+      expect(starts, 0, reason: 'no SDK start before tapping');
       expect(container.read(castServiceProvider), isA<NoopCastService>());
       await tester.tap(find.byIcon(Icons.cast));
       await tester.pumpAndSettle();

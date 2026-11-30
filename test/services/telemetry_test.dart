@@ -66,7 +66,7 @@ AppConfig _config({
 );
 
 void main() {
-  group('Konfigurationsschalter (8 Kombinationen x Einwilligung)', () {
+  group('configuration switches (8 combinations x consent)', () {
     for (var mask = 0; mask < 8; mask++) {
       final umami = mask & 1 != 0;
       final sentry = mask & 2 != 0;
@@ -80,9 +80,9 @@ void main() {
         expect(TelemetryHub.noop(c).consentRequired, configured);
       });
 
-      // Einwilligung: nie gefragt, erteilt, verweigert, widerrufen.
+      // Consent: never asked, granted, refused, revoked.
       for (final step in <String>['offen', 'ja', 'nein', 'widerrufen']) {
-        test('$label, Einwilligung $step', () async {
+        test('$label, consent $step', () async {
           final c = _config(umami: umami, sentry: sentry, firebase: firebase);
           final a = _FakeAnalytics();
           final k = _FakeCrash();
@@ -112,7 +112,7 @@ void main() {
             expect(a.events, isEmpty);
             expect(k.errors, isEmpty);
           }
-          // Vor einer Einwilligung wird kein Sink initialisiert.
+          // Before consent no sink is initialized.
           if (step == 'offen' || step == 'nein') {
             expect(a.inits, 0);
             expect(k.inits, 0);
@@ -123,7 +123,7 @@ void main() {
   });
 
   group('initTelemetry', () {
-    test('ohne Konfiguration: NoOp-Hub, keine Sinks', () async {
+    test('without configuration: no-op hub, no sinks', () async {
       var calls = 0;
       final client = MockClient((_) async {
         calls++;
@@ -143,7 +143,7 @@ void main() {
       expect(calls, 0);
     });
 
-    test('konfiguriert, aber ohne Einwilligung: kein Netzwerkaufruf', () async {
+    test('configured but without consent: no network call', () async {
       var calls = 0;
       final client = MockClient((_) async {
         calls++;
@@ -161,7 +161,7 @@ void main() {
       expect(calls, 0);
     });
 
-    test('gespeicherte Einwilligung aktiviert Umami und app_start', () async {
+    test('saved consent activates Umami and app_start', () async {
       final bodies = <Map<String, Object?>>[];
       final client = MockClient((request) async {
         bodies.add(jsonDecode(request.body) as Map<String, Object?>);
@@ -204,7 +204,7 @@ void main() {
 
     tearDown(() => sink.setEnabled(enabled: false));
 
-    test('sendet nichts, solange nicht aktiviert', () async {
+    test('sends nothing as long as it is not activated', () async {
       await sink.screen('player');
       await sink.event('play');
       await sink.flush();
@@ -212,7 +212,7 @@ void main() {
       expect(requests, isEmpty);
     });
 
-    test('Payload entspricht Spec 2.3', () async {
+    test('payload matches spec 2.3', () async {
       await sink.setEnabled(enabled: true);
       await sink.screen('player');
       await sink.event('play', <String, Object>{'station': 'linefm'});
@@ -243,7 +243,7 @@ void main() {
       expect(sink.pending, 0);
     });
 
-    test('Warteschlange ist auf 50 begrenzt', () async {
+    test('queue is limited to 50', () async {
       await sink.setEnabled(enabled: true);
       for (var i = 0; i < 80; i++) {
         await sink.event('e$i');
@@ -251,7 +251,7 @@ void main() {
       expect(sink.pending, 50);
     });
 
-    test('Widerruf leert die Warteschlange', () async {
+    test('revocation empties the queue', () async {
       await sink.setEnabled(enabled: true);
       await sink.event('play');
       await sink.setEnabled(enabled: false);
@@ -260,7 +260,7 @@ void main() {
       expect(requests, isEmpty);
     });
 
-    test('Fehler beim Senden verwirft den Rest und wirft nicht', () async {
+    test('error while sending discards the rest and does not throw', () async {
       var calls = 0;
       final failing = UmamiSink(
         _config(umami: true, sentry: false, firebase: false),
@@ -282,7 +282,7 @@ void main() {
   });
 
   group('SentrySink', () {
-    test('SDK startet erst nach Einwilligung, Widerruf schliesst es', () async {
+    test('SDK starts only after consent, revocation closes it', () async {
       var inits = 0;
       var closes = 0;
       final captured = <Object>[];
@@ -309,7 +309,7 @@ void main() {
       expect(captured, hasLength(1));
     });
 
-    test('Optionen: keine PII, kein Tracing, DSN uebernommen', () {
+    test('options: no PII, no tracing, DSN adopted', () {
       final sink = SentrySink(
         _config(umami: false, sentry: true, firebase: false),
       );
@@ -322,7 +322,7 @@ void main() {
       expect(options.beforeSend, isNotNull);
     });
 
-    test('beforeSend entfernt Geraetename, Server-Name und Nutzer', () async {
+    test('beforeSend removes device name, server name and user', () async {
       final event = SentryEvent(
         serverName: 'mein-rechner',
         user: SentryUser(ipAddress: '1.2.3.4'),

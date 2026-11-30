@@ -9,7 +9,7 @@ import 'alarm_services_helpers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // Mittwoch, 18.11.2026, 06:00.
+  // Wednesday, 18.11.2026, 06:00.
   final t0 = DateTime(2026, 11, 18, 6);
 
   group('AndroidAlarmPlatform (Review)', () {
@@ -25,26 +25,26 @@ void main() {
       );
     });
 
-    test('A: belegte ID kostet keinen Termin, naechste freie Nummer', () async {
+    test('A: occupied ID costs no appointment, next free number', () async {
       final daily = rule(weekdays: <int>{1, 2, 3, 4, 5, 6, 7});
       await platform.schedule(daily);
       final today = DateTime(2026, 11, 18, 7);
       final first = AndroidAlarmPlatform.idFor(daily.id, 0);
       expect(api.alarms[first]?.dateTime, today);
       final before = api.alarms.length;
-      api.ringingIds.add(first); // klingelt oder geschlummert: ID belegt
+      api.ringingIds.add(first); // ringing or snoozed: ID occupied
       await platform.schedule(daily);
       final atToday = api.alarms.values.where((a) => a.dateTime == today);
-      expect(atToday.length, 2, reason: 'Termin heute behaelt eine freie ID');
+      expect(atToday.length, 2, reason: 'appointment today keeps a free ID');
       expect(
         api.alarms.values.any((a) => a.dateTime == DateTime(2026, 11, 19, 7)),
         isTrue,
-        reason: 'Folgetag faellt nicht aus',
+        reason: 'following day does not drop out',
       );
       expect(api.alarms.length, before + 1);
     });
 
-    test('2: verwaiste Alarme ohne Regel werden gestoppt', () async {
+    test('2: orphaned alarms without a rule are stopped', () async {
       await platform.schedule(rule(id: 'keep'));
       await platform.schedule(rule(id: 'weg'));
       await platform.schedule(rule(id: 'x$snoozeSuffix'));
@@ -55,7 +55,7 @@ void main() {
       });
     });
 
-    test('3: ausgeschaltete Regel stoppt keinen klingelnden Alarm', () async {
+    test('3: disabled rule does not stop a ringing alarm', () async {
       await platform.schedule(rule(weekdays: <int>{3}));
       final ringingId = api.alarms.keys.first;
       api.ringingIds.add(ringingId);
@@ -63,7 +63,7 @@ void main() {
       expect(api.alarms.keys, <int>[ringingId]);
     });
 
-    test('6: nativ geschlummerter Termin bleibt beim Neuplanen', () async {
+    test('6: natively snoozed appointment stays on rescheduling', () async {
       await platform.init();
       await platform.schedule(rule());
       final id = api.alarms.keys.single;
@@ -73,54 +73,54 @@ void main() {
       expect(api.alarms.keys, <int>[id]);
     });
 
-    test('6: silence stoppt nur, solange er klingelt', () async {
+    test('6: silence stops only while it rings', () async {
       await platform.schedule(rule());
       final id = api.alarms.keys.single;
       final ring = AlarmRing(ruleId: rule().id, handle: id);
-      await platform.silence(ring); // nicht klingelnd: nichts loeschen
+      await platform.silence(ring); // not ringing: delete nothing
       expect(api.alarms, isNotEmpty);
       api.ringingIds.add(id);
       await platform.silence(ring);
       expect(api.alarms, isEmpty);
     });
 
-    test(
-      '6: ringState unterscheidet klingelnd, geschlummert, beendet',
-      () async {
-        await platform.schedule(rule());
-        final id = api.alarms.keys.single;
-        final ring = AlarmRing(ruleId: rule().id, handle: id);
-        expect(await platform.ringState(ring), AlarmRingState.snoozed);
-        api.ringingIds.add(id);
-        expect(await platform.ringState(ring), AlarmRingState.ringing);
-        api.ringingIds.clear();
-        api.alarms.clear();
-        expect(await platform.ringState(ring), AlarmRingState.ended);
-      },
-    );
+    test('6: ringState distinguishes ringing, snoozed, ended', () async {
+      await platform.schedule(rule());
+      final id = api.alarms.keys.single;
+      final ring = AlarmRing(ruleId: rule().id, handle: id);
+      expect(await platform.ringState(ring), AlarmRingState.snoozed);
+      api.ringingIds.add(id);
+      expect(await platform.ringState(ring), AlarmRingState.ringing);
+      api.ringingIds.clear();
+      api.alarms.clear();
+      expect(await platform.ringState(ring), AlarmRingState.ended);
+    });
   });
 
-  group('Berechtigungen', () {
-    test('Nicht-Android: immer erlaubt, keine Rueckfrage', () async {
+  group('permissions', () {
+    test('non-Android: always allowed, no prompt', () async {
       final g = Gateway(exact: false);
       expect(await alarmPermissionCheck(g, isAndroid: false), isTrue);
       expect(g.notificationRequests, 0);
     });
 
-    test('Android ohne Freigabe: false, Mitteilungen werden erfragt', () async {
-      final g = Gateway(exact: false);
-      expect(await alarmPermissionCheck(g, isAndroid: true), isFalse);
-      expect(g.notificationRequests, 1);
-    });
+    test(
+      'Android without permission: false, notifications are requested',
+      () async {
+        final g = Gateway(exact: false);
+        expect(await alarmPermissionCheck(g, isAndroid: true), isFalse);
+        expect(g.notificationRequests, 1);
+      },
+    );
 
-    test('Android mit Freigabe: true', () async {
+    test('Android with permission: true', () async {
       expect(
         await alarmPermissionCheck(Gateway(exact: true), isAndroid: true),
         isTrue,
       );
     });
 
-    test('Systemeinstellung oeffnet nur auf Android', () async {
+    test('system setting opens only on Android', () async {
       final g = Gateway(exact: false);
       await alarmOpenSystemSettings(g, isAndroid: false);
       expect(g.opened, 0);

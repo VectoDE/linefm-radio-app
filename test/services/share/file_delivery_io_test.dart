@@ -6,24 +6,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/services/share/file_delivery_io.dart';
 
 void main() {
-  test('Download-Ordner aus Umgebung (Windows/macOS/Linux ohne XDG)', () {
-    final dir = downloadDirectory(
-      environment: <String, String>{
-        'USERPROFILE': r'C:\Users\u',
-        'HOME': '/h/u',
-      },
-      readFile: (_) => throw const FileSystemException('keine Datei'),
-    );
-    expect(dir, isNotNull);
-    expect(dir!.path, endsWith('Downloads'));
-    expect(dir.path, contains(Platform.isWindows ? r'C:\Users\u' : '/h/u'));
-  });
+  test(
+    'download folder from the environment (Windows/macOS/Linux without XDG)',
+    () {
+      final dir = downloadDirectory(
+        environment: <String, String>{
+          'USERPROFILE': r'C:\Users\u',
+          'HOME': '/h/u',
+        },
+        readFile: (_) => throw const FileSystemException('no file'),
+      );
+      expect(dir, isNotNull);
+      expect(dir!.path, endsWith('Downloads'));
+      expect(dir.path, contains(Platform.isWindows ? r'C:\Users\u' : '/h/u'));
+    },
+  );
 
-  test('ohne Home-Verzeichnis kein Ordner', () {
+  test('without a home directory no folder', () {
     expect(downloadDirectory(environment: <String, String>{}), isNull);
   });
 
-  test('freier Dateiname statt Ueberschreiben', () {
+  test('free file name instead of overwriting', () {
     final taken = <String>{'a.csv', 'a (1).csv'};
     expect(uniqueFileName('b.csv', taken.contains), 'b.csv');
     expect(uniqueFileName('a.csv', taken.contains), 'a (2).csv');
@@ -34,7 +37,7 @@ void main() {
   });
 
   test(
-    'schreibt UTF-8 mit BOM in den Ordner, zweite Datei bekommt Zaehler',
+    'writes UTF-8 with BOM into the folder, second file gets a counter',
     () async {
       final tmp = await Directory.systemTemp.createTemp('linefm_export');
       addTearDown(() => tmp.delete(recursive: true));

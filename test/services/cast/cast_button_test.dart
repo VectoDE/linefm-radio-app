@@ -28,7 +28,7 @@ void main() {
       messenger.setMockMethodCallHandler(channel, null);
     });
 
-    test('Android/Desktop/Web: immer aus', () async {
+    test('Android/desktop/web: always off', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       messenger.setMockMethodCallHandler(channel, (_) async => true);
       expect(await airPlayAvailable(channel), isFalse);
@@ -36,12 +36,12 @@ void main() {
       expect(await airPlayAvailable(channel), isFalse);
     });
 
-    test('iOS ohne native Umsetzung: aus', () async {
+    test('iOS without native implementation: off', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       expect(await airPlayAvailable(channel), isFalse);
     });
 
-    test('iOS/macOS mit nativer Umsetzung: an', () async {
+    test('iOS/macOS with native implementation: on', () async {
       messenger.setMockMethodCallHandler(channel, (call) async {
         return call.method == 'isAvailable';
       });
@@ -77,14 +77,14 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('Noop auf Desktop: kein Knopf', (tester) async {
+    testWidgets('no-op on desktop: no button', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       await pump(tester, const NoopCastService());
       expect(find.byIcon(Icons.cast), findsNothing);
     });
 
-    testWidgets('verfügbar ohne Geräte: kein Knopf', (tester) async {
+    testWidgets('available without devices: no button', (tester) async {
       final backend = FakeCastBackend();
       final service = ChromeCastService(
         backend: backend,
@@ -95,7 +95,7 @@ void main() {
       expect(find.byIcon(Icons.cast), findsNothing);
     });
 
-    testWidgets('Geräte da: Knopf, Sheet verbindet', (tester) async {
+    testWidgets('devices present: button, sheet connects', (tester) async {
       final backend = FakeCastBackend();
       final service = ChromeCastService(
         backend: backend,

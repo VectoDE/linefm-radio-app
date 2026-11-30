@@ -8,7 +8,7 @@ import 'package:linefm_radio/services/cast/cast_service.dart';
 const CastDevice tv = CastDevice(id: 'tv', name: 'Wohnzimmer');
 const CastDevice speaker = CastDevice(id: 'sp', name: 'Küche');
 
-/// Fake-Sitzung: ersetzt das Plugin.
+/// Fake session: replaces the plugin.
 class FakeCastBackend implements CastBackend {
   final StreamController<List<CastDevice>> _devices =
       StreamController<List<CastDevice>>.broadcast(sync: true);

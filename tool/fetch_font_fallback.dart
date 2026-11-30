@@ -160,7 +160,7 @@ String encodeLock({
       sorted.where((f) => f.group == g).fold(0, (s, f) => s + (f.bytes ?? 0));
   return '${const JsonEncoder.withIndent('  ').convert(<String, Object?>{
     'comment': 'Generated with dart run tool/fetch_font_fallback.dart --update-lock. '
-        'Noto fonts and Roboto: SIL Open Font License 1.1 (docs/LIZENZEN-DRITTE.md).',
+        'Noto fonts and Roboto: SIL Open Font License 1.1 (docs/THIRD-PARTY-LICENSES.md).',
     'engineRevision': engineRevision,
     'source': source,
     'totals': <String, int>{'core': sum('core'), 'cjk': sum('cjk'), 'files': sorted.length},

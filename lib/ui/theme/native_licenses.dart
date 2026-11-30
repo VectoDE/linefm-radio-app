@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 /// libmpv, das FFmpeg, libass und libplacebo nutzt. Die Dart-Pakete meldet
 /// Flutter selbst, diese nativen Teile nicht.
 ///
-/// Angaben nach `docs/LIZENZEN-DRITTE.md` (Stand 27.11.2026): Windows,
+/// Angaben nach `docs/THIRD-PARTY-LICENSES.md` (Stand 27.11.2026): Windows,
 /// Flatpak und Snap liefern LGPL-Builds (mpv mit `-Dgpl=false`, FFmpeg ohne
 /// `--enable-gpl`). Die vollstaendigen Texte der LGPL 3 und GPL 3 sowie der
 /// Quellenhinweis liegen unter [nativeLicenseAssets] und erscheinen ebenfalls

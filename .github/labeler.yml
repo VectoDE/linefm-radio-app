@@ -40,7 +40,7 @@ dependencies:
 accessibility:
   - changed-files:
       - any-glob-to-any-file:
-          - docs/BARRIEREFREIHEIT.md
+          - docs/ACCESSIBILITY.md
           - .github/ACCESSIBILITY.md
           - tool/a11y/**
           - test/a11y/**
@@ -57,9 +57,9 @@ typ:recht:
           - LICENSE
           - NOTICE
           - docs/legal/**
-          - docs/LIZENZEN-DRITTE.md
-          - docs/VERARBEITUNGSVERZEICHNIS.md
-          - docs/STORE-DATENSCHUTZANGABEN.md
+          - docs/THIRD-PARTY-LICENSES.md
+          - docs/RECORDS-OF-PROCESSING.md
+          - docs/STORE-PRIVACY-DISCLOSURES.md
 
 typ:release:
   - changed-files:
@@ -67,7 +67,7 @@ typ:release:
           - fastlane/**
           - .github/workflows/release.yml
           - .github/workflows/store-*.yml
-          - docs/FREIGABE-CHECKLISTE.md
+          - docs/RELEASE-CHECKLIST.md
           - docs/STORE-*.md
 
 plattform:android:

@@ -4,7 +4,7 @@ library;
 // Bildvergleich der Navigation (Seitenleiste bei 1280 dp, untere Leiste bei
 // 390 dp) in Deutsch und Englisch, Dunkel und Hell. Die Groesse der Leisten
 // muss in beiden Sprachen gleich sein. Referenzbilder entstehen auf dem CI-Runner, siehe
-// docs/ENTWICKLUNG.md ("Goldens aktualisieren").
+// docs/DEVELOPMENT.md ("Goldens aktualisieren").
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';

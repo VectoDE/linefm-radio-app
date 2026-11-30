@@ -342,7 +342,7 @@ jobs:
 
       # On a mismatch or missing reference images: regenerate the images on this runner and
       # provide them as candidates. After visual review, copy them into the branch and commit
-      # (docs/ENTWICKLUNG.md, "Goldens aktualisieren"). The job stays red.
+      # (docs/DEVELOPMENT.md, "Goldens aktualisieren"). The job stays red.
       - name: Generate reference image candidates
         if: failure() && steps.find.outputs.count != '0'
         shell: bash

@@ -1,7 +1,7 @@
 // Gemeinsame Hilfen fuer die Golden-Tests.
 //
 // Referenzbilder haengen von der Rasterung der Plattform ab. Sie entstehen
-// deshalb nur auf dem CI-Runner (siehe docs/ENTWICKLUNG.md, "Goldens
+// deshalb nur auf dem CI-Runner (siehe docs/DEVELOPMENT.md, "Goldens
 // aktualisieren"). Ausserhalb der CI laufen die Tests durch (Layout, keine
 // Ausnahmen), vergleichen aber keine Pixel, damit ein lokaler Lauf nicht
 // faelschlich rot wird. `GOLDENS=1` erzwingt den Vergleich auch lokal.

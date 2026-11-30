@@ -1,7 +1,7 @@
 # Telemetrie getrennt von app.yaml.
 # Stand: nur das Schema. Die App liest diese Datei noch nicht; heute stehen
 # die Werte in app.yaml (UMAMI_*, SENTRY_*, FIREBASE_ENABLED).
-# Anleitung: docs/KONFIGURATION.md
+# Anleitung: docs/CONFIGURATION.md
 
 # Umami-Server.
 # Optional. Format: https-URL. Standard: leer (aus).

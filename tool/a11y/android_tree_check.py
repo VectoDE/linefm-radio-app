@@ -13,7 +13,7 @@ Usage:
   android_tree_check.py --adb PATH_TO_ADB [--serial emulator-5554] ...
 
 What it cannot decide: spoken output, reading order under swipe gestures and
-verbosity. Those stay manual checks (docs/GERAETETESTS.md).
+verbosity. Those stay manual checks (docs/DEVICE-TESTS.md).
 """
 import argparse
 import re

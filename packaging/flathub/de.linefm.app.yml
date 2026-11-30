@@ -100,7 +100,7 @@ modules:
     buildsystem: meson
     config-opts:
       # Nur LGPL-Teile bauen: libmpv wird mit einer proprietaeren App ausgeliefert.
-      # Siehe docs/LIZENZEN-DRITTE.md. Ungetestet (kein Linux-Build moeglich).
+      # Siehe docs/THIRD-PARTY-LICENSES.md. Ungetestet (kein Linux-Build moeglich).
       - -Dgpl=false
       - -Dlibmpv=true
       - -Dcplayer=false

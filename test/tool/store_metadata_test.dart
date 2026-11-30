@@ -1,4 +1,4 @@
-// Sichert die Store-Metadaten: docs/STORE-TEXTE.md ist die Quelle,
+// Sichert die Store-Metadaten: docs/STORE-LISTINGS.md ist die Quelle,
 // fastlane/metadata/ ist abgeleitet. Der Test prueft Zeichenlimits von Google
 // Play und App Store, Vollstaendigkeit in Deutsch und Englisch und dass beide
 // Seiten uebereinstimmen. Die Limits stehen mit Quelle im Kopf von
@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/store_metadata.dart';
 
 void main() {
-  final String markdown = File('docs/STORE-TEXTE.md')
+  final String markdown = File('docs/STORE-LISTINGS.md')
       .readAsStringSync()
       .replaceAll('\r\n', '\n');
 

@@ -1,7 +1,7 @@
 # Grundeinstellungen der App beim Bauen.
 # Nutzen: Datei kopieren, als app.yaml speichern, Werte eintragen.
 # Fehlt app.yaml, gelten die Werte hier (alles aus bzw. leer).
-# Anleitung: docs/KONFIGURATION.md, Herkunft der Werte: docs/EINRICHTUNG.md
+# Anleitung: docs/CONFIGURATION.md, Herkunft der Werte: docs/SETUP.md
 # Alle Werte stehen in der fertigen App und sind lesbar: nur öffentliche
 # Kennungen eintragen, keine Passwörter oder geheimen Schlüssel.
 

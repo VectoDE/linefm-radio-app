@@ -54,7 +54,7 @@ bool hasVisibleContent(String value) =>
 const List<String> strictFiles = <String>[
   'SECURITY.md',
   'CODE_OF_CONDUCT.md',
-  'docs/BARRIEREFREIHEIT.md',
+  'docs/ACCESSIBILITY.md',
   'web/.well-known/security.txt',
 ];
 

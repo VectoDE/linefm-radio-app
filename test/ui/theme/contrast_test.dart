@@ -82,7 +82,7 @@ void main() {
 
   // Target per pair: `text` and `tickerText` reach AAA (7:1), `muted` is
   // deliberately only AA (4.5:1, secondary text as in the web app; table in
-  // lib/ui/theme/tokens.dart and docs/BARRIEREFREIHEIT.md).
+  // lib/ui/theme/tokens.dart and docs/ACCESSIBILITY.md).
   group('Token contrasts by target (AAA where intended)', () {
     for (final entry in <String, LinefmColors>{
       'dunkel': LinefmColors.dark,

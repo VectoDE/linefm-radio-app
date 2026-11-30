@@ -1,6 +1,6 @@
 // Gegenpruefung der Einrichtungsliste: Jeder Platzhalter, den der
 // Betreiber fuellen muss, und jedes Secret bzw. jede Variable, die ein Workflow
-// liest, steht in docs/EINRICHTUNG.md. Faellt etwas Neues dazu, schlaegt dieser
+// liest, steht in docs/SETUP.md. Faellt etwas Neues dazu, schlaegt dieser
 // Test fehl, bis die Liste nachgezogen ist.
 import 'dart:convert';
 import 'dart:io';
@@ -18,7 +18,7 @@ const List<String> placeholderRoots = <String>[
   'CONTRIBUTING.md',
   'SUPPORT.md',
   'README.md',
-  'docs/BARRIEREFREIHEIT.md',
+  'docs/ACCESSIBILITY.md',
 ];
 
 const Set<String> _textExtensions = <String>{
@@ -132,7 +132,7 @@ bool mentioned(String doc, String name) =>
     doc.contains('`$name`') || doc.contains('{{$name}}');
 
 void main() {
-  final doc = File('docs/EINRICHTUNG.md').readAsStringSync();
+  final doc = File('docs/SETUP.md').readAsStringSync();
 
   test('Sammler finden etwas (Schutz gegen leere Suche)', () {
     expect(collectPlaceholders(), contains('BETREIBER_NAME'));
@@ -141,20 +141,20 @@ void main() {
     expect(collectSecretsAndVars(), contains('GPG_PRIVATE_KEY'));
   });
 
-  test('jeder Platzhalter steht in docs/EINRICHTUNG.md', () {
+  test('jeder Platzhalter steht in docs/SETUP.md', () {
     final missing = <String>[
       for (final e in collectPlaceholders().entries)
         if (!mentioned(doc, e.key)) '{{${e.key}}} (${e.value})',
     ]..sort();
-    expect(missing, isEmpty, reason: 'in EINRICHTUNG.md nachtragen');
+    expect(missing, isEmpty, reason: 'in SETUP.md nachtragen');
   });
 
-  test('jedes Secret und jede Variable steht in docs/EINRICHTUNG.md', () {
+  test('jedes Secret und jede Variable steht in docs/SETUP.md', () {
     final missing = <String>[
       for (final e in collectSecretsAndVars().entries)
         if (!mentioned(doc, e.key)) '${e.key} (${e.value})',
     ]..sort();
-    expect(missing, isEmpty, reason: 'in EINRICHTUNG.md nachtragen');
+    expect(missing, isEmpty, reason: 'in SETUP.md nachtragen');
   });
 
   test('kein offener Sicherheitskontakt-Platzhalter mehr', () {

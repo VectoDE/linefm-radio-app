@@ -4,7 +4,7 @@ Diese Seite wird aus `.github/workflows/` erzeugt: `python3 tool/ci_diagrams.py`
 
 ## Stacks: schwere Jobs nur oben
 
-Bei Änderungsvorschlägen aus Branches `stack/…` laufen die neun Pflichtprüfungen des Rulesets `main-schutz` immer. Schwere Jobs ohne Pflichtstatus (Plattform-Builds, macOS, iOS, Emulator, Performance, Lighthouse, Proben, DAST, Last, Flatpak, Snap, Widget-Nachweise, Release-Prüfung) laufen nur mit dem Label `full-ci`, das auf dem obersten Änderungsvorschlag des Stacks sitzt. Push auf `main`, Zeitpläne und manuelle Starts sind nicht betroffen; die Log-Gates überspringen Jobs ohne Protokoll. Details: [ENTWICKLUNG.md](ENTWICKLUNG.md#ci-bei-gestapelten-änderungsvorschlägen-stacks).
+Bei Änderungsvorschlägen aus Branches `stack/…` laufen die neun Pflichtprüfungen des Rulesets `main-schutz` immer. Schwere Jobs ohne Pflichtstatus (Plattform-Builds, macOS, iOS, Emulator, Performance, Lighthouse, Proben, DAST, Last, Flatpak, Snap, Widget-Nachweise, Release-Prüfung) laufen nur mit dem Label `full-ci`, das auf dem obersten Änderungsvorschlag des Stacks sitzt. Push auf `main`, Zeitpläne und manuelle Starts sind nicht betroffen; die Log-Gates überspringen Jobs ohne Protokoll. Details: [DEVELOPMENT.md](DEVELOPMENT.md#ci-bei-gestapelten-änderungsvorschlägen-stacks).
 
 <!-- ci-diagrams:de:start -->
 ### Auslöser und Workflows

@@ -94,10 +94,10 @@ void main() {
     );
   });
 
-  test('ENTWICKLUNG.md nennt dieselbe Version', () {
+  test('DEVELOPMENT.md nennt dieselbe Version', () {
     expect(
       _first(
-        _read('docs/ENTWICKLUNG.md'),
+        _read('docs/DEVELOPMENT.md'),
         RegExp(r'^\| Flutter \| ([\d.]+)', multiLine: true),
         'Flutter-Zeile in der Voraussetzungstabelle',
       ),

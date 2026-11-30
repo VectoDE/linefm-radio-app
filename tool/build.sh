@@ -6,7 +6,7 @@
 # Without --open it only builds. With --open the result is started afterwards.
 # Exit code: 0 done, 1 prerequisite missing or build failed, 2 invalid input.
 # No admin rights are needed and nothing is installed.
-# Guide: docs/BAUEN-UND-STARTEN.md
+# Guide: docs/BUILD-AND-RUN.md
 set -euo pipefail
 
 usage() {
@@ -26,7 +26,7 @@ Targets:
 
 Without --open it only builds. With --open the result is started afterwards.
 Windows is built by tool/build.ps1.
-Guide: docs/BAUEN-UND-STARTEN.md
+Guide: docs/BUILD-AND-RUN.md
 
 TEXT
 }
@@ -178,7 +178,7 @@ if [ "$target" = "web" ]; then
 fi
 
 step "Fetching packages (flutter pub get)"
-flutter pub get || fail "flutter pub get failed. The message is above. Help: docs/BAUEN-UND-STARTEN.md, section \"Wenn etwas schiefgeht\"." 1
+flutter pub get || fail "flutter pub get failed. The message is above. Help: docs/BUILD-AND-RUN.md, section \"Wenn etwas schiefgeht\"." 1
 
 start_time=$SECONDS
 result=""

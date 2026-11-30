@@ -1,6 +1,6 @@
 # Hosting mit Traefik und Docker Compose
 
-Für Server, auf denen bereits Traefik (v3) mit Docker-Provider und Let's-Encrypt-Resolver läuft. Überblick: [hosting-uebersicht.md](hosting-uebersicht.md).
+Für Server, auf denen bereits Traefik (v3) mit Docker-Provider und Let's-Encrypt-Resolver läuft. Überblick: [hosting-overview.md](hosting-overview.md).
 
 ## Aufbau
 

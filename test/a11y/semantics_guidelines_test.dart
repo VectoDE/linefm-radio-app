@@ -5,7 +5,7 @@
 //
 // These run with the normal unit tests in CI (ci.yml) and as the "Semantics"
 // job of a11y.yml. What they cannot decide (spoken output of a real screen
-// reader) is listed in docs/BARRIEREFREIHEIT.md.
+// reader) is listed in docs/ACCESSIBILITY.md.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/navigation.dart';

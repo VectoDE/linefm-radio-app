@@ -9,7 +9,7 @@
 // auf Linux die Systempakete. Die Aufgaben hier brauchen das nicht.
 //
 // Aufgaben siehe [tasks] oder "dart tool/task.dart help". Beschreibung:
-// docs/ENTWICKLUNG.md.
+// docs/DEVELOPMENT.md.
 import 'dart:io';
 
 /// Ein Befehl: Programm und Argumente.
@@ -64,7 +64,7 @@ final Map<String, TaskDef> tasks = <String, TaskDef>{
     ],
   ),
   'store-metadata': TaskDef(
-    'Store-Metadaten pruefen. Mit --write aus docs/STORE-TEXTE.md neu erzeugen',
+    'Store-Metadaten pruefen. Mit --write aus docs/STORE-LISTINGS.md neu erzeugen',
     (List<String> args) => <Command>[
       <String>['dart', 'tool/store_metadata.dart', ...args],
     ],

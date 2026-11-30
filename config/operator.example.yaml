@@ -1,7 +1,7 @@
 # Betreiberangaben für das Impressum.
 # Stand: nur das Schema. Die App liest diese Datei noch nicht.
 # Nutzen (später): kopieren, als operator.yaml speichern, ausfüllen.
-# Anleitung: docs/KONFIGURATION.md. Rechtliche Pflichtangaben bitte
+# Anleitung: docs/CONFIGURATION.md. Rechtliche Pflichtangaben bitte
 # anwaltlich prüfen lassen.
 
 # Name des Betreibers bzw. der Firma.

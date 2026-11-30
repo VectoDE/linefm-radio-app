@@ -49,7 +49,7 @@ Nicht dazu gehören Lücken in Diensten Dritter (laut.fm, Apple iTunes Search, G
 
 ## Bekannte, bewusst akzeptierte Punkte
 
-- Die Content-Security-Policy erlaubt Inline-Stile nur per SHA-256-Hash und Build-Nonce, ohne `unsafe-inline`. Hashes und Nonce erzeugt der Bau. Einzelheiten: [docs/hosting-uebersicht.md](docs/hosting-uebersicht.md), Abschnitt Security-Header. In den Vorlagen unter `deploy/` steht `'unsafe-inline'` nur als Platzhalter, den `tool/web_postbuild.dart` ersetzt; `tool/a11y/csp_check.mjs` bricht ab, wenn er im Ergebnis stehen bleibt.
+- Die Content-Security-Policy erlaubt Inline-Stile nur per SHA-256-Hash und Build-Nonce, ohne `unsafe-inline`. Hashes und Nonce erzeugt der Bau. Einzelheiten: [docs/hosting-overview.md](docs/hosting-overview.md), Abschnitt Security-Header. In den Vorlagen unter `deploy/` steht `'unsafe-inline'` nur als Platzhalter, den `tool/web_postbuild.dart` ersetzt; `tool/a11y/csp_check.mjs` bricht ab, wenn er im Ergebnis stehen bleibt.
 - Trusted Types (`require-trusted-types-for 'script'`) sind nicht gesetzt. Google Tag Manager und gtag.js, die nach Einwilligung geladen werden, fügen Skripte ohne Trusted-Types-Policy ein; die Prüfung in der CI läuft ohne Tag-Manager-ID und könnte diesen Pfad nicht absichern. Alle anderen Direktiven bleiben streng (Test `test/tool/web_postbuild_csp_test.dart`).
 - step-security/harden-runner läuft in allen Jobs mit `egress-policy: audit`, nicht `block`. Die Jobs laden aus vielen, je nach Plattform wechselnden Quellen (Flutter-SDK und Engine-Artefakte, pub.dev, Maven/Google, Gradle, CocoaPods, npm, Container-Registries); eine unvollständige Liste erlaubter Ziele bricht Builds und Releases ab, ohne dass sich das vorab prüfen lässt. Die Audit-Protokolle bleiben je Lauf einsehbar. Der Gradle-Wrapper prüft die Distribution per `distributionSha256Sum` (offizielle Prüfsumme von services.gradle.org); eine Gradle-Abhängigkeitsverifizierung (`verification-metadata.xml`) ist noch nicht eingerichtet.
 - `smtc_windows` 1.1.0 (neueste Version auf pub.dev, 18.08.2025) bringt in `rust/Cargo.lock` tokio 1.39.2 (RUSTSEC-2025-0023 / GHSA-rr8g-9fpq-6wmg, CVSS 2.7; RUSTSEC-2026-0386), anyhow 1.0.82 (RUSTSEC-2026-0190) sowie die nicht mehr gepflegten Crates adler und pin-utils mit. Es gibt keine neuere Version des Plugins. Alle Funde betreffen Speichersicherheit nur bei bestimmten API-Aufrufen (Broadcast-Kanal mit nicht-`Sync`-Typen, `AsyncFd` nur unter Unix, `Error::downcast_mut`), die der Plugin-Code nicht nutzt; Eingaben aus dem Netz erreichen das Plugin nicht, es steuert nur die Windows-Mediensteuerung. Akzeptiert bis 31.05.2027 (`osv-scanner-native.toml`); danach schlägt die Prüfung wieder fehl und der Punkt wird neu bewertet.
@@ -81,7 +81,7 @@ Zum Fuzzing: Die Parser für die Antworten von laut.fm und der iTunes-Suche und 
 
 Ein Eintrag bei bestpractices.dev ist nicht möglich: Das Badge verlangt eine Open-Source-Lizenz, LINEFM Radio ist proprietär.
 
-Signierte Releases: Jede Release-Datei trägt eine GitHub-Attestierung und eine cosign-Signatur (`*.sigstore.json`), optional `SHA256SUMS.txt.asc` (GPG). Prüfen: [docs/RELEASE-VERIFIZIEREN.md](docs/RELEASE-VERIFIZIEREN.md).
+Signierte Releases: Jede Release-Datei trägt eine GitHub-Attestierung und eine cosign-Signatur (`*.sigstore.json`), optional `SHA256SUMS.txt.asc` (GPG). Prüfen: [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md).
 
 ## Vom Fund bis zur Behebung
 

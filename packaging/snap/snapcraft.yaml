@@ -122,7 +122,7 @@ parts:
     source-checksum: sha256/bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd
     meson-parameters:
       - --buildtype=release
-      # LGPL only: libmpv ships with a proprietary app (docs/LIZENZEN-DRITTE.md).
+      # LGPL only: libmpv ships with a proprietary app (docs/THIRD-PARTY-LICENSES.md).
       - -Dgpl=false
       - -Dlibmpv=true
       - -Dcplayer=false

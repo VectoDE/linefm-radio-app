@@ -27,7 +27,7 @@ void main() {
       expect(
         strictFiles,
         containsAll(<String>[
-          'docs/BARRIEREFREIHEIT.md',
+          'docs/ACCESSIBILITY.md',
           'SECURITY.md',
           'web/.well-known/security.txt',
         ]),

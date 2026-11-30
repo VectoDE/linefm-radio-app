@@ -4,7 +4,7 @@ LINEFM Radio ist ein Projekt von [Tim Hauke](https://github.com/VectoDE) für Li
 
 ## Vor dem ersten Beitrag
 
-- Lies [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md): Aufbau, Bauen, Tests.
+- Lies [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): Aufbau, Bauen, Tests.
 - Mit einem Beitrag stimmst du zu, dass der Rechteinhaber ihn im Projekt nutzen darf. Eine schriftliche Absprache dazu kommt vor dem ersten Merge.
 - Sicherheitslücken nicht als Ticket melden, sondern nach [SECURITY.md](SECURITY.md).
 
@@ -29,7 +29,7 @@ Alle drei müssen grün sein. Bei Web-Änderungen zusätzlich `flutter build web
 
 - Bestehende Konventionen übernehmen. Import immer `package:material_ui/material_ui.dart`.
 - Keine neuen Abhängigkeiten ohne Begründung im Änderungsvorschlag.
-- Keine Zugangsdaten, Schlüssel oder personenbezogenen Daten in Code, Commits oder Tickets. Konfiguration liegt in `config/*.yaml` (nur `*.example.yaml` und `stations.yaml` im Repo, siehe [docs/KONFIGURATION.md](docs/KONFIGURATION.md)).
+- Keine Zugangsdaten, Schlüssel oder personenbezogenen Daten in Code, Commits oder Tickets. Konfiguration liegt in `config/*.yaml` (nur `*.example.yaml` und `stations.yaml` im Repo, siehe [docs/CONFIGURATION.md](docs/CONFIGURATION.md)).
 - Texte für Menschen (App, Doku, Stores) gehen durch eine Sprachprüfung: klingen wie von einem Menschen geschrieben, echte Umlaute, Fachwörter erklärt.
 - Neue sichtbare Texte kommen in beide Sprachen (Deutsch und Englisch).
 - Barrierefreiheit: Neue Bedienelemente brauchen einen Namen für Screenreader und müssen per Tastatur bedienbar sein. Stand und bekannte Lücken: [.github/ACCESSIBILITY.md](.github/ACCESSIBILITY.md).

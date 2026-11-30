@@ -7,7 +7,7 @@ name: Store policy watch
 # runs comment there instead. Rate limits and server errors are retried and,
 # if they persist, only listed in the job summary: they are not a policy
 # change. After reviewing a change, update docs/STORE-POLICIES.md and
-# docs/STORE-RICHTLINIEN.md and run
+# docs/STORE-POLICIES.de.md and run
 #   python3 tool/check_store_policy_links.py --update-baseline
 
 on:
@@ -73,7 +73,7 @@ jobs:
               echo "## Tasks"
               echo
               echo "- [ ] Read each changed page and compare with docs/STORE-POLICIES.md"
-              echo "- [ ] Update docs/STORE-POLICIES.md and docs/STORE-RICHTLINIEN.md (entries and retrieval dates)"
+              echo "- [ ] Update docs/STORE-POLICIES.md and docs/STORE-POLICIES.de.md (entries and retrieval dates)"
               echo "- [ ] Replace broken links with the new official address"
               echo "- [ ] Refresh tool/store_policy_baseline.json with --update-baseline"
             } > new.md

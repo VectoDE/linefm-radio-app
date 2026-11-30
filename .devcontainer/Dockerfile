@@ -1,6 +1,6 @@
 # Entwicklungsumgebung fuer LINEFM Radio (Web, Linux-Desktop, Tests, Analyse).
 # Android-, Windows-, macOS- und iOS-Builds laufen nicht in diesem Container
-# (siehe docs/ENTWICKLUNG.md).
+# (siehe docs/DEVELOPMENT.md).
 #
 # Das Basisimage ist per Digest gepinnt (Ubuntu 24.04, Dev-Container-Basis von
 # Microsoft). Dependabot aktualisiert Tag und Digest (.github/dependabot.yml).

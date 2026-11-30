@@ -3,7 +3,7 @@ library;
 
 // Bildvergleich der Kernkomponenten in Dark und Hell. Referenzbilder
 // entstehen auf dem CI-Runner, siehe test/golden_support.dart und
-// docs/ENTWICKLUNG.md ("Goldens aktualisieren").
+// docs/DEVELOPMENT.md ("Goldens aktualisieren").
 import 'dart:async' show unawaited;
 
 import 'package:flutter_test/flutter_test.dart';

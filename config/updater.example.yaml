@@ -4,11 +4,11 @@
 # ihn erst nach einer zweiten Bestätigung. Store-Builds setzen immer
 # --dart-define=UPDATER_ENABLED=false.
 # Gelesen beim Bauen (tool/check_config.dart --defines, write-config).
-# Anleitung: docs/KONFIGURATION.md
+# Anleitung: docs/CONFIGURATION.md
 
 # Updater einschalten. false = keine Anfrage an GitHub, nur ein Link zur Release-Seite.
 # Standard aus: SHA256SUMS.txt stammt aus demselben Release wie der Installer
-# und belegt keine Herkunft (docs/KONFIGURATION.md, Desktop-Updater).
+# und belegt keine Herkunft (docs/CONFIGURATION.md, Desktop-Updater).
 # Optional. Werte: true oder false. Standard: false. Beispiel: true
 enabled: false
 

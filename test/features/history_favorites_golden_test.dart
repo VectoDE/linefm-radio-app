@@ -3,7 +3,7 @@ library;
 
 // Visueller Abgleich gegen die Web-App (Referenz: Screenshots in `_input/`,
 // Handy 390 dp, Tablet 800 dp) in Dark und Hell. Referenzbilder entstehen auf
-// dem CI-Runner, siehe docs/ENTWICKLUNG.md ("Goldens aktualisieren").
+// dem CI-Runner, siehe docs/DEVELOPMENT.md ("Goldens aktualisieren").
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

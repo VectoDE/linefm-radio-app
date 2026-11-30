@@ -1,7 +1,7 @@
 """Fail if bundled libmpv/FFmpeg libraries were built with GPL parts.
 
 The app is proprietary, so the desktop packages may only ship LGPL builds of
-libmpv and FFmpeg (see docs/LIZENZEN-DRITTE.md). Both libraries embed their
+libmpv and FFmpeg (see docs/THIRD-PARTY-LICENSES.md). Both libraries embed their
 build configuration as plain text:
 
 - mpv:    "Configuration: -Dgpl=false ..." (meson options)

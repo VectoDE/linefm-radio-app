@@ -145,6 +145,10 @@ class _Footer extends ConsumerWidget {
       ref.watch(appConfigProvider).webBaseUrl,
       legalLanguageFor(Localizations.localeOf(context)),
     );
+    final supportUrl = supportPageUrl(
+      ref.watch(appConfigProvider).webBaseUrl,
+      legalLanguageFor(Localizations.localeOf(context)),
+    );
     final dot = ExcludeSemantics(
       child: Text('·', style: TextStyle(color: c.muted)),
     );
@@ -163,6 +167,11 @@ class _Footer extends ConsumerWidget {
         l10n.footerPrivacy,
         LegalKind.privacy.webUri,
         () => openLegal(context, LegalKind.privacy),
+      ),
+      link(
+        l10n.footerSupport,
+        Uri.parse(supportUrl),
+        () => openExternalUrl(context, ref, supportUrl),
       ),
       link(
         l10n.footerAccessibility,

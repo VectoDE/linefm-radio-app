@@ -32,6 +32,15 @@ String accessibilityStatementUrl(String webBaseUrl, String lang) {
   return lang == 'de' ? '$base/accessibility/' : '$base/accessibility/en/';
 }
 
+/// Help and support page on the web version (`/support/`, English under
+/// `/support/en/`). [lang] as from [legalLanguageFor].
+String supportPageUrl(String webBaseUrl, String lang) {
+  final base = webBaseUrl.endsWith('/')
+      ? webBaseUrl.substring(0, webBaseUrl.length - 1)
+      : webBaseUrl;
+  return lang == 'de' ? '$base/support/' : '$base/support/en/';
+}
+
 enum LegalBlockType { h1, h2, p, ul, link, mail }
 
 /// A block of the legal text JSON (spec 4.7): `h1`, `h2`, `p`, `ul`, `link`,

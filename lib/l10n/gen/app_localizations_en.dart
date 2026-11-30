@@ -517,6 +517,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get footerPrivacy => 'Privacy';
 
   @override
+  String get footerSupport => 'Help and support';
+
+  @override
   String get footerAccessibility => 'Accessibility';
 
   @override

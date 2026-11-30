@@ -101,6 +101,17 @@ void main() {
       expect(legalLanguageFor(const Locale('fr')), 'en');
     });
 
+    test('support page per language', () {
+      expect(
+        supportPageUrl('https://app.linefm.de', 'de'),
+        'https://app.linefm.de/support/',
+      );
+      expect(
+        supportPageUrl('https://example.org/', 'en'),
+        'https://example.org/support/en/',
+      );
+    });
+
     test('accessibility statement per language', () {
       expect(
         accessibilityStatementUrl('https://app.linefm.de', 'de'),

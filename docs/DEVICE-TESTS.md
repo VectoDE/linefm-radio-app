@@ -140,6 +140,8 @@ Je Sprache sieben Bilder, 1080 × 1920 (9:16). Google Play erlaubt höchstens 2:
 
 Die Bilder zeigen echte App-Daten mit laufendem Programm. „Cover laden“ war ausgeschaltet, deshalb sind nur die Senderlogos von LINEFM zu sehen, keine Albumcover. Titel und Interpreten aus dem Programm stehen als Text in den Bildern. Die Statusleiste lief im Demo-Modus von Android (feste Uhrzeit, voller Akku, keine Benachrichtigungen).
 
+Neue Aufnahmen entstehen mit dem Screenshot-Modus: feste Demotitel statt Programmdaten, nur Senderlogos, eigene App-ID neben der normalen App. Ablauf in [docs/de/screenshot-mode.md](de/screenshot-mode.md).
+
 Feature-Grafik: `featureGraphic.png`, 1024 × 500, 24 Bit ohne Transparenz, je Sprache. Gebaut aus den Senderlogos unter `assets/images/stations/` (nur die vier LINEFM-Sender), den Schriften Syncopate und Poppins und den Markenfarben.
 
 ### W1 NVDA

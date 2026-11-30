@@ -232,7 +232,7 @@ jobs:
           if (-not (Test-Path $file)) { throw "MSIX not found: $file" }
           "file=$file" >> $env:GITHUB_OUTPUT
 
-      - name: Check store build has no updater (MSIX)
+      - name: Check store build has no updater or screenshot mode (MSIX)
         shell: pwsh
         env:
           MSIX_FILE: ${{ steps.msix.outputs.file }}
@@ -240,6 +240,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           python -I tool/check_store_updater.py $env:MSIX_FILE
           if ($LASTEXITCODE -ne 0) { throw 'updater found in the store package' }
+          python -I tool/check_screenshot_mode.py $env:MSIX_FILE
+          if ($LASTEXITCODE -ne 0) { throw 'screenshot mode found in the store package' }
 
       - name: Install msstore CLI
         uses: microsoft/setup-msstore-cli@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4

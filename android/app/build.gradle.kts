@@ -1,9 +1,24 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Flutter passes --dart-define values as a comma-separated list of
+// base64-encoded KEY=VALUE pairs in the project property "dart-defines".
+val screenshotMode: Boolean =
+    (project.findProperty("dart-defines") as String?)
+        .orEmpty()
+        .split(",")
+        .filter { it.isNotBlank() }
+        .map { String(Base64.getDecoder().decode(it)) }
+        .any { it == "SCREENSHOT_MODE=true" }
+
+if (screenshotMode && gradle.startParameter.taskNames.any { it.contains("Release") }) {
+    throw GradleException("SCREENSHOT_MODE is for debug and profile capture builds only")
 }
 
 android {
@@ -23,6 +38,14 @@ android {
         // Version from pubspec.yaml (CI sets the build number via --build-number).
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "LINEFM Radio"
+        // Screenshot builds (--dart-define=SCREENSHOT_MODE=true) get their own
+        // application id and label, so they install next to the regular app
+        // without touching its data. Release builds refuse the mode (above).
+        if (screenshotMode) {
+            applicationIdSuffix = ".screenshots"
+            manifestPlaceholders["appLabel"] = "LINEFM Screenshots"
+        }
     }
 
     // Sign only if android/key.properties exists; otherwise the release

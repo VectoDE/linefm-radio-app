@@ -389,6 +389,9 @@ jobs:
       - name: Check Android builds (AAB, APKs) have no updater
         run: python3 -I tool/check_store_updater.py build/app/outputs/bundle/release/app-release.aab build/app/outputs/flutter-apk
 
+      - name: Check Android build has no screenshot mode
+        run: python3 -I tool/check_screenshot_mode.py build/app/outputs/bundle/release/app-release.aab build/app/outputs/flutter-apk
+
       - name: Remove keystore
         if: always()
         run: rm -f android/app/upload-keystore.jks android/key.properties

@@ -140,12 +140,13 @@ jobs:
           echo "AAB: $aab (signed)"
           echo "AAB_PATH=$aab" >> "$GITHUB_ENV"
 
-      - name: Check AAB (16 KB alignment, no updater)
+      - name: Check AAB (16 KB alignment, no updater, no screenshot mode)
         if: steps.gate.outputs.ready == 'true'
         run: |
           set -euo pipefail
           python3 -I tool/check_android_page_alignment.py "$AAB_PATH"
           python3 -I tool/check_store_updater.py "$AAB_PATH"
+          python3 -I tool/check_screenshot_mode.py "$AAB_PATH"
 
       # N7: No store upload with open mandatory placeholders in the imprint or the
       # privacy policy, not even for pre-releases. The texts inside the AAB itself

@@ -22,7 +22,7 @@
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
     <application
-        android:label="LINEFM Radio"
+        android:label="${appLabel}"
         android:name=".LinefmApplication"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

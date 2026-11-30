@@ -7,11 +7,15 @@
 # Runs after tool/perf/android_start.sh, which leaves the APK installed.
 # Per run: start the app, wait for the first-frame mark plus a few seconds
 # for the station list, then
-#   - scroll: reset `dumpsys gfxinfo`, six swipes up and down the list, dump;
-#   - page change: reset, tap the four bottom navigation entries in turn, dump.
-# Numbers per phase come from tool/perf/gfxinfo.mjs (total frames, janky
-# frames, 50th/90th/95th/99th percentile frame time). The emulator renders
-# with SwiftShader (no GPU): values compare builds, they are not phone values.
+#   - scroll: six swipes up and down the list;
+#   - page change: tap the four bottom navigation entries in turn.
+# Flutter draws into its own surface, so `dumpsys gfxinfo` sees no frames.
+# Frame times come from `dumpsys SurfaceFlinger --latency` for the app's
+# surface layer instead: the ring buffer (about 128 frames) is cleared
+# before each gesture and dumped after it. tool/perf/sf_latency.mjs turns
+# the dumps of a phase into total frames, janky frames and the 50th/90th/
+# 95th/99th percentile frame time. The emulator renders with SwiftShader
+# (no GPU): values compare builds, they are not phone values.
 # Navigation entries are found by their accessibility label through
 # `uiautomator dump`; without a hit the bottom row is tapped at four evenly
 # spaced points. Needs adb, jq, node, a booted emulator and the installed app.
@@ -71,8 +75,32 @@ nav_points() {
   for i in 0 1 2 3; do echo "$(((2 * i + 1) * width / 8)) $y"; done
 }
 
-dump() {
-  adb shell dumpsys gfxinfo "$package" | tr -d '\r' | node "$here/gfxinfo.mjs"
+# Name of the layer Flutter draws into: the SurfaceView of the activity,
+# not its background layer. Falls back to any other layer of the package.
+surface_layer() {
+  local list layer
+  list="$(adb shell dumpsys SurfaceFlinger --list | tr -d '\r' | grep -F "$package" | grep -v 'Background' || true)"
+  layer="$(printf '%s\n' "$list" | grep -m1 '^SurfaceView' || true)"
+  [ -n "$layer" ] || layer="$(printf '%s\n' "$list" | grep -m1 . || true)"
+  printf '%s' "$layer"
+}
+
+# Clears the frame ring of the layer, runs the gesture "$@", dumps the ring.
+# Callers inside a read loop pass </dev/null: adb shell reads stdin.
+gesture() {
+  adb shell dumpsys SurfaceFlinger --latency-clear "'$layer'" >/dev/null
+  "$@"
+  adb shell dumpsys SurfaceFlinger --latency "'$layer'" | tr -d '\r'
+}
+
+swipe() {
+  adb shell input swipe "$cx" "$1" "$cx" "$2" 250
+  sleep 0.6
+}
+
+tap() {
+  adb shell input tap "$1" "$2"
+  sleep 1.2
 }
 
 results='[]'
@@ -84,27 +112,30 @@ for i in $(seq 1 "$runs"); do
   for _ in $(seq 1 200); do first_frame_seen && break; sleep 0.2; done
   sleep 5
 
-  adb shell dumpsys gfxinfo "$package" reset >/dev/null
+  layer="$(surface_layer)"
+  if [ -z "$layer" ]; then
+    echo "no SurfaceFlinger layer for $package" >&2
+    exit 1
+  fi
+
+  scroll_dump=""
   for _ in 1 2 3; do
-    adb shell input swipe "$cx" $((height * 70 / 100)) "$cx" $((height * 30 / 100)) 250
-    sleep 0.6
-    adb shell input swipe "$cx" $((height * 30 / 100)) "$cx" $((height * 70 / 100)) 250
-    sleep 0.6
+    scroll_dump+="$(gesture swipe $((height * 70 / 100)) $((height * 30 / 100)))"$'\n'
+    scroll_dump+="$(gesture swipe $((height * 30 / 100)) $((height * 70 / 100)))"$'\n'
   done
-  scroll="$(dump)"
+  scroll="$(printf '%s' "$scroll_dump" | node "$here/sf_latency.mjs")"
 
   points="$(nav_points)"
-  adb shell dumpsys gfxinfo "$package" reset >/dev/null
+  pages_dump=""
   while read -r x y; do
     [ -n "$x" ] || continue
-    adb shell input tap "$x" "$y"
-    sleep 1.2
+    pages_dump+="$(gesture tap "$x" "$y" </dev/null)"$'\n'
   done <<<"$points"
-  pages="$(dump)"
+  pages="$(printf '%s' "$pages_dump" | node "$here/sf_latency.mjs")"
 
   echo "Run $i: scroll $scroll | page change $pages"
-  results="$(jq -c --argjson run "$i" --argjson scroll "$scroll" --argjson pages "$pages" \
-    '. + [{run: $run, scroll: $scroll, pageChange: $pages}]' <<<"$results")"
+  results="$(jq -c --argjson run "$i" --arg layer "$layer" --argjson scroll "$scroll" --argjson pages "$pages" \
+    '. + [{run: $run, layer: $layer, scroll: $scroll, pageChange: $pages}]' <<<"$results")"
 done
 
 jq -n --arg label "$label" --arg commit "${GITHUB_SHA:-unknown}" --arg ref "${BUILD_REF:-}" \

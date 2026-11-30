@@ -204,7 +204,7 @@ Lauf [46256647085](https://github.com/VectoDE/linefm-radio-app/actions/runs/4625
 | Android: Seitenwechsel, 90. Perzentil Bildzeit | – | – | kein Zeitziel | – | keine verwertbare Messung (0 Bilder erfasst) |
 | Web: Klick bis Ton (Streams vorladen an, `preconnect` in 5 von 5 Läufen) | 4,33 s | 4,29 s (4,22 – 4,56 s) | 1,44 s | −1 % | nicht erreicht |
 
-Android-Bildzeiten: Baseline und aktueller Stand zeigen je Lauf `totalFrames` 0, `jankyPct` 0, p50/p90/p95/p99 gleich 4.950 ms. Das ist der Platzhalter für „keine Bilder erfasst“, kein gemessener Wert; ein Vergleich vorher/nachher ist daraus nicht möglich. Ursache ist nicht geklärt (Verdacht: `dumpsys gfxinfo` liefert für die Flutter-Oberfläche auf dem Emulator keine Bildstatistik); Abhilfe in `tool/perf/android_frames.sh` bleibt offen.
+Android-Bildzeiten: Baseline und aktueller Stand zeigen je Lauf `totalFrames` 0, `jankyPct` 0, p50/p90/p95/p99 gleich 4.950 ms. Das ist der Platzhalter für „keine Bilder erfasst“, kein gemessener Wert; ein Vergleich vorher/nachher ist daraus nicht möglich. Ursache: Flutter zeichnet in eine eigene Oberfläche (SurfaceView) außerhalb des Android-View-Renderers, `dumpsys gfxinfo` zählt dafür keine Bilder. Seitdem misst `tool/perf/android_frames.sh` über `dumpsys SurfaceFlinger --latency` an der Ebene der App (Ringpuffer vor jeder Geste geleert, danach ausgelesen, Auswertung `tool/perf/sf_latency.mjs`); das funktioniert ohne Code in der App und damit auch für den alten Stand. Bildzeit = Abstand zweier tatsächlicher Anzeigezeiten, Pausen über 250 ms zählen als Leerlauf, „janky“ = mehr als 1,5 Bildperioden (mindestens ein verpasster Vsync).
 
 Lighthouse (je 5 Läufe, Median, gegen `tool/perf/lighthouse_thresholds.json`):
 
@@ -215,11 +215,11 @@ Lighthouse (je 5 Läufe, Median, gegen `tool/perf/lighthouse_thresholds.json`):
 
 Alle Werte liegen innerhalb der Grenzen. Der mobile LCP-Ausreißer von 1,41 s (ein Lauf) liegt über der Grenze, geprüft wird der Median.
 
-English summary: run 46256647085 (main at 2f2bff03): Windows first frame 429 ms (−60 %), Android cold start 1.79 s vs 5.23 s baseline (−66 %), web LCP 676 ms mobile / 88 ms desktop, Lighthouse 100 in all four categories on both profiles, mobile LCP 890 ms, desktop 237 ms, CLS 0.004 / 0.001 (all within the thresholds). Click to audio with the preload-streams opt-in on: 4.29 s, preconnect present in 5 of 5 runs (baseline 4.33 s, no relevant effect). The Android frame-time measurement captured 0 frames in every run, so scroll and page-change values are not available.
+English summary: run 46256647085 (main at 2f2bff03): Windows first frame 429 ms (−60 %), Android cold start 1.79 s vs 5.23 s baseline (−66 %), web LCP 676 ms mobile / 88 ms desktop, Lighthouse 100 in all four categories on both profiles, mobile LCP 890 ms, desktop 237 ms, CLS 0.004 / 0.001 (all within the thresholds). Click to audio with the preload-streams opt-in on: 4.29 s, preconnect present in 5 of 5 runs (baseline 4.33 s, no relevant effect). The Android frame-time measurement captured 0 frames in every run, so scroll and page-change values are not available in that run. Cause: Flutter draws into its own SurfaceView, which `dumpsys gfxinfo` does not count; the measurement now reads `dumpsys SurfaceFlinger --latency` for the app layer instead.
 
 ## Messlücken
 
-- Android Bildrate beim Scrollen und Seitenwechsel: Lauf 46256647085 erfasste 0 Bilder (Platzhalter 4,95 s), Werte unbrauchbar; vorgesehen ist die Erfassung im Job „Android (cold start, emulator)“ über `dumpsys gfxinfo` (siehe Abschnitt Android-Kaltstart); Emulator ohne GPU, daher nur Vergleichswert.
+- Android Bildrate beim Scrollen und Seitenwechsel: Lauf 46256647085 erfasste über `dumpsys gfxinfo` 0 Bilder (Platzhalter 4,95 s), Werte unbrauchbar. Die Erfassung im Job „Android (cold start, emulator)“ läuft seitdem über `dumpsys SurfaceFlinger --latency` (siehe Android-Bildzeiten oben); Emulator ohne GPU, daher nur Vergleichswert.
 - Seitenwechsel im ersten Lauf nicht gemessen (behoben, siehe oben).
 - Übertragene Bytes für `main.dart.wasm` zeigt CDP mit 0 (Streaming-Kompilierung); Größe stammt aus dem Build.
 - Kein INP aus Feldern, nur Event-Timing im Labor.

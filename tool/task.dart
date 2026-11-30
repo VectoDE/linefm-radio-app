@@ -136,9 +136,7 @@ Future<int> run(List<String> args) async {
     return 2;
   }
   if (!File('pubspec.yaml').existsSync()) {
-    stderr.writeln(
-      'Please run from the repo root (pubspec.yaml is missing).',
-    );
+    stderr.writeln('Please run from the repo root (pubspec.yaml is missing).');
     return 2;
   }
   for (final Command c in task.build(args.sublist(1))) {

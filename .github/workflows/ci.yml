@@ -70,6 +70,10 @@ jobs:
       - name: Copyright years
         run: python3 tool/check_copyright.py
 
+      # The README Trustpilot badge follows config/trustpilot.yaml (none without the file).
+      - name: README Trustpilot badge
+        run: python3 tool/trustpilot_readme.py
+
       # docs/CI.md holds Mermaid diagrams generated from the workflows; fail when stale or unparsable.
       - name: CI diagrams are current
         run: python3 tool/ci_diagrams.py --check

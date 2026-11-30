@@ -11,6 +11,8 @@ The app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, 
 [![CodeQL](https://github.com/VectoDE/linefm-radio-app/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/codeql.yml)
 [![Semgrep](https://github.com/VectoDE/linefm-radio-app/actions/workflows/semgrep.yml/badge.svg?branch=main)](https://github.com/VectoDE/linefm-radio-app/actions/workflows/semgrep.yml)
 [![License: proprietary](https://img.shields.io/badge/License-proprietary-lightgrey)](LICENSE)
+<!-- trustpilot:start -->
+<!-- trustpilot:end -->
 
 The project is under development. Every merge to `main` produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases), from `0.1.0` on with one patch version per merge (flow: [Build and run, A4](docs/BUILD-AND-RUN.md#a4-der-weg-über-ein-release), German). Not published in any store yet. The web version is planned for `https://app.linefm.de`.
 

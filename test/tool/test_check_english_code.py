@@ -34,7 +34,8 @@ class CodeTest(unittest.TestCase):
         self.assertEqual(len(cc.check_code("lib/a.dart", "final größe = 1;\n")), 1)
 
     def test_german_test_description_is_found(self) -> None:
-        found = cc.check_code("test/a_test.dart", "test('zeigt den Titel und das Cover', () {});\n")
+        line = "test('zeigt den Titel und das Cover', () {});\n"  # english-code: allow
+        found = cc.check_code("test/a_test.dart", line)
         self.assertTrue(any("[test]" in f for f in found))
 
     def test_string_data_is_ignored(self) -> None:

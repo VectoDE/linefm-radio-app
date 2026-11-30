@@ -5,13 +5,13 @@ import 'package:linefm_radio/ui/widgets/cover_image.dart';
 import 'package:linefm_radio/ui/widgets/marquee_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Zeile fuer Verlauf und Favoriten (`.history-item` der Web-App):
-/// Cover 40 dp, Titel und Kuenstler als Lauftext, rechts [meta] (Uhrzeit,
-/// LIVE) und [trailing] (Herz, Papierkorb). Mindesthoehe 72 dp, Trennlinie
-/// unten. Hoehe waechst bei grosser Systemschrift mit.
+/// Row for history and favorites (`.history-item` of the web app):
+/// cover 40 dp, title and artist as marquee text, [meta] on the right (time,
+/// LIVE) and [trailing] (heart, trash can). Minimum height 72 dp, divider
+/// at the bottom. Height grows with large system fonts.
 ///
-/// Screenreader: Cover, Titel, Kuenstler und [meta] werden zu EINEM Knoten mit
-/// [semanticLabel] zusammengefasst; [trailing] bleibt eigener Knoten.
+/// Screen reader: cover, title, artist and [meta] are merged into ONE node with
+/// [semanticLabel]; [trailing] stays its own node.
 class TrackRow extends StatelessWidget {
   const TrackRow({
     super.key,
@@ -32,13 +32,13 @@ class TrackRow extends StatelessWidget {
   final String semanticLabel;
   final String? coverUrl;
 
-  /// Rechts neben dem Text (z. B. Uhrzeit), rein visuell.
+  /// To the right of the text (e.g. time), purely visual.
   final Widget? meta;
 
-  /// Aktionsknopf ganz rechts (48 dp).
+  /// Action button at the far right (48 dp).
   final Widget? trailing;
 
-  /// Einstellung "Lauftext".
+  /// "Marquee" setting.
   final bool marquee;
 
   final bool showDivider;

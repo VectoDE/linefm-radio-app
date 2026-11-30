@@ -5,9 +5,9 @@ import 'package:linefm_radio/ui/widgets/quiet_tooltip.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Runder Icon-Knopf mit 48 dp Tippflaeche (WCAG 2.5.8), Tastaturfokus-Ring,
-/// Hover-Hervorhebung und Screenreader-Beschriftung. [toggled] markiert
-/// Umschalter (Herz "Song merken").
+/// Round icon button with a 48 dp tap target (WCAG 2.5.8), keyboard focus ring,
+/// hover highlight and screen reader label. [toggled] marks a
+/// toggle (heart "Save song").
 class IconAction extends StatefulWidget {
   const IconAction({
     super.key,
@@ -25,13 +25,13 @@ class IconAction extends StatefulWidget {
   final String label;
   final VoidCallback onPressed;
 
-  /// Ruhefarbe, Standard `muted`.
+  /// Resting colour, default `muted`.
   final Color? color;
 
-  /// Farbe bei Hover/Fokus, Standard `text`.
+  /// Colour on hover/focus, default `text`.
   final Color? hoverColor;
 
-  /// Null = normaler Knopf, sonst Umschalter mit diesem Zustand.
+  /// Null = normal button, otherwise a toggle with this state.
   final bool? toggled;
   final double iconSize;
   final bool tooltip;
@@ -87,10 +87,10 @@ class _IconActionState extends State<IconAction> {
       button = QuietTooltip(message: widget.label, child: button);
     }
 
-    // Umschalter wie `SettingsSwitch`: Schalter-Rolle (toggled), KEINE
-    // zusaetzliche Knopf-Rolle, eigener Knoten mit Tipp-Aktion. Beides
-    // zusammen (button + toggled) wurde von Screenreadern/Web-Semantik nicht
-    // als Schalter aktiviert; nur der Mausklick griff.
+    // Toggle like `SettingsSwitch`: switch role (toggled), NO
+    // additional button role, own node with tap action. Both
+    // together (button + toggled) were not activated as a switch by screen readers/web
+    // semantics; only the mouse click worked.
     final isToggle = widget.toggled != null;
     return SemanticFocus(
       builder: (_, focused, onFocus, child) => Semantics(

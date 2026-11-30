@@ -16,9 +16,9 @@ import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Screen "Zuletzt gespielt": LIVE-Eintrag oben, darunter die letzten Titel
-/// des aktiven Senders mit Uhrzeit (HH:mm). Je Eintrag ein Herz zum Merken.
-/// Pull-to-refresh laedt den Verlauf nach. Meldet `screen_history`.
+/// Screen "Recently played": LIVE entry on top, below it the latest titles
+/// of the active station with time (HH:mm). One heart per entry to save it.
+/// Pull-to-refresh reloads the history. Reports `screen_history`.
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
 
@@ -39,7 +39,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     try {
       await ref.read(historyProvider.future);
     } on Object {
-      // Fehler zeigt der Zustand des Providers.
+      // The provider state shows the error.
     }
   }
 
@@ -158,7 +158,7 @@ class _LastSeen extends StatelessWidget {
   }
 }
 
-/// "LIVE"-Marke: Punkt in Herzfarbe plus Text auf erhabener Flaeche.
+/// "LIVE" badge: dot in heart colour plus text on a raised surface.
 class _LiveBadge extends StatelessWidget {
   const _LiveBadge({required this.label});
 

@@ -121,11 +121,10 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
   Future<void> update({Station? station, Track? track, required bool playing}) {
     // One after another, so that a slow cover fetch does not overwrite a newer
     // state.
-    final next = _pending.then(
+    // [_apply] catches every error itself, so the chain never fails.
+    return _pending = _pending.then(
       (_) => _apply(station: station, track: track, playing: playing),
     );
-    _pending = next.catchError((Object _) {});
-    return _pending;
   }
 
   Future<void> _apply({
@@ -164,6 +163,8 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
       }
       await _backend.refresh();
     } on Object catch (e, st) {
+      // logError must never throw: update() chains on this future and relies
+      // on it never failing.
       logError('Home screen widget not updated', e, st);
     }
   }
@@ -212,7 +213,7 @@ class AndroidHomeWidgetSync implements HomeWidgetSync {
       : const Locale('en');
 
   static bool _sameMap(Map<String, Object?> a, Map<String, Object?> b) {
-    if (a.length != b.length) return false;
+    // Both maps always hold the same keys (see [widgetValues]).
     for (final entry in a.entries) {
       if (b[entry.key] != entry.value) return false;
     }

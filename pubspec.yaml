@@ -76,6 +76,9 @@ dependency_overrides:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Deterministische Zeit in Tests (Timer, Wiederholungen). Kommt ohnehin
+  # transitiv mit flutter_test, Version wie in pubspec.lock.
+  fake_async: ^1.3.3
   # Integrationstest auf Windows (integration_test/, Workflow
   # itest-windows.yml). SDK-Paket, keine zusaetzliche Fremdabhaengigkeit.
   integration_test:

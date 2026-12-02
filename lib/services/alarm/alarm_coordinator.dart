@@ -220,7 +220,8 @@ class DefaultAlarmCoordinator implements AlarmCoordinator {
     if (matches(_playback.state) && !done.isCompleted) done.complete(true);
     final result = await done.future;
     timer.cancel();
-    await sub.cancel();
+    // Removing a listener takes effect at once; nothing to wait for.
+    unawaited(sub.cancel());
     return result;
   }
 

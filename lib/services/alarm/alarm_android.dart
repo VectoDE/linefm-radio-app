@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alarm/alarm.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:linefm_radio/core/clock.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
@@ -48,10 +49,21 @@ class PackageAlarmApi implements AndroidAlarmApi {
       Alarm.ringing.map((set) => set.alarms.toList());
 
   @override
-  Stream<(int, DateTime)> get snoozed => Alarm.events
-      .where((e) => e is AlarmMoved && e.cause == AlarmEventCause.snooze)
-      .cast<AlarmMoved>()
-      .map((e) => (e.id, e.nextRingAt));
+  Stream<(int, DateTime)> get snoozed => snoozesOf(Alarm.events);
+
+  /// The native snoozes among [events].
+  @visibleForTesting
+  static Stream<(int, DateTime)> snoozesOf(Stream<AlarmEvent> events) => events
+      .map(snoozeOf)
+      .where((snooze) => snooze != null)
+      .cast<(int, DateTime)>();
+
+  /// The alarm ID and new time if [event] is a native snooze, else `null`.
+  @visibleForTesting
+  static (int, DateTime)? snoozeOf(AlarmEvent event) =>
+      event is AlarmMoved && event.cause == AlarmEventCause.snooze
+      ? (event.id, event.nextRingAt)
+      : null;
 }
 
 /// Android: `alarm` package (`AlarmManager.setAlarmClock`, Doze-proof, full-screen

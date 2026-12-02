@@ -15,6 +15,7 @@ The evidence is in [`assets/device-tests/`](../assets/device-tests/).
 | Web | `flutter build web`, local at `http://localhost:8765`, Microsoft Edge through Playwright (channel `msedge`, fresh context) |
 | Android without Google services | Emulator `linefm_api35_aosp`, Android 15, image "default" (AOSP), x86_64 |
 | Windows | Integration test in CI (GitHub Actions, Windows runner) |
+| Android TV | Emulator `linefm_tv`, Google TV, 1920 × 1080 at 320 dpi (960 × 540 dp), controlled with `adb shell input keyevent` |
 
 ## Results
 
@@ -33,6 +34,7 @@ The evidence is in [`assets/device-tests/`](../assets/device-tests/).
 | W2 | Windows: keyboard, tray, mini window | Through the CI integration test | Artifact `windows-itest-screens` |
 | W3 | Web: autoplay in Edge | Passed | `web-edge-start.png`, `web-edge-nach-klick.png` |
 | W4 | Web: autoplay in Firefox | Not done | – |
+| T1 | Android TV: banner, remote control, alarm, legal texts | Passed after fix | Image series, see below |
 
 ## Details
 
@@ -171,6 +173,18 @@ In Edge, the start page with "Radio starten" appears after loading. No sound pla
 Chrome was excluded for this test. Firefox is downloaded but not installed (see W1).
 
 Side finding: in the local web build the footer reads `© __COPYRIGHT_YEARS__`. The placeholder is apparently replaced only in the release pipeline. Whether that works there has not been checked here.
+
+### T1 Android TV
+
+As of 02.12.2026, debug build, emulator `linefm_tv` (Google TV, 1920 × 1080).
+
+- Launcher: LINEFM appears under "Apps" with the TV banner (logo and wordmark).
+- Finding before the fix: after start the remote moved the focus, but nothing was drawn. Flutter stayed in the "touch" highlight mode because the D-pad keys did not switch it. On top of that there was an invisible focus stop: from the gear icon, right and up led to the area of the whole player column, where left and right only switched the station.
+- Fix: on the TV the focus ring is always visible, and the player area is no longer a focus target of its own. Widget tests were red before and are green now.
+- After the fix: from the gear icon, right leads to the play button, up stays on the gear icon, and every key moves on from there. The "Alarm" row is reachable, OK opens the alarm page, and there the D-pad reaches Back, "Open settings" and "Add alarm". The footer links carry the focus ring, the privacy policy scrolls with up and down, and Back returns to the settings.
+- Second finding, also fixed: filled buttons such as "Open settings" and "Add alarm" showed the focus only as a lighter surface. Segmented groups and selection lists (sleep timer, alarm station) had no ring at all. Now all of them carry the ring. A widget test walks through every focus target of the main pages and the alarm page.
+
+The image series (25 captures, 1920 × 1080) is not in the repository.
 
 ## Automated checks (without a device)
 

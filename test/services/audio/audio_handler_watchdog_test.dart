@@ -7,22 +7,28 @@ import 'audio_handler_helpers.dart';
 
 /// Stream drops and stalls around a track change: the status says playing,
 /// but no sound arrives. The watchdog has to reconnect on its own.
+/// Advances the fake clock of the test zone. Real delays made these tests
+/// depend on machine load: a late stall timer let the wait end before the
+/// reconnect it scheduled had run.
+Future<void> wait(WidgetTester tester, [int ms = 20]) =>
+    tester.pump(Duration(milliseconds: ms));
+
 void main() {
   final main = stationsCatalog.first;
   final rap = stationsCatalog[1];
   const stall = Duration(milliseconds: 60);
 
-  test('buffering that never ends is reconnected', () async {
+  testWidgets('buffering that never ends is reconnected', (tester) async {
     final player = FakeRadioPlayer();
     final h = handler(player, stall: stall);
     final states = <PlayerStatus>[];
     h.stateStream.listen((s) => states.add(s.status));
     await h.playStation(main);
-    await settle();
+    await wait(tester);
 
     // Track change: the server cuts the stream, the backend keeps buffering.
     player.emit(RadioSignal.buffering);
-    await settle(120);
+    await wait(tester, 120);
 
     expect(player.opened, hasLength(2));
     expect(states, contains(PlayerStatus.reconnecting));
@@ -30,86 +36,92 @@ void main() {
     expect(h.state.station, main);
   });
 
-  test('a short rebuffer does not reconnect', () async {
+  testWidgets('a short rebuffer does not reconnect', (tester) async {
     final player = FakeRadioPlayer();
     final h = handler(player, stall: stall);
     await h.playStation(main);
-    await settle();
+    await wait(tester);
 
     player
       ..emit(RadioSignal.buffering)
       ..emit(RadioSignal.playing);
-    await settle(120);
+    await wait(tester, 120);
 
     expect(player.opened, hasLength(1));
     expect(h.state.status, PlayerStatus.playing);
   });
 
-  test('backend dropping to idle while playing reconnects', () async {
+  testWidgets('backend dropping to idle while playing reconnects', (
+    tester,
+  ) async {
     final player = FakeRadioPlayer();
     final h = handler(player, stall: stall);
     await h.playStation(main);
-    await settle();
+    await wait(tester);
 
     player.emit(RadioSignal.idle);
-    await settle();
+    await wait(tester);
 
     expect(player.opened, hasLength(2));
     expect(h.state.status, PlayerStatus.playing);
   });
 
-  test('audio data that stops arriving is reconnected', () async {
+  testWidgets('audio data that stops arriving is reconnected', (tester) async {
     final player = FakeRadioPlayer();
     final h = handler(player, stall: stall);
     await h.playStation(main);
     player.tick();
-    await settle(30);
+    await wait(tester, 30);
     player.tick();
-    await settle(30);
+    await wait(tester, 30);
     player.tick();
-    await settle(30);
+    await wait(tester, 30);
     expect(player.opened, hasLength(1));
 
     // No more data, the state still says playing.
-    await settle(120);
+    await wait(tester, 120);
     expect(player.opened, hasLength(2));
     expect(h.state.status, PlayerStatus.playing);
   });
 
-  test(
+  testWidgets(
     'backend without data ticks is never reconnected by the watchdog',
-    () async {
+    (tester) async {
       final player = FakeRadioPlayer();
       final h = handler(player, stall: stall);
       await h.playStation(main);
-      await settle(200);
+      await wait(tester, 200);
       expect(player.opened, hasLength(1));
       expect(h.state.status, PlayerStatus.playing);
     },
   );
 
-  test('user stop during a stall wins over the watchdog', () async {
+  testWidgets('user stop during a stall wins over the watchdog', (
+    tester,
+  ) async {
     final player = FakeRadioPlayer();
     final h = handler(player, stall: stall);
     await h.playStation(main);
-    await settle();
+    await wait(tester);
     player.emit(RadioSignal.buffering);
     await h.stopPlayback();
-    await settle(150);
+    await wait(tester, 150);
 
     expect(player.opened, hasLength(1));
     expect(h.state.status, PlayerStatus.idle);
   });
 
-  test('station switch during a stall cancels the old watchdog', () async {
+  testWidgets('station switch during a stall cancels the old watchdog', (
+    tester,
+  ) async {
     final player = FakeRadioPlayer();
     final h = handler(player, stall: stall);
     await h.playStation(main);
     player.tick();
-    await settle();
+    await wait(tester);
     player.emit(RadioSignal.buffering);
     await h.playStation(rap);
-    await settle(150);
+    await wait(tester, 150);
 
     expect(player.opened, hasLength(2));
     expect(player.opened.last.toString(), rap.fallbackStreamUrl);
@@ -117,22 +129,24 @@ void main() {
     expect(h.state.status, PlayerStatus.playing);
   });
 
-  test('repeated stalls give up after the reconnect policy', () async {
+  testWidgets('repeated stalls give up after the reconnect policy', (
+    tester,
+  ) async {
     final player = FakeRadioPlayer()..autoPlay = false;
     final h = handler(player, stall: stall);
     await h.playStation(main);
     player.emit(RadioSignal.playing);
-    await settle();
+    await wait(tester);
     player.emit(RadioSignal.buffering);
     // Every reconnect loads but never plays again.
-    await settle(1500);
+    await wait(tester, 1500);
 
     expect(h.state.status, PlayerStatus.error);
     expect(player.opened, hasLength(6));
   });
 
   group('single source of truth', () {
-    test('every surface reads the same handler state', () async {
+    testWidgets('every surface reads the same handler state', (tester) async {
       final player = FakeRadioPlayer();
       final h = handler(player);
       final ui = <PlayerStatus>[];
@@ -143,7 +157,7 @@ void main() {
       // Car / lock screen: skip; notification: pause.
       await h.playStation(main);
       await h.skipToNext();
-      await settle();
+      await wait(tester);
       expect(h.state.station, rap);
       expect(h.mediaItem.value?.id, rap.slug);
       expect(h.playbackState.value.playing, isTrue);

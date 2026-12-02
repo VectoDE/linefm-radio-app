@@ -98,12 +98,66 @@
         {
           "id": "stations",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default"
         },
         {
           "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
           "states": [
             "default"
           ]
@@ -179,6 +233,12 @@
           "states": [
             "default"
           ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
         }
       ]
     },
@@ -193,7 +253,9 @@
         {
           "id": "stations",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default"
         },
@@ -238,6 +300,30 @@
             "available",
             "ready"
           ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
         }
       ]
     },
@@ -252,7 +338,9 @@
         {
           "id": "stations",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default"
         },
@@ -290,6 +378,30 @@
           "states": [
             "default"
           ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
         }
       ]
     },
@@ -304,7 +416,9 @@
         {
           "id": "player",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default",
           "store": "flathub"
@@ -312,7 +426,9 @@
         {
           "id": "stations",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default",
           "store": "flathub"
@@ -339,6 +455,30 @@
         },
         {
           "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
           "states": [
             "default"
           ]
@@ -578,12 +718,66 @@
         {
           "id": "stations",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default"
         },
         {
           "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
           "states": [
             "default"
           ]
@@ -601,12 +795,66 @@
         {
           "id": "stations",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default"
         },
         {
           "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
           "states": [
             "default"
           ]
@@ -624,12 +872,66 @@
         {
           "id": "stations",
           "states": [
-            "default"
+            "default",
+            "loading",
+            "error"
           ],
           "curated": "default"
         },
         {
           "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
           "states": [
             "default"
           ]

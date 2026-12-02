@@ -118,7 +118,8 @@ jobs:
             device: pixel_6
             wm_size: 1440x2560
             wm_density: "240"
-          # Assumption: the TV image exists for API 34 as x86 only (no x86_64).
+          # sdkmanager --list: system-images;android-34;android-tv exists for x86 and arm64-v8a only
+          # (no x86_64); the device definition is tv_1080p.
           - name: TV
             platform: android-tv
             device: tv_1080p
@@ -229,7 +230,7 @@ jobs:
           out="$(cygpath -m "$RUNNER_TEMP")/shots"
           mkdir -p "$out"
           flutter test integration_test/screenshots_test.dart -d windows --reporter=expanded \
-            --dart-define=SCREENSHOT_MODE=true --dart-define=SHOT_PLATFORM=windows --dart-define="SHOT_OUT=$out"
+            --dart-define=SCREENSHOT_MODE=true --dart-define=UPDATER_ENABLED=true --dart-define=SHOT_PLATFORM=windows --dart-define="SHOT_OUT=$out"
 
       - name: Upload captures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -21,3 +21,16 @@ NowPlayingRepository screenshotNowPlayingRepository(Ref ref) {
   bindNowPlayingRepository(ref, demo);
   return demo;
 }
+
+/// Like [screenshotNowPlayingRepository] for one [ScreenshotScenario]
+/// (loading, error, empty history); used by the capture test.
+NowPlayingRepository Function(Ref ref) screenshotRepositoryFor(
+  ScreenshotScenario scenario,
+) => (ref) {
+  final demo = ScreenshotNowPlayingRepository(
+    languageCode: screenshotLanguage(ref),
+    scenario: scenario,
+  );
+  bindNowPlayingRepository(ref, demo);
+  return demo;
+};

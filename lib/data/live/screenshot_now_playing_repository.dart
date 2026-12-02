@@ -46,6 +46,21 @@ List<Favorite> screenshotFavorites(
   ];
 }
 
+/// Situation the demo data source plays, for the states the screenshots show.
+enum ScreenshotScenario {
+  /// Titles and history as usual.
+  normal,
+
+  /// Nothing arrives: lists and player stay in their loading state.
+  loading,
+
+  /// Every stream fails and the source reports "offline".
+  error,
+
+  /// Titles arrive, the history of every station is empty.
+  emptyHistory,
+}
+
 /// Fixed demo data instead of laut.fm, only for builds with
 /// `--dart-define=SCREENSHOT_MODE=true`. Store and preview images then show
 /// neutral titles ("Demotitel N / Demo-Interpret", "Demo Track N / Demo
@@ -58,12 +73,16 @@ List<Favorite> screenshotFavorites(
 class ScreenshotNowPlayingRepository implements NowPlayingRepository {
   ScreenshotNowPlayingRepository({
     required this.languageCode,
+    this.scenario = ScreenshotScenario.normal,
     List<Station>? stations,
     this._clock = const SystemClock(),
   }) : _fixedStations = stations;
 
   /// "de" for German demo titles, anything else for English.
   final String languageCode;
+
+  /// What the streams deliver, see [ScreenshotScenario].
+  final ScreenshotScenario scenario;
   final List<Station>? _fixedStations;
   final Clock _clock;
   final List<StreamController<dynamic>> _controllers =
@@ -111,7 +130,19 @@ class ScreenshotNowPlayingRepository implements NowPlayingRepository {
 
   Stream<T> _single<T>(T Function() read) {
     late final StreamController<T> controller;
-    controller = StreamController<T>(onListen: () => controller.add(read()));
+    controller = StreamController<T>(
+      onListen: () {
+        switch (scenario) {
+          case ScreenshotScenario.loading:
+            break;
+          case ScreenshotScenario.error:
+            controller.addError(StateError('Demo error'));
+          case ScreenshotScenario.normal:
+          case ScreenshotScenario.emptyHistory:
+            controller.add(read());
+        }
+      },
+    );
     _controllers.add(controller);
     return controller.stream;
   }
@@ -128,14 +159,23 @@ class ScreenshotNowPlayingRepository implements NowPlayingRepository {
       _single<Track?>(() => trackOf(station));
 
   @override
-  Stream<List<HistoryEntry>> watchHistory(Station station) =>
-      _single(() => historyOf(station));
+  Stream<List<HistoryEntry>> watchHistory(Station station) => _single(
+    () => scenario == ScreenshotScenario.emptyHistory
+        ? const <HistoryEntry>[]
+        : historyOf(station),
+  );
 
   @override
   Stream<int?> watchListeners(Station station) => _single<int?>(() => null);
 
   @override
-  Stream<bool> watchOnline() => _single(() => true);
+  Stream<bool> watchOnline() {
+    // Offline in the error scenario; otherwise as usual.
+    if (scenario != ScreenshotScenario.error) return _single(() => true);
+    final controller = StreamController<bool>()..add(false);
+    _controllers.add(controller);
+    return controller.stream;
+  }
 
   @override
   void setActiveStation(Station station) {}

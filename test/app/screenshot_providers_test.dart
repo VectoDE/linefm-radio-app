@@ -37,6 +37,25 @@ void main() {
     expect(kScreenshotMode, isFalse);
   });
 
+  test('without the mode the app never builds the demo engine', () {
+    final c = build();
+    expect(
+      c.read(nowPlayingRepositoryProvider),
+      isNot(isA<ScreenshotNowPlayingRepository>()),
+    );
+  });
+
+  test('every scenario factory builds a demo engine with that scenario', () {
+    final c = build();
+    for (final scenario in ScreenshotScenario.values) {
+      final p = Provider<NowPlayingRepository>(
+        screenshotRepositoryFor(scenario),
+      );
+      final repo = c.read(p) as ScreenshotNowPlayingRepository;
+      expect(repo.scenario, scenario);
+    }
+  });
+
   test('demo engine follows the chosen app language', () {
     final c = build();
     c

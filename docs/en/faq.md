@@ -88,7 +88,7 @@ Flutter 3.50 and Git; for Android also Android Studio, for Windows Visual Studio
 
 Yes. If a real file in `config/` is missing, the defaults apply and statistics and optional features stay off. Check your files with `dart run tool/check_config.dart`. All keys: [configuration reference](config-reference.md).
 
-### What has to pass before I open a pull request?
+### What has to pass before I open a change proposal?
 
 `dart format .`, `flutter analyze --fatal-infos` and `flutter test`. What CI checks on top of that is in [CI and releases](../CI.md) (German).
 
@@ -96,4 +96,4 @@ Yes. If a real file in `config/` is missing, the defaults apply and statistics a
 
 ### Where do I ask questions or report bugs?
 
-Questions go to [Discussions](https://github.com/VectoDE/linefm-radio-app/discussions), bugs and ideas to an issue. Report security problems privately as described in [SECURITY.md](../../SECURITY.md). Questions about the programme or the music go to LINEFM directly. Everything else: [SUPPORT.md](../../SUPPORT.md).
+Questions go to [Discussions](https://github.com/VectoDE/linefm-radio-app/discussions), bugs and ideas to a ticket. Report security problems privately as described in [SECURITY.md](../../SECURITY.md). Questions about the programme or the music go to LINEFM directly. Everything else: [SUPPORT.md](../../SUPPORT.md).

@@ -127,7 +127,7 @@ The "Present" column lists measures that are documented in the repository. "Rema
 | I | Secrets in code or logs | gitleaks, secret gate action, no secrets in the repository | A mistake in a workflow could print secrets | S1 |
 | R | Who published what | Git history, protected main branch, workflow runs with user and time, attestations | Rulesets and branch protection must be active (repository setting) | S3 |
 | T | Unpinned build tool in the signing job | The Windows installer is built with the project's own packer from the repository (`installer/windows`), no third-party tool is installed afterwards | The Axe.Windows scanner in the check run is pinned by hash | S3 |
-| E | A foreign pull request runs code with privileges | No privileged job on `pull_request`, secrets only in protected runs | Misconfiguration in new workflows. Every new workflow is checked against this rule. | S2 |
+| E | A foreign change proposal runs code with privileges | No privileged job on `pull_request`, secrets only in protected runs | Misconfiguration in new workflows. Every new workflow is checked against this rule. | S2 |
 
 ### Desktop installation (Windows, Linux, macOS)
 

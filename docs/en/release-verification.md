@@ -39,7 +39,7 @@ gh attestation verify linefm-radio-X.Y.Z-android.apk -R VectoDE/linefm-radio-app
 
 ## 3. Signature with cosign (keyless, Sigstore)
 
-Every release file and `SHA256SUMS.txt` has a bundle `<file>.sigstore.json`. The release workflow itself signed, without a fixed key: Sigstore issues a short-lived certificate for the workflow's identity and records the signature in the public Rekor transparency log. The workflow checks every signature right after signing.
+Every release file and `SHA256SUMS.txt` has a bundle `<file>.sigstore.json`. The release workflow itself signed, without a fixed key: Sigstore creates a short-lived certificate for the workflow's identity and records the signature in the public Rekor transparency log. The workflow checks every signature right after signing.
 
 Verify with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) version 3 or later. The workflow signs with cosign 3 in the new bundle format (default since [cosign v3.0.0](https://github.com/sigstore/cosign/releases/tag/v3.0.0)). Whether older 2.x versions can verify these bundles is not documented.
 

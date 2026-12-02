@@ -96,4 +96,4 @@ Ja. Fehlt eine echte Datei in `config/`, gelten die Standardwerte, Statistik und
 
 ### Wo stelle ich Fragen oder melde Fehler?
 
-Fragen in den [Discussions](https://github.com/VectoDE/linefm-radio-app/discussions), Fehler und Ideen als Issue. Sicherheitslücken bitte nicht öffentlich, sondern wie in [SECURITY.md](../../SECURITY.md) beschrieben. Fragen zum Programm oder zur Musik gehen an LINEFM selbst. Alles Weitere: [SUPPORT.md](../../SUPPORT.md).
+Fragen in den [Discussions](https://github.com/VectoDE/linefm-radio-app/discussions), Fehler und Ideen als Ticket (Reiter „Issues“). Sicherheitslücken bitte nicht öffentlich, sondern wie in [SECURITY.md](../../SECURITY.md) beschrieben. Fragen zum Programm oder zur Musik gehen an LINEFM selbst. Alles Weitere: [SUPPORT.md](../../SUPPORT.md).

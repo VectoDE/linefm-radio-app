@@ -38,7 +38,7 @@ The operator's contact details are in the app's legal notice. They are deliberat
    - Android, Windows, Linux: halt the staged rollout in the console, if there is one. Push a new, higher version with the old state.
    - Telemetry suspected: empty the configuration in the next build. Block the intake path on the server.
    - Credentials affected: revoke and replace the secret at GitHub and at the provider immediately, then review the history. A secret in the Git history counts as exposed, even if it was deleted later.
-4. Fix. Fix through a pull request with a test, release through the usual process (signed, with verification as in [release-verification.md](release-verification.md)).
+4. Fix. Fix through a change proposal with a test, release through the usual process (signed, with verification as in [release-verification.md](release-verification.md)).
 5. Inform.
    - Security vulnerability: inform the reporter within the deadlines in SECURITY.md (acknowledgment within 7 days, assessment within 14 days) and agree the publication with the reporter.
    - Data breach involving personal data: **a lawyer or the operator's data protection advisor checks the reporting duties under Art. 33 GDPR (72 hours to the supervisory authority) and Art. 34 (data subjects).** This document does not replace that check. The app itself stores no user data on the operator's servers. Telemetry data (only with consent) can be affected.

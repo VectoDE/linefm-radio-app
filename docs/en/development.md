@@ -27,7 +27,7 @@ flutter run -d chrome        # or windows, android, ...
 
 ### Flutter version: one source
 
-The version lives in `.fvmrc` (`3.50.0`). FVM reads that file if you use it (`fvm use`, optional, not required). The same version appears in four more places: the default value in `.github/actions/setup-flutter/action.yml` (CI), `.devcontainer/Dockerfile`, the lower bound in `pubspec.yaml` and the table above. The test `test/tool/flutter_version_test.dart` fails as soon as one place differs. It also checks that no workflow sets its own version. A Flutter update changes all places in one pull request. For the new Dockerfile, also copy the checksum from `https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json` (the `sha256` field of the version).
+The version lives in `.fvmrc` (`3.50.0`). FVM reads that file if you use it (`fvm use`, optional, not required). The same version appears in four more places: the default value in `.github/actions/setup-flutter/action.yml` (CI), `.devcontainer/Dockerfile`, the lower bound in `pubspec.yaml` and the table above. The test `test/tool/flutter_version_test.dart` fails as soon as one place differs. It also checks that no workflow sets its own version. A Flutter update changes all places in one change proposal. For the new Dockerfile, also copy the checksum from `https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json` (the `sha256` field of the version).
 
 ### Copyright years: one source
 
@@ -161,7 +161,7 @@ Reference images depend on the platform's rasterization. They are therefore vali
 
 ### Windows integration test
 
-`integration_test/windows_app_test.dart` starts the real app in a real Windows window (network fakes for laut.fm, no audio). It checks station switching, language switching with a fixed rail width, and the custom title bar (maximize, double-click, minimize, close to tray, set size). It runs only in CI (workflow `itest-windows.yml`, on pull requests and manually), not locally. The images for each step are in the artifact `windows-itest-screens`: `gh run download <run-id> -n windows-itest-screens -D tmp-itest`. It does not cover dragging, docking and snap layouts (real mouse input from the operating system).
+`integration_test/windows_app_test.dart` starts the real app in a real Windows window (network fakes for laut.fm, no audio). It checks station switching, language switching with a fixed rail width, and the custom title bar (maximize, double-click, minimize, close to tray, set size). It runs only in CI (workflow `itest-windows.yml`, on change proposals and manually), not locally. The images for each step are in the artifact `windows-itest-screens`: `gh run download <run-id> -n windows-itest-screens -D tmp-itest`. It does not cover dragging, docking and snap layouts (real mouse input from the operating system).
 
 ### Coverage
 
@@ -170,18 +170,18 @@ The CI job "Tests" measures line and branch coverage (`flutter test --coverage -
 - Filtered: `lib/l10n/gen/*` does not count. The code comes from `flutter gen-l10n` and the job "Check translations" checks that it is up to date. Tests for it would test the generator, not the app.
 - `flutter test` does not report unloaded files on its own. An import run (`test/zz_coverage_all_test.dart`, generated only in CI) pulls them into the figure at 0 %. Files with web libraries (`*_web.dart`) cannot be loaded on the VM. They appear in the report under "Ohne Messdaten" (no measurement data) and need browser tests.
 - Report: a table per file in the job summary, an HTML report in the artifact `coverage-html`, raw data and summary in `coverage-lcov` (`report/summary.md`, `report/total.txt`).
-- Check "Coverage darf nicht sinken" (coverage must not drop): on pull requests the job compares line coverage with the last successful main run (tolerance 0.10 percentage points). A required check at 100 % follows once that is reached.
+- Check "Coverage darf nicht sinken" (coverage must not drop): on change proposals the job compares line coverage with the last successful main run (tolerance 0.10 percentage points). A required check at 100 % follows once that is reached.
 - To reproduce the evaluation locally (with an existing `lcov.info`): `bash tool/coverage_report.sh coverage/lcov.info "" coverage/report`.
 
 - Heavy builds (APK, Windows, web) do not run in parallel with `flutter test`, which needs a lot of memory.
 - A live probe of the laut.fm interface is in `tool/dev/now_playing_probe.dart`.
 
-## CI for stacked pull requests (stacks)
+## CI for stacked change proposals (stacks)
 
-A stack created with `gh stack` consists of `stack/…` branches that build on each other. The top pull request contains all changes of the ones below it. So that not every pull request in the stack starts the complete CI with about 60 jobs, the following applies:
+A stack created with `gh stack` consists of `stack/…` branches that build on each other. The top change proposal contains all changes of the ones below it. So that not every change proposal in the stack starts the complete CI with about 60 jobs, the following applies:
 
-- Every pull request runs the nine required checks of the ruleset `main-schutz` in full: Analyze (format + analyzer), Tests, Golden tests (Windows), Check translations, Web build (smoke), axe (WCAG 2.2, Web), CodeQL actions, OSV (pubspec.lock, a11y tool), Secret scan (gitleaks). They have no stack condition and are never skipped.
-- Heavy jobs without required status (platform builds, macOS, iOS, emulator, performance, Lighthouse, probes, DAST, load, Flatpak, Snap, widget evidence, release check) run for a pull request from a `stack/…` branch only if it carries the label `full-ci`. The label belongs on the top pull request of the stack.
+- Every change proposal runs the nine required checks of the ruleset `main-schutz` in full: Analyze (format + analyzer), Tests, Golden tests (Windows), Check translations, Web build (smoke), axe (WCAG 2.2, Web), CodeQL actions, OSV (pubspec.lock, a11y tool), Secret scan (gitleaks). They have no stack condition and are never skipped.
+- Heavy jobs without required status (platform builds, macOS, iOS, emulator, performance, Lighthouse, probes, DAST, load, Flatpak, Snap, widget evidence, release check) run for a change proposal from a `stack/…` branch only if it carries the label `full-ci`. The label belongs on the top change proposal of the stack.
 - Pushes to `main`, schedules and manual starts are not affected.
 - The log gates stay green: skipped jobs have no log and are not scanned.
 - Set the label before the next push. A label set afterwards restarts only the build workflow. The other workflows see it only on the next push.
@@ -284,7 +284,7 @@ That is not acceptable for mobile data and battery. So `WS_ENABLED` is `false` b
 
 As a result, a title appears up to a few seconds later than with the WebSocket. The stream's ICY metadata is readable only on Android, iOS and macOS, so titles come from the API everywhere.
 
-## Google Cast: open issue in the plugin
+## Google Cast: open bug in the plugin
 
 The app starts the Cast SDK only on the first tap on the Cast button (`initCast`). But on Android the plugin `flutter_chrome_cast` 2.0.0 calls `CastContext.getSharedInstance(appContext)` in `onDetachedFromEngine` (`android/src/main/kotlin/com/felnanuke/google_cast/CastContextMethodChannel.kt`, line 139) to unregister a listener. If that runs without Cast having been used before, exactly this call initializes the SDK, which means when the app exits.
 

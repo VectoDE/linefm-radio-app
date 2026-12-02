@@ -86,6 +86,6 @@ For the procedure and for verifying the signatures, see [release-verification.md
 | When | What |
 |---|---|
 | On every uptime monitor alert | [incident.md](incident.md) |
-| Monthly | Review open Dependabot pull requests, read security alerts in the Security tab |
+| Monthly | Review open Dependabot change proposals, read security alerts in the Security tab |
 | Quarterly | Certificate expiry, check the laut.fm interface (`flutter test tool/dev/now_playing_probe.dart`, makes real requests, duration set by `PROBE_MINUTES`), recovery exercise |
 | On every Flutter update | `dart run tool/fetch_font_fallback.dart --check-sdk`, see [hosting-overview.md](hosting-overview.md) |

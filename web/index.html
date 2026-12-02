@@ -201,6 +201,10 @@
        readers: in the DOM and the accessibility tree, but not painted. The
        same content is what the app shows once it runs, so this is the standard
        accessible "visually hidden" pattern, not hidden keyword text. */
+    /* Skip link: first focus stop, visible only while focused (WCAG 2.4.1). */
+    #static-shell .skip-link { position: absolute; left: 12px; top: -64px; z-index: 1; padding: 10px 16px; border-radius: 8px; background: #ffffff; color: #0f1221; font-weight: 600; text-decoration: none; }
+    #static-shell .skip-link:focus-visible { top: 12px; outline: 3px solid #a4a7b6; outline-offset: 2px; }
+    @media (prefers-reduced-motion: no-preference) { #static-shell .skip-link { transition: top .1s ease-out; } }
     .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   </style>
   <noscript><style>#static-shell .dots { display: none; }</style></noscript>
@@ -211,6 +215,7 @@
 </head>
 <body>
   <main id="static-shell">
+    <a class="skip-link" href="#start-slot"><span data-l="de">Zum Radio springen</span><span data-l="en" lang="en">Skip to the radio</span></a>
     <div class="visually-hidden">
       <h1>LINEFM | Radio</h1>
       <p lang="de">Hör LineFM +MAIN, +RAP, +GAMING und +LOFI sowie die Partnersender Radio3FM und FobFM live. Die App merkt sich Favoriten, zeigt den Verlauf und schaltet sich per Sleeptimer ab.</p>
@@ -223,10 +228,34 @@
         <li>Radio3FM</li>
         <li>FobFM</li>
       </ul>
+      <h2 lang="de">Die Sender</h2>
+      <p lang="de">Die App bündelt vier LINEFM-Sender: LineFM +MAIN, LineFM +RAP, LineFM +GAMING und LineFM +LOFI. Radio3FM und FobFM sind Partnersender mit eigenem Betreiber.</p>
+      <h2 lang="en">The stations</h2>
+      <p lang="en">The app bundles four LINEFM stations: LineFM +MAIN, LineFM +RAP, LineFM +GAMING and LineFM +LOFI. Radio3FM and FobFM are partner stations with their own operators.</p>
+      <h2 lang="de">Funktionen</h2>
+      <ul lang="de">
+        <li>Aktueller Song mit Cover und Verlauf der zuletzt gespielten Titel</li>
+        <li>Favoriten speichern und schnell wiederfinden</li>
+        <li>Sleeptimer: das Radio schaltet sich nach der gewählten Zeit selbst ab</li>
+        <li>Steuerung über Medientasten, Sperrbildschirm und Benachrichtigung</li>
+        <li>Deutsch und Englisch, heller und dunkler Modus, Bedienung per Tastatur und Screenreader</li>
+      </ul>
+      <h2 lang="en">Features</h2>
+      <ul lang="en">
+        <li>Current song with cover and the history of recently played tracks</li>
+        <li>Save favourites and find them again quickly</li>
+        <li>Sleep timer: the radio stops by itself after the time you choose</li>
+        <li>Control through media keys, lock screen and notification</li>
+        <li>German and English, light and dark mode, keyboard and screen reader support</li>
+      </ul>
+      <h2 lang="de">Überall hören</h2>
+      <p lang="de">LINEFM Radio läuft im Browser sowie als App für Android, iOS, Windows, macOS und Linux. Die Web-Version ist kostenlos und braucht keine Anmeldung. Hinweise zu Datenschutz, Lizenz und Barrierefreiheit stehen auf den verlinkten Seiten, Fragen beantwortet die Supportseite.</p>
+      <h2 lang="en">Listen anywhere</h2>
+      <p lang="en">LINEFM Radio runs in the browser and as an app for Android, iOS, Windows, macOS and Linux. The web version is free and needs no sign-up. Privacy, licence and accessibility information is on the linked pages, and the support page answers questions.</p>
     </div>
     <div class="stage">
       <div class="tile" aria-hidden="true">LINEFM</div>
-      <div class="start-slot">
+      <div class="start-slot" id="start-slot">
         <button id="start-app" type="button"><span data-l="de">Radio starten</span><span data-l="en" lang="en">Start radio</span></button>
         <div id="shell-loading" class="dots" role="status" aria-label="LINEFM wird geladen"><i></i><i></i><i></i></div>
       </div>
@@ -237,7 +266,7 @@
       <p class="muted legal" data-l="de">LineFM ist ein Angebot der <a href="https://radiogruppe.de" rel="noopener">RadioGruppe Deutschland</a> im Auftrag der LINEFM Gruppe. LineFM Studios gehört Julian Gebauer.</p>
       <p class="muted legal" data-l="en" lang="en">LineFM is a service of <a href="https://radiogruppe.de" rel="noopener">RadioGruppe Deutschland</a> on behalf of the LINEFM Group. LineFM Studios is owned by Julian Gebauer.</p>
       <!--trustpilot--><!--/trustpilot-->
-      <p class="muted legal">&copy; <!--copyright-years-->2026<!--/copyright-years--> LineFM Studios · <a href="https://linefm.de" rel="noopener">linefm.de</a> · <a href="legal-notice/"><span data-l="de">Impressum</span><span data-l="en" lang="en">Imprint</span></a> · <a href="privacy/"><span data-l="de">Datenschutz</span><span data-l="en" lang="en">Privacy</span></a> · <a href="license/"><span data-l="de">Lizenz</span><span data-l="en" lang="en">License</span></a> · <a href="support/">Support</a> · <a href="accessibility/"><span data-l="de">Barrierefreiheit</span><span data-l="en" lang="en">Accessibility</span></a></p>
+      <nav aria-label="Info"><p class="muted legal">&copy; <!--copyright-years-->2026<!--/copyright-years--> LineFM Studios · <a href="https://linefm.de" rel="noopener">linefm.de</a> · <a href="legal-notice/"><span data-l="de">Impressum</span><span data-l="en" lang="en">Imprint</span></a> · <a href="privacy/"><span data-l="de">Datenschutz</span><span data-l="en" lang="en">Privacy</span></a> · <a href="license/"><span data-l="de">Lizenz</span><span data-l="en" lang="en">License</span></a> · <a href="support/">Support</a> · <a href="accessibility/"><span data-l="de">Barrierefreiheit</span><span data-l="en" lang="en">Accessibility</span></a></p></nav>
     </footer>
   </main>
   <script src="analytics.js" defer></script>

@@ -308,16 +308,22 @@ CarPlayBridge? _active;
 /// Starts the CarPlay bridge on iOS (no-op elsewhere). Called in `main()`
 /// right after `initAudio()` with the returned service, so a launch through
 /// CarPlay alone (app not opened) has menu and playback immediately.
-Future<CarPlayBridge> initCarPlay(PlaybackService playback) async {
+///
+/// [create] replaces the channel bridge in tests.
+Future<CarPlayBridge> initCarPlay(
+  PlaybackService playback, {
+  @visibleForTesting CarPlayBridge Function(CarPlayHost host)? create,
+}) async {
   final existing = _active;
   if (existing != null) return existing;
   final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   if (!isIos || playback is! LinefmAudioHandler) {
     return const NoopCarPlayBridge();
   }
-  final bridge = MethodChannelCarPlayBridge(
-    host: AudioHandlerCarPlayHost(playback),
-  );
+  final host = AudioHandlerCarPlayHost(playback);
+  final bridge = create == null
+      ? MethodChannelCarPlayBridge(host: host)
+      : create(host);
   try {
     await bridge.init();
   } on Object catch (e, st) {
@@ -325,3 +331,7 @@ Future<CarPlayBridge> initCarPlay(PlaybackService playback) async {
   }
   return _active = bridge;
 }
+
+/// Tests only: forget the started bridge.
+@visibleForTesting
+void resetCarPlayForTest() => _active = null;

@@ -167,4 +167,23 @@ void main() {
     desktop.notifySecondInstance(<String>['linefm://play?station=rap']);
     expect(await received, <String>['linefm://play?station=rap']);
   });
+
+  test('show, toggles and the bound actions', () async {
+    final actions = _FakeActions();
+    desktop.bindActions(actions);
+    expect(desktop.actions, same(actions));
+    await desktop.showWindow();
+    expect(window.calls.last, 'show');
+    await desktop.toggleAlwaysOnTop();
+    expect(desktop.alwaysOnTop.value, isTrue);
+    expect(window.calls.last, 'top:true');
+    await desktop.toggleAlwaysOnTop();
+    expect(window.calls.last, 'top:false');
+    await desktop.toggleMini();
+    expect(desktop.miniMode.value, isTrue);
+    await desktop.toggleMini();
+    expect(desktop.miniMode.value, isFalse);
+    desktop.bindActions(null);
+    expect(desktop.actions, isNull);
+  });
 }

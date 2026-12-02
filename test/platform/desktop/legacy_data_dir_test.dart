@@ -5,6 +5,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/platform/desktop/legacy_data_dir_io.dart';
+import 'package:linefm_radio/platform/desktop/legacy_data_dir_stub.dart'
+    as stub;
 
 void main() {
   late Directory root;
@@ -135,5 +137,31 @@ void main() {
       );
       expect(from.existsSync(), isTrue);
     });
+
+    test('the running platform decides without a parameter', () async {
+      from.createSync(recursive: true);
+      // Empty environment: stops before any folder is touched on every host.
+      await migrateLegacyDataDir(environment: const <String, String>{});
+      expect(from.existsSync(), isTrue);
+    });
+  });
+
+  test('a company folder that cannot be removed stays', () async {
+    from.createSync(recursive: true);
+    File('${from.path}/a.txt').writeAsStringSync('x');
+    final result = await migrateDataDir(
+      from: from,
+      to: to,
+      deleteDir: (_) => throw const FileSystemException('busy'),
+    );
+    expect(result, DataDirMigration.moved);
+    expect(File('${to.path}/a.txt').existsSync(), isTrue);
+    expect(from.parent.existsSync(), isTrue);
+  });
+
+  test('the web variant does nothing', () async {
+    from.createSync(recursive: true);
+    await stub.migrateLegacyDataDir();
+    expect(from.existsSync(), isTrue);
   });
 }

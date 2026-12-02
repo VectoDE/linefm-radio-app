@@ -1,0 +1,21 @@
+# Lanes for the App Store texts. Settings shared by both lanes live in the
+# Deliverfile. Run from the repository root, for example
+#   APP_STORE_CONNECT_API_KEY_PATH=key.json fastlane ios metadata
+# The structure check without an account is `dart tool/store_metadata.dart`
+# plus `python3 -I tool/check_fastlane_structure.py`.
+default_platform(:ios)
+
+platform :ios do
+  desc "Upload texts, review information and screenshots of the iOS app"
+  lane :metadata do
+    deliver(platform: "ios")
+  end
+end
+
+platform :mac do
+  desc "Upload texts and review information of the Mac app (same record, universal purchase)"
+  lane :metadata do
+    # Mac screenshots are not produced yet; keep the ones in App Store Connect.
+    deliver(platform: "osx", skip_screenshots: true)
+  end
+end

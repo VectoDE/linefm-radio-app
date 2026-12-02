@@ -1,0 +1,18 @@
+# fastlane deliver: App Store Connect texts, review information and
+# screenshots. The binary goes up through .github/workflows/store-apple.yml
+# (xcrun altool), so deliver never uploads one and never submits for review.
+# Texts come from docs/STORE-LISTINGS.md via `dart tool/store_metadata.dart
+# --write`; never edit fastlane/metadata/ by hand.
+#
+# Authentication: App Store Connect API key as JSON, path in the environment
+# variable APP_STORE_CONNECT_API_KEY_PATH (written by the workflow, never
+# committed). Docs: https://docs.fastlane.tools/actions/deliver/
+app_identifier("de.linefm.app")
+metadata_path("./fastlane/metadata")
+screenshots_path("./fastlane/screenshots")
+skip_binary_upload(true)
+submit_for_review(false)
+automatic_release(false)
+force(true) # no HTML preview in CI; the check job reviews the files instead
+precheck_include_in_app_purchases(false) # the app has no in-app purchases
+api_key_path(ENV.fetch("APP_STORE_CONNECT_API_KEY_PATH", nil))

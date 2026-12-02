@@ -68,6 +68,39 @@ void main() {
     });
   });
 
+  group('App Store review and rights', () {
+    test('copyright and review notes sit in the metadata root', () {
+      final Map<String, String> files = parseStoreTexts(markdown);
+      expect(files['copyright.txt'], matches(RegExp(r'^\d{4} \S')));
+      final String notes = files['review_information/notes.txt']!;
+      for (final String topic in <String>[
+        'No login',
+        'AlarmKit',
+        'Chromecast',
+        'App Sandbox',
+        'laut.fm',
+      ]) {
+        expect(notes, contains(topic));
+      }
+    });
+
+    test('the global section needs no language headings per locale', () {
+      final String broken = markdown.replaceFirst(
+        '### Alle Sprachen',
+        '### Deutsch',
+      );
+      expect(() => parseStoreTexts(broken), throwsA(isA<FormatException>()));
+    });
+
+    test('contact files stay absent until the client supplies them', () {
+      final Map<String, String> files = parseStoreTexts(markdown);
+      expect(
+        files.keys.where((String k) => k.contains('email_address')),
+        isEmpty,
+      );
+    });
+  });
+
   group('checks take effect', () {
     test('too long title is reported', () {
       final Map<String, String> files = parseStoreTexts(markdown);

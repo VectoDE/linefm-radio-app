@@ -197,6 +197,33 @@ Wecker-Zeile für später (erst nach der Geräteprüfung in die Beschreibung üb
 
 ---
 
+## App Store Prüfung (Apple)
+
+Gilt für die ganze App, nicht je Sprache. `dart tool/store_metadata.dart --write` erzeugt daraus `fastlane/metadata/copyright.txt` und `fastlane/metadata/review_information/notes.txt`; fastlane deliver lädt beides mit hoch. Die Kontaktdaten für die Prüfung (Vorname, Nachname, Telefon, E-Mail) liefert der Kunde; bis dahin fehlen die Dateien absichtlich und deliver lässt die Werte in App Store Connect unverändert. Ein Demo-Konto gibt es nicht, die App hat keine Anmeldung. Das Copyright-Jahr ist das Jahr der ersten Veröffentlichung (wie `firstYear` in `config/copyright.example.yaml`); der Inhaber der Rechte ist derselbe wie in den App-Informationen der Builds.
+
+### Alle Sprachen
+
+**Copyright**
+
+> 2026 LineFM Studios
+
+**Hinweise für die Prüfung**
+
+> LINEFM Radio plays the LINEFM web radio stations (streams hosted by laut.fm). No login and no account: every feature works right after the first start, there are no in-app purchases and no ads.
+>
+> How to test:
+> 1. Start the app and tap a station to play it. Playback continues in the background and on the lock screen.
+> 2. Favorites: mark the current song or station with the star. The favorites list exports them as CSV or text.
+> 3. Radio alarm: Alarm > Add alarm, pick a time a few minutes ahead. On iOS 26 and later it rings through AlarmKit (the app asks for permission); the "Radio" button in the alarm opens the app and starts the station. On older iOS versions a notification appears instead; tapping it starts the station.
+> 4. Chromecast (iPhone and iPad only): needs a Cast device in the same network and local network access, which iOS asks for.
+> 5. AirPlay: the AirPlay button opens the system picker.
+>
+> Mac app: the App Sandbox is on. Entitlements: network.client (streams) and files.user-selected.read-write (favorites import and export through the system open and save dialogs). No other file access.
+>
+> Content rights: the client holds an agreement with laut.fm for the streams and will provide it on request.
+
+---
+
 ## Microsoft Store
 
 ### Deutsch
@@ -295,10 +322,33 @@ Entscheidung des Inhabers: Altersfreigabe 13+ überall, Zielgruppe 13+, keine Ki
 |---|---|---|
 | Google Play | Play Console > Zielgruppe und Inhalte | Zielgruppe nur "13 und älter", keine Kinder |
 | Google Play | Play Console > Einstufung des Inhalts (IARC) | Kategorie Musik-/Streaming-App. Gewalt, Sexualität, Glücksspiel, Drogen: nein. Kraftausdrücke: ja, ungefilterte Musik mit Kraftausdrücken. Nutzerinteraktion, Käufe, Standort: nein. Erwartetes Ergebnis 12+/13+ je Region |
-| App Store | App Store Connect > App-Informationen > Altersfreigabe | Fragen des aktuellen Systems ehrlich beantworten (Kraftausdrücke gelegentlich), Ziel 13+ |
+| App Store | App Store Connect > App-Informationen > Altersfreigabe | Antworten je Frage in der Tabelle unten, Ziel 13+ |
 | Microsoft Store | Partner Center > Altersfreigaben (IARC) | Gleiche Antworten wie bei Google Play, Ziel 13+ |
 | Flathub | `linux/de.linefm.app.metainfo.xml` | OARS 1.1, `language-profanity` = `moderate`, alle anderen Attribute leer |
 | Snap Store | – | Der Snap Store kennt keine Altersangabe |
+
+### Apple: Antworten je Frage (Stand 02.12.2026)
+
+Apple fragt seit dem neuen Altersfreigabesystem (Stufen 4+, 9+, 13+, 16+, 18+) zuerst nach Funktionen der App, dann nach Inhalten mit den Stufen „Keine“, „Selten/leicht“ und „Häufig/stark“. Quelle: [Altersfreigabe festlegen](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating) und [Referenz der Altersfreigaben](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions), abgerufen 02.12.2026. Die genaue Fragenliste zeigt App Store Connect erst im Konto des Kunden; weicht sie ab, gilt der Grundsatz: ehrlich nach dem ungefilterten Programm antworten. Die rechtliche Bewertung bleibt beim Anwalt des Kunden.
+
+| Frage | Antwort | Grund |
+|---|---|---|
+| Elterliche Kontrollen in der App | Nein | Keine Kinderschutzfunktion |
+| Altersprüfung in der App | Nein | Kein Konto, keine Altersabfrage |
+| Uneingeschränkter Webzugang | Nein | Nur feste Links (Datenschutz, Support, Musikdienste), kein Browser |
+| Von Nutzern erstellte Inhalte | Nein | Keine Uploads, keine Kommentare |
+| Nachrichten und Chat | Nein | Kein Chat |
+| Werbung | Nein | Keine Werbung in der App; Moderationen im Programm sind Radioinhalt |
+| Kraftausdrücke oder derber Humor | Selten/leicht | Ungefilterte Musik, einzelne Lieder vor allem auf +RAP |
+| Anspielungen auf Alkohol, Tabak, Drogen | Selten/leicht | Liedtexte, nicht steuerbar |
+| Reife oder anzügliche Themen | Selten/leicht | Liedtexte, nicht steuerbar |
+| Horror- oder Angstthemen | Keine | |
+| Sexuelle Inhalte oder Nacktheit, explizite sexuelle Inhalte | Keine | Keine Bilder außer Covern der Plattenfirmen |
+| Gewalt (Cartoon, realistisch, anhaltend), Waffen | Keine | |
+| Medizinische oder Gesundheitsthemen | Keine | |
+| Glücksspiel, simuliertes Glücksspiel, Gewinnspiele, Lootboxen | Nein | |
+
+Erwartetes Ergebnis: 13+. Kommt in App Store Connect ein anderes Ergebnis heraus, nicht die Antworten verbiegen, sondern dem Entwickler Bescheid geben. Eintragen macht der Inhaber im Konto des Kunden.
 
 Die ausführlichen Antworten je Store stehen in [STORE-POLICIES.de.md](STORE-POLICIES.de.md#antworten-zur-altersfreigabe-alle-stores). Ändern sich Inhalte oder Funktionen (zum Beispiel Chat oder Käufe), müssen Fragebögen neu eingereicht werden.
 

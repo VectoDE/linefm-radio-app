@@ -50,15 +50,33 @@ class MetadataField {
 
 /// Section in STORE-LISTINGS.md with target folder.
 class MetadataTarget {
-  const MetadataTarget(this.heading, this.outDir, this.fields);
+  const MetadataTarget(
+    this.heading,
+    this.outDir,
+    this.fields, {
+    this.languages = locales,
+  });
 
   /// Text of the `##` heading (the beginning is enough).
   final String heading;
 
-  /// Folder under fastlane/metadata/, `{locale}` is replaced.
+  /// Folder under fastlane/metadata/, `{locale}` is replaced. Empty means
+  /// the metadata root (files that apply to every language).
   final String outDir;
   final List<MetadataField> fields;
+
+  /// `###` headings of the section and the locale each one stands for.
+  final Map<String, String> languages;
+
+  /// Path of [field] for [locale], relative to fastlane/metadata/.
+  String pathOf(MetadataField field, String locale) {
+    final String dir = outDir.replaceAll('{locale}', locale);
+    return dir.isEmpty ? field.file : '$dir/${field.file}';
+  }
 }
+
+/// Sections whose texts apply to the whole app, not to one language.
+const Map<String, String> globalOnly = <String, String>{'Alle Sprachen': ''};
 
 const Map<String, String> locales = <String, String>{
   'Deutsch': 'de-DE',
@@ -112,6 +130,17 @@ const List<MetadataTarget> targets = <MetadataTarget>[
       'Marketing URL',
     }, maxChars: 255),
   ]),
+  // App Review and rights for App Store Connect (fastlane deliver reads
+  // copyright.txt and review_information/ from the metadata root). The
+  // contact files (first_name, last_name, phone_number, email_address) are
+  // left out until the client supplies them; deliver then keeps the values
+  // entered in App Store Connect. No demo account: the app has no login.
+  MetadataTarget('App Store Prüfung (Apple)', '', <MetadataField>[
+    MetadataField('copyright.txt', <String>{'Copyright'}, maxChars: 255),
+    MetadataField('review_information/notes.txt', <String>{
+      'Hinweise für die Prüfung',
+    }, maxChars: 4000),
+  ], languages: globalOnly),
 ];
 
 /// Reads STORE-LISTINGS.md and returns path (relative to fastlane/metadata) ->
@@ -169,7 +198,7 @@ Map<String, String> parseStoreTexts(String markdown) {
     }
     flush();
 
-    for (final MapEntry<String, String> loc in locales.entries) {
+    for (final MapEntry<String, String> loc in target.languages.entries) {
       final Map<String, String>? fields = found[loc.key];
       if (fields == null) {
         throw FormatException(
@@ -190,8 +219,7 @@ Map<String, String> parseStoreTexts(String markdown) {
           }
           continue;
         }
-        final String dir = target.outDir.replaceAll('{locale}', loc.value);
-        out['$dir/${f.file}'] = '${fields[key]!}\n';
+        out[target.pathOf(f, loc.value)] = '${fields[key]!}\n';
       }
     }
   }
@@ -205,10 +233,9 @@ int charCount(String s) => s.runes.length;
 List<String> checkLimits(Map<String, String> files) {
   final List<String> problems = <String>[];
   for (final MetadataTarget target in targets) {
-    for (final MapEntry<String, String> loc in locales.entries) {
-      final String dir = target.outDir.replaceAll('{locale}', loc.value);
+    for (final MapEntry<String, String> loc in target.languages.entries) {
       for (final MetadataField f in target.fields) {
-        final String path = '$dir/${f.file}';
+        final String path = target.pathOf(f, loc.value);
         final String? raw = files[path];
         if (raw == null) {
           if (f.required) problems.add('$path is missing');
@@ -266,11 +293,12 @@ List<String> checkStatedCounts(String markdown, Map<String, String> files) {
       final Match? m = RegExp(
         r'^\*\*(.+?)\*\* \((\d+) (?:von|of) \d+ (?:Zeichen|characters)\)',
       ).firstMatch(line);
-      if (m == null || lang == null || !locales.containsKey(lang)) continue;
+      if (m == null || lang == null) continue;
+      final String? locale = target.languages[lang];
+      if (locale == null) continue;
       for (final MetadataField f in target.fields) {
         if (!f.labels.contains(m.group(1))) continue;
-        final String dir = target.outDir.replaceAll('{locale}', locales[lang]!);
-        final String? text = files['$dir/${f.file}'];
+        final String? text = files[target.pathOf(f, locale)];
         if (text == null) continue;
         final int actual = charCount(text.trim());
         if (actual != int.parse(m.group(2)!)) {

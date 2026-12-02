@@ -103,6 +103,13 @@ jobs:
       - name: Check config folder (config/)
         run: dart --packages=.dart_tool/package_config.json tool/check_config.dart
 
+      # Store texts in fastlane/metadata/ match docs/STORE-LISTINGS.md and the
+      # store limits; the deliver setup is complete without an Apple account.
+      - name: Store metadata
+        run: |
+          dart tool/store_metadata.dart --check
+          python3 -I tool/check_fastlane_structure.py
+
       - name: Store builds exclude the updater
         run: python3 -I tool/check_store_updater.py --config
 

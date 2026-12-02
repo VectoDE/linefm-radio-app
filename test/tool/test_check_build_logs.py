@@ -6,10 +6,18 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import datetime as dt
 import importlib.util
+import io
+import json
 import re
+import runpy
+import sys
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("check_build_logs", ROOT / "tool/check_build_logs.py")
@@ -167,6 +175,103 @@ class AllowListFileTest(unittest.TestCase):
     def test_repository_allow_list_is_valid(self) -> None:
         _, problems = cbl.load_allowlist(cbl.DEFAULT_ALLOWLIST)
         self.assertEqual(problems, [])
+
+    def load(self, entries) -> tuple[list[dict], list[str]]:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "allow.json"
+            path.write_text(json.dumps(entries), encoding="utf-8")
+            return cbl.load_allowlist(path)
+
+    def test_missing_file_means_empty_allow_list(self) -> None:
+        self.assertEqual(cbl.load_allowlist(Path("does-not-exist.json")), ([], []))
+
+    def test_active_entry_is_compiled(self) -> None:
+        future = (dt.date.today() + dt.timedelta(days=30)).isoformat()
+        active, problems = self.load([
+            {"pattern": "^x$", "expires": future, "reason": "r", "job": "Web"},
+            {"pattern": "^y$", "expires": future, "reason": "r"},
+        ])
+        self.assertEqual(problems, [])
+        self.assertEqual([e["pattern"] for e in active], ["^x$", "^y$"])
+        self.assertTrue(active[0]["_job"].search("Web"))
+        self.assertIsNone(active[1]["_job"])
+
+    def test_expired_entry_is_a_problem_and_not_active(self) -> None:
+        past = (dt.date.today() - dt.timedelta(days=1)).isoformat()
+        active, problems = self.load([{"pattern": "^x$", "expires": past, "reason": "why"}])
+        self.assertEqual(active, [])
+        self.assertEqual(len(problems), 1)
+        self.assertIn(f"expired on {past}", problems[0])
+        self.assertIn("(why)", problems[0])
+
+    def test_incomplete_entries_are_reported_without_crashing(self) -> None:
+        future = (dt.date.today() + dt.timedelta(days=30)).isoformat()
+        active, problems = self.load([
+            {"pattern": "^x$", "reason": "r"},
+            {"expires": future, "reason": "r"},
+            {"pattern": "^x$", "expires": future},
+        ])
+        self.assertEqual(active, [])
+        self.assertEqual([p.split(":")[0] for p in problems], [
+            "allow-list entry without expires",
+            "allow-list entry without pattern",
+            "allow-list entry without reason",
+        ])
+
+
+class MainTest(unittest.TestCase):
+    def run_main(self, args: list[str]) -> tuple[int, str]:
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["check_build_logs.py", *args]), redirect_stdout(out):
+            return cbl.main(), out.getvalue()
+
+    def write(self, root: Path, name: str, text: str) -> str:
+        path = root / name
+        path.write_text(text, encoding="utf-8")
+        return str(path)
+
+    def test_clean_log_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = self.write(Path(tmp), "build.log", TS + "all good\n")
+            code, out = self.run_main([log, "--allowlist", str(Path(tmp) / "none.json")])
+        self.assertEqual(code, 0)
+        self.assertIn("Scanned 1 file(s): 0 warning/error line(s), 0 allow-list problem(s).", out)
+
+    def test_log_and_annotation_hits_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = self.write(root, "build.log", TS + "WARN: low disk\n")
+            ann = self.write(root, "build.annotations", "warning\tNode.js 20 is deprecated\nnotice\tfine\n")
+            code, out = self.run_main([log, ann, "--allowlist", str(root / "none.json")])
+        self.assertEqual(code, 1)
+        self.assertIn("[build] warn: WARN: low disk", out)
+        self.assertIn("[build] annotation-warning: Node.js 20 is deprecated", out)
+        self.assertIn("Scanned 2 file(s): 2 warning/error line(s)", out)
+
+    def test_allow_list_problem_fails_with_error_annotation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = self.write(root, "build.log", "fine\n")
+            allow = self.write(root, "allow.json", json.dumps(
+                [{"pattern": "x", "expires": "2000-01-01", "reason": "old"}]))
+            code, out = self.run_main([log, "--allowlist", allow])
+        self.assertEqual(code, 1)
+        self.assertIn("::error::allow-list entry expired on 2000-01-01", out)
+        self.assertIn("1 allow-list problem(s)", out)
+
+    def test_no_files_is_a_usage_error(self) -> None:
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+            self.run_main([])
+        self.assertEqual(raised.exception.code, 2)
+
+    def test_script_entry_point_exits_with_main_status(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = self.write(Path(tmp), "build.log", "fine\n")
+            with mock.patch.object(sys, "argv", ["check_build_logs.py", log]), \
+                    redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit) as raised:
+                    runpy.run_path(str(ROOT / "tool/check_build_logs.py"), run_name="__main__")
+        self.assertEqual(raised.exception.code, 0)
 
 
 if __name__ == "__main__":

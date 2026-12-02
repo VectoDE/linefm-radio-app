@@ -8,6 +8,12 @@ This page is generated from `.github/workflows/` by `python3 tool/ci_diagrams.py
 
 Change proposals from `stack/…` branches always run the nine required checks of the `main-schutz` ruleset. Heavy jobs that are not required (platform builds, macOS, iOS, emulator, performance, Lighthouse, probes, DAST, load, Flatpak, Snap, widget evidence, release verification) run only with the label `full-ci`, which sits on the top change proposal of the stack. Pushes to `main`, schedules and manual runs are unchanged; the log gates skip jobs without a log. Details: [build-and-run.md](build-and-run.md#ci-on-stacked-change-proposals).
 
+## Measuring durations
+
+`python3 tool/ci/workflow_durations.py` reads the last successful runs on `main` and on change proposals (read only through `gh`) and prints the median per workflow and job with the three slowest steps. Measure before and after a speed change and compare both tables. A speed change must not drop a check, a required status or a job name; release builds never restore a cache.
+
+The config check in the "Analyze" job starts the Dart VM directly with `--packages=.dart_tool/package_config.json`. `dart run` would first build every native asset hook against GTK (system packages plus about a minute), although the check only reads pure Dart code. Locally, `dart run tool/check_config.dart` still works.
+
 ## Main only
 
 These jobs and workflows deliberately do not run on change proposals. A failure only shows after the merge, so red `main` runs are fixed in the next change proposal.

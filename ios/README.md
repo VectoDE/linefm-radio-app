@@ -13,7 +13,9 @@ native Kanäle im Binary).
 Mindestversion: iOS 16.0 (Entscheidung des Inhabers vom 21.11.2026). Grund:
 Chromecast läuft über `flutter_chrome_cast`, das das Google Cast SDK per
 Swift Package Manager zieht (`SRGSSR/google-cast-sdk`); ab SDK 4.8.6 verlangt
-Google iOS 16. macOS: Flutter hebt das Ziel beim Build selbst auf 12.0.
+Google iOS 16. macOS: 12.0, weil Sentry (`sentry_flutter`) und
+`file_selector_macos` macOS 12 verlangen; das Projekt setzt den Wert selbst,
+damit `LSMinimumSystemVersion` stimmt.
 
 Cast-SDK-Pin: Das Plugin (2.0.0) erklärt selbst nur iOS 15, fordert das SDK
 aber mit `from: "4.8.4"` an. SPM löst dann 4.8.6 auf, und Xcode bricht am

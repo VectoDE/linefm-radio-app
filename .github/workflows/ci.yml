@@ -64,6 +64,11 @@ jobs:
       - name: Wiki mapping
         run: python3 tool/wiki_sync.py check
 
+      # Relative links and anchors in README and docs resolve; every page in docs/de and
+      # docs/en is linked from its index and has a partner in the other language.
+      - name: Documentation links and language pairs
+        run: python3 tool/check_docs.py
+
       # GitHub Actions files are English only.
       - name: English GitHub Actions
         run: python3 tool/check_english_ci.py
@@ -142,6 +147,44 @@ jobs:
 
       - name: Performance tool tests (Node)
         run: node --test "tool/perf/test/*.test.mjs"
+
+  mermaid:
+    name: Mermaid diagrams
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GitHub shows a broken diagram as a red box; render every diagram of the README
+      # files and docs/ once instead. The command line is pinned by tool/mermaid/package-lock.json
+      # and uses the Chrome of the runner image (no browser download).
+      - name: Set up Node.js (Mermaid)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tool/mermaid/package-lock.json
+
+      - name: Install the Mermaid command line
+        working-directory: tool/mermaid
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Render all diagrams
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: python3 tool/check_mermaid.py
 
   test:
     name: Tests

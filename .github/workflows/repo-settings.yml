@@ -1,0 +1,52 @@
+name: Repository settings
+
+# Drift check: description, homepage, topics, merge options, rulesets, milestones and
+# discussion categories are compared with .github/repo-settings.json once a week and
+# whenever that file changes. A difference fails the run, so settings that were
+# changed in the web interface (or never made) do not lag behind the documentation.
+# Read-only: the job only reads settings with the default token.
+
+on:
+  pull_request:
+    paths:
+      - .github/repo-settings.json
+      - tool/check_repo_settings.py
+      - .github/workflows/repo-settings.yml
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: repo-settings-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  drift:
+    name: Compare settings with the target state
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read # milestones and pinned tickets
+      discussions: read # discussion categories
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Target file is valid
+        run: python3 tool/check_repo_settings.py --validate
+
+      - name: Compare with the live settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 tool/check_repo_settings.py --repo "$REPO"

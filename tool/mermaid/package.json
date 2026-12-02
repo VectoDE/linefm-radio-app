@@ -1,0 +1,11 @@
+{
+  "name": "linefm-mermaid-check",
+  "private": true,
+  "description": "Syntax check of the Mermaid diagrams in README and docs, see tool/check_mermaid.py",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  }
+}

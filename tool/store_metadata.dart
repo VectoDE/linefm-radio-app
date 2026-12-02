@@ -28,6 +28,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'copyright_config.dart';
+
 /// A file that fastlane expects, including its limit.
 class MetadataField {
   const MetadataField(
@@ -143,9 +145,18 @@ const List<MetadataTarget> targets = <MetadataTarget>[
   ], languages: globalOnly),
 ];
 
+/// Placeholder in STORE-LISTINGS.md for the first copyright year from
+/// config/copyright.yaml (config/copyright.example.yaml without it).
+const String firstYearPlaceholder = '{{firstYear}}';
+
 /// Reads STORE-LISTINGS.md and returns path (relative to fastlane/metadata) ->
 /// content. Throws [FormatException] if a section or field is missing.
-Map<String, String> parseStoreTexts(String markdown) {
+/// [firstYear] fills [firstYearPlaceholder]; without it the placeholder stays
+/// and [checkLimits] reports it.
+Map<String, String> parseStoreTexts(String markdown, {int? firstYear}) {
+  if (firstYear != null) {
+    markdown = markdown.replaceAll(firstYearPlaceholder, '$firstYear');
+  }
   final List<String> lines = const LineSplitter().convert(markdown);
   final Map<String, String> out = <String, String>{};
   for (final MetadataTarget target in targets) {
@@ -359,9 +370,14 @@ List<String> checkRepo(String root) {
   final String md = File('$root/docs/STORE-LISTINGS.md').readAsStringSync();
   final Map<String, String> expected;
   try {
-    expected = parseStoreTexts(md.replaceAll('\r\n', '\n'));
+    expected = parseStoreTexts(
+      md.replaceAll('\r\n', '\n'),
+      firstYear: CopyrightConfig.load(root).firstYear,
+    );
   } on FormatException catch (e) {
     return <String>['STORE-LISTINGS.md: ${e.message}'];
+  } on CopyrightConfigException catch (e) {
+    return <String>['copyright config: $e'];
   }
   return <String>[
     ...checkLimits(expected),
@@ -380,7 +396,10 @@ void main(List<String> args) {
     final String md = File('$root/docs/STORE-LISTINGS.md')
         .readAsStringSync()
         .replaceAll('\r\n', '\n');
-    final Map<String, String> expected = parseStoreTexts(md);
+    final Map<String, String> expected = parseStoreTexts(
+      md,
+      firstYear: CopyrightConfig.load().firstYear,
+    );
     final List<String> limits = checkLimits(expected);
     if (limits.isNotEmpty) {
       limits.forEach(stderr.writeln);

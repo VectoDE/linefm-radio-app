@@ -199,13 +199,13 @@ Wecker-Zeile für später (erst nach der Geräteprüfung in die Beschreibung üb
 
 ## App Store Prüfung (Apple)
 
-Gilt für die ganze App, nicht je Sprache. `dart tool/store_metadata.dart --write` erzeugt daraus `fastlane/metadata/copyright.txt` und `fastlane/metadata/review_information/notes.txt`; fastlane deliver lädt beides mit hoch. Die Kontaktdaten für die Prüfung (Vorname, Nachname, Telefon, E-Mail) liefert der Kunde; bis dahin fehlen die Dateien absichtlich und deliver lässt die Werte in App Store Connect unverändert. Ein Demo-Konto gibt es nicht, die App hat keine Anmeldung. Das Copyright-Jahr ist das Jahr der ersten Veröffentlichung (wie `firstYear` in `config/copyright.example.yaml`); der Inhaber der Rechte ist derselbe wie in den App-Informationen der Builds.
+Gilt für die ganze App, nicht je Sprache. `dart tool/store_metadata.dart --write` erzeugt daraus `fastlane/metadata/copyright.txt` und `fastlane/metadata/review_information/notes.txt`; fastlane deliver lädt beides mit hoch. Die Kontaktdaten für die Prüfung (Vorname, Nachname, Telefon, E-Mail) liefert der Kunde; bis dahin fehlen die Dateien absichtlich und deliver lässt die Werte in App Store Connect unverändert. Ein Demo-Konto gibt es nicht, die App hat keine Anmeldung. `{{firstYear}}` setzt das Werkzeug aus `firstYear` in `config/copyright.yaml` ein (ohne die Datei aus `config/copyright.example.yaml`), dem Jahr der ersten Veröffentlichung wie in allen Builds; der Inhaber der Rechte ist derselbe wie in den App-Informationen der Builds.
 
 ### Alle Sprachen
 
 **Copyright**
 
-> 2026 LineFM Studios
+> {{firstYear}} LineFM Studios
 
 **Hinweise für die Prüfung**
 

@@ -20,7 +20,10 @@ void main() {
     });
 
     test('both languages have the same files', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       Set<String> names(String locale) => files.keys
           .where(
             (String k) => k.contains('/$locale/') || k.startsWith('$locale/'),
@@ -32,7 +35,10 @@ void main() {
     });
 
     test('Google Play limits: 30, 80, 4000 characters', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       for (final String loc in <String>['de-DE', 'en-US']) {
         expect(
           charCount(files['android/$loc/title.txt']!.trim()),
@@ -50,7 +56,10 @@ void main() {
     });
 
     test('App Store limits: name and subtitle 30, keywords 100 bytes', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       for (final String loc in <String>['de-DE', 'en-US']) {
         expect(
           charCount(files['$loc/name.txt']!.trim()),
@@ -70,7 +79,10 @@ void main() {
 
   group('App Store review and rights', () {
     test('copyright and review notes sit in the metadata root', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       expect(files['copyright.txt'], matches(RegExp(r'^\d{4} \S')));
       final String notes = files['review_information/notes.txt']!;
       for (final String topic in <String>[
@@ -89,11 +101,29 @@ void main() {
         '### Alle Sprachen',
         '### Deutsch',
       );
-      expect(() => parseStoreTexts(broken), throwsA(isA<FormatException>()));
+      expect(
+        () => parseStoreTexts(broken, firstYear: 2026),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('the copyright year comes from the copyright config', () {
+      expect(
+        parseStoreTexts(markdown, firstYear: 2031)['copyright.txt'],
+        startsWith('2031 '),
+      );
+      final Map<String, String> raw = parseStoreTexts(markdown);
+      expect(
+        checkLimits(raw),
+        contains('copyright.txt contains an open placeholder'),
+      );
     });
 
     test('contact files stay absent until the client supplies them', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       expect(
         files.keys.where((String k) => k.contains('email_address')),
         isEmpty,
@@ -103,7 +133,10 @@ void main() {
 
   group('checks take effect', () {
     test('too long title is reported', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       files['android/de-DE/title.txt'] = '${'x' * 31}\n';
       expect(
         checkLimits(files),
@@ -112,7 +145,10 @@ void main() {
     });
 
     test('keywords count in bytes', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       // 51 umlauts = 102 bytes, but only 51 characters.
       files['de-DE/keywords.txt'] = '${'ä' * 51}\n'; // english-code: allow
       expect(
@@ -122,7 +158,10 @@ void main() {
     });
 
     test('deviation between source and file is reported', () {
-      final Map<String, String> expected = parseStoreTexts(markdown);
+      final Map<String, String> expected = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       final Map<String, String> actual = Map<String, String>.of(expected)
         ..['de-DE/name.txt'] = 'Anderer Name\n'
         ..remove('en-US/subtitle.txt')
@@ -154,7 +193,10 @@ void main() {
     });
 
     test('placeholders and non-https addresses are reported', () {
-      final Map<String, String> files = parseStoreTexts(markdown);
+      final Map<String, String> files = parseStoreTexts(
+        markdown,
+        firstYear: 2026,
+      );
       files['de-DE/privacy_url.txt'] = 'http://example.org/x\n';
       files['en-US/name.txt'] = '{{NAME}}\n';
       final List<String> problems = checkLimits(files);

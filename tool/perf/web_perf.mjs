@@ -321,6 +321,36 @@ async function waitQuiet(page) {
   }
 }
 
+/**
+ * Waits until the semantics tree stops changing: the node count stays the
+ * same for 300 ms (at most 1.5 s, the former fixed wait).
+ */
+async function waitSemanticsStable(page) {
+  const until = Date.now() + 1500;
+  let last = -1;
+  let since = Date.now();
+  while (Date.now() < until) {
+    const n = await page.evaluate(() => document.querySelectorAll('flt-semantics').length);
+    if (n !== last) {
+      last = n;
+      since = Date.now();
+    } else if (Date.now() - since >= 300) {
+      return;
+    }
+    await page.waitForFunction((c) => document.querySelectorAll('flt-semantics').length !== c, last, { timeout: 100, polling: 50 }).catch(() => {});
+  }
+}
+
+/** Runs one measurement and records how long it took (time profile). */
+async function timed(timing, phase, profile, run, fn) {
+  const t0 = Date.now();
+  try {
+    return await fn();
+  } finally {
+    timing.push({ phase, profile, run, ms: Date.now() - t0 });
+  }
+}
+
 async function loadMetrics(page) {
   return page.evaluate(() => {
     const p = window.__perf;
@@ -417,7 +447,7 @@ async function discoverTargets(browser, profile) {
     await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 60_000 });
     await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
     await page.waitForFunction(() => document.querySelectorAll('flt-semantics').length > 10, null, { timeout: 30_000 });
-    await page.waitForTimeout(1500);
+    await waitSemanticsStable(page);
     const nodes = await page.evaluate(() =>
       [...document.querySelectorAll('flt-semantics')]
         .map((el) => {
@@ -658,6 +688,7 @@ function merge() {
   if (!parts.length) throw new Error(`no web-perf-part.json below ${args.merge}`);
   parts.sort((a, b) => a.part.localeCompare(b.part));
   const results = { load: [], interaction: [], audio: [], targets: {} };
+  const timing = [];
   for (const p of parts) {
     results.load.push(...p.results.load);
     results.interaction.push(...p.results.interaction);
@@ -672,6 +703,7 @@ function merge() {
     runs: Math.max(...parts.map((p) => p.runs)),
     profiles: Object.fromEntries(profiles.map((p) => [p, PROFILES[p]])),
     durationMs: Math.max(...parts.map((p) => p.durationMs)),
+    timing: parts.flatMap((p) => (p.timing ?? []).map((t) => ({ ...t, part: p.part }))),
     shards: parts.map((p) => ({ part: p.part, phases: p.phases, environment: p.environment, durationMs: p.durationMs })),
     stats: aggregate(results),
     results,
@@ -686,11 +718,12 @@ async function main() {
   const started = Date.now();
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const results = { load: [], interaction: [], audio: [], targets: {} };
+  const timing = [];
   const profiles = args.profiles.split(',').filter((p) => PROFILES[p]);
   try {
     for (const profile of profiles) {
       for (let i = 1; PHASES.has('load') && i <= RUNS; i++) {
-        const r = await measureLoad(browser, profile, i);
+        const r = await timed(timing, 'load', profile, i, () => measureLoad(browser, profile, i));
         results.load.push(r);
         console.log(
           `${profile} Load ${i}: ` +
@@ -700,14 +733,14 @@ async function main() {
       if (!PHASES.has('interaction') && !(args.audio && PHASES.has('audio') && profile === 'desktop')) continue;
       let found;
       try {
-        found = await discoverTargets(browser, profile);
+        found = await timed(timing, 'targets', profile, 0, () => discoverTargets(browser, profile));
       } catch (e) {
         found = { error: String(e?.message ?? e).slice(0, 300), targets: {} };
       }
       results.targets[profile] = found;
       console.log(`${profile} targets: ${JSON.stringify(Object.fromEntries(Object.entries(found.targets).map(([k, v]) => [k, v ? v.name : null])))}`);
       for (let i = 1; PHASES.has('interaction') && i <= RUNS; i++) {
-        const r = await measureInteraction(browser, profile, i, found.targets);
+        const r = await timed(timing, 'interaction', profile, i, () => measureInteraction(browser, profile, i, found.targets));
         results.interaction.push(r);
         console.log(`${profile} interaction ${i}: ${r.error ?? r.steps.map((s) => `${s.name}=${s.skipped ? 'skipped' : Math.round(s.inputToPaint ?? -1)}`).join(', ')}`);
       }
@@ -715,7 +748,7 @@ async function main() {
     if (args.audio && PHASES.has('audio')) {
       const targets = results.targets.desktop?.targets ?? (await discoverTargets(browser, 'desktop')).targets;
       for (let i = 1; i <= RUNS; i++) {
-        const r = await measureAudio(browser, i, targets);
+        const r = await timed(timing, 'audio', 'desktop', i, () => measureAudio(browser, i, targets));
         results.audio.push(r);
         console.log(`Audio ${i}: ${r.error ?? r.switches.map((s) => `${s.label}=${s.ok ? Math.round(s.playing) + ' ms' : 'no playing'}`).join(', ')}`);
       }
@@ -729,12 +762,16 @@ async function main() {
     runs: RUNS,
     profiles: Object.fromEntries(profiles.map((p) => [p, PROFILES[p]])),
     durationMs: Date.now() - started,
+    timing,
     stats: aggregate(results),
     results,
   };
   const file = join(OUT, args.part ? 'web-perf-part.json' : 'web-perf.json');
   if (args.part) Object.assign(report, { part: args.part, phases: [...PHASES] });
   writeFileSync(file, JSON.stringify(report, null, 2));
+  const byPhase = {};
+  for (const t of timing) byPhase[`${t.profile}/${t.phase}`] = (byPhase[`${t.profile}/${t.phase}`] ?? 0) + t.ms;
+  for (const [k, ms] of Object.entries(byPhase)) console.log(`time profile ${k}: ${Math.round(ms / 1000)} s`);
   console.log(`web-perf: ${file} (${Math.round(report.durationMs / 1000)} s)`);
 }
 

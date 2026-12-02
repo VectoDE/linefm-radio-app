@@ -3,7 +3,7 @@
      Check with: appstreamcli validate (options pedantic and no-net) linux/de.linefm.app.metainfo.xml
      Open until the store release:
      - Screenshots: the newest captures of the screenshots branch (screenshots workflow,
-       curated set, store folder flathub-desktop, 1920x1080). The branch is replaced on every
+       curated set, store folder flathub-desktop, light theme first as Flathub asks; on release flathub-prep.yml replaces the branch by the tag screenshots-<version>). The branch is replaced on every
        merge, so the image content follows the app; Flathub copies the files at build time.
      - Release entry: version and date are set per release by flathub-prep.yml (0.0.0-dev
        is the marker it replaces).
@@ -69,12 +69,12 @@
     <screenshot type="default">
       <caption>Player with the current song and cover</caption>
       <caption xml:lang="de">Player mit aktuellem Song und Cover</caption>
-      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/VectoDE/linefm-radio-app/screenshots/store/flathub-desktop/player-dark-en.png</image>
+      <image type="source">https://raw.githubusercontent.com/VectoDE/linefm-radio-app/screenshots/store/flathub-desktop/player-light-en.png</image>
     </screenshot>
     <screenshot>
       <caption>Station list</caption>
       <caption xml:lang="de">Senderliste</caption>
-      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/VectoDE/linefm-radio-app/screenshots/store/flathub-desktop/stations-dark-en.png</image>
+      <image type="source">https://raw.githubusercontent.com/VectoDE/linefm-radio-app/screenshots/store/flathub-desktop/stations-light-en.png</image>
     </screenshot>
   </screenshots>
   <releases>

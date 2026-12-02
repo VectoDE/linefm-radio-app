@@ -36,9 +36,9 @@
   },
   {
     "pattern": "^WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin \\(KGP\\): alarm, home_widget$",
-    "job": "Android",
+    "job": "Android|CodeQL_java-kotlin",
     "expires": "2027-02-28",
-    "reason": "alarm 5.15.0 and home_widget 0.10.0 (latest) still apply KGP in their own Gradle files. Upstream reports are drafted; the Flutter tool prints this before Gradle runs, so no app-side change removes it."
+    "reason": "alarm 5.15.0 and home_widget 0.10.0 (latest) still apply KGP in their own Gradle files. Upstream reports are drafted; the Flutter tool prints this before Gradle runs (also in the CodeQL java-kotlin build), so no app-side change removes it."
   },
   {
     "pattern": "^Warning: Building for device with codesigning disabled\\. You will have to manually codesign before deploying to device\\.$",

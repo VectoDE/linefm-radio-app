@@ -76,6 +76,14 @@ class RuleTest(unittest.TestCase):
         ]
         self.assertEqual(hits(*clean), [])
 
+    def test_codeql_query_names_with_deprecated_pass(self) -> None:
+        self.assertEqual(hits(
+            "[153/244] Loaded /q/java-queries/1.12.2/Advisory/Deprecated Code/AvoidDeprecatedCallableAccess.qlx.",
+            'Interpreted problem query "Deprecated method or constructor invocation" (java/deprecated-call) at /r.bqrs.',
+        ), [])
+        self.assert_caught("DEPRECATED: option --x", "deprecated")
+        self.assert_caught("The flag was Deprecated in 2.0", "deprecated")
+
     def test_json_dump_lines_pass_but_real_shapes_still_fail(self) -> None:
         self.assertEqual(hits('  "message": "ci: warning gate in every workflow ...",'), [])
         self.assert_caught("##[warning]\"message\": x", "annotation")

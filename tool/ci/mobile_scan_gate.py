@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -108,11 +109,22 @@ def main(argv: list[str] | None = None) -> int:
         findings += apkleaks_findings(json.loads(args.apkleaks.read_text(encoding="utf-8")))
     blocked = gate(findings, read_allowlist(args.allowlist, today))
 
-    print(f"**Android scan gate:** {len(findings)} finding(s) of medium or higher, {len(blocked)} blocking")
+    lines = [f"**Android scan gate:** {len(findings)} finding(s) of medium or higher, {len(blocked)} blocking"]
     for f in findings:
         mark = "blocking" if f in blocked else "allowlisted"
-        print(f"- {f.tool} ({f.severity}, {mark}): {f.ident}")
-    return 1 if blocked else 0
+        lines.append(f"- {f.tool} ({f.severity}, {mark}): {f.ident}")
+    text = "\n".join(lines) + "\n"
+    sys.stdout.write(text)
+    # The script writes the job summary itself, so the step needs no pipe
+    # that could hide its exit code.
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(text)
+    if blocked:
+        sys.stdout.write("::error::Android scan found blocking findings of medium or higher\n")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

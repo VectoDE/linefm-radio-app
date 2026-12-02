@@ -11,6 +11,8 @@ import datetime as dt
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -85,6 +87,29 @@ class MobileScanGateTest(unittest.TestCase):
             gate.mobsf_findings([])
         with self.assertRaises(ValueError):
             gate.apkleaks_findings({"results": "x"})
+
+    def test_finding_fails_the_process_and_fills_the_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            (t / "score.json").write_text(json.dumps({"high": [{"title": "Debug enabled"}]}), encoding="utf-8")
+            (t / "allow.tsv").write_text("", encoding="utf-8")
+            summary = t / "summary.md"
+            env = {**os.environ, "GITHUB_STEP_SUMMARY": str(summary)}
+            proc = subprocess.run(
+                [sys.executable, "-I", str(ROOT / "tool/ci/mobile_scan_gate.py"),
+                 "--mobsf", str(t / "score.json"), "--apkleaks", str(t / "none.json"),
+                 "--allowlist", str(t / "allow.tsv")],
+                env=env, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertIn("Debug enabled", summary.read_text(encoding="utf-8"))
+
+    def test_workflow_step_does_not_pipe_the_gate(self) -> None:
+        workflow = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        lines = [line for line in workflow.splitlines() if "mobile_scan_gate.py" in line]
+        self.assertTrue(lines)
+        for line in lines:
+            self.assertNotIn("|", line)
 
 
 if __name__ == "__main__":

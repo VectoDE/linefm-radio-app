@@ -491,7 +491,9 @@ jobs:
           "$RUNNER_TEMP/akvenv/bin/apkleaks" -f "$apk" --json -o out/apkleaks.json
 
       - name: Gate (medium or higher)
-        run: python3 -I tool/ci/mobile_scan_gate.py --mobsf out/mobsf-scorecard.json --apkleaks out/apkleaks.json --allowlist .mobsf/allowlist.tsv | tee -a "$GITHUB_STEP_SUMMARY"
+        # No pipe: the script writes the job summary itself, so its exit
+        # code fails the step.
+        run: python3 -I tool/ci/mobile_scan_gate.py --mobsf out/mobsf-scorecard.json --apkleaks out/apkleaks.json --allowlist .mobsf/allowlist.tsv
 
       - name: Upload reports
         if: ${{ always() }}

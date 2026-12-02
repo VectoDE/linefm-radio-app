@@ -146,6 +146,8 @@ Neue Aufnahmen entstehen mit dem Screenshot-Modus: feste Demotitel statt Program
 
 Feature-Grafik: `featureGraphic.png`, 1024 × 500, 24 Bit ohne Transparenz, je Sprache. Gebaut aus den Senderlogos unter `assets/images/stations/` (nur die vier LINEFM-Sender), den Schriften Syncopate und Poppins und den Markenfarben.
 
+Icon: `images/icon.png`, 512 × 512, 32 Bit mit Alpha, je Sprache; `tool/generate_icons.sh` erzeugt es aus dem Markenicon. Tablet-Screenshots (7 und 10 Zoll) gehören in `images/sevenInchScreenshots/` und `images/tenInchScreenshots/`.
+
 ### W1 NVDA
 
 Nicht durchgeführt. Die Installer sind geladen, ihre Signaturen sind gültig (`Get-AuthenticodeSignature`, Status „Valid“):

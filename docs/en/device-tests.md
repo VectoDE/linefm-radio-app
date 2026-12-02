@@ -148,6 +148,8 @@ New captures come from the screenshot mode: fixed demo titles instead of program
 
 Feature graphic: `featureGraphic.png`, 1024 × 500, 24 bit without transparency, one per language. Built from the station logos under `assets/images/stations/` (only the four LINEFM stations), the fonts Syncopate and Poppins and the brand colours.
 
+Icon: `images/icon.png`, 512 × 512, 32 bit with alpha, one per language; `tool/generate_icons.sh` creates it from the brand icon. Tablet screenshots (7 and 10 inch) belong in `images/sevenInchScreenshots/` and `images/tenInchScreenshots/`.
+
 ### W1 NVDA
 
 Not done. The installers are downloaded, and their signatures are valid (`Get-AuthenticodeSignature`, status "Valid"):

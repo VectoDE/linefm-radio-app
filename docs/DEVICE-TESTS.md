@@ -126,6 +126,8 @@ Das bestätigt A5: `CastContext` entsteht erst nach dem Tippen auf den Cast-Knop
 
 Nicht durchgeführt. Die Desktop Head Unit liegt im SDK (`extras/google/auto/desktop-head-unit.exe`). Auf dem Emulator ist Android Auto aber nur als Platzhalter installiert (`1.2.542030-stub`). Für den Head-Unit-Server braucht es die volle App aus dem Play Store und dafür ein angemeldetes Google-Konto auf dem Emulator. Die App meldet sich laut Manifest als `MediaBrowserService` für Android Auto an.
 
+Automatisch geprüft (`test/services/audio/audio_handler_car_test.dart`): Beim Start, beim Wiederherstellen von Zustand und beim Durchsuchen des Menübaums beginnt keine Wiedergabe (kein Autoplay beim Verbinden). Die Sitzung meldet die Sprach- und Transportaktionen (`playFromMediaId`, `playFromSearch`, Play/Pause, Stop, vor, zurück). Eine Sprachanfrage startet den genannten Sender, bei leerer oder unbekannter Anfrage den zuletzt gehörten. Die Medienbenachrichtigung nutzt den Kanal von `audio_service` ohne Heads-up. Auf der Head Unit bleiben zu prüfen: echte Sprachbefehle über Google Assistant oder Gemini, keine Heads-up-Meldung während der Fahrt und der Weckerfall (wartet auf die Ursache beim Wecker).
+
 ### A9 Store-Screenshots
 
 Je Sprache sieben Bilder, 1080 × 1920 (9:16). Google Play erlaubt höchstens 2:1. Die echte Anzeige von 1080 × 2400 liegt darüber, deshalb lief der Emulator dafür mit `wm size 1080x1920`.

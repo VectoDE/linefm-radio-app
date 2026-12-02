@@ -1,18 +1,22 @@
-# Flatpak manifest for LINEFM Radio (Flathub submission prepared).
+# Flatpak source manifest for LINEFM Radio (input for flatpak-flutter).
 #
-# The "linefm-radio" module installs the prebuilt Linux release tarball from
-# the GitHub release (built by build.yml, contents directly in the archive root).
-# URL and SHA256 are set by .github/workflows/flathub-prep.yml for each release.
-# Do not rename lines marked "# release-tarball", the workflow searches for them.
+# Flathub builds from source without network access. This file is the input
+# for flatpak-flutter (https://github.com/TheAppgineer/flatpak-flutter), which
+# pins the Flutter SDK and every Dart package as offline sources and writes the
+# final manifest de.linefm.app.yml next to pubspec-sources.json and the Flutter
+# SDK module. The Rust bridge in pubspec.yaml is only used by smtc_windows
+# (Windows), so the Linux build needs no Cargo sources.
 #
-# Important: Flathub normally builds from source. A prebuilt binary tarball
-# is only accepted there with restrictions or as an exception, see
-# packaging/flathub/README.md. This manifest is untested because it cannot
-# be built on Windows (flatpak-builder needs Linux).
+# CI: flatpak-check.yml generates the manifest from the proposed change and
+# builds it offline with flatpak-builder; flathub-prep.yml does the same for a
+# release tag and uploads the generated files for the submission.
+# Do not rename lines marked "# release-tag" or "# flutter-version", the
+# workflows search for them. The Flutter tag must match .fvmrc (checked there).
 #
-# Test locally (Linux):
-#   flatpak install flathub org.gnome.Platform//50 org.gnome.Sdk//50
-#   flatpak-builder --user --install --force-clean build-dir packaging/flathub/de.linefm.app.yml
+# Generate and build locally (Linux, Docker):
+#   cd packaging/flathub
+#   docker run --rm -v "$PWD":/usr/src/flatpak -u "$(id -u):$(id -g)" #     theappgineer/flatpak-flutter:0.15.0 flatpak-flutter.yml
+#   flatpak-builder --user --install --force-clean --sandbox #     --install-deps-from=flathub build-dir de.linefm.app.yml
 #   flatpak run de.linefm.app
 id: de.linefm.app
 runtime: org.gnome.Platform
@@ -129,27 +133,26 @@ modules:
   - name: linefm-radio
     buildsystem: simple
     build-commands:
-      - mkdir -p /app/linefm
-      - cp -a . /app/linefm/
-      - rm -rf /app/linefm/share
-      - mkdir -p /app/bin
+      # Store build: no self-updater, default build values (no config/app.json
+      # in a Flathub build). --no-pub: the packages come from pubspec-sources.json.
+      - flutter build linux --release --no-pub --dart-define=UPDATER_ENABLED=false
+      - mkdir -p /app/linefm /app/bin
+      - cp -a build/linux/*/release/bundle/. /app/linefm/
       - ln -s /app/linefm/linefm_radio /app/bin/linefm_radio
-      - install -Dm644 share/applications/de.linefm.app.desktop -t /app/share/applications/
-      - install -Dm644 share/metainfo/de.linefm.app.metainfo.xml -t /app/share/metainfo/
-      - cp -a share/icons /app/share/
+      - install -Dm644 linux/de.linefm.app.desktop -t /app/share/applications/
+      - install -Dm644 linux/de.linefm.app.metainfo.xml -t /app/share/metainfo/
+      - cp -a linux/assets/icons /app/share/
       - install -Dm644 LICENSE -t /app/share/licenses/de.linefm.app/
-      # LGPL/GPL texts and source notice for libmpv/FFmpeg; they ship inside the
-      # Flutter assets of the release tarball (assets/licenses/).
-      - install -Dm644 data/flutter_assets/assets/licenses/LGPL-3.0.txt data/flutter_assets/assets/licenses/GPL-3.0.txt data/flutter_assets/assets/licenses/NATIVE-LIBRARIES.txt -t /app/share/licenses/de.linefm.app/
+      # LGPL/GPL texts and source notice for libmpv/FFmpeg (assets/licenses/).
+      - install -Dm644 assets/licenses/LGPL-3.0.txt assets/licenses/GPL-3.0.txt assets/licenses/NATIVE-LIBRARIES.txt -t /app/share/licenses/de.linefm.app/
     sources:
-      # Platzhalter bis zum ersten Release, setzt flathub-prep.yml.
-      - type: archive # release-tarball
-        url: https://github.com/VectoDE/linefm-radio-app/releases/download/vX.Y.Z/linefm-radio-X.Y.Z-linux-x64.tar.gz # release-tarball
-        sha256: '0000000000000000000000000000000000000000000000000000000000000000' # release-tarball
-        strip-components: 0
-      # Licence text ("All rights reserved"); Flathub requires
-      # it under /app/share/licenses/<app ID>/. Keep the tag the same as the
-      # release tarball; if LICENSE changes, recompute the sha256.
-      - type: file
-        url: https://raw.githubusercontent.com/VectoDE/linefm-radio-app/vX.Y.Z/LICENSE # release-tag
-        sha256: 54837bc1544bcfb1ba07fd40ca0550b8528fb1080fabb9759a09b73e4b422d8b
+      # App source at the release tag; flathub-prep.yml sets tag and commit.
+      - type: git
+        url: https://github.com/VectoDE/linefm-radio-app.git
+        tag: vX.Y.Z # release-tag
+      # Flutter SDK, same version as .fvmrc. flatpak-flutter replaces this
+      # entry with the pinned offline SDK module.
+      - type: git
+        url: https://github.com/flutter/flutter.git
+        tag: 3.50.0 # flutter-version
+        dest: flutter

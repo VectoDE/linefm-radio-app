@@ -1,0 +1,54 @@
+name: Generate Flatpak offline sources
+description: >
+  Pins the app source of packaging/flathub/flatpak-flutter.yml to a commit (and
+  tag for a release) with tool/flathub_manifest.py, then runs flatpak-flutter,
+  which writes the offline manifest de.linefm.app.yml with the Flutter SDK and
+  every Dart package as pinned sources (pubspec-sources.json). Used by
+  flatpak-check.yml and flathub-prep.yml.
+
+inputs:
+  commit:
+    description: Full commit SHA of the app source
+    required: true
+  tag:
+    description: Release tag (vX.Y.Z), empty for proposed changes
+    required: false
+    default: ""
+  out:
+    description: Output folder for the generated files
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install flatpak-flutter
+      shell: bash
+      env:
+        # flatpak-flutter 0.15.0
+        FF_COMMIT: e59a96fcb0fcf48fcd46e8134cae64c26fdc3290
+      run: |
+        set -euo pipefail
+        ff="$RUNNER_TEMP/flatpak-flutter"
+        git init -q "$ff"
+        git -C "$ff" fetch -q --depth 1 https://github.com/TheAppgineer/flatpak-flutter.git "$FF_COMMIT"
+        git -C "$ff" checkout -q FETCH_HEAD
+        python3 -m venv "$RUNNER_TEMP/ff-venv"
+        "$RUNNER_TEMP/ff-venv/bin/pip" install --quiet --require-hashes --no-deps -r packaging/flathub/requirements-flatpak-flutter.txt
+
+    - name: Generate
+      shell: bash
+      env:
+        COMMIT: ${{ inputs.commit }}
+        TAG: ${{ inputs.tag }}
+        OUT: ${{ inputs.out }}
+      run: |
+        set -euo pipefail
+        args=(--out "$OUT" --commit "$COMMIT")
+        if [ -n "$TAG" ]; then args+=(--tag "$TAG"); fi
+        python3 -I tool/flathub_manifest.py "${args[@]}"
+        cd "$OUT"
+        "$RUNNER_TEMP/ff-venv/bin/python" "$RUNNER_TEMP/flatpak-flutter/flatpak-flutter.py" --app-module linefm-radio flatpak-flutter.yml
+        test -s de.linefm.app.yml || { echo "::error::flatpak-flutter wrote no de.linefm.app.yml"; exit 1; }
+        test -s pubspec-sources.json || { echo "::error::flatpak-flutter wrote no pubspec-sources.json"; exit 1; }
+        if grep -qE 'vX\.Y\.Z|# release-tag' de.linefm.app.yml; then echo "::error::Release placeholder left in the manifest"; exit 1; fi
+        ls -la

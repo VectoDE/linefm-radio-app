@@ -1,11 +1,12 @@
 name: Flathub preparation
 
-# Fills the Flatpak manifest with the tarball URL and sha256 from the release and
+# Generates the Flatpak source manifest for the release tag with flatpak-flutter
+# (app commit, Flutter SDK and Dart packages as pinned offline sources) and
 # stores it as an artifact together with a submission template. Submits NOTHING to
 # Flathub and creates no submission.
 # Triggers: release.yml (final versions only) or manually with a tag.
 # Needs no secrets. The job pin-screenshots writes one tag (screenshots-<version>) so the
-# metainfo links to a tag, as Flathub requires. Prerequisite for Flathub: a public repository (the download URL
+# metainfo links to a tag, as Flathub requires. Prerequisite for Flathub: a public repository (the source
 # must be reachable without signing in), see packaging/flathub/README.md.
 
 on:
@@ -112,39 +113,31 @@ jobs:
           ref: refs/tags/${{ inputs.tag }}
           persist-credentials: false
 
-      - name: Fetch Linux tarball
-        id: release
-        uses: ./.github/actions/fetch-release
-        with:
-          tag: ${{ inputs.tag }}
-          pattern: "*-linux-x64.tar.gz"
-          token: ${{ github.token }}
+      - name: Commit of the tag
+        id: rev
+        run: |
+          set -euo pipefail
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "label=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Fill manifest
+      # Source build: flatpak-flutter pins the app commit, the Flutter SDK and
+      # every Dart package as offline sources (packaging/flathub/flatpak-flutter.yml).
+      - name: Generate the offline manifest
+        uses: ./.github/actions/flatpak-sources
+        with:
+          commit: ${{ steps.rev.outputs.commit }}
+          tag: ${{ inputs.tag }}
+          out: flathub
+
+      - name: Metainfo and submission template
         env:
-          LABEL: ${{ steps.release.outputs.label }}
-          REPO: ${{ github.repository }}
+          LABEL: ${{ steps.rev.outputs.label }}
+          COMMIT: ${{ steps.rev.outputs.commit }}
           SHOTS_REF: ${{ needs.pin-screenshots.outputs.ref }}
         run: |
           set -euo pipefail
-          tarballs=(dist/*-linux-x64.tar.gz)
-          tarball="${tarballs[0]}"
-          test -e "$tarball"
-          name="$(basename "$tarball")"
-          sha="$(sha256sum "$tarball" | cut -d' ' -f1)"
-          url="https://github.com/${REPO}/releases/download/${TAG}/${name}"
-          out="flathub/de.linefm.app.yml"
-          mkdir -p flathub
-          cp packaging/flathub/de.linefm.app.yml "$out"
-          # Only replace the lines marked with "# release-tarball".
-          sed -E -i "s|^([[:space:]]*url: ).*( # release-tarball)\$|\1${url}\2|" "$out"
-          sed -E -i "s|^([[:space:]]*sha256: ).*( # release-tarball)\$|\1'${sha}'\2|" "$out"
-          grep -qF "url: ${url} # release-tarball" "$out" || { echo "::error::URL line not replaced"; exit 1; }
-          grep -qF "sha256: '${sha}' # release-tarball" "$out" || { echo "::error::sha256 line not replaced"; exit 1; }
-          # The version comes only from the release: replace the placeholders vX.Y.Z and 0.0.0-dev.
-          sed -E -i "s|/vX\.Y\.Z/(.*) # release-tag\$|/${TAG}/\1|" "$out"
-          grep -q 'vX\.Y\.Z' "$out" && { echo "::error::Placeholder vX.Y.Z left in the manifest"; exit 1; }
-          cp linux/de.linefm.app.metainfo.xml packaging/flathub/flathub.json flathub/
+          rm -f flathub/flatpak-flutter.yml
+          cp linux/de.linefm.app.metainfo.xml flathub/
           sed -i "s|<release version=\"0.0.0-dev\" date=\"[0-9-]*\">|<release version=\"${LABEL}\" date=\"$(date -u +%F)\">|" flathub/de.linefm.app.metainfo.xml
           grep -qF "<release version=\"${LABEL}\"" flathub/de.linefm.app.metainfo.xml || { echo "::error::Release version not set in metainfo"; exit 1; }
           # Screenshot links: from the tag of this release, not from the moving branch.
@@ -160,22 +153,22 @@ jobs:
             echo ""
             echo "Title: Add de.linefm.app"
             echo ""
-            echo "- Manifest: de.linefm.app.yml (tarball ${name}, sha256 ${sha})"
-            echo "- Source: ${url}"
-            echo "- Check before submitting: packaging/flathub/README.md (proprietary license, binary tarball,"
-            echo "  verified domain linefm.de, screenshots, OARS, public repository)."
+            echo "- Manifest: de.linefm.app.yml, built from source (tag ${TAG}, commit ${COMMIT})."
+            echo "- Offline sources: pubspec-sources.json and the Flutter SDK module written by flatpak-flutter."
+            echo "- Check before submitting: packaging/flathub/README.md (proprietary license,"
+            echo "  verified domain linefm.de, screenshots, OARS, public repository, runtime not end-of-life)."
             echo "- Submission by the owner only, branch new-pr against flathub/flathub."
           } > flathub/SUBMISSION_TEMPLATE.md
           {
             echo "### Flathub preparation"
-            echo "- Version: ${LABEL}, sha256: \`${sha}\`"
-            echo "- Artifact \`flathub-manifest-${LABEL}\` contains the manifest and the submission template. **Nothing was submitted.**"
+            echo "- Version: ${LABEL}, commit \`${COMMIT}\`"
+            echo "- Artifact \`flathub-manifest-${LABEL}\` contains the source manifest, the offline sources and the submission template. **Nothing was submitted.**"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: flathub-manifest-${{ steps.release.outputs.label }}
+          name: flathub-manifest-${{ steps.rev.outputs.label }}
           path: flathub/
           if-no-files-found: error
           retention-days: 30

@@ -2,8 +2,11 @@
 <!-- AppStream metainfo for Flathub, GNOME Software and KDE Discover.
      Check with: appstreamcli validate (options pedantic and no-net) linux/de.linefm.app.metainfo.xml
      Open until the store release:
-     - Screenshots: placeholder URLs below, LineFM Studios supplies the images (TODO).
-     - Release date: adjust per release (store pipeline).
+     - Screenshots: the newest captures of the screenshots branch (screenshots workflow,
+       curated set, store folder flathub-desktop, 1920x1080). The branch is replaced on every
+       merge, so the image content follows the app; Flathub copies the files at build time.
+     - Release entry: version and date are set per release by flathub-prep.yml (0.0.0-dev
+       is the marker it replaces).
      - License: proprietary. Flathub requires LicenseRef-proprietary for it with
        a link to the license text, which is the page /license/en/ of the web version. -->
 <component type="desktop-application">
@@ -62,18 +65,16 @@
   <content_rating type="oars-1.1">
     <content_attribute id="language-profanity">moderate</content_attribute>
   </content_rating>
-  <!-- TODO(LineFM Studios): take screenshots (desktop, 16:9, at least 1248x702),
-       host them on a stable URL (tag or commit, not a branch) and enter them. -->
   <screenshots>
     <screenshot type="default">
       <caption>Player with the current song and cover</caption>
       <caption xml:lang="de">Player mit aktuellem Song und Cover</caption>
-      <image type="source">https://app.linefm.de/screenshots/placeholder-linux-player.png</image>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/VectoDE/linefm-radio-app/screenshots/store/flathub-desktop/player-dark-en.png</image>
     </screenshot>
     <screenshot>
       <caption>Station list</caption>
       <caption xml:lang="de">Senderliste</caption>
-      <image type="source">https://app.linefm.de/screenshots/placeholder-linux-stations.png</image>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/VectoDE/linefm-radio-app/screenshots/store/flathub-desktop/stations-dark-en.png</image>
     </screenshot>
   </screenshots>
   <releases>

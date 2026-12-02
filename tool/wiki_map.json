@@ -2,6 +2,7 @@
   "rules": [
     {"glob": "docs/de/*.md", "prefix": "DE-", "group": "Deutsch", "index": "Start"},
     {"glob": "docs/en/*.md", "prefix": "EN-", "group": "English", "index": "Start"},
+    {"glob": "docs/en/adr/*.md", "prefix": "EN-ADR-", "group": "English", "index": "Start"},
     {"glob": "docs/adr/*.md", "prefix": "ADR-", "group": "Entscheidungen (ADR)", "index": "Start"},
     {"glob": "docs/operations/*.md", "prefix": "Operations-", "group": "Betrieb", "index": "Start"},
     {"glob": "docs/legal/usage-rights-agreement-draft.*.md", "exclude": "Contract drafts that still need a lawyer's review are not published."},

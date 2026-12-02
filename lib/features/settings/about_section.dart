@@ -6,6 +6,7 @@ import 'package:linefm_radio/features/legal/external_link.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
+import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -155,29 +156,33 @@ class _Developer extends ConsumerWidget {
             onFocus: onFocus,
             child: child,
           ),
-          child: InkWell(
-            onTap: () => openExternalUrl(context, ref, developerUrl),
-            borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: LinefmMetrics.minTarget,
-              ),
-              child: Row(
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      l10n.creditsDevelopedBy,
-                      style: LinefmText.listTitle.copyWith(
-                        color: c.accent,
-                        fontSize: LinefmType.bodyLarge,
-                        decoration: TextDecoration.underline,
-                        decorationColor: c.accent,
+          child: FocusRing(
+            offset: 2,
+            borderRadius: LinefmMetrics.radiusLogo,
+            child: InkWell(
+              onTap: () => openExternalUrl(context, ref, developerUrl),
+              borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: LinefmMetrics.minTarget,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        l10n.creditsDevelopedBy,
+                        style: LinefmText.listTitle.copyWith(
+                          color: c.accent,
+                          fontSize: LinefmType.bodyLarge,
+                          decoration: TextDecoration.underline,
+                          decorationColor: c.accent,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: LinefmSpace.sm),
-                  Icon(Icons.open_in_new, size: 16, color: c.muted),
-                ],
+                    const SizedBox(width: LinefmSpace.sm),
+                    Icon(Icons.open_in_new, size: 16, color: c.muted),
+                  ],
+                ),
               ),
             ),
           ),
@@ -217,20 +222,26 @@ class _ButtonRow extends StatelessWidget {
         onFocus: onFocus,
         child: child,
       ),
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: LinefmMetrics.minTarget),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  label,
-                  style: LinefmText.listTitle.copyWith(color: c.text),
+      child: FocusRing(
+        offset: 2,
+        borderRadius: LinefmMetrics.radiusLogo,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: LinefmMetrics.minTarget,
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    label,
+                    style: LinefmText.listTitle.copyWith(color: c.text),
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right, size: 18, color: c.muted),
-            ],
+                Icon(Icons.chevron_right, size: 18, color: c.muted),
+              ],
+            ),
           ),
         ),
       ),

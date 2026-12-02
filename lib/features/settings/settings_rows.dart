@@ -176,42 +176,46 @@ class _NavRow extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: c.line)),
         ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: LinefmMetrics.minTarget,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: LinefmSpace.lg),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          title,
-                          style: LinefmText.settingTitle.copyWith(
-                            color: c.text,
-                          ),
-                        ),
-                        if (subtitle != null) ...<Widget>[
-                          const SizedBox(height: LinefmSpace.xs),
+        child: FocusRing(
+          offset: 2,
+
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: LinefmMetrics.minTarget,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: LinefmSpace.lg),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
                           Text(
-                            subtitle!,
-                            style: LinefmText.settingCopy.copyWith(
-                              color: c.muted,
+                            title,
+                            style: LinefmText.settingTitle.copyWith(
+                              color: c.text,
                             ),
                           ),
+                          if (subtitle != null) ...<Widget>[
+                            const SizedBox(height: LinefmSpace.xs),
+                            Text(
+                              subtitle!,
+                              style: LinefmText.settingCopy.copyWith(
+                                color: c.muted,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: LinefmSpace.xl),
-                  Icon(Icons.chevron_right, color: c.muted),
-                ],
+                    const SizedBox(width: LinefmSpace.xl),
+                    Icon(Icons.chevron_right, color: c.muted),
+                  ],
+                ),
               ),
             ),
           ),

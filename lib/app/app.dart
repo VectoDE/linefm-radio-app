@@ -15,6 +15,7 @@ import 'package:linefm_radio/features/stations/station_unavailable_notice.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 import 'package:linefm_radio/platform/desktop/desktop_host.dart';
+import 'package:linefm_radio/platform/television_focus.dart';
 import 'package:linefm_radio/platform/web_routes.dart';
 import 'package:linefm_radio/services/preconnect/stream_preconnect.dart';
 import 'package:linefm_radio/services/share/share_feedback.dart';
@@ -67,6 +68,8 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
   /// in the settings, so the choice takes effect at once.
   Locale? _urlLocale;
 
+  final TelevisionModalFocus _tvModalFocus = TelevisionModalFocus();
+
   @override
   void initState() {
     super.initState();
@@ -111,6 +114,9 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
     final television = ref.watch(platformInfoProvider).isTelevision;
     final forced = chooseLocale(urlLocale: _urlLocale, language: language);
     return MaterialApp(
+      navigatorObservers: television
+          ? <NavigatorObserver>[_tvModalFocus]
+          : const <NavigatorObserver>[],
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildLinefmTheme(Brightness.light, television: television),

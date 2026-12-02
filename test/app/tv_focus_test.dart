@@ -1,6 +1,8 @@
 // Android TV: the remote control (D-pad) must reach controls on every main
 // screen, and the focus must be clearly visible. Runs with the TV platform
 // flag and the Android target platform, without an emulator.
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/navigation.dart';
@@ -131,6 +133,51 @@ void main() {
     await _press(tester, LogicalKeyboardKey.select);
     await settleApp(tester);
     expect(host.playback.state.isPlaying, isTrue);
+    await disposeApp(tester, host);
+  }, variant: _android);
+
+  testWidgets('dialog: the focus moves into the dialog, not behind it', (
+    tester,
+  ) async {
+    final host = await _open(tester);
+    final context = tester.element(find.byType(Scaffold).first);
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => const AlertDialog(
+          title: Text('Dialog'),
+          actions: <Widget>[TextButton(onPressed: null, child: Text('Off'))],
+          content: TextField(),
+        ),
+      ),
+    );
+    await settleApp(tester);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    final focus = FocusManager.instance.primaryFocus;
+    expect(focus?.context, isNotNull);
+    expect(
+      find.ancestor(of: find.byType(TextField), matching: find.byType(Dialog)),
+      findsOneWidget,
+    );
+    var inDialog = false;
+    focus!.context!.visitAncestorElements((e) {
+      if (e.widget is Dialog) inDialog = true;
+      return !inDialog;
+    });
+    expect(inDialog, isTrue, reason: 'focus sits inside the dialog');
+    await disposeApp(tester, host);
+  }, variant: _android);
+
+  testWidgets('lost focus: the first D-pad key brings it back', (tester) async {
+    final host = await _open(tester);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    final focus = FocusManager.instance.primaryFocus;
+    expect(focus, isNot(isA<FocusScopeNode>()));
+    expect(focus?.context, isNotNull);
     await disposeApp(tester, host);
   }, variant: _android);
 

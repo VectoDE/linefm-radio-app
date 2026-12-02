@@ -261,21 +261,36 @@ ThemeData buildLinefmTheme(Brightness brightness, {bool television = false}) {
           ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: tokens.text,
-        textStyle: LinefmText.listTitle,
-        minimumSize: const Size(LinefmMetrics.minTarget, 44),
-        shape: buttonShape,
-      ),
+      style:
+          TextButton.styleFrom(
+            foregroundColor: tokens.text,
+            textStyle: LinefmText.listTitle,
+            minimumSize: const Size(LinefmMetrics.minTarget, 44),
+            shape: buttonShape,
+          ).copyWith(
+            side: WidgetStateProperty.resolveWith<BorderSide?>(
+              (states) =>
+                  states.contains(WidgetState.focused) ? focusRing : null,
+            ),
+          ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: tokens.accent,
-        foregroundColor: tokens.onAccent,
-        textStyle: LinefmText.settingTitle,
-        minimumSize: const Size(LinefmMetrics.minTarget, 44),
-        shape: buttonShape,
-      ),
+      style:
+          FilledButton.styleFrom(
+            backgroundColor: tokens.accent,
+            foregroundColor: tokens.onAccent,
+            textStyle: LinefmText.settingTitle,
+            minimumSize: const Size(LinefmMetrics.minTarget, 44),
+            shape: buttonShape,
+          ).copyWith(
+            // The fill is the accent colour, so the ring (also accent) would
+            // vanish: draw it in the contrasting colour inside the button.
+            side: WidgetStateProperty.resolveWith<BorderSide?>(
+              (states) => states.contains(WidgetState.focused)
+                  ? BorderSide(color: tokens.onAccent, width: ringWidth)
+                  : null,
+            ),
+          ),
     ),
     scrollbarTheme: ScrollbarThemeData(
       thumbColor: WidgetStatePropertyAll<Color>(

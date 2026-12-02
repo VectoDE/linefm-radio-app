@@ -84,6 +84,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    HardwareKeyboard.instance.addHandler(_recoverFocus);
     // Subscribe permanently: a provider that is only read is paused in
     // Riverpod 3, so title updates to the notification/widget would stop.
     final controller = ref
@@ -167,6 +168,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_recoverFocus);
     _lifecycle.dispose();
     _focus.dispose();
     super.dispose();
@@ -259,6 +261,47 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   // ---------------------------------------------------------- Keyboard
 
+  /// Android TV: when nothing has the focus any more (not even a scope in
+  /// the shell), the key events never reach the shell and the D-pad is dead.
+  /// The first D-pad key then gives the focus back to the shell; the same key
+  /// continues to [_onKey] and moves the focus on.
+  bool _recoverFocus(KeyEvent event) {
+    if (event is! KeyDownEvent || !mounted) return false;
+    if (!ref.read(platformInfoProvider).isTelevision) return false;
+    final key = event.logicalKey;
+    if (!_arrows.contains(key) && key != LogicalKeyboardKey.select) {
+      return false;
+    }
+    final primary = FocusManager.instance.primaryFocus;
+    if (primary == null || primary == FocusManager.instance.rootScope) {
+      _focus.requestFocus();
+    }
+    return false;
+  }
+
+  /// Android TV: up and down stay inside the shell area (rail, header,
+  /// content, player). Plain geometry jumped from a list row straight into
+  /// the player next to it. Inside an area the geometry still decides (grid of
+  /// stations); when it would leave the area, the Tab order continues instead.
+  bool _moveWithinArea(bool down) {
+    final old = FocusManager.instance.primaryFocus;
+    final context = old?.context;
+    if (old == null || context == null) return false;
+    final area = FocusTraversalGroup.maybeOf(context);
+    if (area == null) return false;
+    final direction = down ? TraversalDirection.down : TraversalDirection.up;
+    final moved = old.focusInDirection(direction);
+    final now = FocusManager.instance.primaryFocus;
+    final nowContext = now?.context;
+    if (moved &&
+        nowContext != null &&
+        FocusTraversalGroup.maybeOf(nowContext) != area) {
+      old.requestFocus();
+      return down ? old.nextFocus() : old.previousFocus();
+    }
+    return moved;
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -311,7 +354,19 @@ class _AppShellState extends ConsumerState<AppShell> {
         return KeyEventResult.handled;
       }
     }
-    if (!ownFocus) return KeyEventResult.ignored;
+    if (ref.read(platformInfoProvider).isTelevision &&
+        !ownFocus &&
+        (key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.arrowUp) &&
+        _moveWithinArea(key == LogicalKeyboardKey.arrowDown)) {
+      return KeyEventResult.handled;
+    }
+    // Focus lost (the focused row scrolled out of a lazy list and was
+    // disposed): only a scope is left, the D-pad would do nothing.
+    final lost = FocusManager.instance.primaryFocus is FocusScopeNode;
+    if (!ownFocus && !(lost && ref.read(platformInfoProvider).isTelevision)) {
+      return KeyEventResult.ignored;
+    }
     // Android TV: the arrows are D-pad navigation. They must not step the
     // station or the volume, they put the focus on the first control; from
     // there Flutter's directional focus takes over.
@@ -321,6 +376,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       node.nextFocus();
       return KeyEventResult.handled;
     }
+    if (!ownFocus) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.arrowRight) {
       unawaited(actions.stepStation(1));
       return KeyEventResult.handled;

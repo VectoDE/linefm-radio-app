@@ -43,7 +43,9 @@ Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   // Before anything opens SharedPreferences (data folder renamed).
   await migrateLegacyDataDir();
-  CoverImage.diskCache = await openCoverDiskCache();
+  // The cover cache folder (a platform channel call) opens in parallel to
+  // the steps below; it is only needed after the first frame.
+  final coverCacheReady = openCoverDiskCache();
   registerFontLicenses();
   registerNativeLicenses();
   final appConfig = AppConfig.fromEnvironment();
@@ -79,8 +81,13 @@ Future<void> main(List<String> args) async {
   )..applyCached();
   // Chosen language for texts without a BuildContext (alarm, tray, car menu).
   appLanguageOverride = prefs.readSettings().language.code;
-  await CoverImage.diskCache?.setMaxBytes(
-    prefs.readSettings().coverCacheLimit.bytes,
+  CoverImage.diskCache = await coverCacheReady;
+  // Trimming to a lower limit touches files; it runs next to the start
+  // instead of before the first frame.
+  unawaited(
+    CoverImage.diskCache?.setMaxBytes(
+      prefs.readSettings().coverCacheLimit.bytes,
+    ),
   );
   final telemetry = await initTelemetry(config: appConfig, prefs: prefs);
   telemetry.installCrashHandlers();

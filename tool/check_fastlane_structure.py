@@ -13,8 +13,10 @@ Checks without an Apple account:
     and locale. A missing screenshots folder is reported as pending, not as
     an error, until the capture job exists.
 
-Sizes: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
-(checked 2026-12-02).
+Sizes, formats (PNG or JPEG, no alpha) and the limit of 10 per device size:
+https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
+(checked 2026-12-02: 6.9 inch = "iPhone with Dynamic Island (large display)",
+6.5 inch = "iPhone with Face ID (large display)", iPad 13 inch).
 
 Usage: python3 -I tool/check_fastlane_structure.py [ROOT]
 
@@ -68,6 +70,28 @@ def png_info(data: bytes) -> tuple[int, int, bool] | None:
     return width, height, color_type in (4, 6)
 
 
+def jpeg_info(data: bytes) -> tuple[int, int, bool] | None:
+    """Width, height and alpha flag (always False) of a JPEG, or None."""
+    if data[:2] != b"\xff\xd8":
+        return None
+    pos = 2
+    while pos + 9 < len(data):
+        if data[pos] != 0xFF:
+            return None
+        marker = data[pos + 1]
+        length = struct.unpack(">H", data[pos + 2 : pos + 4])[0]
+        # Start-of-frame markers carry the size; the DHT, JPG and DAC markers do not.
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = struct.unpack(">HH", data[pos + 5 : pos + 9])
+            return width, height, False
+        pos += 2 + length
+    return None
+
+
+def image_info(data: bytes) -> tuple[int, int, bool] | None:
+    return png_info(data) or jpeg_info(data)
+
+
 def device_of(width: int, height: int) -> str | None:
     for device, sizes in DEVICE_SIZES.items():
         for w, h in sizes:
@@ -113,9 +137,9 @@ def check_screenshots(shots: Path) -> tuple[list[str], list[str]]:
         for path in files:
             if not path.is_file():
                 continue
-            info = png_info(path.read_bytes()[:32])
+            info = image_info(path.read_bytes())
             if info is None:
-                problems.append(f"{path.as_posix()}: not a PNG")
+                problems.append(f"{path.as_posix()}: neither PNG nor JPEG")
                 continue
             width, height, alpha = info
             device = device_of(width, height)

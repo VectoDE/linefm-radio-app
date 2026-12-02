@@ -48,6 +48,12 @@ def png(width: int, height: int, color_type: int = 2) -> bytes:
     )
 
 
+def jpeg(width: int, height: int) -> bytes:
+    app0 = b"\xff\xe0" + struct.pack(">H", 4) + b"JF"
+    sof = b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, height, width, 3) + b"\x00" * 6
+    return b"\xff\xd8" + app0 + sof + b"\xff\xd9"
+
+
 def make_repo(deliver: str = DELIVER, fast: str = FAST) -> Path:
     root = Path(tempfile.mkdtemp())
     (root / "fastlane").mkdir()
@@ -111,7 +117,7 @@ class ScreenshotTest(unittest.TestCase):
         root = make_repo()
         shot(root, "en-US", "a.png", png(1000, 1000))
         shot(root, "en-US", "b.png", png(1320, 2868, color_type=6))
-        shot(root, "en-US", "c.jpg", b"not a png")
+        shot(root, "en-US", "c.jpg", b"not an image")
         (root / "fastlane" / "screenshots" / "en-US" / "sub").mkdir()
         problems, _ = cfs.check(root)
         self.assertEqual(len(problems), 3)
@@ -122,6 +128,18 @@ class ScreenshotTest(unittest.TestCase):
             shot(root, "de-DE", f"{i}.png", png(1284, 2778))
         problems, _ = cfs.check(root)
         self.assertEqual(problems, ["de-DE: 11 iPhone 6.5 inch screenshots, at most 10"])
+
+    def test_jpeg_sizes(self) -> None:
+        root = make_repo()
+        shot(root, "de-DE", "1.jpg", jpeg(1290, 2796))
+        shot(root, "de-DE", "2.jpg", jpeg(100, 100))
+        problems, _ = cfs.check(root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("100x100", problems[0])
+
+    def test_jpeg_info_rejects_broken_data(self) -> None:
+        self.assertIsNone(cfs.jpeg_info(b"\xff\xd8\x00\x00" + b"\x00" * 10))
+        self.assertIsNone(cfs.jpeg_info(b"\xff\xd8\xff\xe0\x00\x04" + b"\x00" * 6))
 
     def test_png_info_rejects_short_data(self) -> None:
         self.assertIsNone(cfs.png_info(b"\x89PNG"))

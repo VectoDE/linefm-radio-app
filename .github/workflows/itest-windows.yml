@@ -5,6 +5,8 @@ name: Windows integration test
 # - Language de/en, rail width stays 104,
 # - Custom title bar (maximize, double-click, minimize, close to tray, set size)
 #   in the real window,
+# - Windows media controls (SMTC): title, artist and play state in the system's
+#   media session list (integration_test/windows_smtc_test.dart),
 # - Tray menu actions (play/stop, stations, always on top, mini player, show
 #   window) and the mini window (360 x 120).
 # Screenshots per step as the artifact "windows-itest-screens" (Flutter view and
@@ -31,6 +33,7 @@ on:
       - config/stations.yaml
       - test/fixtures/stations/**
       - tool/ci/apply_station_variant.sh
+      - tool/ci/windows_smtc_sessions.ps1
       - pubspec.yaml
       - pubspec.lock
       - .github/workflows/itest-windows.yml
@@ -102,6 +105,16 @@ jobs:
           mkdir -p "$out"
           flutter test integration_test/windows_offline_restore_test.dart -d windows \
             --reporter=expanded --dart-define="ITEST_OUT=$out" 2>&1 | tee "$out/flutter-test-offline.log"
+
+      # Windows media controls (SMTC): title, artist and play state reach the
+      # operating system's media session list (smtc_windows pin, see pubspec.yaml).
+      - name: Media controls test (SMTC)
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$(cygpath -m "$GITHUB_WORKSPACE")/itest-screens"
+          mkdir -p "$out"
+          flutter test integration_test/windows_smtc_test.dart -d windows             --reporter=expanded 2>&1 | tee "$out/flutter-test-smtc.log"
 
       - name: Summary
         if: ${{ always() }}

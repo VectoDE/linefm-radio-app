@@ -5,6 +5,9 @@
 #
 #   bash tool/perf/android_emulator.sh [LOG_DIR]
 #
+# Environment: EMULATOR_API (34), EMULATOR_TAG (google_apis), EMULATOR_ABI (x86_64),
+# EMULATOR_DEVICE (pixel_6), EMULATOR_WM_SIZE and EMULATOR_WM_DENSITY (screen override).
+#
 # Needs the preinstalled Android SDK (ANDROID_HOME) with cmdline-tools and a
 # KVM device. Prints nothing but progress lines.
 
@@ -15,7 +18,8 @@ api="${EMULATOR_API:-34}"
 # google_apis (default) has no TalkBack; the accessibility job uses
 # google_apis_playstore and checks at runtime whether TalkBack is installed.
 tag="${EMULATOR_TAG:-google_apis}"
-image="system-images;android-${api};${tag};x86_64"
+abi="${EMULATOR_ABI:-x86_64}"
+image="system-images;android-${api};${tag};${abi}"
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 if [ -z "$sdk" ]; then
   echo "ANDROID_HOME is not set" >&2
@@ -41,7 +45,7 @@ export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
 mkdir -p "$ANDROID_AVD_HOME"
 
 echo "Creating the virtual device"
-echo no | avdmanager create avd --force --name perf --package "$image" --device pixel_6 \
+echo no | avdmanager create avd --force --name perf --package "$image" --device "${EMULATOR_DEVICE:-pixel_6}" \
   >"$log_dir/avdmanager.log" 2>&1
 if ! emulator -list-avds 2>/dev/null | grep -qx perf; then
   echo "The virtual device was not created in $ANDROID_AVD_HOME, see avdmanager.log" >&2
@@ -125,5 +129,11 @@ fi
 adb shell settings put global window_animation_scale 0 >/dev/null
 adb shell settings put global transition_animation_scale 0 >/dev/null
 adb shell settings put global animator_duration_scale 0 >/dev/null
+# Optional screen override for the screenshot jobs (tablet sizes): EMULATOR_WM_SIZE=1440x2560,
+# EMULATOR_WM_DENSITY=360.
+if [ -n "${EMULATOR_WM_SIZE:-}" ]; then
+  adb shell wm size "$EMULATOR_WM_SIZE" >/dev/null
+  adb shell wm density "${EMULATOR_WM_DENSITY:-320}" >/dev/null
+fi
 sleep 30
 echo "Emulator ready: $(adb shell getprop ro.product.model | tr -d '\r'), API $(adb shell getprop ro.build.version.sdk | tr -d '\r')"

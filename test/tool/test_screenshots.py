@@ -148,7 +148,7 @@ class StoreFormatsTest(unittest.TestCase):
         for fmt in formats:
             self.assertIn(fmt["source"], inventory["platforms"], fmt["id"])
             self.assertIn(fmt["source"], curated_platforms, fmt["id"])
-            self.assertGreater(fmt["width"], 0)
+            self.assertTrue(fmt.get("mode") == "copy" or fmt["width"] > 0)
 
     @unittest.skipUnless(shutil.which("magick") or shutil.which("convert"), "ImageMagick missing")
     def test_render_fits_to_the_exact_size(self):
@@ -163,6 +163,43 @@ class StoreFormatsTest(unittest.TestCase):
             target = tmp / "out.png"
             store.render(store.magick(), source, target, 100, 200)
             self.assertEqual(shots.png_size(target), (100, 200))
+
+
+class InstallerMappingTest(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("map_installer", ROOT / "tool/screenshots/map_installer.py")
+        assert spec is not None and spec.loader is not None
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+
+    def test_windows_has_no_prefix(self):
+        self.assertEqual(
+            self.mod.map_name("01-willkommen-de-dark.png"),
+            "installer-windows/welcome__default__dark__de.png",
+        )
+
+    def test_macos_and_linux_prefix_and_error_state(self):
+        self.assertEqual(
+            self.mod.map_name("macos-07-fehler-en-light.png"),
+            "installer-macos/finish__error__light__en.png",
+        )
+        self.assertEqual(
+            self.mod.map_name("linux-09-deinstallieren-de-dark.png"),
+            "installer-linux/uninstall__default__dark__de.png",
+        )
+
+    def test_unknown_names_are_skipped(self):
+        self.assertIsNone(self.mod.map_name("notes.png"))
+        self.assertIsNone(self.mod.map_name("99-x-de-dark.png"))
+
+    def test_every_mapped_target_is_in_the_inventory(self):
+        inventory = set(shots.expected(shots.load_inventory()))
+        for prefix in ("", "macos-", "linux-"):
+            for page in self.mod.PAGES:
+                for lang in ("de", "en"):
+                    for mode in ("dark", "light"):
+                        target = self.mod.map_name(f"{prefix}{page}-{lang}-{mode}.png")
+                        self.assertIn(target, inventory, target)
 
 
 if __name__ == "__main__":

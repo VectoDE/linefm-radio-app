@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/app/app.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
+import 'package:linefm_radio/data/live/now_playing_repository.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/domain/history_entry.dart';
 import 'package:linefm_radio/domain/station.dart';
@@ -88,6 +89,7 @@ class AppHost {
     this.repository,
     this.extra = const <Override>[],
     this.platform,
+    this.nowPlaying,
     bool storageConfirmed = true,
   }) : prefs = prefs ?? InMemoryPrefsStore() {
     if (settings != null) this.prefs.writeSettings(settings).ignore();
@@ -102,16 +104,22 @@ class AppHost {
   final List<Override> extra;
   final PlatformInfo? platform;
 
+  /// Replaces the stub repository (screenshot capture uses the demo data).
+  final NowPlayingRepository Function(Ref ref)? nowPlaying;
+
   late final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
       ...noopServiceOverrides(playback: false),
       prefsProvider.overrideWithValue(prefs),
       playbackServiceProvider.overrideWithValue(playback),
-      nowPlayingRepositoryProvider.overrideWith((ref) {
-        final repo = repository ??= TestRepository();
-        bindNowPlayingRepository(ref, repo);
-        return repo;
-      }),
+      nowPlayingRepositoryProvider.overrideWith(
+        nowPlaying ??
+            (ref) {
+              final repo = repository ??= TestRepository();
+              bindNowPlayingRepository(ref, repo);
+              return repo;
+            },
+      ),
       telemetryProvider.overrideWithValue(
         TelemetryHub(
           config: const AppConfig(

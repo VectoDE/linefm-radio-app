@@ -339,8 +339,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  j_pin_screenshots["Pin screenshots"]
   j_prep["Fill manifest"]
   j_log_gate{{"Log gate"}}
+  j_pin_screenshots --> j_prep
   j_prep -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
@@ -567,10 +569,28 @@ flowchart LR
 ```mermaid
 flowchart LR
   j_capture_web["Capture web"]
+  j_capture_android["Capture Android (*)"]
+  j_capture_windows["Capture Windows"]
+  j_capture_linux["Capture Linux"]
+  j_capture_macos["Capture macOS"]
+  j_capture_ios["Capture iOS (*)"]
+  j_capture_installers["Capture installer UI"]
   j_publish["Publish gallery and screenshots branch"]
   j_log_gate{{"Log gate"}}
   j_capture_web --> j_publish
+  j_capture_android --> j_publish
+  j_capture_windows --> j_publish
+  j_capture_linux --> j_publish
+  j_capture_macos --> j_publish
+  j_capture_ios --> j_publish
+  j_capture_installers --> j_publish
   j_capture_web -.-> j_log_gate
+  j_capture_android -.-> j_log_gate
+  j_capture_windows -.-> j_log_gate
+  j_capture_linux -.-> j_log_gate
+  j_capture_macos -.-> j_log_gate
+  j_capture_ios -.-> j_log_gate
+  j_capture_installers -.-> j_log_gate
   j_publish -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate

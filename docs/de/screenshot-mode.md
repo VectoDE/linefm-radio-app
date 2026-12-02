@@ -14,8 +14,11 @@ Store- und Vorschaubilder dürfen keine fremden Songtitel und keine Albumcover z
 | Favoriten | Gespeicherte Favoriten | Drei Demo-Favoriten, solange nichts gespeichert ist |
 | Hörerzahl | Von laut.fm (falls eingeschaltet) | Ausgeblendet |
 | Android-Anwendungs-ID | `de.linefm.app` | `de.linefm.app.screenshots`, Name „LINEFM Screenshots“ |
+| Ton | Spielt den Stream | Spielt den Stream stumm (Pegel 0), der Lautstärkeregler zeigt weiter seinen Wert |
+| Autoplay beim Start | Folgt der Einstellung | Nie, egal was eingestellt ist |
+| Speicher unter Windows, macOS, Linux | `shared_preferences`-Datei und Ordner `covers` der App | Eigener Ordner `screenshot-mode` im App-Support-Ordner (Einstellungen, Einwilligung, Favoriten) und `screenshot-mode/covers` im Cache-Ordner |
 
-Die Demosprache folgt der App-Sprache: erst die Wahl in den Einstellungen, sonst die Systemsprache (Deutsch bleibt Deutsch, alles andere wird Englisch). Der Ton kommt weiter aus dem echten Stream.
+Die Demosprache folgt der App-Sprache: erst die Wahl in den Einstellungen, sonst die Systemsprache (Deutsch bleibt Deutsch, alles andere wird Englisch). Der Stream ist echt, aber stumm, und nichts spielt, bevor jemand auf Play drückt. Am Computer liest und ändert der Screenshot-Build weder Einstellungen noch Einwilligung oder Favoriten der normalen App im selben Konto; unter Android sorgt die eigene Anwendungs-ID dafür.
 
 ## Einschalten
 
@@ -29,8 +32,8 @@ Gebaut wird im Profilmodus. Er läuft so schnell wie ein Release und darf den Mo
 ## Prüfungen
 
 - `python3 -I tool/check_screenshot_mode.py --config` (Job in `ci.yml`) schlägt fehl, wenn ein Workflow, `config/*.json`, `config/*.yaml` oder eine Packaging-Datei `SCREENSHOT_MODE=true` setzt.
-- `python3 -I tool/check_screenshot_mode.py PFAD …` durchsucht fertige Pakete nach den Demotexten, der Screenshot-ID und dem Namen. Das läuft auf AAB und APK in `build.yml` und auf den Store-Paketen für Google Play, Apple und Microsoft.
-- Tests: `test/data/live/screenshot_now_playing_repository_test.dart`, `test/app/screenshot_providers_test.dart`, `test/tool/test_check_screenshot_mode.py`.
+- `python3 -I tool/check_screenshot_mode.py PFAD …` durchsucht fertige Pakete nach den Demotexten, der Screenshot-ID und dem Namen. Das läuft auf AAB und APK, auf den Windows- und Linux-Builds (Direktdownload und Setup) in `build.yml` und auf den Store-Paketen für Google Play, Apple und Microsoft.
+- Tests: `test/data/live/screenshot_now_playing_repository_test.dart`, `test/app/screenshot_providers_test.dart`, `test/tool/test_check_screenshot_mode.py`, `test/data/storage/screenshot_prefs_dir_io_test.dart` (eigene Speicherdatei), `test/services/audio/radio_player_volume_test.dart` (stumm), `test/app/player_controller_autoplay_mode_test.dart` (kein Autoplay).
 
 ## Aufnahmen mit einem Android-Telefon
 

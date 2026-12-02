@@ -595,6 +595,9 @@ jobs:
       - name: Check the Linux bundle has no updater
         run: python3 -I tool/check_store_updater.py build/linux/x64/release/bundle
 
+      - name: Check the Linux bundle has no screenshot mode
+        run: python3 -I tool/check_screenshot_mode.py build/linux/x64/release/bundle
+
       - name: Create tar.gz
         run: |
           set -euo pipefail
@@ -633,6 +636,10 @@ jobs:
         run: |
           read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
           flutter build linux "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+
+      - name: Check the Linux setup build has no screenshot mode
+        if: steps.updater.outputs.enabled == 'true'
+        run: python3 -I tool/check_screenshot_mode.py build/linux/x64/release/bundle
 
       # Installer: the shared setup UI (installer/ui) as an AppImage with
       # the POSIX engine (installer/posix) and the app bundle as payload.
@@ -771,6 +778,10 @@ jobs:
         shell: bash
         run: python -I tool/check_store_updater.py build/windows/x64/runner/Release
 
+      - name: Check the Windows build has no screenshot mode
+        shell: bash
+        run: python -I tool/check_screenshot_mode.py build/windows/x64/runner/Release
+
       - name: Provide code signing certificate
         id: cert
         if: needs.meta.outputs.sign_windows == 'true'
@@ -850,6 +861,11 @@ jobs:
         run: |
           read -r -a flutter_flags <<< "$FLUTTER_BUILD_FLAGS"
           flutter build windows "${flutter_flags[@]}" --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+
+      - name: Check the Windows setup build has no screenshot mode
+        if: steps.updater.outputs.enabled == 'true'
+        shell: bash
+        run: python -I tool/check_screenshot_mode.py build/windows/x64/runner/Release
 
       - name: Sign EXE of the setup build
         if: steps.updater.outputs.enabled == 'true' && needs.meta.outputs.sign_windows == 'true'

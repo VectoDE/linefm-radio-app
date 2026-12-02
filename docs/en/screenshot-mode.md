@@ -14,8 +14,11 @@ Store and preview images must not show third-party song titles or album covers. 
 | Favourites | Stored favourites | Three demo favourites, as long as nothing is stored |
 | Listener count | From laut.fm (if enabled) | Hidden |
 | Android application id | `de.linefm.app` | `de.linefm.app.screenshots`, label "LINEFM Screenshots" |
+| Sound | Plays the stream | Plays the stream muted (player level 0), the volume control still shows its value |
+| Autoplay at start | Follows the setting | Never, whatever the setting |
+| Storage on Windows, macOS, Linux | `shared_preferences` file and `covers` folder of the app | Own folder `screenshot-mode` in the app support folder (settings, consent, favourites) and `screenshot-mode/covers` in the cache folder |
 
-The demo language follows the app language: the language chosen in the settings, otherwise the system language (German stays German, everything else is English). Audio still comes from the real stream.
+The demo language follows the app language: the language chosen in the settings, otherwise the system language (German stays German, everything else is English). The stream is real but muted, and nothing starts playing until you press play. On a desktop the screenshot build never reads or changes the settings, consent or favourites of the regular app on the same account; on Android the separate application id does the same.
 
 ## How it is switched on
 
@@ -29,8 +32,8 @@ Use a profile build. It runs at release speed and is allowed to carry the mode.
 ## Checks
 
 - `python3 -I tool/check_screenshot_mode.py --config` (job in `ci.yml`) fails when a workflow, `config/*.json`, `config/*.yaml` or a packaging file sets `SCREENSHOT_MODE=true`.
-- `python3 -I tool/check_screenshot_mode.py PATH ...` scans built packages for the demo strings, the screenshot application id and the label. It runs on the AAB and APK in `build.yml` and on the store packages for Google Play, Apple and Microsoft.
-- Tests: `test/data/live/screenshot_now_playing_repository_test.dart`, `test/app/screenshot_providers_test.dart`, `test/tool/test_check_screenshot_mode.py`.
+- `python3 -I tool/check_screenshot_mode.py PATH ...` scans built packages for the demo strings, the screenshot application id and the label. It runs on the AAB and APK, on the Windows and Linux builds (direct download and setup) in `build.yml` and on the store packages for Google Play, Apple and Microsoft.
+- Tests: `test/data/live/screenshot_now_playing_repository_test.dart`, `test/app/screenshot_providers_test.dart`, `test/tool/test_check_screenshot_mode.py`, `test/data/storage/screenshot_prefs_dir_io_test.dart` (own storage file), `test/services/audio/radio_player_volume_test.dart` (muted), `test/app/player_controller_autoplay_mode_test.dart` (no autoplay).
 
 ## Capturing on an Android phone
 

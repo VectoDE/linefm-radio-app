@@ -4,8 +4,10 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/core/perf/perf_marks.dart';
+import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/station.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
@@ -156,6 +158,14 @@ class PlayerController {
 
   // ---------------------------------------------------------------- Startup
 
+  /// Whether startup may start playback on its own: only with the autoplay
+  /// setting, and never in screenshot builds.
+  @visibleForTesting
+  static bool autoplayAllowed(
+    AppSettings settings, {
+    bool screenshotMode = kScreenshotMode,
+  }) => !screenshotMode && settings.autoplay;
+
   /// Once when the shell starts. [launchUri]: launch link (web `Uri.base`),
   /// [web]: autoplay only after the first user action.
   ///
@@ -187,7 +197,7 @@ class PlayerController {
       if (station != null) unawaited(startStation(station));
     });
 
-    if (!settings.autoplay) return;
+    if (!autoplayAllowed(settings)) return;
     if (untilForeground != null) {
       await untilForeground;
       if (_userStarted || !_ref.read(settingsProvider).autoplay) return;

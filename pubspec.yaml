@@ -53,6 +53,9 @@ dependencies:
   # On-device cover cache folder (getApplicationCacheDirectory). Already
   # transitive via shared_preferences; official flutter.dev package.
   path_provider: ^2.1.5
+  # Own preferences file for desktop screenshot builds. Already transitive
+  # via shared_preferences (2.4.2 in the lock); official flutter.dev package.
+  shared_preferences_platform_interface: ^2.4.2
   # Ed25519 verification of the signed SHA256SUMS.txt in the desktop updater.
   # Pure Dart (no native code), Apache-2.0; its own dependencies (collection,
   # crypto, ffi, meta, typed_data) are already in the lock. Dart's crypto

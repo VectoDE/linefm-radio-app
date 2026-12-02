@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/data/storage/prefs_keys.dart';
 import 'package:linefm_radio/data/storage/prefs_store.dart';
+import 'package:linefm_radio/data/storage/screenshot_prefs_dir_stub.dart'
+    if (dart.library.io) 'package:linefm_radio/data/storage/screenshot_prefs_dir_io.dart';
 import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/domain/favorite.dart';
@@ -38,6 +41,9 @@ class SharedPrefsStore implements PrefsStore {
 
   /// Opens the storage and, without consent, clears old data.
   static Future<SharedPrefsStore> open() async {
+    // Screenshot builds keep their own file on desktops, so demo settings
+    // never mix with the regular app on the same account.
+    if (kScreenshotMode) await useScreenshotPrefsDirectory();
     final store = SharedPrefsStore(await SharedPreferences.getInstance());
     if (!store._consent) await store._removeData();
     return store;

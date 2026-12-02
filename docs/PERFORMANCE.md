@@ -136,6 +136,10 @@ English summary: first evaluated run 46189552844 (median of 5 cold starts): base
 | Web Desktop: LCP | 180 ms | Ohne Drosselung hängt der Wert an der CPU des gehosteten Runners: dieselbe statische Startseite ergab im Median 76 bis 92 ms auf Intel Xeon 6975P und AMD EPYC 9V74, 156 ms auf AMD EPYC 7763 (Lauf 46317156809). Grenze = langsamster Runner plus ein Zeichenschritt Reserve; die Tabelle des Jobs nennt die CPU neben der Grenze |
 | Android: erstes Bild gegenüber dem Stand davor | höchstens 1,1x | kein Rückschritt, gleiche Läufe, gleicher Emulator |
 | Android: Start bis erstes Flutter-Bild (Median) | 2.312 ms | Hälfte des Ausgangswerts 4,62 s (Lauf 46189552844), feste Grenze |
+| Windows: Wiedergabe, Fenster im Tray versteckt, CPU (Median) | 1,0 % eines Kerns | Ziel: nur der Audiostrom arbeitet. Das versteckte Fenster zeichnet nichts mehr (`DesktopHost` schaltet Zeichnen und Ticker ab, sobald das Fenster in den Tray geht) |
+| Windows: Wiedergabe, Fenster im Tray versteckt, GPU (Median) | 0 % | Summe der Leistungsindikatoren „GPU Engine“ des Prozesses. Hat der Runner keine, steht die Zeile auf „no GPU counters“ und prüft nicht |
+
+Sichtbar im Leerlauf und minimiert misst `tool/perf/windows_start.ps1 -Audio` ebenfalls (CPU und GPU), die Tabelle des Jobs zeigt diese Zeilen nur zum Vorher/Nachher-Vergleich.
 
 Grenzen heben nur mit Begründung in der Commit-Nachricht.
 

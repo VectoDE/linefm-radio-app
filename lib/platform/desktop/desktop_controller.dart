@@ -56,6 +56,10 @@ class DesktopController {
   /// Mini window (360x120) active.
   final ValueNotifier<bool> miniMode = ValueNotifier<bool>(false);
 
+  /// Window hidden in the tray. While true the app paints no frames and
+  /// runs no tickers, so a hidden window costs no GPU time.
+  final ValueNotifier<bool> windowHidden = ValueNotifier<bool>(false);
+
   /// "Always on top" (on by default in the mini window).
   final ValueNotifier<bool> alwaysOnTop = ValueNotifier<bool>(false);
 

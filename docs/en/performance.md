@@ -137,6 +137,10 @@ First evaluated run [46189552844](https://github.com/VectoDE/linefm-radio-app/ac
 | Web desktop: LCP | 180 ms | Without throttling the value depends on the CPU of the hosted runner: the same static start page gave a median of 76 to 92 ms on Intel Xeon 6975P and AMD EPYC 9V74, and 156 ms on AMD EPYC 7763 (run 46317156809). Limit = slowest runner plus one paint step of headroom; the job table names the CPU next to the limit |
 | Android: first frame compared with the earlier state | at most 1.1x | no regression, same runs, same emulator |
 | Android: start to first Flutter frame (median) | 2,312 ms | Half of the baseline 4.62 s (run 46189552844), fixed limit |
+| Windows: playback, window hidden in the tray, CPU (median) | 1.0 % of one core | Goal: only the audio stream works. The hidden window paints nothing (`DesktopHost` turns off painting and tickers as soon as the window goes to the tray) |
+| Windows: playback, window hidden in the tray, GPU (median) | 0 % | Sum of the process's "GPU Engine" performance counters. If the runner has none, the row reads "no GPU counters" and does not gate |
+
+`tool/perf/windows_start.ps1 -Audio` also measures visible idle and minimized (CPU and GPU); the job table shows those rows only for the before/after comparison.
 
 Limits are raised only with a reason in the commit message.
 

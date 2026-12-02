@@ -90,7 +90,30 @@ void main() {
         ..window = const NoopDesktopWindow()
         ..active = false
         ..miniMode.value = false
+        ..windowHidden.value = false
         ..alwaysOnTop.value = false;
+    });
+
+    testWidgets('hidden in the tray: no painting, tickers off', (tester) async {
+      useSize(tester, 1280, 720);
+      final host = AppHost(settings: noAutoplay);
+      await pumpApp(tester, host);
+      final bar = find.byType(DesktopTitleBar);
+      expect(TickerMode.valuesOf(tester.element(bar)).enabled, isTrue);
+
+      desktop.windowHidden.value = true;
+      await tester.pump();
+      final hiddenBar = find.byType(DesktopTitleBar, skipOffstage: false);
+      expect(bar, findsNothing);
+      expect(TickerMode.valuesOf(tester.element(hiddenBar)).enabled, isFalse);
+      // Nothing schedules frames while hidden.
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      desktop.windowHidden.value = false;
+      await tester.pump();
+      expect(bar, findsOneWidget);
+      expect(TickerMode.valuesOf(tester.element(bar)).enabled, isTrue);
+      await disposeApp(tester, host);
     });
 
     testWidgets('bar above the app, content below, mini without a bar', (

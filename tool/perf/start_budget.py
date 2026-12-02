@@ -9,6 +9,11 @@ skips its checks and says so; a present file without usable values fails.
 Checks (medians, see docs/PERFORMANCE.md for the baseline behind each limit):
   - Windows: process start to first frame <= windows_first_frame_ms (half of
     the baseline).
+  - Windows, playback with the window hidden in the tray (states.tray of the
+    measurement): CPU at most windows_tray_cpu_pct (percent of one core) and
+    GPU at most windows_tray_gpu_pct. The GPU limit applies only when the
+    runner exposes GPU counters; without them the row says so. Visible idle
+    and minimized are reported for the before/after comparison.
   - Web: LCP of the static shell on a throttled phone and on a desktop does not
     exceed the limits (no regression; the LCP is bounded by one network round
     trip, so halving it is not possible, see the document).
@@ -84,6 +89,40 @@ def android_first_frame(data) -> float | None:
     return median(r.get("marksMs", {}).get("first-frame") for r in runs)
 
 
+STATE_LABELS = (
+    ("visibleIdle", "visible, idle"),
+    ("minimized", "minimized, playing"),
+    ("tray", "hidden in the tray, playing"),
+)
+
+
+def desktop_states(runs: list[dict], budget: dict) -> list[Check]:
+    """CPU/GPU per window state; only the tray state is gated."""
+    if not any(r.get("states") for r in runs):
+        return []
+    checks: list[Check] = []
+    for key, label in STATE_LABELS:
+        values = [(r.get("states") or {}).get(key) or {} for r in runs]
+        cpu = median(v.get("cpuPct") for v in values)
+        gpu = median(v.get("gpuPct") for v in values)
+        gated = key == "tray"
+        checks.append(Check(
+            f"Windows {label}: CPU (% of one core)",
+            cpu,
+            budget.get("windows_tray_cpu_pct") if gated else None,
+            gate=gated,
+        ))
+        no_counters = gpu is None
+        checks.append(Check(
+            f"Windows {label}: GPU (%)",
+            gpu,
+            None if no_counters or not gated else budget.get("windows_tray_gpu_pct"),
+            "no GPU counters on this runner" if no_counters else "",
+            gate=gated and not no_counters,
+        ))
+    return checks
+
+
 def evaluate(root: Path, budget: dict) -> tuple[list[Check], list[str]]:
     checks: list[Check] = []
     skipped: list[str] = []
@@ -98,6 +137,7 @@ def evaluate(root: Path, budget: dict) -> tuple[list[Check], list[str]]:
             median(r.get("windowVisibleMs") for r in runs),
             budget.get("windows_first_frame_ms"),
         ))
+        checks.extend(desktop_states(runs, budget))
 
     web = load(root, "web-perf.json")
     if web is None:
@@ -141,14 +181,21 @@ def evaluate(root: Path, budget: dict) -> tuple[list[Check], list[str]]:
     return checks, skipped
 
 
+def number(value: float) -> str:
+    """Milliseconds without decimals, small percentages with two."""
+    return f"{value:.2f}" if abs(value) < 10 else f"{value:.0f}"
+
+
 def render(checks: list[Check], skipped: list[str]) -> str:
     lines = ["| Check | Median | Limit | Result |", "|---|---|---|---|"]
     for c in checks:
-        actual = "n/a" if c.actual is None else f"{c.actual:.0f}"
-        limit = "-" if c.limit is None else f"{c.limit:.0f}"
+        actual = "n/a" if c.actual is None else number(c.actual)
+        limit = "-" if c.limit is None else number(c.limit)
         if c.note:
             limit += f" ({c.note})"
-        if not c.gate:
+        if not c.gate and c.limit is None:
+            result = "reported"
+        elif not c.gate:
             reached = c.actual is not None and c.limit is not None and c.actual <= c.limit
             result = "goal reached" if reached else "goal not reached"
         else:

@@ -24,6 +24,8 @@ _spec.loader.exec_module(sb)
 
 BUDGET = {
     "windows_first_frame_ms": 535,
+    "windows_tray_cpu_pct": 1.0,
+    "windows_tray_gpu_pct": 0.0,
     "web_mobile_lcp_ms": 750,
     "web_desktop_lcp_ms": 150,
     "android_first_frame_regression_factor": 1.1,
@@ -72,6 +74,29 @@ class StartBudgetTest(unittest.TestCase):
             {"warmup": False, "windowVisibleMs": 640},
         ]})
         self.assertEqual(run(self.dir)[0], 1)
+
+    def test_tray_state_gate(self) -> None:
+        def runs(cpu: float, gpu: float | None) -> dict:
+            states = {
+                "visibleIdle": {"cpuPct": 0.4, "gpuPct": 0.2},
+                "minimized": {"cpuPct": 0.5, "gpuPct": 0.0},
+                "tray": {"cpuPct": cpu, "gpuPct": gpu},
+            }
+            return {"results": [{"warmup": False, "windowVisibleMs": 400, "states": states}]}
+
+        write(self.dir, "windows-perf.json", runs(0.6, 0.0))
+        code, out = run(self.dir)
+        self.assertEqual(code, 0)
+        self.assertIn("hidden in the tray", out)
+        self.assertIn("visible, idle", out)
+        write(self.dir, "windows-perf.json", runs(2.5, 0.0))
+        self.assertEqual(run(self.dir)[0], 1)
+        write(self.dir, "windows-perf.json", runs(0.6, 3.0))
+        self.assertEqual(run(self.dir)[0], 1)
+        write(self.dir, "windows-perf.json", runs(0.6, None))
+        code, out = run(self.dir)
+        self.assertEqual(code, 0)
+        self.assertIn("no GPU counters", out)
 
     def test_web_lcp(self) -> None:
         stats = {"mobile.cold": {"lcp": {"median": 664}}, "desktop.cold": {"lcp": {"median": 92}}}

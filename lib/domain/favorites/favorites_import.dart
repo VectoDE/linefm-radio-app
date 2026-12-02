@@ -28,9 +28,7 @@ class FavoritesMergeResult {
 /// Reads the app's own export back in (counterpart to [FavoritesExport]):
 /// CSV (semicolon, optional BOM, header in German or English) or a text list
 /// (`Artist - Title (Station)`).
-class FavoritesImport {
-  const FavoritesImport._();
-
+abstract final class FavoritesImport {
   /// Largest file that is read (protection against large files chosen by
   /// mistake). An export with 10,000 favorites is about 1 MB.
   static const int maxBytes = 2 * 1024 * 1024;

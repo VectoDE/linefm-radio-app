@@ -9,9 +9,7 @@ import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 /// falls into the skipped hour (e.g. 02:30 on the March change day), Dart
 /// moves it to the next valid time (03:30), so the alarm rings a little later
 /// instead of not at all. In the repeated autumn hour the first pass counts.
-class AlarmSchedule {
-  const AlarmSchedule._();
-
+abstract final class AlarmSchedule {
   /// Snooze duration.
   static const Duration snooze = Duration(minutes: 9);
 
@@ -91,10 +89,8 @@ class AlarmSchedule {
           old.hour == r.hour &&
           old.minute == r.minute;
       if (unchanged) return r;
-      final at = nextOccurrence(r.copyWith(clearFiresAt: true), now);
-      return at == null
-          ? r.copyWith(clearFiresAt: true)
-          : r.copyWith(firesAt: at);
+      final cleared = r.copyWith(clearFiresAt: true);
+      return cleared.copyWith(firesAt: nextOccurrence(cleared, now));
     }
 
     return <AlarmRule>[for (final r in next) fix(r)];

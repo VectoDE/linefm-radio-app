@@ -6,7 +6,7 @@
 CAPTURES is the capture tree (<platform>/<surface>__<state>__<theme>__<lang>.png),
 OUT receives <format id>/<surface>-<theme>-<lang>.png for every curated capture of
 the platform a format uses. Needs ImageMagick (`magick`, or `convert`).
-Sizes: store_formats.json.
+Sizes and the rule behind each one: store_formats.json (mode copy keeps the capture as it is).
 """
 
 from __future__ import annotations
@@ -59,7 +59,10 @@ def main(argv: list[str]) -> int:
                 continue
             target = out / fmt["id"] / f"{entry['surface']}-{entry['theme']}-{entry['lang']}.png"
             target.parent.mkdir(parents=True, exist_ok=True)
-            render(binary, source, target, fmt["width"], fmt["height"])
+            if fmt.get("mode") == "copy":
+                shutil.copyfile(source, target)
+            else:
+                render(binary, source, target, fmt["width"], fmt["height"])
             made += 1
     print(f"{made} store images in {out}")
     return 0

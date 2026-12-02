@@ -30,19 +30,27 @@ The run summary of the Screenshots workflow shows the coverage: how many of the 
 
 ## Who captures what
 
-| Platform | Capture | Status |
+| Platform | Capture | Output |
 |---|---|---|
-| Web (shell and information pages) | `tool/screenshots/web_screens.mjs` in the Screenshots workflow | automatic |
-| Web app itself | same script with `--app` against a local screenshot build (`SCREENSHOT_MODE`); not in CI, because workflows must never set the mode | by hand |
-| Android, iOS, desktop, installers | capture jobs of the platforms place their PNGs into an artifact `shots-<platform>` with the tree above | to be connected per platform |
+| Web (shell and information pages) | `tool/screenshots/web_screens.mjs` | `web` |
+| Android | emulator, `flutter drive` with `test_driver/screenshots_driver.dart`, debug build in the screenshot mode (application id `de.linefm.app.screenshots`) | `android` (1080x2400), `android-tablet-7` and `android-tablet-10` (1440x2560 through `wm size`), `android-tv` (1080p TV image) |
+| iOS | simulator (iPhone Pro, iPad Pro 13 inch), `flutter drive` | `ios`, `ios-ipad` |
+| Windows, macOS, Linux | `flutter test -d <system>` of `integration_test/screenshots_test.dart`, written from the Flutter view | `windows`, `macos`, `linux` |
+| Installers | widget test of the setup UI (`installer/ui/test/screenshots_test.dart`), mapped by `map_installer.py` | `installer-windows`, `installer-macos`, `installer-linux` |
 
-The capture jobs use the [screenshot mode](screenshot-mode.md), so no image shows third-party titles or covers.
+`integration_test/screenshots_test.dart` drives the real app widgets with the demo data of the screenshot mode through stations, player, history, favourites (filled and empty), settings, alarm and legal, in light and dark and in German and English. Every platform job uploads its captures as the artifact `shots-<platform>`; the publish job merges them.
+
+Not captured yet: the states loading, error and empty history (the demo data source has no switch for them), the update dialog, the mini player, the consent and about screens, and the DMG window. The coverage table names every gap.
+
+## Screenshot mode only in this workflow
+
+The screenshot mode is allowed in `screenshots.yml` and nowhere else (owner decision). `tool/check_screenshot_mode.py --config` enforces it in CI: every other workflow, `config/` and `packaging/` must not enable it, and `screenshots.yml` itself must use no secrets, no signing or key material, no release or store build and upload only `shots-*` and `screenshots-result` artifacts. The capture builds have their own application id, so they never touch the regular app. The package scans of the release and store workflows stay in place and fail on any demo marker.
 
 ## Gallery, curated set, store formats
 
 - `tool/screenshots/shots.py gallery` writes the gallery (`index.html`, `gallery.css`, `gallery.js`, `manifest.json`): filters, live count, alt text and image sizes for every capture, no inline script (works under the strict content security policy).
 - `shots.py curate` copies the curated captures (inventory key `curated`) with flat names (`<platform>-<surface>-<theme>-<lang>.png`).
-- `store_formats.py` fits the curated captures into the store sizes of `store_formats.json` (Google Play phone, tablet and TV, App Store iPhone and Mac, Microsoft Store, Flathub). Images are fitted, never stretched or cropped. The sizes come from the store help pages (December 2026) and must be re-checked before an upload.
+- `store_formats.py` fits the curated captures into the store sizes of `store_formats.json` (Google Play phone, tablet and TV, App Store iPhone, iPad and Mac, Microsoft Store). Images are fitted, never stretched or cropped. Sizes and the rule behind each one are in that file; they were checked against the official pages on 2 December 2026 (Google Play Console help, App Store Connect screenshot specifications, Microsoft Learn, Flathub guidelines). Flathub is the exception: it asks for the unedited window (at most 1000x700, 2000x1400 HiDPI, with title bar and shadow, light default theme first), so that format copies the capture as it is. The Linux capture is the Flutter view without window frame and not yet limited to 1000x700; settle that before the Flathub submission.
 - The curated set lives on the branch, not in `main`: `main` is protected and a bot commit per merge would trigger the next run.
 
 ## Social preview
@@ -53,3 +61,7 @@ The capture jobs use the [screenshot mode](screenshot-mode.md), so no image show
 
 - `test/tool/test_screenshots.py`: inventory, naming, coverage, gallery, curated set, store sizes.
 - `tool/screenshots/gallery.test.mjs`: Playwright test of the gallery (filters, URL state, alt text, labels). Run: `cd tool/screenshots && npm ci --ignore-scripts && npx playwright install chromium && node --test gallery.test.mjs` (on Windows with `BROWSER_CHANNEL=msedge`).
+
+## Flathub: links pinned to a tag
+
+Flathub does not accept screenshot links to a branch, and the branch `screenshots` is replaced on every merge. The metainfo in the repository points at the branch (`raw.githubusercontent.com/.../screenshots/store/flathub-desktop/...`). On every release the job `pin-screenshots` of `flathub-prep.yml` creates the tag `screenshots-<version>` on the branch commit of that moment, and `prep` rewrites the links in the Flathub copy of the metainfo to that tag and checks that every image answers. The tag keeps the commit and the images reachable. Needs a repository that allows tag creation by the workflow token (a tag ruleset can block it).

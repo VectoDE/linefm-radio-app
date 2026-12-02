@@ -30,19 +30,27 @@ Die Zusammenfassung des Screenshots-Workflows zeigt die Abdeckung: wie viele der
 
 ## Wer was aufnimmt
 
-| Plattform | Aufnahme | Stand |
+| Plattform | Aufnahme | Ausgabe |
 |---|---|---|
-| Web (Shell und Infoseiten) | `tool/screenshots/web_screens.mjs` im Screenshots-Workflow | automatisch |
-| Web-App selbst | dasselbe Skript mit `--app` gegen einen lokalen Screenshot-Build (`SCREENSHOT_MODE`); nicht in der CI, weil Workflows den Modus nie setzen dürfen | von Hand |
-| Android, iOS, Desktop, Installer | Aufnahme-Jobs der Plattformen legen ihre PNGs mit obigem Baum in ein Artefakt `shots-<Plattform>` | je Plattform anzubinden |
+| Web (Shell und Infoseiten) | `tool/screenshots/web_screens.mjs` | `web` |
+| Android | Emulator, `flutter drive` mit `test_driver/screenshots_driver.dart`, Debug-Build im Screenshot-Modus (Anwendungs-ID `de.linefm.app.screenshots`) | `android` (1080x2400), `android-tablet-7` und `android-tablet-10` (1440x2560 per `wm size`), `android-tv` (TV-Bild 1080p) |
+| iOS | Simulator (iPhone Pro, iPad Pro 13 Zoll), `flutter drive` | `ios`, `ios-ipad` |
+| Windows, macOS, Linux | `flutter test -d <System>` von `integration_test/screenshots_test.dart`, geschrieben aus der Flutter-Ansicht | `windows`, `macos`, `linux` |
+| Installer | Widget-Test der Setup-Oberfläche (`installer/ui/test/screenshots_test.dart`), abgebildet durch `map_installer.py` | `installer-windows`, `installer-macos`, `installer-linux` |
 
-Die Aufnahme-Jobs nutzen den [Screenshot-Modus](screenshot-mode.md), damit kein Bild fremde Titel oder Cover zeigt.
+`integration_test/screenshots_test.dart` steuert die echten App-Widgets mit den Demodaten des Screenshot-Modus durch Sender, Player, Verlauf, Favoriten (gefüllt und leer), Einstellungen, Wecker und Rechtliches, hell und dunkel sowie Deutsch und Englisch. Jeder Plattform-Job lädt seine Aufnahmen als Artefakt `shots-<Plattform>` hoch, der Publish-Job führt sie zusammen.
+
+Noch nicht aufgenommen: die Zustände laden, Fehler und leerer Verlauf (die Demodatenquelle hat dafür keinen Schalter), der Update-Dialog, der Mini-Player, Einwilligung und Über sowie das DMG-Fenster. Die Abdeckungstabelle nennt jede Lücke.
+
+## Screenshot-Modus nur in diesem Workflow
+
+Der Screenshot-Modus ist in `screenshots.yml` erlaubt und sonst nirgends (Inhaberentscheidung). `tool/check_screenshot_mode.py --config` erzwingt das in der CI: Jeder andere Workflow sowie `config/` und `packaging/` dürfen ihn nicht einschalten, und `screenshots.yml` selbst darf keine Secrets, kein Signier- oder Schlüsselmaterial, keinen Release- oder Store-Build nutzen und nur `shots-*`- und `screenshots-result`-Artefakte hochladen. Die Aufnahme-Builds haben eine eigene Anwendungs-ID und berühren die normale App nie. Die Paketprüfungen der Release- und Store-Workflows bleiben und schlagen bei jedem Demo-Marker fehl.
 
 ## Galerie, Auswahl, Store-Formate
 
 - `tool/screenshots/shots.py gallery` schreibt die Galerie (`index.html`, `gallery.css`, `gallery.js`, `manifest.json`): Filter, Live-Zähler, Alt-Texte und Bildgrößen für jede Aufnahme, ohne Inline-Skript (läuft unter der strengen Content Security Policy).
 - `shots.py curate` kopiert die ausgewählten Aufnahmen (Inventar-Schlüssel `curated`) mit flachen Namen (`<Plattform>-<Fläche>-<Theme>-<Sprache>.png`).
-- `store_formats.py` passt die ausgewählten Aufnahmen in die Store-Größen aus `store_formats.json` ein (Google Play Handy, Tablet und TV, App Store iPhone und Mac, Microsoft Store, Flathub). Bilder werden eingepasst, nie gestreckt oder beschnitten. Die Größen stammen aus den Hilfeseiten der Stores (Dezember 2026) und sind vor einem Upload erneut zu prüfen.
+- `store_formats.py` passt die ausgewählten Aufnahmen in die Store-Größen aus `store_formats.json` ein (Google Play Handy, Tablet und TV, App Store iPhone, iPad und Mac, Microsoft Store). Bilder werden eingepasst, nie gestreckt oder beschnitten. Größen und die Regel dahinter stehen in dieser Datei; sie wurden am 2. Dezember 2026 gegen die offiziellen Seiten geprüft (Google-Play-Console-Hilfe, App Store Connect Screenshot-Spezifikationen, Microsoft Learn, Flathub-Richtlinien). Flathub ist die Ausnahme: Dort wird das unbearbeitete Fenster verlangt (höchstens 1000x700, 2000x1400 HiDPI, mit Titelleiste und Schatten, helles Standard-Theme zuerst), deshalb kopiert dieses Format die Aufnahme unverändert. Die Linux-Aufnahme ist die Flutter-Ansicht ohne Fensterrahmen und noch nicht auf 1000x700 begrenzt; das ist vor der Flathub-Einreichung zu klären.
 - Die Auswahl liegt auf dem Branch, nicht in `main`: `main` ist geschützt, und ein Bot-Commit je Merge würde den nächsten Lauf auslösen.
 
 ## Social Preview
@@ -53,3 +61,7 @@ Die Aufnahme-Jobs nutzen den [Screenshot-Modus](screenshot-mode.md), damit kein 
 
 - `test/tool/test_screenshots.py`: Inventar, Benennung, Abdeckung, Galerie, Auswahl, Store-Größen.
 - `tool/screenshots/gallery.test.mjs`: Playwright-Test der Galerie (Filter, URL-Zustand, Alt-Texte, Beschriftungen). Aufruf: `cd tool/screenshots && npm ci --ignore-scripts && npx playwright install chromium && node --test gallery.test.mjs` (unter Windows mit `BROWSER_CHANNEL=msedge`).
+
+## Flathub: auf einen Tag festgelegte Links
+
+Flathub akzeptiert keine Screenshot-Links auf einen Branch, und der Branch `screenshots` wird bei jedem Merge ersetzt. Die Metainfo im Repository zeigt auf den Branch (`raw.githubusercontent.com/.../screenshots/store/flathub-desktop/...`). Bei jedem Release legt der Job `pin-screenshots` in `flathub-prep.yml` den Tag `screenshots-<Version>` auf den Branch-Commit dieses Moments, und `prep` schreibt die Links in der Flathub-Kopie der Metainfo auf diesen Tag um und prüft, dass jedes Bild antwortet. Der Tag hält Commit und Bilder erreichbar. Voraussetzung: Das Repository erlaubt dem Workflow-Token das Anlegen von Tags (eine Tag-Regel kann das blockieren).

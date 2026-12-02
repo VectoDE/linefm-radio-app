@@ -14,54 +14,92 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
-class LinefmFirebase {
-  static const _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
-  static const _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const _senderId = String.fromEnvironment(
-    'FIREBASE_MESSAGING_SENDER_ID',
+/// Build-time and platform inputs of [LinefmFirebase].
+///
+/// [FirebaseEnvironment.build] reads the real values (`--dart-define` and the
+/// current platform). The constructor exists so tests can pass every
+/// combination, because `String.fromEnvironment` is fixed per test run.
+@visibleForTesting
+class FirebaseEnvironment {
+  const FirebaseEnvironment({
+    required this.isWeb,
+    required this.platform,
+    this.apiKey = '',
+    this.projectId = '',
+    this.senderId = '',
+    this.appIdAndroid = '',
+    this.appIdIos = '',
+    this.appIdMacos = '',
+    this.appIdWeb = '',
+  });
+
+  factory FirebaseEnvironment.build() => FirebaseEnvironment(
+    isWeb: kIsWeb,
+    platform: defaultTargetPlatform,
+    apiKey: const String.fromEnvironment('FIREBASE_API_KEY'),
+    projectId: const String.fromEnvironment('FIREBASE_PROJECT_ID'),
+    senderId: const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'),
+    appIdAndroid: const String.fromEnvironment('FIREBASE_APP_ID_ANDROID'),
+    appIdIos: const String.fromEnvironment('FIREBASE_APP_ID_IOS'),
+    appIdMacos: const String.fromEnvironment('FIREBASE_APP_ID_MACOS'),
+    appIdWeb: const String.fromEnvironment('FIREBASE_APP_ID_WEB'),
   );
-  static const _appIdAndroid = String.fromEnvironment(
-    'FIREBASE_APP_ID_ANDROID',
-  );
-  static const _appIdIos = String.fromEnvironment('FIREBASE_APP_ID_IOS');
-  static const _appIdMacos = String.fromEnvironment('FIREBASE_APP_ID_MACOS');
-  static const _appIdWeb = String.fromEnvironment('FIREBASE_APP_ID_WEB');
 
-  bool _ready = false;
+  final bool isWeb;
+  final TargetPlatform platform;
+  final String apiKey;
+  final String projectId;
+  final String senderId;
+  final String appIdAndroid;
+  final String appIdIos;
+  final String appIdMacos;
+  final String appIdWeb;
 
-  /// Firebase wird nur auf Android, iOS, macOS und Web unterstuetzt.
-  static bool get supported =>
-      kIsWeb ||
-      defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.iOS ||
-      defaultTargetPlatform == TargetPlatform.macOS;
+  bool get supported =>
+      isWeb ||
+      platform == TargetPlatform.android ||
+      platform == TargetPlatform.iOS ||
+      platform == TargetPlatform.macOS;
 
-  static String get _appId {
-    if (kIsWeb) return _appIdWeb;
-    return switch (defaultTargetPlatform) {
-      TargetPlatform.android => _appIdAndroid,
-      TargetPlatform.iOS => _appIdIos,
-      TargetPlatform.macOS => _appIdMacos,
+  String get appId {
+    if (isWeb) return appIdWeb;
+    return switch (platform) {
+      TargetPlatform.android => appIdAndroid,
+      TargetPlatform.iOS => appIdIos,
+      TargetPlatform.macOS => appIdMacos,
       _ => '',
     };
   }
 
+  bool get configured =>
+      apiKey.isNotEmpty &&
+      projectId.isNotEmpty &&
+      senderId.isNotEmpty &&
+      appId.isNotEmpty;
+}
+
+class LinefmFirebase {
+  LinefmFirebase({FirebaseEnvironment? environment})
+    : _env = environment ?? FirebaseEnvironment.build();
+
+  final FirebaseEnvironment _env;
+  bool _ready = false;
+
+  /// Firebase wird nur auf Android, iOS, macOS und Web unterstuetzt.
+  static bool get supported => FirebaseEnvironment.build().supported;
+
   /// Gesamte Konfiguration vorhanden?
-  static bool get configured =>
-      _apiKey.isNotEmpty &&
-      _projectId.isNotEmpty &&
-      _senderId.isNotEmpty &&
-      _appId.isNotEmpty;
+  static bool get configured => FirebaseEnvironment.build().configured;
 
   /// Initialisiert Firebase (idempotent). Nur nach Einwilligung aufrufen.
   Future<void> init() async {
-    if (_ready || !supported || !configured) return;
+    if (_ready || !_env.supported || !_env.configured) return;
     await Firebase.initializeApp(
       options: FirebaseOptions(
-        apiKey: _apiKey,
-        appId: _appId,
-        messagingSenderId: _senderId,
-        projectId: _projectId,
+        apiKey: _env.apiKey,
+        appId: _env.appId,
+        messagingSenderId: _env.senderId,
+        projectId: _env.projectId,
       ),
     );
     _ready = true;
@@ -70,7 +108,7 @@ class LinefmFirebase {
   Future<void> setEnabled({required bool enabled}) async {
     if (!_ready) return;
     await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);
-    if (!kIsWeb) {
+    if (!_env.isWeb) {
       await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
         enabled,
       );
@@ -95,7 +133,7 @@ class LinefmFirebase {
     StackTrace stack, {
     bool fatal = false,
   }) async {
-    if (!_ready || kIsWeb) return;
+    if (!_ready || _env.isWeb) return;
     await FirebaseCrashlytics.instance.recordError(error, stack, fatal: fatal);
   }
 }

@@ -360,11 +360,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  j_bundle["Linux bundle"]
+  j_sources["Generate offline sources"]
   j_flatpak["Build Flatpak and check licenses"]
   j_log_gate{{"Log gate"}}
-  j_bundle --> j_flatpak
-  j_bundle -.-> j_log_gate
+  j_sources --> j_flatpak
+  j_sources -.-> j_log_gate
   j_flatpak -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
@@ -855,9 +855,6 @@ flowchart LR
     a_build_yml_linux["Linux (x64 tar.gz, deb, rpm, AppImage, installer)<br/>dist-linux<br/>.AppImage, .tar.gz"]
     a_build_yml_windows["Windows (ZIP, MSIX, Installer)<br/>dist-windows<br/>.exe, .msix, .zip"]
     a_build_yml_macos["macOS (DMG)<br/>dist-macos<br/>.dmg"]
-  end
-  subgraph wf_flatpak_check["Flatpak check / flatpak-check.yml"]
-    a_flatpak_check_yml_bundle["Linux bundle<br/>linux-bundle<br/>.tar.gz"]
   end
   subgraph wf_release["Release / release.yml"]
     a_release_yml_web_images["Web share images<br/>dist-web-images<br/>.zip"]

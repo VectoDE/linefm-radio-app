@@ -22,6 +22,10 @@ class RewriteTest(unittest.TestCase):
         out = hooks.rewrite("[c](../config/)", "BUILD.md")
         self.assertEqual(out, f"[c]({hooks.REPO}/tree/main/config)")
 
+    def test_directory_inside_docs_becomes_tree(self):
+        out = hooks.rewrite("[e](../assets/device-tests/)", "en/device-tests.md")
+        self.assertEqual(out, f"[e]({hooks.REPO}/tree/main/docs/assets/device-tests)")
+
     def test_links_inside_docs_stay(self):
         text = "[a](../SETUP.md) [b](faq.md) [c](https://x.y) [d](#top)"
         self.assertEqual(hooks.rewrite(text, "de/faq.md"), text)

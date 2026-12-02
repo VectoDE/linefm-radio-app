@@ -35,7 +35,9 @@ def rewrite(markdown: str, src_path: str) -> str:
             return match.group(0)
         path, sep, anchor = target.partition("#")
         resolved = posixpath.normpath(posixpath.join(base, path))
-        if resolved.startswith("docs/") or resolved == "docs" or resolved.startswith(".."):
+        # A folder is no page on the site, so folder links go to GitHub as well.
+        inside = resolved.startswith("docs/") or resolved == "docs"
+        if (inside and not path.endswith("/")) or resolved.startswith(".."):
             return match.group(0)
         kind = "tree" if path.endswith("/") else "blob"
         return f"{head}{REPO}/{kind}/{BRANCH}/{resolved}{sep}{anchor}{tail}"

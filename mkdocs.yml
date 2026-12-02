@@ -42,6 +42,10 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      # GitHub-style anchors keep umlauts, so links work on GitHub and on the site.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
   - attr_list
   - admonition
   - pymdownx.superfences:

@@ -13,6 +13,13 @@ screenshots_path("./fastlane/screenshots")
 skip_binary_upload(true)
 submit_for_review(false)
 automatic_release(false)
-force(true) # no HTML preview in CI; the check job reviews the files instead
-precheck_include_in_app_purchases(false) # the app has no in-app purchases
+# force: deliver would otherwise wait for a yes on its HTML preview, which a
+# CI run cannot give. The review happens before: tool/store_metadata.dart and
+# tool/check_fastlane_structure.py check every file in CI.
+force(true)
+# precheck scans the texts for content App Review rejects (placeholder text,
+# other platforms, broken URLs, unreachable links). It stays on for any
+# submission; IAP checks are off because the app sells nothing in-app.
+run_precheck_before_submit(true)
+precheck_include_in_app_purchases(false)
 api_key_path(ENV.fetch("APP_STORE_CONNECT_API_KEY_PATH", nil))

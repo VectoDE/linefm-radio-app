@@ -54,6 +54,10 @@ DELIVER_RULES: tuple[tuple[str, str], ...] = (
     (r"^\s*skip_binary_upload\(true\)", "Deliverfile must set skip_binary_upload(true)"),
     (r"^\s*submit_for_review\(false\)", "Deliverfile must set submit_for_review(false)"),
     (
+        r"^\s*run_precheck_before_submit\(true\)",
+        "Deliverfile must keep run_precheck_before_submit(true)",
+    ),
+    (
         r'^\s*api_key_path\(ENV\.fetch\("APP_STORE_CONNECT_API_KEY_PATH"',
         "Deliverfile must read api_key_path from APP_STORE_CONNECT_API_KEY_PATH",
     ),

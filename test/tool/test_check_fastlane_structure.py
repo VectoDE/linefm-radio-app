@@ -23,6 +23,7 @@ _spec.loader.exec_module(cfs)
 
 DELIVER = """skip_binary_upload(true)
 submit_for_review(false)
+run_precheck_before_submit(true)
 api_key_path(ENV.fetch("APP_STORE_CONNECT_API_KEY_PATH", nil))
 """
 FAST = """platform :ios do
@@ -88,7 +89,7 @@ class StructureTest(unittest.TestCase):
 
     def test_deliverfile_rules(self) -> None:
         problems, _ = cfs.check(make_repo(deliver="api_key('secret')\n"))
-        self.assertEqual(len(problems), 4)
+        self.assertEqual(len(problems), 5)
 
     def test_fastfile_lanes(self) -> None:
         problems, _ = cfs.check(make_repo(fast="platform :ios do\n  lane :metadata do\n  end\nend\n"))

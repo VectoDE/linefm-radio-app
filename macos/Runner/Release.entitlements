@@ -4,11 +4,9 @@
 <dict>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
-	<!-- Export fallback to ~/Downloads if sharing does not work. -->
-	<key>com.apple.security.files.downloads.read-write</key>
-	<true/>
-	<!-- Favorites import: read the file chosen by the user. -->
-	<key>com.apple.security.files.user-selected.read-only</key>
+	<!-- Favorites import reads, and the export fallback (save dialog) writes,
+	     only the file the user picked in the system dialog. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>

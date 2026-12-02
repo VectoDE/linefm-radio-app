@@ -67,6 +67,15 @@ class _Backend implements ShareBackend {
     return '/home/u/Downloads/$name';
   }
 
+  String? dialogPath = '/Users/u/Documents/chosen.csv';
+  final List<(String, Uint8List)> dialogSaved = <(String, Uint8List)>[];
+
+  @override
+  Future<String?> saveWithDialog(String name, Uint8List bytes) async {
+    dialogSaved.add((name, bytes));
+    return dialogPath;
+  }
+
   @override
   Future<bool> launch(Uri uri) async {
     launched.add(uri);
@@ -219,6 +228,27 @@ void main() {
       expect(backend.files, hasLength(1));
       expect(backend.saved, hasLength(1));
       expect(feedback.single.kind, ShareFeedbackKind.savedTo);
+    });
+
+    test('macOS: sharing not available -> save dialog', () async {
+      backend = _Backend(
+        platform: TargetPlatform.macOS,
+        fileStatus: ShareStatus.unavailable,
+      );
+      await service().exportFavorites(_favorites, ExportFormat.csv);
+      expect(backend.saved, isEmpty);
+      expect(backend.dialogSaved.single.$1, 'linefm-favoriten.csv');
+      expect(feedback.single.path, '/Users/u/Documents/chosen.csv');
+    });
+
+    test('macOS: cancelled save dialog -> no feedback', () async {
+      backend = _Backend(
+        platform: TargetPlatform.macOS,
+        fileStatus: ShareStatus.unavailable,
+      )..dialogPath = null;
+      await service().exportFavorites(_favorites, ExportFormat.csv);
+      expect(backend.dialogSaved, hasLength(1));
+      expect(feedback, isEmpty);
     });
 
     test('Android: sharing not available -> error to the caller', () {

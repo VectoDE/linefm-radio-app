@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' show Locale;
 
+import 'package:file_selector/file_selector.dart' show getSaveLocation;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -49,6 +50,11 @@ abstract interface class ShareBackend {
 
   /// Write the file to the downloads folder, returns the path.
   Future<String> saveToDownloads(String name, Uint8List bytes);
+
+  /// Ask for the target with the system save dialog and write the file
+  /// there. Returns the path, or `null` if the user cancelled. Used on macOS,
+  /// where the App Sandbox only allows writing to a place the user chose.
+  Future<String?> saveWithDialog(String name, Uint8List bytes);
 
   Future<bool> launch(Uri uri);
 }
@@ -119,6 +125,14 @@ class PluginShareBackend implements ShareBackend {
       delivery.saveToDownloadFolder(name, bytes);
 
   @override
+  Future<String?> saveWithDialog(String name, Uint8List bytes) async {
+    final location = await getSaveLocation(suggestedName: name);
+    if (location == null) return null;
+    await XFile.fromData(bytes, name: name).saveTo(location.path);
+    return location.path;
+  }
+
+  @override
   Future<bool> launch(Uri uri) =>
       launchUrl(uri, mode: LaunchMode.externalApplication);
 }
@@ -131,8 +145,10 @@ class PluginShareBackend implements ShareBackend {
 ///   clipboard.".
 /// - Export favorites: CSV (UTF-8 with BOM, semicolon, opens in Excel
 ///   with correct umlauts) or text list as a FILE. Android/iOS/macOS:
-///   share menu. Windows: share menu, otherwise downloads folder. Linux:
-///   downloads folder with a hint of the path. Web: browser download.
+///   share menu. macOS without sharing: save dialog (App Sandbox, no
+///   downloads entitlement). Windows: share menu, otherwise downloads
+///   folder. Linux: downloads folder with a hint of the path. Web: browser
+///   download.
 /// - Links: external app or new browser tab; failure throws an
 ///   exception so that the caller can show
 ///   "The link could not be opened.".
@@ -217,6 +233,13 @@ class SystemShareService implements ShareService {
       final status = await _backend.shareFile(bytes, name, mime);
       if (status != ShareStatus.unavailable) return;
       if (!desktop) throw StateError('Sharing files unavailable');
+    }
+    if (_backend.platform == TargetPlatform.macOS) {
+      final chosen = await _backend.saveWithDialog(name, bytes);
+      if (chosen != null) {
+        _feedback(ShareFeedback(ShareFeedbackKind.savedTo, path: chosen));
+      }
+      return;
     }
     final path = await _backend.saveToDownloads(name, bytes);
     _feedback(ShareFeedback(ShareFeedbackKind.savedTo, path: path));

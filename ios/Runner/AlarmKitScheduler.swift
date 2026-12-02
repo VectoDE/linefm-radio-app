@@ -7,7 +7,7 @@ import UIKit
   import AppIntents
   import SwiftUI
 
-  /// Radio alarm through AlarmKit (iOS 26 and later). The system rings the
+  /// Radio alarm through AlarmKit (iOS 26.1 and later). The system rings the
   /// alarm like the Clock app, also in silent mode and Focus, and shows two
   /// buttons: stop, and "Radio", which opens the app and starts the station
   /// through the deep link `linefm://play?station=slug`.
@@ -17,8 +17,19 @@ import UIKit
   /// alarm of this app belongs to a rule, which lets ``retain(ids:)`` remove
   /// orphans without a stored mapping.
   ///
-  /// Source (checked 2026-12-02): https://developer.apple.com/documentation/alarmkit
-  @available(iOS 26.0, *)
+  /// Signatures checked against the AlarmKit reference on 2026-12-02
+  /// (https://developer.apple.com/documentation/alarmkit):
+  /// * `AlarmPresentation.Alert(title:secondaryButton:secondaryButtonBehavior:)`
+  ///   is iOS 26.1+; the 26.0 initializer with `stopButton` is deprecated,
+  ///   hence the 26.1 floor (26.0 devices use the notification fallback).
+  /// * `AlarmManager.AlarmConfiguration.alarm(schedule:attributes:stopIntent:
+  ///   secondaryIntent:sound:)`, `Alarm.Schedule.Relative(time:repeats:)` with
+  ///   `.never` / `.weekly([Locale.Weekday])`, `AlarmManager.schedule(id:
+  ///   configuration:) async throws -> Alarm`, `cancel(id:) throws`,
+  ///   `alarms { get throws }`, `requestAuthorization() async throws`.
+  /// * `AppIntent.supportedModes` (iOS 26.0) replaces `openAppWhenRun`,
+  ///   deprecated in iOS 26.0.
+  @available(iOS 26.1, *)
   enum AlarmKitScheduler {
     struct Metadata: AlarmMetadata {}
 
@@ -104,7 +115,7 @@ import UIKit
 
   /// "Radio" button of the alarm: brings the app to the foreground and opens
   /// the station deep link. Only `linefm://` links are followed.
-  @available(iOS 26.0, *)
+  @available(iOS 26.1, *)
   struct OpenStationIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Start radio"
     static let supportedModes: IntentModes = .foreground

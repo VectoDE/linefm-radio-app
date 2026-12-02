@@ -95,7 +95,7 @@ Regeln, an die sich die Texte halten:
 
 Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf iOS laufen und die oben schon für Android beschrieben sind. Android Auto, Chromecast und das Android-Widget fehlen deshalb. CarPlay, AirPlay, Widget und Wecker fehlen ebenfalls, bis ihre Wirkung auf iOS auf einem echten Gerät geprüft ist (siehe [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md)). Die Schlüsselwörter sind ein Vorschlag von uns und kommen nicht aus den Play-Texten: Sie wiederholen den App-Namen nicht und nennen keine fremden Marken. Die Support-URL zeigt auf die Support-Seite der Web-App (`/support/`, englisch `/support/en/`), die Kontaktadresse ist support@linefm.de.
 
-Wecker-Zeile für später (erst nach der Geräteprüfung in die Beschreibung übernehmen, sie verspricht unter iOS 26 keinen echten Wecker). Deutsch: „Radiowecker: Ab iOS 26 klingelt er wie der Wecker der Uhr-App, ein Tipp auf „Radio“ startet deinen Sender. Auf älteren iOS-Versionen weckt dich eine Mitteilung, die Stummschaltung und Fokus folgt.“ Englisch: "Radio alarm: on iOS 26 and later it rings like the Clock app alarm, and a tap on "Radio" starts your station. On older iOS versions a notification wakes you; it follows silent mode and Focus."
+Wecker-Zeile für später (erst nach der Geräteprüfung in die Beschreibung übernehmen, sie verspricht unter iOS 26.1 keinen echten Wecker). Deutsch: „Radiowecker: Ab iOS 26.1 klingelt er wie der Wecker der Uhr-App, ein Tipp auf „Radio“ startet deinen Sender. Auf älteren iOS-Versionen weckt dich eine Mitteilung, die Stummschaltung und Fokus folgt.“ Englisch: "Radio alarm: on iOS 26.1 and later it rings like the Clock app alarm, and a tap on "Radio" starts your station. On older iOS versions a notification wakes you; it follows silent mode and Focus."
 
 ### Deutsch
 
@@ -214,7 +214,7 @@ Gilt für die ganze App, nicht je Sprache. `dart tool/store_metadata.dart --writ
 > How to test:
 > 1. Start the app and tap a station to play it. Playback continues in the background and on the lock screen.
 > 2. Favorites: mark the current song or station with the star. The favorites list exports them as CSV or text.
-> 3. Radio alarm: Alarm > Add alarm, pick a time a few minutes ahead. On iOS 26 and later it rings through AlarmKit (the app asks for permission); the "Radio" button in the alarm opens the app and starts the station. On older iOS versions a notification appears instead; tapping it starts the station.
+> 3. Radio alarm: Alarm > Add alarm, pick a time a few minutes ahead. On iOS 26.1 and later it rings through AlarmKit (the app asks for permission); the "Radio" button in the alarm opens the app and starts the station. On older iOS versions a notification appears instead; tapping it starts the station.
 > 4. Chromecast (iPhone and iPad only): needs a Cast device in the same network and local network access, which iOS asks for.
 > 5. AirPlay: the AirPlay button opens the system picker.
 >

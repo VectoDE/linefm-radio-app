@@ -7,9 +7,9 @@ import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/alarm/alarm_texts.dart';
 
-/// iOS 26 and later: AlarmKit alarm (rings like the Clock app, also in
+/// iOS 26.1 and later: AlarmKit alarm (rings like the Clock app, also in
 /// silent mode and Focus) with a "Radio" button that opens
-/// `linefm://play?station=slug`. Below iOS 26, or when the user declined
+/// `linefm://play?station=slug`. Below iOS 26.1, or when the user declined
 /// AlarmKit, the native side falls back to the notification described next.
 ///
 /// Fallback: local notification with system sound (`UNCalendarNotificationTrigger`,
@@ -40,7 +40,7 @@ class IosAlarmPlatform implements AlarmPlatform {
   final MethodChannel _channel;
   final AlarmTexts? _texts;
 
-  /// Whether the native side rings through AlarmKit (iOS 26 and later, not
+  /// Whether the native side rings through AlarmKit (iOS 26.1 and later, not
   /// declined). False when the channel is missing or answers nothing.
   Future<bool> usesAlarmKit() async {
     try {

@@ -16,7 +16,7 @@ import UserNotifications
 /// * `retain` `{ids}`: removes all alarm notifications whose `id` is not in
 ///   the list (orphaned rules).
 ///
-/// * `usesAlarmKit` -> Bool: true on iOS 26 and later unless the user
+/// * `usesAlarmKit` -> Bool: true on iOS 26.1 and later unless the user
 ///   declined AlarmKit. Then `schedule`, `cancel` and `retain` go through
 ///   AlarmKit (`AlarmKitScheduler`, extra argument `buttonText`) and the
 ///   notification rules of the same `id` are removed; otherwise they use the
@@ -56,7 +56,7 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
       result(Self.alarmKitUsable)
     case "requestPermission":
       #if canImport(AlarmKit)
-        if #available(iOS 26.0, *), AlarmKitScheduler.usable {
+        if #available(iOS 26.1, *), AlarmKitScheduler.usable {
           Task { @MainActor in result(await AlarmKitScheduler.requestAuthorization()) }
           return
         }
@@ -67,7 +67,7 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
     case "schedule":
       let args = call.arguments as? [String: Any] ?? [:]
       #if canImport(AlarmKit)
-        if #available(iOS 26.0, *), AlarmKitScheduler.authorized {
+        if #available(iOS 26.1, *), AlarmKitScheduler.authorized {
           scheduleWithAlarmKit(args, result: result)
           return
         }
@@ -79,14 +79,14 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
         return
       }
       #if canImport(AlarmKit)
-        if #available(iOS 26.0, *) { AlarmKitScheduler.cancel(id: id) }
+        if #available(iOS 26.1, *) { AlarmKitScheduler.cancel(id: id) }
       #endif
       cancel(id: id)
       result(nil)
     case "retain":
       let ids = Set((call.arguments as? [String: Any])?["ids"] as? [String] ?? [])
       #if canImport(AlarmKit)
-        if #available(iOS 26.0, *) { AlarmKitScheduler.retain(ids: ids) }
+        if #available(iOS 26.1, *) { AlarmKitScheduler.retain(ids: ids) }
       #endif
       retain(ids: ids, result: result)
     default:
@@ -99,13 +99,13 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
   /// AlarmKit is available and not declined by the user.
   static var alarmKitUsable: Bool {
     #if canImport(AlarmKit)
-      if #available(iOS 26.0, *) { return AlarmKitScheduler.usable }
+      if #available(iOS 26.1, *) { return AlarmKitScheduler.usable }
     #endif
     return false
   }
 
   #if canImport(AlarmKit)
-    @available(iOS 26.0, *)
+    @available(iOS 26.1, *)
     private func scheduleWithAlarmKit(_ args: [String: Any], result: @escaping FlutterResult) {
       guard let id = args["id"] as? String,
         let hour = args["hour"] as? Int,

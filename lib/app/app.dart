@@ -112,6 +112,12 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
       );
     });
     final television = ref.watch(platformInfoProvider).isTelevision;
+    // A TV has no touch screen: the focus ring must always show. Remote keys
+    // on the emulator and on real boxes left the automatic mode on "touch",
+    // so the focus moved but nothing was drawn and the D-pad looked dead.
+    FocusManager.instance.highlightStrategy = television
+        ? FocusHighlightStrategy.alwaysTraditional
+        : FocusHighlightStrategy.automatic;
     final forced = chooseLocale(urlLocale: _urlLocale, language: language);
     return MaterialApp(
       navigatorObservers: television

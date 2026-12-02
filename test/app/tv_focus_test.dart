@@ -256,6 +256,24 @@ void main() {
     await disposeApp(tester, host);
   }, variant: _android);
 
+  testWidgets('TV: the focus ring shows without a key press', (tester) async {
+    final host = await _open(tester);
+    expect(FocusManager.instance.highlightMode, FocusHighlightMode.traditional);
+    await disposeApp(tester, host);
+    final phone = await _open(
+      tester,
+      platform: const PlatformInfo(
+        isWeb: false,
+        platform: TargetPlatform.android,
+      ),
+    );
+    expect(
+      FocusManager.instance.highlightStrategy,
+      FocusHighlightStrategy.automatic,
+    );
+    await disposeApp(tester, phone);
+  }, variant: _android);
+
   test('TV theme has a thicker ring and a stronger focus fill', () {
     final normal = buildLinefmTheme(Brightness.dark);
     final tv = buildLinefmTheme(Brightness.dark, television: true);

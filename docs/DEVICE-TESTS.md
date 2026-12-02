@@ -13,6 +13,7 @@ Die Belege liegen unter [`assets/device-tests/`](assets/device-tests/).
 | Web | `flutter build web`, lokal über `http://localhost:8765`, Microsoft Edge über Playwright (Kanal `msedge`, frischer Kontext) |
 | Android ohne Google-Dienste | Emulator `linefm_api35_aosp`, Android 15, Abbild „default“ (AOSP), x86_64 |
 | Windows | Integrationstest in der CI (GitHub Actions, Windows-Runner) |
+| Android TV | Emulator `linefm_tv`, Google TV, 1920 × 1080 bei 320 dpi (960 × 540 dp), Steuerung per `adb shell input keyevent` |
 
 ## Ergebnisse
 
@@ -31,6 +32,7 @@ Die Belege liegen unter [`assets/device-tests/`](assets/device-tests/).
 | W2 | Windows: Tastatur, Infobereich, Mini-Fenster | Über den CI-Integrationstest | Artefakt `windows-itest-screens` |
 | W3 | Web: Autoplay in Edge | Bestanden | `web-edge-start.png`, `web-edge-nach-klick.png` |
 | W4 | Web: Autoplay in Firefox | Nicht durchgeführt | – |
+| T1 | Android TV: Banner, Fernbedienung, Wecker, Rechtstexte | Bestanden nach Fix | Bildserie, siehe unten |
 
 ## Einzelheiten
 
@@ -169,6 +171,18 @@ In Edge erscheint nach dem Laden die Startseite mit „Radio starten“. Bis zum
 Chrome war für diesen Test ausgeschlossen. Firefox ist geladen, aber nicht installiert (siehe W1).
 
 Nebenbefund: Im lokalen Web-Build steht im Fuß `© __COPYRIGHT_YEARS__`. Der Platzhalter wird offenbar erst in der Release-Pipeline ersetzt. Ob das dort klappt, ist hier nicht geprüft.
+
+### T1 Android TV
+
+Stand 02.12.2026, Debug-Build, Emulator `linefm_tv` (Google TV, 1920 × 1080).
+
+- Launcher: LINEFM erscheint unter „Apps“ mit dem TV-Banner (Logo und Schriftzug).
+- Befund vor dem Fix: Nach dem Start bewegte die Fernbedienung den Fokus, gezeichnet wurde aber nichts. Flutter blieb im Hervorhebungsmodus „Touch“, weil die Tasten des Steuerkreuzes ihn nicht umschalteten. Dazu kam ein unsichtbarer Fokusstopp: Vom Zahnrad aus führten Rechts und Oben auf die Fläche der ganzen Player-Spalte, dort schalteten Links und Rechts nur den Sender.
+- Fix: Auf dem Fernseher ist der Fokusring immer sichtbar, und der Player-Bereich ist kein eigenes Fokusziel mehr. Widget-Tests waren vorher rot und sind jetzt grün.
+- Nach dem Fix: Vom Zahnrad führt Rechts auf den Play-Knopf, Oben bleibt auf dem Zahnrad, danach geht es mit jeder Taste weiter. Die Zeile „Wecker“ ist erreichbar, OK öffnet die Weckerseite, dort erreicht das Steuerkreuz Zurück, „Einstellungen öffnen“ und „Wecker hinzufügen“. Die Fußzeilen-Links tragen den Fokusring, die Datenschutzerklärung scrollt mit Oben und Unten, Zurück führt in die Einstellungen zurück.
+- Auffällig, aber kein Fehler: Auf der Weckerseite zeigt „Einstellungen öffnen“ den Fokus nur als hellere Fläche, ohne Ring.
+
+Die Bildserie (24 Aufnahmen, 1920 × 1080) liegt nicht im Repository.
 
 ## Automatisierte Prüfungen (ohne Gerät)
 

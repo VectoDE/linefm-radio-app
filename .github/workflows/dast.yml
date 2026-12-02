@@ -2,7 +2,8 @@ name: DAST
 
 # Dynamic checks of the own web build. Everything runs against
 # localhost on the runner: the web build is served with Cloudflare Pages
-# semantics (wrangler pages dev, real _headers) and scanned with nikto.
+# semantics (wrangler pages dev, real _headers) and scanned with nikto
+# and nuclei (pinned binary and template release).
 # No third-party host is scanned. dependency-check runs when the secret
 # NVD_API_KEY exists and is skipped cleanly otherwise.
 # Report only: findings do not fail the job; triage happens in the tracker.
@@ -30,6 +31,12 @@ env:
   WRANGLER_VERSION: "4.165.0"
   # sullo/nikto has no releases; pinned commit (checked 2026-11-25).
   NIKTO_COMMIT: 312645d873478a77986627ab1fc8cffe595e85d4
+  # projectdiscovery/nuclei release and nuclei-templates tag commit
+  # (checked 2026-12-02); the zip checksum comes from the release's
+  # nuclei_<version>_checksums.txt.
+  NUCLEI_VERSION: "3.11.1"
+  NUCLEI_SHA256: ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
+  NUCLEI_TEMPLATES_COMMIT: 06e2a782a9a17331248f1d5b970e155b825213df
   DC_VERSION: "13.0.0"
   DC_SHA256: 44d920d1ec03e948df862a253f0912782a31b9beee8a7c8895b9cb95760176ed
 
@@ -170,6 +177,38 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$real" -gt 0 ]; then
             echo "::error::nikto reported $real path(s) that serve real content, see the job summary"
+            exit 1
+          fi
+
+      - name: Fetch nuclei and templates (pinned, checksum)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLo nuclei.zip "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_linux_amd64.zip"
+          echo "${NUCLEI_SHA256}  nuclei.zip" | sha256sum -c -
+          unzip -q nuclei.zip nuclei -d nuclei-bin
+          git init -q nuclei-templates
+          git -C nuclei-templates fetch -q --depth 1 https://github.com/projectdiscovery/nuclei-templates.git "$NUCLEI_TEMPLATES_COMMIT"
+          git -C nuclei-templates checkout -q FETCH_HEAD
+          test "$(git -C nuclei-templates rev-parse HEAD)" = "$NUCLEI_TEMPLATES_COMMIT"
+
+      # Only HTTP templates against the own server on localhost; no update
+      # check, no template download, no denial-of-service or fuzzing tags.
+      # Findings of severity medium or higher fail the job; low and info
+      # are listed in the summary for triage.
+      - name: nuclei
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/nuclei-bin/nuclei" -u http://127.0.0.1:8788             -t "$RUNNER_TEMP/nuclei-templates/http"             -disable-update-check -no-color -silent             -etags dos,fuzz,intrusive,osint             -rate-limit 50 -timeout 10             -jsonl -o out/nuclei.jsonl || true
+          touch out/nuclei.jsonl
+          total=$(wc -l < out/nuclei.jsonl)
+          serious=$(jq -s '[.[] | select(.info.severity == "medium" or .info.severity == "high" or .info.severity == "critical")] | length' out/nuclei.jsonl)
+          {
+            echo "**nuclei** (v${NUCLEI_VERSION}, templates \`${NUCLEI_TEMPLATES_COMMIT:0:7}\`, localhost): $total findings, $serious of severity medium or higher"
+            jq -r '"- \(.info.severity): \(."template-id") \(."matched-at" // "")"' out/nuclei.jsonl | head -50
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$serious" -gt 0 ]; then
+            echo "::error::nuclei reported $serious finding(s) of severity medium or higher, see the job summary"
             exit 1
           fi
 

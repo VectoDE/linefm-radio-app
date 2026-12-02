@@ -101,7 +101,7 @@ Die Spalte "Vorhanden" nennt Maßnahmen, die im Repository belegt sind. "Rest" i
 
 | STRIDE | Bedrohung | Vorhanden | Rest | Stufe |
 |---|---|---|---|---|
-| T | Manipulierte Importdatei für Favoriten | Dateiauswahl durch den Nutzer, Parser mit Prüfung, Import nur in Favoriten | Parser-Fuzz-Tests fehlen | S4 |
+| T | Manipulierte Importdatei für Favoriten | Dateiauswahl durch den Nutzer, Parser mit Prüfung, Import nur in Favoriten | Abgedeckt durch zufallsbasierte Robustheitstests (test/data/fuzz) | S4 |
 | I | Zugriff auf Geräte-Daten durch andere Apps oder Backups | Daten im App-Container. iOS-Sicherung kann sie enthalten (Datenschutzerklärung nennt es). Web: `localStorage` je Origin | Gerät mit Root oder Jailbreak | S4 |
 | I | Export-Datei liegt offen herum | Nutzer wählt den Speicherort selbst | | S4 |
 | D | Voller oder beschädigter Speicher | Standardwerte beim Lesen, Funktion "Speicher löschen" | | S4 |
@@ -141,11 +141,16 @@ Die Spalte "Vorhanden" nennt Maßnahmen, die im Repository belegt sind. "Rest" i
 - Physischer Zugriff auf ein Gerät.
 - Rechtliche Risiken (Marken, Lizenzen, DSGVO-Einordnung). Dafür sind die Hinweise in den Rechtstexten und die Freigabe-Checkliste zuständig, mit anwaltlicher Prüfung.
 
+## Pentest-Runde 2 (02.12.2026)
+
+- Desktop-Updater geprüft: Abfrage nur über https bei github.com, höchstens eine Weiterleitung zu GitHub-Downloadhosts, Größenlimit, SHA256SUMS.txt erst nach gültiger Ed25519-Signatur gegen fest eingebaute Schlüssel. Der Installername enthält die Version und steht in der signierten Liste der jeweiligen Version; alte Dateien lassen sich deshalb nicht als neue Version unterschieben (kein Downgrade). Der Download landet in einem eigenen, zufällig benannten Temp-Ordner des Nutzers (Linux 0700); ein vorab abgelegtes DLL im Ordner des Installers setzt Schreibrechte desselben Nutzers voraus. Kein neuer Fund.
+- Zufallsbasierte Robustheitstests erweitert um Deep Links, Senderdatei, Favoriten-Import und gespeicherte Favoriten, Prüfsummendatei und Versionsangaben des Updaters (test/data/fuzz).
+- DAST (dast.yml) scannt den Web-Build auf localhost zusätzlich mit nuclei (feste Version und Vorlagen); Funde ab mittlerer Schwere machen den Lauf rot.
+
 ## Offene Punkte aus diesem Modell
 
 | Punkt | Wo erfasst |
 |---|---|
-| Robustheits- und Fuzz-Tests für Parser (laut.fm-JSON, Favoriten-Import) | Aufgabe "Fuzz-Tests" |
 | Gegenprüfung der Signaturen mit cosign 2.x und 3.x | Aufgabe "cosign" |
 | App Links verifizieren (`autoVerify`) | offen, setzt `assetlinks.json` auf dem Server voraus (nach Inbetriebnahme von app.linefm.de) |
 | RadioGruppe-Logo als Asset ins Paket legen statt nachladen | offen, Entscheidung des Betreibers (Entscheidung 47 im Projektverlauf sieht das Nachladen vor) |

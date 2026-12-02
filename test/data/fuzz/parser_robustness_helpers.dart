@@ -68,8 +68,8 @@ T noThrow<T>(String what, int run, Object? input, T Function() body) {
     return body();
   } on Object catch (e) {
     fail(
-      '$what warf ${e.runtimeType} (Seed $seed, Durchlauf $run): $e\n'
-      'Eingabe: ${describe(input)}',
+      '$what threw ${e.runtimeType} (seed $seed, run $run): $e\n'
+      'input: ${describe(input)}',
     );
   }
 }

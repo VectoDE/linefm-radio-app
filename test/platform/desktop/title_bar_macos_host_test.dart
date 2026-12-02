@@ -91,7 +91,28 @@ void main() {
         ..active = false
         ..miniMode.value = false
         ..windowHidden.value = false
+        ..windowMinimized.value = false
         ..alwaysOnTop.value = false;
+    });
+
+    testWidgets('minimized: tickers off, the picture stays painted', (
+      tester,
+    ) async {
+      useSize(tester, 1280, 720);
+      final host = AppHost(settings: noAutoplay);
+      await pumpApp(tester, host);
+      final bar = find.byType(DesktopTitleBar);
+
+      desktop.windowMinimized.value = true;
+      await tester.pump();
+      expect(bar, findsOneWidget);
+      expect(TickerMode.valuesOf(tester.element(bar)).enabled, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      desktop.windowMinimized.value = false;
+      await tester.pump();
+      expect(TickerMode.valuesOf(tester.element(bar)).enabled, isTrue);
+      await disposeApp(tester, host);
     });
 
     testWidgets('hidden in the tray: no painting, tickers off', (tester) async {

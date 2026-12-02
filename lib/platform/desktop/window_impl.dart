@@ -133,7 +133,9 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
     if (await _wm.isMinimized()) await _wm.restore();
     // Frames resume before the window appears, so it never shows a stale
     // picture.
-    DesktopController.instance.windowHidden.value = false;
+    DesktopController.instance
+      ..windowHidden.value = false
+      ..windowMinimized.value = false;
     await _wm.show();
     await _wm.focus();
   }
@@ -231,6 +233,21 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
       unawaited(quit());
     }
   }
+
+  @override
+  void onWindowMinimize() =>
+      DesktopController.instance.windowMinimized.value = true;
+
+  @override
+  void onWindowRestore() =>
+      DesktopController.instance.windowMinimized.value = false;
+
+  // Focus does not pause animations (see DesktopController.windowMinimized),
+  // but a focused window is never minimized; this also covers platforms that
+  // restore without a restore event.
+  @override
+  void onWindowFocus() =>
+      DesktopController.instance.windowMinimized.value = false;
 
   @override
   void onWindowResized() => _scheduleSave();

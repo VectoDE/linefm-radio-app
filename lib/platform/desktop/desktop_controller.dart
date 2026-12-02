@@ -60,6 +60,12 @@ class DesktopController {
   /// runs no tickers, so a hidden window costs no GPU time.
   final ValueNotifier<bool> windowHidden = ValueNotifier<bool>(false);
 
+  /// Window minimized. Tickers stop (no animation frames), but the last
+  /// picture stays painted for the taskbar preview. Losing focus alone does
+  /// not count: a visible window next to another app still shows the playing
+  /// state and the scrolling title, and the OS gives no occlusion event.
+  final ValueNotifier<bool> windowMinimized = ValueNotifier<bool>(false);
+
   /// "Always on top" (on by default in the mini window).
   final ValueNotifier<bool> alwaysOnTop = ValueNotifier<bool>(false);
 

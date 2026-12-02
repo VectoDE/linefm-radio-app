@@ -121,12 +121,20 @@ class _DesktopHostState extends ConsumerState<DesktopHost> {
     if (!_desktop.active) return widget.child;
     // Hidden in the tray: no painting and no tickers, so the GPU stays idle
     // while playback continues. The tree stays mounted (state, navigation).
-    return ValueListenableBuilder<bool>(
-      valueListenable: _desktop.windowHidden,
-      builder: (context, hidden, content) => Offstage(
-        offstage: hidden,
-        child: TickerMode(enabled: !hidden, child: content!),
-      ),
+    // Minimized: tickers off, the last picture stays for the taskbar preview.
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable>[
+        _desktop.windowHidden,
+        _desktop.windowMinimized,
+      ]),
+      builder: (context, content) {
+        final hidden = _desktop.windowHidden.value;
+        final animate = !hidden && !_desktop.windowMinimized.value;
+        return Offstage(
+          offstage: hidden,
+          child: TickerMode(enabled: animate, child: content!),
+        );
+      },
       child: _content(),
     );
   }

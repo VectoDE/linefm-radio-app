@@ -1,4 +1,4 @@
-name: ZAP baseline
+name: ZAP
 
 # OWASP ZAP baseline scan (passive rules plus spider) of the own web build.
 # Like dast.yml, everything runs against localhost on the runner: the web
@@ -7,6 +7,10 @@ name: ZAP baseline
 # live, the same scan can target it by adding its URL to this workflow.
 # Gate: every WARN or FAIL rule fails the job. Rules accepted after review
 # go into .zap/rules.tsv with IGNORE and a reason.
+# After the baseline the same job runs the ZAP full scan (spider, AJAX
+# spider and active rules) against the same local server. Findings of risk
+# medium or higher fail the job unless .zap/full-allowlist.tsv lists the
+# rule with a reason and an expiry date that has not passed.
 
 on:
   # Changes to this workflow are tested in their own proposed change.
@@ -14,6 +18,7 @@ on:
     paths:
       - .github/workflows/zap.yml
       - .zap/rules.tsv
+      - .zap/full-allowlist.tsv
   # Every merge to main is scanned as well, not only once a week.
   push:
     branches: [main]
@@ -39,7 +44,7 @@ jobs:
     # Heavy job: skipped on stack change proposals except the top one (label full-ci).
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:
@@ -107,6 +112,43 @@ jobs:
             2) echo "::error::ZAP baseline reported WARN rules (see report)"; exit 1 ;;
             *) echo "::error::ZAP baseline exited with $status"; exit 1 ;;
           esac
+
+      - name: ZAP full scan
+        run: |
+          set -euo pipefail
+          mkdir -p out/full
+          chmod 777 out/full
+          cp .zap/rules.tsv out/full/rules.tsv
+          # Exit code 3 means the scan itself failed; 1 and 2 only report
+          # rules, which the gate below rates by risk.
+          status=0
+          docker run --rm --network host -v "$GITHUB_WORKSPACE/out/full:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-full-scan.py -t http://127.0.0.1:8788/ -c rules.tsv -m 10 -j -T 90 \
+            -r zap-full.html -J zap-full.json -w zap-full.md || status=$?
+          test -s out/full/zap-full.json || { echo "::error::ZAP full scan wrote no report"; exit 1; }
+          if [ "$status" -ge 3 ]; then
+            echo "::error::ZAP full scan exited with $status"
+            exit 1
+          fi
+
+      - name: ZAP full scan gate
+        run: |
+          set -euo pipefail
+          today=$(date -u +%F)
+          # Active entries: reason given and expiry date not yet passed.
+          awk -F '\t' -v d="$today" '!/^#/ && NF >= 3 && $2 >= d && $3 != "" { print $1 }' \
+            .zap/full-allowlist.tsv | sort -u > "$RUNNER_TEMP/allowed.txt"
+          jq -r '.site[]?.alerts[]? | select((.riskcode | tonumber) >= 2) | .pluginid' \
+            out/full/zap-full.json | sort -u > "$RUNNER_TEMP/serious.txt"
+          blocked=$(comm -23 "$RUNNER_TEMP/serious.txt" "$RUNNER_TEMP/allowed.txt" | paste -sd ' ' -)
+          {
+            echo "**ZAP full scan** (2.17.0, localhost)"
+            jq -r '.site[]?.alerts[]? | "- \(.riskdesc): \(.name) (\(.pluginid))"' out/full/zap-full.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$blocked" ]; then
+            echo "::error::ZAP full scan found risk medium or higher: $blocked"
+            exit 1
+          fi
 
       - name: Summary
         if: ${{ always() }}

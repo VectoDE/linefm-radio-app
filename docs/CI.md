@@ -63,7 +63,7 @@ flowchart LR
   t_pr --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_pr -.-> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_pr -.-> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
-  t_pr -.-> wf_zap["ZAP baseline / zap.yml"]
+  t_pr -.-> wf_zap["ZAP / zap.yml"]
   t_label_ci_apple(["Label ci:apple"])
   t_label_ci_apple --> wf_build["Build / build.yml"]
   t_label_full_ci(["Label full-ci"])
@@ -81,7 +81,7 @@ flowchart LR
   t_label_full_ci --> wf_store_snap["Store Snap / store-snap.yml"]
   t_label_full_ci --> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_label_full_ci --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
-  t_label_full_ci --> wf_zap["ZAP baseline / zap.yml"]
+  t_label_full_ci --> wf_zap["ZAP / zap.yml"]
   t_push_main(["Push auf main"])
   t_push_main --> wf_a11y["Accessibility / a11y.yml"]
   t_push_main -.-> wf_build_scripts["Build scripts / build-scripts.yml"]
@@ -98,7 +98,7 @@ flowchart LR
   t_push_main --> wf_sonar["SonarCloud / sonar.yml"]
   t_push_main --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_push_main -.-> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
-  t_push_main --> wf_zap["ZAP baseline / zap.yml"]
+  t_push_main --> wf_zap["ZAP / zap.yml"]
   t_schedule(["Zeitplan (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
@@ -119,7 +119,7 @@ flowchart LR
   t_schedule --> wf_store_policy_watch["Store policy watch / store-policy-watch.yml"]
   t_schedule --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_schedule --> wf_uptime["Uptime / uptime.yml"]
-  t_schedule --> wf_zap["ZAP baseline / zap.yml"]
+  t_schedule --> wf_zap["ZAP / zap.yml"]
   t_dispatch(["Manuell (workflow_dispatch)"])
   t_dispatch --> wf_a11y["Accessibility / a11y.yml"]
   t_dispatch --> wf_build_scripts["Build scripts / build-scripts.yml"]
@@ -155,7 +155,7 @@ flowchart LR
   t_dispatch --> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_dispatch --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
   t_dispatch --> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
-  t_dispatch --> wf_zap["ZAP baseline / zap.yml"]
+  t_dispatch --> wf_zap["ZAP / zap.yml"]
   t_call(["Aufruf durch anderen Workflow"])
   t_call --> wf_build["Build / build.yml"]
   t_call --> wf_deploy_web["Deploy Web / deploy-web.yml"]
@@ -783,7 +783,7 @@ flowchart LR
   class j_log_gate gate
 ```
 
-#### ZAP baseline (`zap.yml`)
+#### ZAP (`zap.yml`)
 
 ```mermaid
 flowchart LR

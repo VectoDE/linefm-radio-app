@@ -26,15 +26,13 @@ class _ChoiceRow<T> extends StatelessWidget {
   /// Otherwise the segments stack, so no label ever breaks inside a word
   /// (long words like "Systemsprache", large text scale, narrow screens).
   bool _segmentsFitInline(BuildContext context, double width) {
-    if (segments.isEmpty) return true;
     final share = width / segments.length - _segmentChrome;
     if (share <= 0) return false;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     for (final s in segments) {
-      final label = s.label;
-      final text = label is Text ? label.data : null;
-      if (text == null) continue;
+      // The labels of this row are always plain text.
+      final text = (s.label! as Text).data!;
       final painter = TextPainter(
         text: TextSpan(text: text, style: LinefmText.listMeta),
         textDirection: direction,

@@ -83,7 +83,7 @@ class _TelemetryConsentGateState extends ConsumerState<TelemetryConsentGate> {
   /// Storage notice as a popup (app and desktop only). Closes only with
   /// "Understood"; only then is the confirmation remembered.
   Future<void> _askStorageNotice() async {
-    if (!mounted || _noticeOpen) return;
+    if (_noticeOpen) return;
     final show = shouldShowStorageNoticeDialog(
       platform: ref.read(platformInfoProvider),
       confirmed: ref.read(storageConsentProvider),
@@ -100,7 +100,7 @@ class _TelemetryConsentGateState extends ConsumerState<TelemetryConsentGate> {
   }
 
   Future<void> _maybeAsk() async {
-    if (!mounted || _asked) return;
+    if (!mounted) return;
     _asked = true;
     await _askStorageNotice();
     if (!mounted) return;

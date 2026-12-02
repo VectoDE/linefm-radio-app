@@ -283,7 +283,7 @@ class _LoaderGateState extends State<LoaderGate> {
   }
 
   void _fadeOut() {
-    if (!mounted || _fading) return;
+    if (!mounted) return;
     setState(() => _fading = true);
     _timer = Timer(LoaderGate.fadeDuration, () {
       if (mounted) setState(() => _visible = false);

@@ -53,7 +53,7 @@ slots:
 
 parts:
   # libmpv and FFmpeg are built here as LGPL, like in the Flatpak manifest
-  # (packaging/flathub/de.linefm.app.yml): the Ubuntu packages libmpv2 and
+  # (packaging/flathub/flatpak-flutter.yml): the Ubuntu packages libmpv2 and
   # libavcodec are GPL builds and must not ship with the proprietary app.
   # store-snap.yml checks the packed snap with tool/check_native_lgpl.py.
   # Same versions and checksums as the Flatpak manifest.

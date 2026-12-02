@@ -311,9 +311,11 @@ flowchart LR
 ```mermaid
 flowchart LR
   j_nikto["nikto (web build on localhost)"]
+  j_testssl["testssl.sh (nginx TLS config on localhost)"]
   j_dependency_check["OWASP dependency-check"]
   j_log_gate{{"Log gate"}}
   j_nikto -.-> j_log_gate
+  j_testssl -.-> j_log_gate
   j_dependency_check -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate

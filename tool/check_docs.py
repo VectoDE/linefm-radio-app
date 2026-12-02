@@ -50,7 +50,8 @@ def anchors(text: str) -> set[str]:
     """All anchors of a Markdown document, with GitHub's -1, -2 suffixes."""
     found: set[str] = set()
     seen: dict[str, int] = {}
-    for _hashes, title in HEADING.findall(FENCE.sub("", text)):
+    for match in HEADING.finditer(FENCE.sub("", text)):
+        title = match.group(2)
         base = slug(title)
         n = seen.get(base, 0)
         seen[base] = n + 1

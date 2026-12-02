@@ -103,6 +103,10 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(live["discussion_categories"], ["General"])
         self.assertEqual(live["pinned_issues"], 3)
 
+    def test_summary_handles_missing_docstring(self):
+        self.assertEqual(crs.summary(None), "")
+        self.assertEqual(crs.summary("one\n\ntwo"), "one")
+
 
 if __name__ == "__main__":
     unittest.main()

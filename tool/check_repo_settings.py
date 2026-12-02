@@ -119,8 +119,13 @@ def fetch_live(repo: str, run: Callable[[list[str]], Any] = gh_json) -> dict[str
     }
 
 
+def summary(doc: str | None) -> str:
+    """First paragraph of a docstring; empty when the module has none."""
+    return (doc or "").split("\n\n", 1)[0]
+
+
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
+    parser = argparse.ArgumentParser(description=summary(__doc__))
     parser.add_argument("--repo", help="OWNER/NAME for the live check")
     parser.add_argument("--validate", action="store_true", help="check the target file only")
     parser.add_argument("--target", type=Path, default=TARGET)

@@ -1,0 +1,4 @@
+# Android scans (MobSF, apkleaks): accepted findings of medium or higher.
+# Format: <tool>	<finding id>	<expires YYYY-MM-DD>	<reason>
+# tool: mobsf (finding id = scorecard title) or apkleaks (<pattern>:<match>).
+# Every entry needs a reviewed reason and an expiry date.

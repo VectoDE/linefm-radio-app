@@ -229,6 +229,7 @@ flowchart LR
 flowchart LR
   j_meta["Version and secret gates"]
   j_android["Android (APK + AAB)"]
+  j_android_scan["Android security scan (MobSF, apkleaks)"]
   j_web["Web"]
   j_linux["Linux (x64 tar.gz, deb, rpm, AppImage, installer)"]
   j_windows["Windows (ZIP, MSIX, Installer)"]
@@ -238,6 +239,8 @@ flowchart LR
   j_ios["iOS (compile check, no signing)"]
   j_log_gate{{"Build log gate"}}
   j_meta --> j_android
+  j_meta --> j_android_scan
+  j_android --> j_android_scan
   j_meta --> j_web
   j_meta --> j_linux
   j_meta --> j_windows
@@ -249,6 +252,7 @@ flowchart LR
   j_meta --> j_ios
   j_meta -.-> j_log_gate
   j_android -.-> j_log_gate
+  j_android_scan -.-> j_log_gate
   j_web -.-> j_log_gate
   j_linux -.-> j_log_gate
   j_windows -.-> j_log_gate

@@ -83,6 +83,10 @@ dev_dependencies:
   # itest-windows.yml). SDK-Paket, keine zusaetzliche Fremdabhaengigkeit.
   integration_test:
     sdk: flutter
+  # Browser tests (test/web, @TestOn('browser')): only `dart test -p chrome`
+  # runs them with coverage; `flutter test --platform chrome` reports none.
+  test: ^1.25.0
+  coverage: ^1.11.0
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   msix: ^3.18.0

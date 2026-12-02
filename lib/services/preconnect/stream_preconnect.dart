@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/services/preconnect/preconnect_sink.dart';
 import 'package:linefm_radio/services/preconnect/stream_preconnect_dom.dart';
+
+export 'package:linefm_radio/services/preconnect/preconnect_sink.dart';
 
 /// Origins of the laut.fm streams. `stream.laut.fm` answers the first request
 /// and redirects to the station host, so both are warmed up.
@@ -8,13 +11,6 @@ const List<String> lautStreamOrigins = <String>[
   'https://stream.laut.fm',
   'https://linefm.stream.laut.fm',
 ];
-
-/// Adds and removes `<link rel="preconnect">` elements (web only).
-abstract interface class PreconnectSink {
-  void preconnect(List<String> origins);
-
-  void remove(List<String> origins);
-}
 
 /// Sink of the platform: DOM links in the browser, nothing elsewhere.
 final preconnectSinkProvider = Provider<PreconnectSink>(

@@ -1,99 +1,25 @@
-import 'dart:js_interop';
-
 import 'package:flutter/widgets.dart';
 import 'package:linefm_radio/services/trustpilot/trustpilot_bridge.dart';
-import 'package:web/web.dart' as web;
-
-/// Where the decision is kept; the privacy policy names this key.
-const String _storageKey = 'linefm.trustpilot';
-
-/// The official TrustBox loader. Only added after consent, and only when the
-/// build allows it in the CSP (script-src, frame-src).
-const String _scriptUrl =
-    'https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js';
-
-@JS('Trustpilot')
-external _TrustpilotApi? get _api;
-
-extension type _TrustpilotApi._(JSObject _) implements JSObject {
-  external void loadFromElement(JSObject element, JSBoolean full);
-}
+import 'package:linefm_radio/services/trustpilot/trustpilot_dom_web.dart';
 
 TrustpilotBridge createTrustpilotBridge() => _WebTrustpilotBridge();
 
+/// The browser side lives in [TrustpilotDom]; this class only hands the
+/// widget element of the platform view to it.
 class _WebTrustpilotBridge implements TrustpilotBridge {
-  /// Did this page load the script? A loaded script cannot be unloaded, so
-  /// revoking then reloads the page (like web/analytics.js).
-  bool _scriptAdded = false;
+  final TrustpilotDom _dom = TrustpilotDom();
 
   @override
-  bool? get decision {
-    try {
-      return switch (web.window.localStorage.getItem(_storageKey)) {
-        'granted' => true,
-        'denied' => false,
-        _ => null,
-      };
-    } on Object {
-      return null;
-    }
-  }
-
-  void _write(String? value) {
-    try {
-      value == null
-          ? web.window.localStorage.removeItem(_storageKey)
-          : web.window.localStorage.setItem(_storageKey, value);
-    } on Object {
-      // Private mode: the decision only counts for this session.
-    }
-  }
-
-  void _revoke() {
-    if (!_scriptAdded) return;
-    // Let running writes finish, then start clean without the script.
-    web.window.setTimeout(
-      () {
-        web.window.location.reload();
-      }.toJS,
-      300.toJS,
-    );
-  }
+  bool? get decision => _dom.decision;
 
   @override
-  void grant() => _write('granted');
+  void grant() => _dom.grant();
 
   @override
-  void deny() {
-    _write('denied');
-    _revoke();
-  }
+  void deny() => _dom.deny();
 
   @override
-  void reset() {
-    _write(null);
-    _revoke();
-  }
-
-  void _render(web.HTMLElement element) {
-    final api = _api;
-    if (api != null) {
-      api.loadFromElement(element, true.toJS);
-      return;
-    }
-    if (_scriptAdded) return;
-    _scriptAdded = true;
-    final script = web.document.createElement('script') as web.HTMLScriptElement
-      ..async = true
-      ..src = _scriptUrl;
-    script.addEventListener(
-      'load',
-      ((web.Event _) {
-        _api?.loadFromElement(element, true.toJS);
-      }).toJS,
-    );
-    web.document.head!.appendChild(script);
-  }
+  void reset() => _dom.reset();
 
   @override
   Widget buildBox({
@@ -104,22 +30,13 @@ class _WebTrustpilotBridge implements TrustpilotBridge {
     required bool dark,
   }) => HtmlElementView.fromTagName(
     tagName: 'div',
-    onElementCreated: (Object element) {
-      final div = element as web.HTMLElement
-        ..className = 'trustpilot-widget'
-        ..setAttribute('data-locale', locale)
-        ..setAttribute('data-template-id', templateId)
-        ..setAttribute('data-businessunit-id', businessUnitId)
-        ..setAttribute('data-style-height', '100%')
-        ..setAttribute('data-style-width', '100%')
-        ..setAttribute('data-theme', dark ? 'dark' : 'light');
-      final link = web.document.createElement('a') as web.HTMLAnchorElement
-        ..href = profileUrl
-        ..target = '_blank'
-        ..rel = 'noopener'
-        ..text = 'Trustpilot';
-      div.appendChild(link);
-      _render(div);
-    },
+    onElementCreated: (Object element) => _dom.mount(
+      element,
+      businessUnitId: businessUnitId,
+      templateId: templateId,
+      profileUrl: profileUrl,
+      locale: locale,
+      dark: dark,
+    ),
   );
 }

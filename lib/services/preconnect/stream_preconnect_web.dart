@@ -1,4 +1,4 @@
-import 'package:linefm_radio/services/preconnect/stream_preconnect.dart';
+import 'package:linefm_radio/services/preconnect/preconnect_sink.dart';
 import 'package:web/web.dart' as web;
 
 PreconnectSink createPreconnectSink() => const _DomSink();

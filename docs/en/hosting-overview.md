@@ -138,4 +138,4 @@ Measured on 19.11.2026 with `flutter build web --release --wasm --no-web-resourc
 
 The startup payload stays the same because the browser never loaded the removed files. The gain is in deploy time, storage and cache size. Both startup paths run after the postbuild without a 404 and without a page error, checked with Playwright in Chromium (fallback forced by setting `WebAssembly.validate` to `false`). Firefox and Safari were not checked. Their fallback uses `canvaskit/canvaskit.wasm`, and that file is kept.
 
-After that, run [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory) and SSL Labs. The target is A+ on both. The measurement on the real host happens after the first deploy.
+After that, run [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory) and SSL Labs. The target is A+ on both. The measurement on the real host happens after the first deploy. For the Observatory the workflow `observatory.yml` does this: once the repository variable `WEB_BASE_URL` is set, it scans weekly (and on demand) and fails below score 100 (A+) or on any failed single test.

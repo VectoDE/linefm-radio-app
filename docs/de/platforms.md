@@ -2,11 +2,11 @@
 
 Welche Geräte die App unterstützt, wie sie dorthin kommt und was davon schon veröffentlicht ist. English: [Platforms](../en/platforms.md).
 
-Stand: Die App ist in Entwicklung. Jeder Merge auf `main` erzeugt eine signierte Vorabversion unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases). In keinem Store ist sie bisher veröffentlicht. Die Store-Workflows sind gebaut, aber noch nicht gegen echte Konten gelaufen ([Store-Pipelines](../stores-pipelines.md#bekannte-grenzen-offen)).
+Stand: Die App ist in Entwicklung. Nach jeder Änderung entsteht eine unterschriebene Testversion unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases). In keinem Store ist sie bisher veröffentlicht. Die automatischen Abläufe für die Stores (Workflows) sind fertig, liefen aber noch nie mit echten Store-Konten ([Store-Pipelines](../stores-pipelines.md#bekannte-grenzen-offen)).
 
 ## Übersicht
 
-`X.Y.Z` steht für die Version.
+`X.Y.Z` steht für die Versionsnummer. Für Linux gibt es mehrere Formate: Ein AppImage ist eine einzelne Datei, die ohne Installation startet; `.deb` und `.rpm` sind Installationspakete für gängige Linux-Systeme; Snap und Flatpak sind App-Stores für Linux. Die `.yml`-Namen bezeichnen die Abläufe auf GitHub, die das jeweilige Paket bauen oder hochladen.
 
 | Plattform | Vertriebsweg | Formate | Desktop-Updater | Stand |
 |---|---|---|---|---|

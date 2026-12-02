@@ -1,6 +1,6 @@
 # Dokumentation: Deutsch
 
-Englische Fassung: [docs/en](../en/README.md). Die Dateien in `docs/` sind die Quelle. Dieses Verzeichnis ordnet sie nach Zielgruppe und Thema und enthält die Seiten, die es noch nicht gab (Architektur, Abläufe, Glossar). Ältere Dokumente liegen weiter direkt unter `docs/`; sie werden später umbenannt und hierher einsortiert.
+Englische Fassung: [docs/en](../en/README.md). Die Dateien in `docs/` sind die Quelle. Dieses Verzeichnis ordnet sie nach Zielgruppe und Thema und enthält die Seiten, die es noch nicht gab (Architektur, Abläufe, Glossar). Ältere Dokumente liegen noch direkt unter `docs/` und ziehen später hierher um.
 
 ## Einstieg nach Zielgruppe
 

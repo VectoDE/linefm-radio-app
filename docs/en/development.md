@@ -72,7 +72,7 @@ dart tool/task.dart store-metadata --write   # after every text change
 dart tool/task.dart store-metadata           # check
 ```
 
-`test/tool/store_metadata_test.dart` checks character limits (Google Play: 30 / 80 / 4000, App Store: 30 / 30 / 4000, keywords 100 bytes), completeness in German and English, and that both sides match. The sources of the limits are in the header of `tool/store_metadata.dart`. fastlane itself is not installed and not needed, because the pipelines upload without fastlane ([stores-pipelines.md](stores-pipelines.md)). The structure only follows the file names of `supply` and `deliver`, so a later switch needs no rework. The details for the stores' privacy forms are in [STORE-PRIVACY-DISCLOSURES.md](../STORE-PRIVACY-DISCLOSURES.md).
+`test/tool/store_metadata_test.dart` checks character limits (Google Play: 30 / 80 / 4000, App Store: 30 / 30 / 4000, keywords 100 bytes), completeness in German and English, and that both sides match. The sources of the limits are in the header of `tool/store_metadata.dart`. fastlane itself is not installed and not needed, because the pipelines upload without fastlane ([stores-pipelines.md](stores-pipelines.md)). The structure only follows the file names of `supply` and `deliver`, so a later switch needs no rework. The details for the stores' privacy forms are in [STORE-PRIVACY-DISCLOSURES.md](store-privacy-disclosures.md).
 
 ### UI library: material_ui
 
@@ -293,9 +293,9 @@ Decision: no fork of the plugin. The privacy policy (section 7) names the except
 ## Further documents
 
 - Operations: [Runbook](runbook.md) (deploy, rollback, recovery, uptime monitor), [Incidents](incident.md), [Threat model](threat-model.md)
-- Architecture decisions: [adr/](../adr/README.md)
-- Competitor comparison: [COMPETITORS.md](../COMPETITORS.md)
-- Web hosting: [hosting-overview.md](hosting-overview.md) with [nginx](../hosting-nginx.md), [Traefik](../hosting-traefik.md), [Cloudflare](../hosting-cloudflare.md), [Plesk](../hosting-plesk.md)
+- Architecture decisions: [adr/](adr/README.md)
+- Competitor comparison: [COMPETITORS.md](competitors.md)
+- Web hosting: [hosting-overview.md](hosting-overview.md) with [nginx](hosting-nginx.md), [Traefik](hosting-traefik.md), [Cloudflare](hosting-cloudflare.md), [Plesk](hosting-plesk.md)
 - Telemetry and self-hosting Umami and GlitchTip: [telemetry.md](telemetry.md)
 - Packaging and signing: [packaging/README.md](../../packaging/README.md)
 - Release gate: [release-checklist.md](release-checklist.md)

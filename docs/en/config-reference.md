@@ -45,7 +45,7 @@ Template `config/app.example.yaml`. The app reads the values in `lib/core/config
 | `FIREBASE_APP_ID_IOS` | string | as above | text | empty | iOS app ID |
 | `FIREBASE_APP_ID_MACOS` | string | as above | text | empty | macOS app ID |
 | `FIREBASE_APP_ID_WEB` | string | as above | text | empty | web app ID |
-| `WS_ENABLED` | bool | optional | `true`, `false` | `false` | laut.fm WebSocket instead of interval polling ([ADR 0002](../adr/0002-laut-fm-websocket-off-polling.md)) |
+| `WS_ENABLED` | bool | optional | `true`, `false` | `false` | laut.fm WebSocket instead of interval polling ([ADR 0002](adr/0002-laut-fm-websocket-off-polling.md)) |
 | `GSC_VERIFICATION` | string | optional | text | empty (no meta tag) | Google Search Console verification code in the web app |
 | `GTM_ID` | string | optional | `GTM-` plus capitals/digits, or empty | empty (off) | Google Tag Manager, only after consent |
 | `GA4_MEASUREMENT_ID` | string | optional | `G-` plus capitals/digits, or empty | empty (off) | Google Analytics 4, only after consent |
@@ -85,7 +85,7 @@ Besides `check_config --defines` and `write-config`, `tool/web_postbuild.dart` (
 
 ## copyright.yaml
 
-Template `config/copyright.example.yaml`; without `copyright.yaml` the template applies. Read at build time by `tool/web_postbuild.dart` (web footer), `cmake/copyright.cmake` (Windows) and `tool/copyright_xcconfig.dart` (macOS). Details (German): [Konfiguration, Copyright-Zeile](configuration.md#copyright-line).
+Template `config/copyright.example.yaml`; without `copyright.yaml` the template applies. Read at build time by `tool/web_postbuild.dart` (web footer), `cmake/copyright.cmake` (Windows) and `tool/copyright_xcconfig.dart` (macOS). Details: [Konfiguration, Copyright-Zeile](configuration.md#copyright-line).
 
 | Key | Type | Required | Values | Default | Effect |
 |---|---|---|---|---|---|
@@ -94,7 +94,7 @@ Template `config/copyright.example.yaml`; without `copyright.yaml` the template 
 
 ## stations.yaml
 
-The station list. It is committed with content and bundled with the app. The app and `tool/check_config.dart` share one validation (`lib/domain/stations_config.dart`). With `STATIONS_URL` set, the app loads a version from that address at start; if it is unreachable or invalid, the bundled list applies. The field names are German, as in the file. Guide (German): [Sender verwalten](managing-stations.md).
+The station list. It is committed with content and bundled with the app. The app and `tool/check_config.dart` share one validation (`lib/domain/stations_config.dart`). With `STATIONS_URL` set, the app loads a version from that address at start; if it is unreachable or invalid, the bundled list applies. The field names are German, as in the file. Guide: [Sender verwalten](managing-stations.md).
 
 Top level:
 
@@ -136,7 +136,7 @@ Template `config/operator.example.yaml`. Schema only: the app does not read the 
 
 ## telemetry.yaml
 
-Template `config/telemetry.example.yaml`. Schema only: the app does not read the file yet; today these values live in `app.yaml` (`UMAMI_*`, `SENTRY_*`, `FIREBASE_ENABLED`). Operations (German): [Telemetrie](telemetry.md).
+Template `config/telemetry.example.yaml`. Schema only: the app does not read the file yet; today these values live in `app.yaml` (`UMAMI_*`, `SENTRY_*`, `FIREBASE_ENABLED`). Operations: [Telemetrie](telemetry.md).
 
 | Key | Type | Required | Format | Default | Today's equivalent |
 |---|---|---|---|---|---|

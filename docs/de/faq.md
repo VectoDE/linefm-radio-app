@@ -6,7 +6,7 @@ Kurze Antworten auf die Fragen, die am häufigsten kommen. Die Details stehen je
 
 ### Was ist LINEFM Radio?
 
-Eine App zum Live-Hören der LINEFM-Sender: LineFM +MAIN, +RAP, +GAMING, +LOFI, dazu Radio3FM und FobFM. Die Sender kommen über die öffentliche laut.fm-API. Mehr in der [README](../../README.md#für-hörer).
+Eine App zum Live-Hören der LINEFM-Sender: LineFM +MAIN, +RAP, +GAMING, +LOFI, dazu Radio3FM und FobFM. Die Sender laufen über laut.fm, eine öffentliche Radio-Plattform. Mehr in der [README](../../README.md#für-hörer).
 
 ### Auf welchen Geräten läuft die App?
 
@@ -14,19 +14,19 @@ Android, Windows, macOS, Linux und im Browser. iOS ist im Code vorbereitet, aber
 
 ### Kostet die App etwas, brauche ich ein Konto?
 
-Die App ist kostenlos und braucht kein Konto. Es gibt kein eigenes Backend und keine Nutzerkonten ([ADR 0001](../adr/0001-no-backend-no-accounts.md)).
+Die App ist kostenlos und braucht kein Konto. Es gibt keinen eigenen Server, der Daten über dich speichert ([ADR 0001](../adr/0001-no-backend-no-accounts.md)).
 
 ### Wo finde ich die App im Store?
 
-Noch in keinem. Bis zum Start erscheinen signierte Vorabversionen bei jedem Merge unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases). Welche Datei zu welchem Gerät passt, steht in [Bauen und Starten](../BUILD-AND-RUN.md).
+Noch in keinem. Bis zum Start gibt es nach jeder Änderung eine Testversion zum Herunterladen unter [Releases](https://github.com/VectoDE/linefm-radio-app/releases). Welche Datei zu welchem Gerät passt, steht in [Bauen und Starten](../BUILD-AND-RUN.md).
 
 ### Was passiert mit meinen Daten?
 
-Favoriten, Verlauf und Einstellungen bleiben auf deinem Gerät. Ohne eingeschaltete Statistik spricht die App nur mit laut.fm (API und Streams), mit Apple (Cover-Suche, abschaltbar) und mit cdn.linefm.de (Sender-Icons). Der Ablauf ist in [Datenfluss der Einwilligung](consent-data-flow.md) beschrieben.
+Favoriten, Verlauf und Einstellungen bleiben auf deinem Gerät. Ohne eingeschaltete Statistik spricht die App nur mit laut.fm (API und Streams), mit Apple (sucht das Albumcover zum laufenden Titel, abschaltbar) und mit cdn.linefm.de (Sender-Logos). Der Ablauf ist in [Datenfluss der Einwilligung](consent-data-flow.md) beschrieben.
 
 ### Sammelt die App Statistik oder Absturzberichte?
 
-Nur, wenn der Betreiber das beim Bauen einschaltet, und dann erst nach deiner Einwilligung. Ein Widerruf stoppt beides. In der Web-Version kann zusätzlich Google Analytics dazukommen, ebenfalls nur nach eigener Zustimmung. Details: [Telemetrie](../telemetry.md).
+Nur, wenn LINEFM das in der App einschaltet, und dann erst nach deiner Zustimmung. Ein Widerruf stoppt beides. In der Web-Version kann zusätzlich Google Analytics dazukommen, ebenfalls nur nach eigener Zustimmung. Details: [Telemetrie](../telemetry.md).
 
 ### Welche Sprachen gibt es?
 
@@ -34,25 +34,25 @@ Deutsch und Englisch. Steht dein Gerät auf einer anderen Sprache, zeigt die App
 
 ### Kann ich die App mit Screenreader oder Tastatur bedienen?
 
-Die App ist mit Tastatur bedienbar und für Screenreader ausgezeichnet. Mit echten Screenreadern ist sie noch nicht geprüft. Was geht und was fehlt: [Barrierefreiheit](../../.github/ACCESSIBILITY.md).
+Die App lässt sich mit der Tastatur bedienen, und die Bedienelemente haben Beschriftungen für Screenreader. Ein Test mit echten Screenreadern steht noch aus. Was geht und was fehlt: [Barrierefreiheit](../../.github/ACCESSIBILITY.md).
 
 ### Wie prüfe ich, ob ein Download echt ist?
 
-Jede Release-Datei hat eine cosign-Signatur und eine GitHub-Attestierung, dazu liegen Prüfsummen und eine SBOM bei. Die Befehle stehen in [Release-Dateien prüfen](../RELEASE-VERIFICATION.md).
+Jede Datei ist digital unterschrieben, und zu jeder gibt es eine Prüfsumme, mit der du feststellst, ob sie unverändert ist. Wie das geht, steht in [Release-Dateien prüfen](../RELEASE-VERIFICATION.md).
 
 ### Warum warnt macOS beim Öffnen?
 
-Das DMG aus den Releases ist nicht signiert. Wie du es trotzdem öffnest, steht in der [Öffnen-Anleitung](../../packaging/macos/README.txt).
+Die Mac-Datei (DMG) ist nicht bei Apple registriert, deshalb warnt macOS. Wie du es trotzdem öffnest, steht in der [Öffnen-Anleitung](../../packaging/macos/README.txt).
 
 ### Aktualisiert sich die App am Computer selbst?
 
-Die direkten Downloads haben einen Desktop-Updater, der ab Werk aus ist. Ist er eingeschaltet, fragt er vor dem Herunterladen und vor dem Starten nach und prüft den Installer gegen `SHA256SUMS.txt`. Store-Fassungen haben ihn nie. Details: [Desktop-Updater](desktop-updater.md).
+Ab Werk nicht. Die Downloads von GitHub enthalten eine Update-Funktion, die ausgeschaltet ist. Ist sie an, fragt sie vor dem Herunterladen und vor der Installation nach und prüft vorher, ob die Datei echt ist. Versionen aus einem Store aktualisiert der Store. Details: [Desktop-Updater](desktop-updater.md).
 
 ## Für Betreiber
 
 ### Was muss ich vor dem Start erledigen?
 
-Konten einrichten und schriftlich freigeben, Programmierarbeit ist keine nötig. Die Schritte stehen in der [Betreiber-Strecke](operator-path.md), in der [Einrichtung](../SETUP.md) und in der [Freigabe-Checkliste](../RELEASE-CHECKLIST.md).
+Konten einrichten und schriftlich freigeben. Programmieren musst du nichts. Die Schritte stehen in der [Betreiber-Strecke](operator-path.md), in der [Einrichtung](../SETUP.md) und in der [Freigabe-Checkliste](../RELEASE-CHECKLIST.md).
 
 ### Wie ändere ich die Senderliste?
 
@@ -64,7 +64,7 @@ Lege `config/trustpilot.yaml` mit `profileUrl` an. Mit `businessUnitId` und `tem
 
 ### Wie schalte ich Statistik und Absturzberichte ein?
 
-Über `UMAMI_URL`, `UMAMI_WEBSITE_ID` und `SENTRY_DSN` in `config/app.yaml` bzw. in den Variablen der CI. Alle Schlüssel stehen in der [Konfigurationsreferenz](config-reference.md#appyaml), den Betrieb beschreibt [Telemetrie](../telemetry.md).
+Über `UMAMI_URL`, `UMAMI_WEBSITE_ID` und `SENTRY_DSN` in `config/app.yaml` oder in den Variablen der automatischen Builds auf GitHub (CI). Alle Schlüssel stehen in der [Konfigurationsreferenz](config-reference.md#appyaml), den Betrieb beschreibt [Telemetrie](../telemetry.md).
 
 ### Darf ich Passwörter in die Konfiguration schreiben?
 
@@ -72,7 +72,7 @@ Nein. Alle Werte landen lesbar in der fertigen App. Trag dort nur öffentliche K
 
 ### Wie veröffentliche ich in den Stores?
 
-Über die Store-Workflows (Google Play, Microsoft Store, Snap Store, Vorbereitung für Flathub). Sie laufen erst, wenn die passenden Secrets gesetzt sind. Reihenfolge und Grenzen: [Store-Pipelines](../stores-pipelines.md).
+Über automatische Abläufe auf GitHub für Google Play, Microsoft Store und Snap Store, dazu eine Vorbereitung für Flathub. Sie laufen erst, wenn die Zugangsdaten der Store-Konten als Secrets hinterlegt sind. Reihenfolge und Grenzen: [Store-Pipelines](../stores-pipelines.md).
 
 ### Wo hoste ich die Web-Version?
 

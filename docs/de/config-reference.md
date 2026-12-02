@@ -8,7 +8,7 @@ Alle Dateien in `config/` mit jedem Schlüssel auf einen Blick. Grundlage sind d
 - Echte Dateien bleiben lokal. Ausnahmen: `stations.yaml` liegt gefüllt im Repository, `trustpilot.yaml` gehört ins Repository.
 - Alle Werte landen lesbar in der fertigen App. Trag nur öffentliche Kennungen ein.
 - `dart run tool/check_config.dart` prüft jede Datei: Kommentar über jedem Schlüssel, keine unbekannten Schlüssel, Typ, Format und in Beispieldateien genau der Standardwert. Unbekannte Dateien im Ordner sind ein Fehler.
-- `dart run tool/check_config.dart --defines config/app.json` (lokal, auch über `tool/build.ps1` bzw. `tool/build.sh`) oder `.github/actions/write-config` (CI) erzeugen daraus die Bauwerte. Gebaut wird mit `--dart-define-from-file=config/app.json`.
+- `dart run tool/check_config.dart --defines config/app.json` (lokal, auch über `tool/build.ps1` oder `tool/build.sh`) oder `.github/actions/write-config` (CI) erzeugen daraus die Bauwerte. Gebaut wird mit `--dart-define-from-file=config/app.json`.
 
 Spalte „Pflicht“: so steht es im Kommentar der Beispieldatei. Das Prüfwerkzeug selbst prüft Typ und Format; ein leerer Text ist dort überall erlaubt, wo das Format `^$|…` zulässt.
 
@@ -27,7 +27,7 @@ Spalte „Pflicht“: so steht es im Kommentar der Beispieldatei. Das Prüfwerkz
 
 ## app.yaml
 
-Vorlage `config/app.example.yaml`. Die App liest die Werte in `lib/core/config/app_config.dart` über `String.fromEnvironment` bzw. `bool.fromEnvironment` unter demselben Namen. Die CI nimmt die Werte aus Variablen und Secrets der Repository-Einstellungen ([Einrichtung](../SETUP.md)).
+Vorlage `config/app.example.yaml`. Die App liest die Werte in `lib/core/config/app_config.dart` über `String.fromEnvironment` oder `bool.fromEnvironment` unter demselben Namen. Die CI nimmt die Werte aus Variablen und Secrets der Repository-Einstellungen ([Einrichtung](../SETUP.md)).
 
 | Schlüssel | Typ | Pflicht | Format / Werte | Standard | Wirkung |
 |---|---|---|---|---|---|

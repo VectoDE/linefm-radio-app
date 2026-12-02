@@ -18,7 +18,7 @@ The app has no backend, no database and no accounts. There is nothing to back up
 | Telemetry (Umami, GlitchTip, Sentry, Firebase) | Depends on the setup | No statistics. The app keeps running. |
 | GitHub (source code, releases, CI) | GitHub | No new releases. Versions already shipped keep running. |
 
-The station list is fixed in the app. If a stream link changes at laut.fm, only an app update helps (see [ADR 0003](../adr/0003-station-list-fixed-in-code.md)).
+The station list is fixed in the app. If a stream link changes at laut.fm, only an app update helps (see [ADR 0003](adr/0003-station-list-fixed-in-code.md)).
 
 ## Monitoring (uptime monitor)
 

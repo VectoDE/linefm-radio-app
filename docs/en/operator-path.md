@@ -1,6 +1,6 @@
 # Operator path: from the first account to live operation
 
-This page is the common thread for LineFM Studios as operator. It walks through everything between "nothing set up" and "runs day to day" in the right order and points to the detailed guide at each stop. The details live there, not here. Links to guides that exist only in German are marked (German).
+This page walks LineFM Studios as operator through everything between "nothing set up" and "runs day to day", in the right order. For each step it links to the detailed guide.
 
 German version: [operator-path.md](../de/operator-path.md)
 
@@ -35,7 +35,7 @@ Everything that adapts the app to your project lives in `config/`: station list,
 
 | Task | Guide |
 |---|---|
-| All files and keys | [Configuration](configuration.md), [Trustpilot switch](configuration.md), [config/README.md](../../config/README.md) (German) |
+| All files and keys | [Configuration](configuration.md), [Trustpilot switch](configuration.md), [config/README.md](config-folder.md) |
 | Add, change or remove stations | [Manage stations](managing-stations.md) |
 | Statistics and crash reports | [Telemetry](telemetry.md), [Consent data flow](consent-data-flow.md) |
 
@@ -50,7 +50,7 @@ GitHub builds every platform for you, with nothing to install. If you prefer to 
 | Build in GitHub Actions, no installation | [Build and run, part A](build-and-run.md#part-a-let-github-build-it-no-installation) |
 | Build locally | [Build and run, part B](build-and-run.md#part-b-build-locally-yourself) |
 | macOS first launch | [Build and run: macOS](build-and-run.md) |
-| What the workflows do | [CI and releases](../CI.md#english) |
+| What the workflows do | [CI and releases](ci.md) |
 
 ## 4. Stores and web
 
@@ -61,8 +61,8 @@ GitHub builds every platform for you, with nothing to install. If you prefer to 
 | Microsoft Store | [Setup, 7. Partner Center](setup-guide.md#7-microsoft-partner-center-windows-store) |
 | Flathub and Snap Store | [Setup, 8. Linux](setup-guide.md#8-linux-flathub-and-snap-store) |
 | Apple (later) | [Setup, 15. Apple](setup-guide.md#15-apple-later-apple-round) |
-| Privacy disclosures per store | [Store privacy disclosures](../STORE-PRIVACY-DISCLOSURES.md) (German) |
-| Store texts, images, screenshots | [Store texts](../STORE-LISTINGS.md) (German) |
+| Privacy disclosures per store | [Store privacy disclosures](store-privacy-disclosures.md) |
+| Store texts, images, screenshots | [Store texts](store-listings.md) |
 | Which workflow delivers where | [Store and deploy pipelines](stores-pipelines.md) |
 | Store policies | [Store policies](../STORE-POLICIES.md) |
 

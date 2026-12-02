@@ -65,7 +65,7 @@ What is in which artifact, matched against the run of 21 Nov 2026 ([run 44909292
 | `dist-linux` | `...-linux-x64.tar.gz`, `...-linux-x64.deb`, `...-linux-x64.rpm`, `...-linux-x64.AppImage` (the app), `...-linux-x64-setup.AppImage` (installer) | 14 MB (state before deb, rpm and AppImage; larger since) |
 | `dist-macos` | `...-macos.dmg` (only with the tick at macOS and iOS) | 29 MB |
 
-State of this run: Android, Web, Windows, Linux and macOS were green. The iOS check was red. It is a compile check only and delivers no file (see A6). The error is being fixed in a separate change proposal; the fix sets iOS 16 as the minimum version. Whether it is green afterwards, you can see in the run list under Actions.
+State of this run: Android, Web, Windows, Linux and macOS were green. The iOS check was red. It is a compile check only and delivers no file (see A5, iOS). The error is being fixed in a separate change proposal; the fix sets iOS 16 as the minimum version. Whether it is green afterwards, you can see in the run list under Actions.
 
 Windows MSIX: `build.yml` puts an MSIX file into the artifact (shown in [run 44953548872](https://github.com/VectoDE/linefm-radio-app/actions/runs/44953548872)). If it is missing, the step fails. Without a signature it cannot be installed (see below). Use the installer (`...-setup.exe`) or the ZIP.
 

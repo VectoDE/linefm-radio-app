@@ -326,12 +326,12 @@ The step numbers stay stable. Work through them in this order if you do not want
 - What: decide these five things before you work through sections 2 to 5 and 9. They determine which contracts, legal texts and accounts you need.
   1. Hosting of the web app (step 5.1). This is the place on the internet where the web version of the app lives. The host later appears in the legal notice and the privacy policy. Main route and expectation: Plesk (the management interface of your web host, where you create websites, subdomains and mailboxes). Alternative: Cloudflare Pages.
      - Finding of 27.11.2026: `linefm.de`, `www.linefm.de`, `cdn.linefm.de` and `webmail.linefm.de` all sit on the same Plesk server in Frankfurt am Main. The host is synlinq.de or aarisno.de. The measurements are in Appendix G, section 1.6.
-     - Reason: the server exists. You create `app.linefm.de` there as a subdomain (step 5.1, [hosting-plesk.md](../hosting-plesk.md), `deploy/plesk/`). You need no second provider and no DNS move.
+     - Reason: the server exists. You create `app.linefm.de` there as a subdomain (step 5.1, [hosting-plesk.md](hosting-plesk.md), `deploy/plesk/`). You need no second provider and no DNS move.
      - Alternative: Cloudflare Pages is free and stays fully described. It would only need one additional entry at the host (step 4.1).
      - Only you can answer three questions (enter the answers in Appendix D): where did you buy `linefm.de` (it is on the invoice)? Do you have access to the Plesk account, yes or no? Who looks after the domain's mail technically?
      - Plesk is the main route. Confirm that with the developer before step 5.1 starts. Cloudflare Pages stays as the alternative.
   2. Statistics and crash reports (section 9, together called "telemetry": anonymous usage numbers and reports on crashes of the app), optional. Recommendation: no. The app works fully without, and the decision can be changed later.
-     - Without telemetry (the case "without", case A in [STORE-PRIVACY-DISCLOSURES.md](../STORE-PRIVACY-DISCLOSURES.md)), the data processing for telemetry (step 2.4), several placeholders and many entries in the store forms drop out.
+     - Without telemetry (the case "without", case A in [STORE-PRIVACY-DISCLOSURES.md](store-privacy-disclosures.md)), the data processing for telemetry (step 2.4), several placeholders and many entries in the store forms drop out.
      - If you want it after all, you choose a provider. Hosted services (Sentry, Firebase) need no server of their own. Self-hosted services (Umami, Sentry in the GlitchTip variant) need a server of their own with Docker, which Cloudflare Pages does not offer. Whether the Plesk server of `linefm.de` can do that is not yet settled.
   3. Which stores first: Google Play, Microsoft, Flathub and Snap are the first scope, Apple later (section 15). Every additional store means: one account, one set of forms, one review.
   4. Registrar and DNS provider of `linefm.de`. The registrar is the company where you bought the domain. The DNS provider manages the domain's address records. Both can be the same company but do not have to be. The address records are currently answered by the host's server, not by Cloudflare. Where you bought the domain is on the invoice or in the registrar account. You need it for 4.1, 8.1 and 19.1. If you do not know it, ask the developer.
@@ -384,11 +384,9 @@ Everything here is a preliminary check, not legal advice. Have the wording and c
 - What: clarify in writing whether the music rights for playback through an app of your own are covered, and whether a licence exists for the stations through laut.fm. GEMA and GVL are the collecting societies that manage music rights. You send the sample email below to laut.fm and file the reply.
 - Why: the app uses the public laut.fm interface (titles, listener count, streams). Without confirmation a legal risk remains.
 - Where to enter it: reply in Part A4 and A5 of the release checklist. The legal notice deliberately contains no statement such as "own licence".
-- Sample email (to the address under "Where to get it", sender: LineFM Studios; subject: "Anfrage zur Wiedergabe der laut.fm-Streams in einer eigenen App"). The email goes to a German-speaking recipient, so the German text is given first, followed by an English translation for reference:
+- Sample email (to the address under "Where to get it", sender: LineFM Studios; subject: "Playing laut.fm streams in our own app"). The recipient speaks German; the German version is in [SETUP.md](../SETUP.md), section 2.1:
 
-  > Guten Tag, wir sind LineFM Studios und betreiben die App "LINEFM Radio" (Android, Windows, Linux, Web). Die App spielt die öffentlichen laut.fm-Streams unserer Sender ab und zeigt Titel, Hörerzahl und Sendeplan aus der öffentlichen laut.fm-Schnittstelle. Bitte bestätigen Sie uns schriftlich, ob die Wiedergabe der Streams in einer eigenen App eines Dritten durch Ihre Lizenzverträge mit GEMA und GVL abgedeckt ist, und ob Sie der Nutzung der Schnittstelle in dieser Form zustimmen. Falls Bedingungen gelten (Namensnennung, Logos), nennen Sie uns diese bitte. Vielen Dank und freundliche Grüße, [Name, Funktion, Telefon]
-
-  > English translation: Hello, we are LineFM Studios and run the app "LINEFM Radio" (Android, Windows, Linux, web). The app plays the public laut.fm streams of our stations and shows titles, listener count and schedule from the public laut.fm interface. Please confirm to us in writing whether playing the streams in an app of a third party is covered by your licence agreements with GEMA and GVL, and whether you agree to the use of the interface in this form. If conditions apply (naming, logos), please tell us. Thank you and kind regards, [name, function, phone]
+  > Hello, this is LineFM Studios. We run the app "LINEFM Radio" on Android, Windows, Linux and the web. It plays the public laut.fm streams of our stations and shows the current title, listener count and schedule from the public laut.fm interface. Could you confirm in writing whether your licence agreements with GEMA and GVL cover playing these streams in a third-party app like ours? Please also let us know whether you agree to us using the interface this way, and whether any conditions apply, such as credits or logos. Thank you. Best regards, [name, role, phone]
 
   The email is a suggestion and does not replace legal advice. Check it before sending and file the reply with the date.
 - Where to get it: you obtain the written confirmation on GEMA and GVL from laut.fm, because the agreement is with you (address according to the release checklist: `team@laut.fm`. Check it before sending against the legal notice on <https://laut.fm>. If it differs, take the address from the legal notice and tell the developer). The question is whether playing the streams in an app of a third party falls under laut.fm's licence agreements with GEMA and GVL.
@@ -402,11 +400,9 @@ Everything here is a preliminary check, not legal advice. Have the wording and c
 - What: have it confirmed that names, logos and streams of these two stations may run in the app. The texts call them "partner stations".
 - Why: according to our research they are not LINEFM stations at laut.fm. Using them needs an explicit release.
 - Where to enter it: Part A1 and A5 of the release checklist.
-- Sample email (one per station; subject: "Freigabe zur Nutzung von Name, Logo und Stream in der LINEFM-App"). German text first, English translation for reference after it:
+- Sample email (one per station; subject: "Permission to use your station name, logo and stream in the LINEFM app"). The German version is in [SETUP.md](../SETUP.md), section 2.2:
 
-  > Guten Tag, LineFM Studios betreibt die App "LINEFM Radio". Wir möchten Ihren Sender [Name] als Partnersender in der App zeigen: Sendername, Logo und Stream-Adresse, Wiedergabe über die App und die Web-App `app.linefm.de`. Bitte bestätigen Sie uns schriftlich, dass wir Name, Logo und Stream in dieser Form in der App und in den Store-Einträgen (Google Play, Microsoft Store, Flathub, Snap Store) nutzen dürfen, und ob dafür Bedingungen gelten. Eine Antwort per E-Mail genügt. Freundliche Grüße, [Name, Funktion]
-
-  > English translation: Hello, LineFM Studios runs the app "LINEFM Radio". We would like to show your station [name] as a partner station in the app: station name, logo and stream address, playback through the app and the web app `app.linefm.de`. Please confirm to us in writing that we may use name, logo and stream in this form in the app and in the store listings (Google Play, Microsoft Store, Flathub, Snap Store), and whether conditions apply. A reply by email is enough. Kind regards, [name, function]
+  > Hello, LineFM Studios runs the app "LINEFM Radio". We would like to list your station [name] in the app as a partner station, with its name, logo and stream address, playable in the app and in the web app `app.linefm.de`. Could you confirm in writing that we may use the name, logo and stream this way, both in the app and in our store listings (Google Play, Microsoft Store, Flathub, Snap Store)? Please also tell us if any conditions apply. A reply by email is enough. Best regards, [name, role]
 
   You file the reply with the date (step 17.8).
 - Where to get it: contact persons at the two stations (station operators). The developer has no address. You find it in the legal notice on the station's website; if you find none there, ask the developer.
@@ -420,11 +416,9 @@ Everything here is a preliminary check, not legal advice. Have the wording and c
 - What: confirm use of the RadioGruppe logo. It is bundled unchanged in the app (no retrieval from radiogruppe.de). The note "LINEFM ist ein Angebot der RadioGruppe Deutschland im Auftrag der LINEFM Gruppe" ("LINEFM is an offering of RadioGruppe Deutschland on behalf of LINEFM Gruppe") stays; the wording "official app of the RadioGruppe" does not, as long as you do not confirm it.
 - Why: trademark law and truthful statements in the stores.
 - Where to enter it: Part A1 and C of the release checklist.
-- Sample email (to the RadioGruppe; subject: "Nutzung des RadioGruppe-Logos in der LINEFM-App"). German text first, English translation for reference after it:
+- Sample email (to the RadioGruppe; subject: "Use of the RadioGruppe logo in the LINEFM app"). The German version is in [SETUP.md](../SETUP.md), section 2.3:
 
-  > Guten Tag, in der App "LINEFM Radio" von LineFM Studios wird das Logo der RadioGruppe Deutschland unverändert als gebündelte Datei verwendet und mit dem Hinweis "LINEFM ist ein Angebot der RadioGruppe Deutschland im Auftrag der LINEFM Gruppe" angezeigt. Bitte bestätigen Sie uns schriftlich, dass wir das Logo in dieser Form nutzen dürfen. Freundliche Grüße, [Name, Funktion]
-
-  > English translation: Hello, in the app "LINEFM Radio" by LineFM Studios, the logo of RadioGruppe Deutschland is used unchanged as a bundled file and shown with the note "LINEFM ist ein Angebot der RadioGruppe Deutschland im Auftrag der LINEFM Gruppe". Please confirm to us in writing that we may use the logo in this form. Kind regards, [name, function]
+  > Hello, the app "LINEFM Radio" by LineFM Studios includes the RadioGruppe Deutschland logo as an unchanged, bundled file. It appears next to the line "LINEFM ist ein Angebot der RadioGruppe Deutschland im Auftrag der LINEFM Gruppe" (LINEFM is an offering of RadioGruppe Deutschland on behalf of LINEFM Gruppe). Could you confirm in writing that we may use the logo this way? Best regards, [name, role]
 - Where to get it: the RadioGruppe sends you the confirmation. The email goes to the contact person from the legal notice of <https://radiogruppe.de>. If you find none there, ask the developer.
 - Check: the confirmation is on file. The privacy section on the logos (step 3.4) has been read and approved by the lawyer or by you.
 - If it does not work: no confirmation: the reference to the RadioGruppe stays neutrally worded, and the developer removes the logo.
@@ -661,10 +655,10 @@ The web app consists only of files. The main route is Plesk (step 1.6). Every gu
 
 - Who: developer sets up, operator creates the accounts at the host.
 - What: confirm the route from step 1.6 and set it up. The main route is Plesk; Cloudflare Pages and the two server routes are alternatives.
-  1. [Plesk](../hosting-plesk.md) (`deploy/plesk/`): main route. `linefm.de` sits on a Plesk server, and `app.linefm.de` is created there as a subdomain (step 4.1, finding in Appendix G, section 1.6).
-  2. [Cloudflare Pages](../hosting-cloudflare.md) (`deploy/cloudflare/`): alternative, free and without a server of your own, account: <https://dash.cloudflare.com/sign-up>. The domain is not at Cloudflare; it only needs a CNAME at the host.
-  3. [nginx on your own server](../hosting-nginx.md) (`deploy/nginx/`).
-  4. [Docker with Traefik](../hosting-traefik.md) (`deploy/traefik/`).
+  1. [Plesk](hosting-plesk.md) (`deploy/plesk/`): main route. `linefm.de` sits on a Plesk server, and `app.linefm.de` is created there as a subdomain (step 4.1, finding in Appendix G, section 1.6).
+  2. [Cloudflare Pages](hosting-cloudflare.md) (`deploy/cloudflare/`): alternative, free and without a server of your own, account: <https://dash.cloudflare.com/sign-up>. The domain is not at Cloudflare; it only needs a CNAME at the host.
+  3. [nginx on your own server](hosting-nginx.md) (`deploy/nginx/`).
+  4. [Docker with Traefik](hosting-traefik.md) (`deploy/traefik/`).
 - Why: this is where the web version runs. The host appears as `{{HOSTING_ANBIETER}}` in the legal notice and the privacy policy.
 - Where to enter it: depending on the route, in the respective guide.
 - Where to get it: your Plesk server (your host gives you the access data, see step 1.7), your Cloudflare account or your own server.
@@ -828,7 +822,7 @@ Sources: [Play Console](https://play.google.com/console), signing in [packaging/
   6. Advertising ID declaration: "no". This is only true if the developer has checked it. Ask them to confirm before you answer.
   7. News app "no" (according to Google, media streaming apps do not count, <https://support.google.com/googleplay/android-developer/answer/10523915>), government app "no", financial features "no", health "no".
   8. You open each declaration via "Start declaration" (or "Manage"). Completed ones move from the "Needs attention" tab to "Actioned". A "Permissions declaration form" exists only for sensitive permissions. Google evaluates it when you add the bundle. The Console itself shows which further declarations it asks for. According to the Google documentation, Privacy policy, Ads, Sign-in details, Target audience and content, and Content ratings are mandatory.
-  9. Suggested answers for the age questionnaire (IARC), derived from [STORE-POLICIES.de.md](../STORE-POLICIES.de.md) and [STORE-PRIVACY-DISCLOSURES.md](../STORE-PRIVACY-DISCLOSURES.md). The topic areas are the usual ones:
+  9. Suggested answers for the age questionnaire (IARC), derived from [STORE-POLICIES.de.md](../STORE-POLICIES.de.md) and [STORE-PRIVACY-DISCLOSURES.md](store-privacy-disclosures.md). The topic areas are the usual ones:
 
      | Topic | Answer | Reason |
      |---|---|---|
@@ -874,7 +868,7 @@ Sources: [Play Console](https://play.google.com/console), signing in [packaging/
   The names of the Android permissions behind them and the alarm setting of the alarm clock are in Appendix G, section 6.6.
 - Why: Google does not let apps built for Android 14 or newer through without this declaration. The full-screen permission (the alarm turns on the screen) is granted by default only to calling and alarm apps. Risk: for a radio app, Google can reject the declaration. The developer then removes the permission, and the alarm sounds without the full-screen display. According to Google, an alternative is to ask the user for permission and continue sensibly without it. You agree on this with the developer (<https://support.google.com/googleplay/android-developer/answer/13392821>, retrieved 27.11.2026).
 - Where to enter it: Play Console > "Monitor and improve" > "Policy and programs" > "App content", there the declarations on foreground services and full-screen notifications. According to Google, the foreground service declaration applies to apps targeting Android 14 and higher.
-- Where to get it: Ready-made texts in German and English, the Console fields and the script for the demo video are in [STORE-LISTINGS.md](../STORE-LISTINGS.md), section "Play-Console-Deklarationen" (Play Console declarations). You record the video yourself, for example with the screen recording of your Android phone (notes there). Upload it to YouTube (<https://studio.youtube.com> > "Create" > "Upload videos"), set the visibility to "Unlisted" and copy the link.
+- Where to get it: Ready-made texts in German and English, the Console fields and the script for the demo video are in [STORE-LISTINGS.md](store-listings.md), section "Play-Console-Deklarationen" (Play Console declarations). You record the video yourself, for example with the screen recording of your Android phone (notes there). Upload it to YouTube (<https://studio.youtube.com> > "Create" > "Upload videos"), set the visibility to "Unlisted" and copy the link.
 - Content of the foreground service declaration: for each type, the use case, what the user notices when the system stops the service, and a video. For the full-screen notification, the app asks the user for permission, because since 22.01.2025 only calling and alarm apps get the permission by default.
 - Video for the declaration: this is a different video from the promo video in the store listing (step 6.7).
   1. A link to a video is required, not a file upload ("Include a link to a video demonstrating each foreground service feature", <https://support.google.com/googleplay/android-developer/answer/13392821>, retrieved 27.11.2026).
@@ -892,7 +886,7 @@ Sources: [Play Console](https://play.google.com/console), signing in [packaging/
 - Who: Operator enters the data. The developer supplies texts and images.
 - What: Short description (80 characters) and long description in German and English, graphics, category "Music & Audio".
 - Why: Everyone sees this in the store.
-- Where to enter it: Play Console > "Grow users" > "Store presence" > "Main store listing" (<https://support.google.com/googleplay/android-developer/answer/9859152>, <https://support.google.com/googleplay/android-developer/answer/9866151>, retrieved 27.11.2026; category and tags under "Store settings"). Texts from [STORE-LISTINGS.md](../STORE-LISTINGS.md). Required for publishing:
+- Where to enter it: Play Console > "Grow users" > "Store presence" > "Store listings" (<https://support.google.com/googleplay/android-developer/answer/9859152>, <https://support.google.com/googleplay/android-developer/answer/9866151>, retrieved 27.11.2026; category and tags under "Store settings"). Texts from [STORE-LISTINGS.md](store-listings.md). Required for publishing:
   1. At least two screenshots across all device types. Phone: 2 to 8 screenshots, PNG or JPEG (24-bit, no alpha), each at most 8 MB, edge length 320 to 3840 px, the long side at most 2.3 times as long as the short side. The developer supplies the finished images according to section 14 (aspect ratio 16:9 to 9:16). You only upload them, so the dimensions are right.
   2. A feature graphic 1024 x 500 (the large image at the top of the store page; JPEG or 24-bit PNG without alpha, that is, without transparency, with alt text).
   3. Icon 512 x 512 (32-bit PNG with alpha, at most 1024 KB), located at `assets/branding/play_store_512.png`. More in section 14.
@@ -901,7 +895,7 @@ Sources: [Play Console](https://play.google.com/console), signing in [packaging/
   2. Visibility: public or "unlisted", not private. No age restriction. Ads must be disabled (in YouTube Studio on the video under "Monetization" set to "Off"). The video must be embeddable on Google Play. Landscape and portrait are possible. For portrait, without black side bars.
   3. Google does not state a maximum length. Only the first 30 seconds play automatically and muted, depending on device and connection. Recommendation, not a requirement: a real in-app experience in the first 10 seconds, at least 80 percent user experience, localize the video and add subtitles.
 - Where to get it: STORE-LISTINGS.md, section "Google Play".
-- Check: The preview of the store page (in the Play Console on the "Main store listing" page) shows all fields without errors.
+- Check: The preview of the store page (in the Play Console on the "Store listings" page) shows all fields without errors.
 - If it doesn't work: A graphic is rejected: check dimensions, file format and alpha channel (icon with alpha, feature graphic without alpha). Short description too long: at most 80 characters, no emojis or symbols. Changes to category and tags can take up to 24 hours. A preview video must be a single public or unlisted YouTube URL.
 - Only for follow-up questions: store rules [G-06](../STORE-POLICIES.de.md#g-06), [G-29](../STORE-POLICIES.de.md#g-29)
 - [ ] done
@@ -916,7 +910,7 @@ Sources: [Play Console](https://play.google.com/console), signing in [packaging/
   4. On the dashboard click "Apply for production" (German "Zugriff auf Produktion beantragen") and fill in the three sections "About your closed test", "About your app/game" and "About your production readiness". Do not leave without "Next" or "Apply", otherwise your entries are lost.
   For Android Auto you need a test track anyway (step 6.10).
 - Why: Google requires this for personal accounts before the first release. The requirement applies to personal developer accounts created after 13.11.2023: at least 12 testers, each opted in for 14 days continuously (<https://support.google.com/googleplay/android-developer/answer/14151465>, retrieved 27.11.2026). LineFM Studios uses an organization account, for which the page names no such requirement. If the Console shows the notice anyway, the Console decides.
-- Where to enter it: Play Console > "Test and release" > "Testing" > "Closed testing". Invitation text and tester list template in [STORE-LISTINGS.md](../STORE-LISTINGS.md). Store tester email addresses only as long as the test runs. You find tester feedback under "Monitor and improve" > "Ratings and reviews" > "Testing feedback".
+- Where to enter it: Play Console > "Test and release" > "Testing" > "Closed testing". Invitation text and tester list template in [STORE-LISTINGS.md](store-listings.md). Store tester email addresses only as long as the test runs. You find tester feedback under "Monitor and improve" > "Ratings and reviews" > "Testing feedback".
 - Where to get it: Your contacts.
 - Check:
   1. You recognize the requirement because "Production" ("Test and release" > "Production") and "Pre-registration" ("Test and release" > "Testing" > "Pre-registration") stay disabled until the test requirements are met. The open test is under "Test and release" > "Testing" > "Open testing".
@@ -993,7 +987,7 @@ Sources: [Play Console](https://play.google.com/console), signing in [packaging/
 - What: In the field for review notes write: no sign-in needed; where the alarm is set; how Chromecast and Android Auto are tested; origin of the content (laut.fm agreement, step 17.7).
 - Why: Reviewers who cannot find a feature reject the app.
 - Where to enter it: Play Console > "Monitor and improve" > "Policy and programs" > "App content" > "Sign-in details" (field "Any other instructions" for notes). Microsoft: Partner Center > the app > submission > "Submission options" > "Notes for certification" (step 7.5).
-- Where to get it: Suggested texts in [STORE-LISTINGS.md](../STORE-LISTINGS.md).
+- Where to get it: Suggested texts in [STORE-LISTINGS.md](store-listings.md).
 - Check: The Google field is filled in. The Microsoft field follows in step 7.5.
 - If it doesn't work: The details are rejected: correct them under "Manage", "Save", then in "Publishing overview" click "Send for review" under "Changes ready to send for review" (review status: step 6.5). The content of the review notes is our recommendation, not a Google requirement. The Microsoft notes are in step 7.5.
 - Only for follow-up questions: store rules [G-30](../STORE-POLICIES.de.md#g-30), [M-03](../STORE-POLICIES.de.md#m-03), [M-22](../STORE-POLICIES.de.md#m-22)
@@ -1033,10 +1027,10 @@ Source: [packaging/windows/README.md](../../packaging/windows/README.md).
 ### 7.2 License of the Windows playback library
 
 - Who: Operator with the lawyer. The developer supplies the technical details.
-- What: The Windows version plays audio through the prebuilt library libmpv (a third-party component that plays audio). Its license (an open-source license with obligations, GPL or LGPL depending on how it is built, see Appendix F) must be settled before the Microsoft Store. The technical part is done: the Windows file we ship is built as LGPL. The evidence is in [THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md), section "Windows: Prüfung der libmpv" (Windows: libmpv review). Only the legal assessment by the lawyer remains open.
+- What: The Windows version plays audio through the prebuilt library libmpv (a third-party component that plays audio). Its license (an open-source license with obligations, GPL or LGPL depending on how it is built, see Appendix F) must be settled before the Microsoft Store. The technical part is done: the Windows file we ship is built as LGPL. The evidence is in [THIRD-PARTY-LICENSES.md](third-party-licenses.md), section "Windows: Prüfung der libmpv" (Windows: libmpv review). Only the legal assessment by the lawyer remains open.
 - Why: Depending on the license, obligations apply, for example shipping source code or the license text. That can conflict with the proprietary app.
 - Where to enter it: Enter the result in the [release checklist](release-checklist.md), part C.
-- Where to get it: Lawyer, with the license list from [THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md).
+- Where to get it: Lawyer, with the license list from [THIRD-PARTY-LICENSES.md](third-party-licenses.md).
 - Check: The technical review is complete (see above). The written assessment by the lawyer is still missing before you can tick this off.
 - If it doesn't work: If the license is not compatible, the developer looks for another approach. Until then, no submission to the Microsoft Store.
 - [ ] done
@@ -1063,7 +1057,7 @@ Source: [packaging/windows/README.md](../../packaging/windows/README.md).
 
 - Who: Operator enters the data. The developer supplies texts and images.
 - What: In the Partner Center (<https://aka.ms/submitwindowsapp>) click `LINEFM Radio` and open the submission. Fill in these items there:
-  1. Description and 300 x 300 logo, at least one screenshot. Texts from [STORE-LISTINGS.md](../STORE-LISTINGS.md), section "Microsoft Store". Screenshots must be real PNG files and show the current version. Also check visible song titles in screenshots, they must fit the rating of 13 and older.
+  1. Description and 300 x 300 logo, at least one screenshot. Texts from [STORE-LISTINGS.md](store-listings.md), section "Microsoft Store". Screenshots must be real PNG files and show the current version. Also check visible song titles in screenshots, they must fit the rating of 13 and older.
   2. Age rating: page "Age ratings", answer the IARC questionnaire (the same set of questions as at Google, take the answers from step 6.5), then "Save and generate". The rating results from the answers, you do not choose a fixed 13+. The wanted rating is 13 and older, as in all stores. Whether it comes out that way, you check afterwards and decide with the lawyer (step 17.10, open).
   3. Privacy URL: page "Properties", section "Privacy policy". For desktop apps it is always required, according to Microsoft. The address `https://app.linefm.de/privacy/` is at the top of section 3.
   4. Support contact: Properties, "Support info", address from step 20.1.
@@ -1073,7 +1067,7 @@ Source: [packaging/windows/README.md](../../packaging/windows/README.md).
   Sources: <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/age-ratings>, <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/enter-app-properties>, <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/manage-submission-options> (retrieved 26.11.2026).
 - Why: This is visible in the Store. Without the required fields there is no certification.
 - Where to enter it: Partner Center, submission (see What).
-- Where to get it: [STORE-LISTINGS.md](../STORE-LISTINGS.md) and step 6.5 (questionnaire).
+- Where to get it: [STORE-LISTINGS.md](store-listings.md) and step 6.5 (questionnaire).
 - Check: You see no open required fields and no red fields in the submission.
 - Check availability: before submitting, open <https://laut.fm> and <https://app.linefm.de> in the browser. Both must load. Do not submit while an outage is known.
 - If it doesn't work:
@@ -1091,7 +1085,7 @@ Source: [packaging/windows/README.md](../../packaging/windows/README.md).
 - What: When submitting in the Partner Center, explain how reviewers test the app: no sign-in needed; where the alarm is set; that the streams come from laut.fm and where the rights come from (step 17.7); that the app needs an internet connection.
 - Why: Reviewers who cannot find a feature or do not know the source of the content reject the app.
 - Where to enter it: Partner Center > the app > submission > "Submission options" > "Notes for certification". Source: <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/manage-submission-options> (retrieved 26.11.2026).
-- Where to get it: Suggested texts in [STORE-LISTINGS.md](../STORE-LISTINGS.md).
+- Where to get it: Suggested texts in [STORE-LISTINGS.md](store-listings.md).
 - Check: You see: the "Notes for certification" field is filled in, and the submission shows no red fields there. After "Submit for certification", the submission status shows "In Certification". According to Microsoft, certification takes up to three business days, after which the app needs about 15 minutes to become visible in the Store. The statuses are "In Certification", "Publishing" and "In the Store" (source: <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-certification-process>, retrieved 27.11.2026).
 - If it doesn't work: Certification fails with a question about features: read the wording of the feedback, add the missing note and submit again. The field can be edited only in an open submission.
 - [ ] done
@@ -1173,7 +1167,7 @@ Source: [packaging/flathub/README.md](../../packaging/flathub/README.md).
   3. Only after acceptance do you set the DNS record (item 1 under "Where to enter it").
 - Why: Flathub checks that you own `de.linefm.app` and needs permission to redistribute. LINEFM Radio is proprietary (not freely usable, all rights reserved). Flathub allows this if you explicitly permit redistribution. Confirm in writing (usage rights agreement, step 2.5).
 - Where to enter it:
-  1. Create the TXT record `_flathub.linefm.de` in the DNS zone of `linefm.de`, after the app has been accepted at Flathub. Verification works only once you have access to the app's Flathub repository. The invitation comes with acceptance. The sequence: submit first, open the portal after acceptance, then set the record (source: <https://docs.flathub.org/docs/for-app-authors/verification>, retrieved 29.11.2026). Detailed steps: [FLATHUB-DOMAIN-VERIFICATION.md](../FLATHUB-DOMAIN-VERIFICATION.md).
+  1. Create the TXT record `_flathub.linefm.de` in the DNS zone of `linefm.de`, after the app has been accepted at Flathub. Verification works only once you have access to the app's Flathub repository. The invitation comes with acceptance. The sequence: submit first, open the portal after acceptance, then set the record (source: <https://docs.flathub.org/docs/for-app-authors/verification>, retrieved 29.11.2026). Detailed steps: [FLATHUB-DOMAIN-VERIFICATION.md](flathub-domain-verification.md).
   2. The value (the token) is shown in the Flathub Developer Portal: sign in at <https://flathub.org>, look for "Developer Portal", choose the app, "Verification". If you cannot find the portal, the developer shows it to you. Existing TXT records of the domain stay untouched.
   3. Enter it at the DNS provider (registrar or DNS host) of `linefm.de`: name `_flathub` (or `_flathub.linefm.de`), type TXT, value the token without quotation marks. Who has the DNS access is not in the repository. You clarify that before the submission. DNS changes take some time.
   4. The developer handles the age rating, screenshots and the submission itself (Appendix G, section 8.1). You agree beforehand by email. After acceptance, Flathub invites the maintainer (the person who looks after it) to a new repo. That concerns Tim Hauke, not you: he enables two-factor authentication on GitHub and accepts the invitation within a week.
@@ -1523,7 +1517,7 @@ The information must match the privacy policy. If in doubt, have a lawyer check 
   4. Google Analytics (web only): concerns the web version, not the app.
 - Check:
   1. The answers match sections 7 and 11 of the privacy policy. Deletion and retention period as in step 17.13.
-  2. Suggested answers (details in [STORE-PRIVACY-DISCLOSURES.md](../STORE-PRIVACY-DISCLOSURES.md), section 3, derived from [RECORDS-OF-PROCESSING.md](../RECORDS-OF-PROCESSING.md)): Without telemetry (case A from step 1.6), the answer is "No data collected or shared". With telemetry (case B):
+  2. Suggested answers (details in [STORE-PRIVACY-DISCLOSURES.md](store-privacy-disclosures.md), section 3, derived from [RECORDS-OF-PROCESSING.md](records-of-processing.md)): Without telemetry (case A from step 1.6), the answer is "No data collected or shared". With telemetry (case B):
 
      | Question | Answer | Open |
      |---|---|---|
@@ -2008,12 +2002,12 @@ This is a preliminary check, not legal advice. Have a lawyer confirm every point
 ### 17.9 Licences and the /license/ page
 
 - Who: The developer.
-- What: The page `/license/` (de and en) in the web app names the app's licence and all third-party licences (libmpv and FFmpeg, two playback components in the app, and the packages from [THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md)). Its URL is in the Flathub metainfo and can appear in the store listings.
+- What: The page `/license/` (de and en) in the web app names the app's licence and all third-party licences (libmpv and FFmpeg, two playback components in the app, and the packages from [THIRD-PARTY-LICENSES.md](third-party-licenses.md)). Its URL is in the Flathub metainfo and can appear in the store listings.
 - Why: The LGPL and GPL require the licence text and a pointer to the source code of the libraries. Flathub checks the licence URL.
 - Where to enter it: Nothing by hand. The page ships with the web build. You approve the wording of the app licence (step 2.5).
 - Source: Repo.
 - Check: `https://app.linefm.de/license/` and `/license/en/` answer with 200. In the app, "Licences" opens the list.
-- If it fails: The page `/license/` does not answer with 200: The web version has not been rebuilt yet. Ask the developer to do it. A licence is missing from the list: Ask the developer. The developer adds it to [THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md).
+- If it fails: The page `/license/` does not answer with 200: The web version has not been rebuilt yet. Ask the developer to do it. A licence is missing from the list: Ask the developer. The developer adds it to [THIRD-PARTY-LICENSES.md](third-party-licenses.md).
 - Only if you need more detail: store rules [F-07](../STORE-POLICIES.de.md#f-07), [W-04](../STORE-POLICIES.de.md#w-04)
 - [ ] confirmed by the developer
 
@@ -2035,7 +2029,7 @@ This is a preliminary check, not legal advice. Have a lawyer confirm every point
 ### 17.11 Records of processing activities (Art. 30 GDPR)
 
 - Who: The operator. The developer supplies the template.
-- What: Take over the completed template [RECORDS-OF-PROCESSING.md](../RECORDS-OF-PROCESSING.md), review it and keep it as your own record. It lists every data flow: what the data is used for (purpose), on what legal basis, who receives it, whether it goes to countries outside the EU (third-country transfer) and how long it is stored.
+- What: Take over the completed template [RECORDS-OF-PROCESSING.md](records-of-processing.md), review it and keep it as your own record. It lists every data flow: what the data is used for (purpose), on what legal basis, who receives it, whether it goes to countries outside the EU (third-country transfer) and how long it is stored.
 - Why: The record is mandatory. The exemption for small businesses (Art. 30(5) GDPR) does not apply when you use telemetry, because you then process data more than occasionally. Without telemetry, the lawyer checks whether the exemption applies. The data protection supervisory authority can request the record. It is the basis for the privacy policy and the store forms.
 - Where to enter it: In your records. The template in the repo stays a template. The maintained version is kept with you.
 - Source: Template in the repo, your configuration, the DPAs from step 17.3.

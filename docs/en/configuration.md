@@ -98,7 +98,7 @@ templateId: "<24 Hexzeichen>"
 - Check: `dart run tool/check_config.dart` (https address on `www.trustpilot.com` or `de.trustpilot.com`, path `/review/<domain>`; IDs with 24 hex characters). An empty real file counts as valid and means "off".
 - Build values: `check_config --defines` and `.github/actions/write-config` read the file and set `TRUST_TRUSTPILOT_URL`, `TRUSTPILOT_BUSINESS_UNIT_ID`, `TRUSTPILOT_TEMPLATE_ID`; `tool/web_postbuild.dart` derives the link and the CSP from them.
 - README badge: `python3 tool/trustpilot_readme.py --write` sets the badge from the file in `README.md` and `README.en.md` (between the markers `trustpilot:start` and `trustpilot:end`) and removes it again; `python3 tool/trustpilot_readme.py` without an option only checks, and CI calls it.
-- Privacy policy: the provider keys `trustpilot` (link) and `trustpilot-widget` (widget) unlock the blocks through `requires`. The wording is a draft and needs a lawyer's review, see [Material for the lawyer](../LAWYER-BRIEFING.md).
+- Privacy policy: the provider keys `trustpilot` (link) and `trustpilot-widget` (widget) unlock the blocks through `requires`. The wording is a draft and needs a lawyer's review, see [Material for the lawyer](lawyer-briefing.md).
 - Account, profile and choosing the free widget: [Setup guide, step 11.2](setup-guide.md).
 
 ## Adding a new topic

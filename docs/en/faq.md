@@ -6,7 +6,7 @@ Short answers to the questions that come up most. Each one links to the guide wi
 
 ### What is LINEFM Radio?
 
-An app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, +LOFI, plus Radio3FM and FobFM. The streams come through the public laut.fm API. More in the [README](../../README.en.md).
+An app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, +LOFI, plus Radio3FM and FobFM. The stations run on laut.fm, a public radio platform. More in the [README](../../README.en.md).
 
 ### Which devices does it run on?
 
@@ -14,19 +14,19 @@ Android, Windows, macOS, Linux and the browser. iOS is prepared in the code but 
 
 ### Does it cost anything, do I need an account?
 
-The app is free and needs no account. There is no backend of its own and no user accounts ([ADR 0001](../adr/0001-no-backend-no-accounts.md)).
+The app is free and needs no account. There is no server of our own that stores data about you ([ADR 0001](adr/0001-no-backend-no-accounts.md)).
 
 ### Where do I find it in a store?
 
-Not yet in any store. Until launch, every merge produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases). [Build and run](build-and-run.md) tells you which file fits your device.
+Not yet in any store. Until launch, every change produces a test version you can download from [Releases](https://github.com/VectoDE/linefm-radio-app/releases). [Build and run](build-and-run.md) tells you which file fits your device.
 
 ### What happens to my data?
 
-Favourites, history and settings stay on your device. With statistics off, the app only talks to laut.fm (API and streams), Apple (cover search, can be turned off) and cdn.linefm.de (station icons). See [Consent data flow](consent-data-flow.md).
+Favourites, history and settings stay on your device. With statistics off, the app only talks to laut.fm (API and streams), Apple (looks up the album cover for the current song, can be turned off) and cdn.linefm.de (station logos). See [Consent data flow](consent-data-flow.md).
 
 ### Does the app collect statistics or crash reports?
 
-Only if the operator switches them on at build time, and then only after you agree. Withdrawing consent stops both. The web version can add Google Analytics, again only with its own consent. Details: [Telemetry](telemetry.md).
+Only if LINEFM switches them on in the app, and then only after you agree. Withdrawing consent stops both. The web version can add Google Analytics, again only with its own consent. Details: [Telemetry](telemetry.md).
 
 ### Which languages are there?
 
@@ -34,25 +34,25 @@ German and English. If your device uses another language, the app shows English.
 
 ### Can I use it with a screen reader or keyboard?
 
-The app works with the keyboard and is labelled for screen readers. It has not been tested with real screen readers yet. What works and what is missing: [Accessibility](../../.github/ACCESSIBILITY.md).
+The app works with the keyboard, and the controls have labels for screen readers. A test with real screen readers is still to come. What works and what is missing: [Accessibility](../../.github/ACCESSIBILITY.md).
 
 ### How do I check that a download is genuine?
 
-Every release file has a cosign signature and a GitHub attestation, with checksums and an SBOM alongside. The commands are in [Verifying release files](release-verification.md).
+Every file is digitally signed and comes with a checksum that tells you whether it is unchanged. How to check is in [Verifying release files](release-verification.md).
 
 ### Why does macOS warn me when I open it?
 
-The DMG from the releases is unsigned. The [opening guide](../../packaging/macos/README.txt) shows how to open it anyway.
+The Mac file (DMG) is not registered with Apple, so macOS warns. The [opening guide](../../packaging/macos/README.txt) shows how to open it anyway.
 
 ### Does the desktop app update itself?
 
-The direct downloads include a desktop updater that is off by default. When it is on, it asks before downloading and again before starting the installer, and checks the installer against `SHA256SUMS.txt`. Store builds never have it. Details: [Desktop updater](desktop-updater.md).
+Not by default. The downloads from GitHub include an update function that is switched off. When it is on, it asks before downloading and again before installing, and checks first that the file is genuine. Store versions are updated by the store. Details: [Desktop updater](desktop-updater.md).
 
 ## For operators
 
 ### What do I need to do before launch?
 
-Set up accounts and give written approvals; no programming is needed. The steps are in the [Operator path](operator-path.md), the [setup guide](setup-guide.md) and the [release checklist](release-checklist.md).
+Set up accounts and give written approvals. You do not have to write any code. The steps are in the [Operator path](operator-path.md), the [setup guide](setup-guide.md) and the [release checklist](release-checklist.md).
 
 ### How do I change the station list?
 
@@ -64,7 +64,7 @@ Create `config/trustpilot.yaml` with `profileUrl`. Adding `businessUnitId` and `
 
 ### How do I switch on statistics and crash reports?
 
-Through `UMAMI_URL`, `UMAMI_WEBSITE_ID` and `SENTRY_DSN` in `config/app.yaml` or in the CI variables. All keys are in the [configuration reference](config-reference.md#appyaml); operations are covered in [Telemetry](telemetry.md).
+Through `UMAMI_URL`, `UMAMI_WEBSITE_ID` and `SENTRY_DSN` in `config/app.yaml` or in the variables of the automatic builds on GitHub (CI). All keys are in the [configuration reference](config-reference.md#appyaml); operations are covered in [Telemetry](telemetry.md).
 
 ### Can I put passwords in the configuration?
 
@@ -72,7 +72,7 @@ No. Every value ends up readable in the finished app. Enter public identifiers o
 
 ### How do I publish to the stores?
 
-Through the store workflows (Google Play, Microsoft Store, Snap Store, and a preparation step for Flathub). They run only once the matching secrets are set. Order and limits: [Store pipelines](stores-pipelines.md).
+Through automated jobs on GitHub for Google Play, Microsoft Store and Snap Store, plus a preparation step for Flathub. They run only once the store account credentials are stored as secrets. Order and limits: [Store pipelines](stores-pipelines.md).
 
 ### Where do I host the web version?
 
@@ -90,7 +90,7 @@ Yes. If a real file in `config/` is missing, the defaults apply and statistics a
 
 ### What has to pass before I open a change proposal?
 
-`dart format .`, `flutter analyze --fatal-infos` and `flutter test`. What CI checks on top of that is in [CI and releases](../CI.md) (German).
+`dart format .`, `flutter analyze --fatal-infos` and `flutter test`. What CI checks on top of that is in [CI and releases](ci.md).
 
 ## Help
 

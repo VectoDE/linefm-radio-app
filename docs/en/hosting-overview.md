@@ -4,10 +4,10 @@ German original: [hosting-overview.md](../hosting-overview.md).
 
 The web version of LINEFM Radio runs at **https://app.linefm.de** and consists of static files. It needs no application server and no database. This page explains the build, the cache strategy and the headers. The guide for each target is here:
 
-- [hosting-nginx.md](../hosting-nginx.md): your own Ubuntu/Debian server with nginx
-- [hosting-traefik.md](../hosting-traefik.md): Docker Compose behind Traefik (or Traefik in front of native nginx)
-- [hosting-cloudflare.md](../hosting-cloudflare.md): Cloudflare Pages
-- [hosting-plesk.md](../hosting-plesk.md): Plesk (Apache or nginx)
+- [hosting-nginx.md](hosting-nginx.md): your own Ubuntu/Debian server with nginx
+- [hosting-traefik.md](hosting-traefik.md): Docker Compose behind Traefik (or Traefik in front of native nginx)
+- [hosting-cloudflare.md](hosting-cloudflare.md): Cloudflare Pages
+- [hosting-plesk.md](hosting-plesk.md): Plesk (Apache or nginx)
 - [hosting-netlify-vercel.md](../hosting-netlify-vercel.md): Netlify and Vercel, with ready-made configuration in `netlify.toml` and `vercel.json` in the repository root (output folder `build/web`). Both carry the same header set and the same cache table as `deploy/cloudflare/_headers`.
 - [hosting-github-pages.md](../hosting-github-pages.md): GitHub Pages cannot set custom response headers. `_headers`, `.htaccess` and `netlify.toml` are ignored there, and only the Pages defaults apply (no CSP, no HSTS preload, no COOP, no `Permissions-Policy`). GitHub Pages is therefore not suitable for public delivery with full protection. It serves only the measurement run in `pages.yml`. A `<meta http-equiv>` CSP does not replace the headers: `frame-ancestors` is ignored there.
 
@@ -66,7 +66,7 @@ nginx (`etag on`), Apache (`FileETag MTime Size`) and Cloudflare Pages set the E
 
 ## Routing
 
-The app uses path URLs. All paths without a file extension return `index.html`. Paths with a file extension that do not exist return 404. One exception is the static legal-text pages under `/legal-notice/` and `/privacy/` (each with `en/`): they are separate files and never fall back to `index.html`. On Cloudflare Pages this cannot be done completely, see [hosting-cloudflare.md](../hosting-cloudflare.md).
+The app uses path URLs. All paths without a file extension return `index.html`. Paths with a file extension that do not exist return 404. One exception is the static legal-text pages under `/legal-notice/` and `/privacy/` (each with `en/`): they are separate files and never fall back to `index.html`. On Cloudflare Pages this cannot be done completely, see [hosting-cloudflare.md](hosting-cloudflare.md).
 
 The earlier German paths `/impressum/` and `/datenschutz/` (with everything below them, including `en/`) redirect permanently with 301 to `/legal-notice/` and `/privacy/`. The rules are in `deploy/cloudflare/_redirects`, `netlify.toml`, `vercel.json`, `deploy/nginx/snippets/linefm-locations.conf` (also applies to Traefik), `deploy/plesk/nginx-additional.conf` and `deploy/plesk/.htaccess`. GitHub Pages cannot redirect. There, the old paths end up in the app. `tool/hosting_check.py` checks the redirect on a running server.
 
@@ -116,7 +116,7 @@ CI (`.github/workflows/ci.yml`) checks the hosting files in three stages. Docker
 
 Not covered: Cloudflare Pages itself (only header consistency, deployment through `deploy-web.yml`) and a real Plesk installation. The operator checks both after setup with the `curl` commands below.
 
-`performance.yml` measures the load time before and after: Lighthouse against an unconfigured nginx (no compression, no cache headers) and against the project container, same build, same runner. The table is in the summary of the run (job "Web measure (lighthouse)"), see [PERFORMANCE.md](../PERFORMANCE.md).
+`performance.yml` measures the load time before and after: Lighthouse against an unconfigured nginx (no compression, no cache headers) and against the project container, same build, same runner. The table is in the summary of the run (job "Web measure (lighthouse)"), see [PERFORMANCE.md](performance.md).
 
 ## Checking on the real host
 

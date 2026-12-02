@@ -20,7 +20,7 @@ The app for listening live to the LINEFM stations: LineFM +MAIN, +RAP, +GAMING, 
 <!-- trustpilot:start -->
 <!-- trustpilot:end -->
 
-The project is under development. Every merge to `main` produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (flow: [Build and run, A4](docs/en/build-and-run.md#a4-using-a-release), German). Not published in any store yet; iOS is prepared but not published. The web version is planned for `https://app.linefm.de`. A script renders the preview images for shared links again on every release ([Web share images](docs/en/web-images.md)).
+The project is under development. Every merge to `main` produces a signed pre-release under [Releases](https://github.com/VectoDE/linefm-radio-app/releases) (flow: [Build and run, A4](docs/en/build-and-run.md#a4-using-a-release)). Not published in any store yet; iOS is prepared but not published. The web version is planned for `https://app.linefm.de`. A script renders the preview images for shared links again on every release ([Web share images](docs/en/web-images.md)).
 
 **Version:** the badge above shows the current version. The scheme: `0.1.x` to `0.9.x` (one patch version per merge, a new minor version per closed milestone), then `1.0.0-rc.N` and `1.0.0`. All 0.x and RC versions are GitHub pre-releases and go to no store. Changes per version: [CHANGELOG.md](CHANGELOG.md) (German).
 
@@ -41,7 +41,7 @@ All files are under [Releases](https://github.com/VectoDE/linefm-radio-app/relea
 
 Which file for which device and how to open it: [Build and run](docs/en/build-and-run.md).
 
-Operator, build and development guides are available in English. Pages marked (German) have no English version yet. English entry pages: [docs/en](docs/en/README.md).
+Operator, build and development guides are available in English. English entry pages: [docs/en](docs/en/README.md).
 
 ## Who reads what?
 
@@ -81,7 +81,7 @@ The app works with a keyboard, all areas are marked up for screen readers, and t
 
 - State: pre-releases appear automatically under Releases on every merge, not in any store yet. What is missing before launch is accounts, credentials and written approvals from the operator, not programming work: [Release checklist](docs/en/release-checklist.md).
 - Running costs: no backend of our own, no user accounts. Only store fees (Google Play once, Apple yearly if wanted later) and web hosting. The stations come through the public laut.fm API.
-- Data: with statistics off, the app itself only sends requests to laut.fm (API and streams), to Apple (iTunes artwork search, can be turned off) and to cdn.linefm.de (station icons). The RadioGruppe logo is bundled in the app. Statistics and crash reports only after consent, see [Telemetry](docs/en/telemetry.md). On the web, Google Analytics is optional and only with separate consent (see [Setup](docs/en/setup-guide.md), German).
+- Data: with statistics off, the app itself only sends requests to laut.fm (API and streams), to Apple (iTunes artwork search, can be turned off) and to cdn.linefm.de (station icons). The RadioGruppe logo is bundled in the app. Statistics and crash reports only after consent, see [Telemetry](docs/en/telemetry.md). On the web, Google Analytics is optional and only with separate consent (see [Setup](docs/en/setup-guide.md)).
 - Verifiability: every release has checksums, an SBOM, a GitHub provenance attestation and a cosign signature per file, plus a GPG signature on request: [Verify release files](docs/en/release-verification.md).
 - Risks: dependence on laut.fm as the only data source; trademark and legal questions (name, logo, legal texts) are settled by the operator with a lawyer before anything is published.
 
@@ -94,7 +94,7 @@ You do not need to touch code. What you need to do is in two lists (both German)
 
 Which secret goes where is collected in [docs/secrets.md](docs/en/secrets.md). How the store flows fit together and in which order you start them for the first time: [docs/stores-pipelines.md](docs/en/stores-pipelines.md).
 
-Hosting the web version: [overview](docs/en/hosting-overview.md) with guides for [nginx](docs/hosting-nginx.md), [Traefik](docs/hosting-traefik.md), [Cloudflare Pages](docs/hosting-cloudflare.md) and [Plesk](docs/hosting-plesk.md). Statistics and crash reports: [Telemetry](docs/en/telemetry.md). All German.
+Hosting the web version: [overview](docs/en/hosting-overview.md) with guides for [nginx](docs/en/hosting-nginx.md), [Traefik](docs/en/hosting-traefik.md), [Cloudflare Pages](docs/en/hosting-cloudflare.md) and [Plesk](docs/en/hosting-plesk.md). Statistics and crash reports: [Telemetry](docs/en/telemetry.md). All German.
 
 Distribution: Google Play, Microsoft Store, Flathub, Snap Store and GitHub Releases (installer, APK, unsigned macOS DMG with an [opening guide](packaging/macos/README.txt)). The Apple App Store and Mac App Store are postponed on purpose; the code is prepared for them. Overview of the packages: [packaging/README.md](packaging/README.md).
 
@@ -119,7 +119,7 @@ flutter run -d chrome
 ```
 
 - Flutter 3.50 (Dart 3.14), UI with `material_ui`, state with Riverpod. The Windows build needs Rust and short paths.
-- Configuration through `--dart-define-from-file=config/app.json` (generated from `config/app.yaml`, see [Configuration](docs/en/configuration.md), German).
+- Configuration through `--dart-define-from-file=config/app.json` (generated from `config/app.yaml`, see [Configuration](docs/en/configuration.md)).
 - Structure, tests and goldens, deep links, the decision on the laut.fm WebSocket: **[Development](docs/en/development.md)**. Short English overview: [Architecture](docs/en/architecture.md).
 - Data source: the public [laut.fm API](https://docs.api.laut.fm/api-spec.yaml). There is no backend of our own and there are no accounts.
 - Folders: `lib/` (app), `test/`, `android/ ios/ macos/ windows/ linux/ web/` (platforms), `deploy/` (web server configuration), `packaging/` (installers and store packages), `tool/` (generators).
@@ -128,7 +128,7 @@ flutter run -d chrome
 ### CI/CD overview
 
 <!-- ci-diagrams:readme:start -->
-Which workflow file runs on which trigger (star: only when matching paths change). Details per workflow, the path to the stores and the artifacts per platform are in [docs/CI.md](docs/CI.md) (German, with an English part).
+Which workflow file runs on which trigger (star: only when matching paths change). Details per workflow, the path to the stores and the artifacts per platform are in [docs/en/ci.md](docs/en/ci.md).
 
 ```mermaid
 flowchart LR
@@ -198,7 +198,7 @@ As of 30 November 2026. Status: **met** = the check runs in CI and was green, **
 | Security | Semgrep CE | partly met | Runs on every proposed change; Dart is not covered, `flutter analyze` covers it ([semgrep.yml](.github/workflows/semgrep.yml)) |
 | Security | Trivy, OSV, gitleaks | met | Dependencies, configuration and git history, on every proposed change ([supply-chain.yml](.github/workflows/supply-chain.yml)) |
 | Security | zizmor (workflow audit) | met | On every proposed change ([supply-chain.yml](.github/workflows/supply-chain.yml), rules in [zizmor.yml](.github/zizmor.yml)) |
-| Privacy | GDPR | partly met | Favorites, history and settings stay on the device ([ADR 0001](docs/adr/0001-no-backend-no-accounts.md)). The privacy policy is a draft with open placeholders; review by a lawyer is pending |
+| Privacy | GDPR | partly met | Favorites, history and settings stay on the device ([ADR 0001](docs/en/adr/0001-no-backend-no-accounts.md)). The privacy policy is a draft with open placeholders; review by a lawyer is pending |
 | Privacy | TDDDG, consent | partly met | Statistics and reach measurement start only after consent, withdrawal stops them ([docs/telemetry.md](docs/en/telemetry.md), tests `test/features/consent_storage_dialog_banner_test.dart`, `google_consent_test.dart`). Legal review is pending. Flow: [Consent data flow](docs/en/consent-data-flow.md) |
 | Legal | DDG (legal notice) | target | Draft text exists, the operator details are not filled in yet. The build of a stable version (from 1.0.0) and the upload to Google Play and Snap abort on open placeholders (`tool/legal_store_check.py`, `build.yml`); the 0.x pre-releases are exempt and contain the draft |
 | Legal | MStV | target | The responsible person is planned as a required field but still open; a lawyer decides whether it applies |
@@ -226,7 +226,7 @@ As of 30 November 2026. Status: **met** = the check runs in CI and was green, **
 | [docs/STORE-POLICIES.md](docs/STORE-POLICIES.md) | Store policies as a checklist per store, with sources and status |
 | [.github/ACCESSIBILITY.md](.github/ACCESSIBILITY.md) | Accessibility: goal, state, known gaps, report a barrier (de/en) |
 | [docs/RELEASE-VERIFICATION.md](docs/en/release-verification.md) | Verify downloads: checksums, SBOM, signatures |
-| [docs/THIRD-PARTY-LICENSES.md](docs/THIRD-PARTY-LICENSES.md) | Licenses of libmpv, FFmpeg and other components (German) |
+| [docs/THIRD-PARTY-LICENSES.md](docs/en/third-party-licenses.md) | Licenses of libmpv, FFmpeg and other components |
 | [SECURITY.md](SECURITY.md) | Report a vulnerability |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per version |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contributing |

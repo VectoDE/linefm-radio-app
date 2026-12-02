@@ -8,22 +8,22 @@ As of 28 November 2026. Basis: `README.md`, `docs/` and the documents in the rep
 |---|---|---|---|
 | `README.md`, `README.en.md` | all | Entry | German and English |
 | `.github/ACCESSIBILITY.md` | L, A | Users | bilingual |
-| `docs/ACCESSIBILITY.md` | L, A | Users | draft, German |
-| `docs/SETUP.md` | O | Operators | very long, a checkbox list per account, German |
-| `docs/RELEASE-CHECKLIST.md` | O | Operators | approvals and device tests, German |
-| `docs/CONFIGURATION.md`, `docs/MANAGING-STATIONS.md` | O | Operators | reference for `config/`, German |
-| `docs/BUILD-AND-RUN.md` | O, D | Operators | building on GitHub and locally, German |
-| `docs/stores-pipelines.md`, `docs/secrets.md` | O | Operators | flows and secrets, German |
+| `docs/ACCESSIBILITY.md` | L, A | Users | draft, English version available |
+| `docs/SETUP.md` | O | Operators | very long, a checkbox list per account, German original with English version |
+| `docs/RELEASE-CHECKLIST.md` | O | Operators | approvals and device tests, German original with English version |
+| `docs/CONFIGURATION.md`, `docs/MANAGING-STATIONS.md` | O | Operators | reference for `config/`, German original with English version |
+| `docs/BUILD-AND-RUN.md` | O, D | Operators | building on GitHub and locally, German original with English version |
+| `docs/stores-pipelines.md`, `docs/secrets.md` | O | Operators | flows and secrets, German original with English version |
 | `docs/STORE-LISTINGS.md`, `docs/STORE-POLICIES.de.md`, `docs/STORE-POLICIES.md`, `docs/STORE-PRIVACY-DISCLOSURES.md` | O | Reference | policies also in English |
-| `docs/DEVELOPMENT.md` | D | Development | structure, tests, platforms, German |
+| `docs/DEVELOPMENT.md` | D | Development | structure, tests, platforms, German original with English version |
 | `docs/PERFORMANCE.md`, `docs/DEVICE-TESTS.md`, `docs/BUILD_WARNINGS.md` | D | Development | measurements and reports, German |
-| `docs/hosting-*.md` | D, O | Operations | nginx, Traefik, Cloudflare, Plesk, German |
-| `docs/telemetry.md` | D, A | Operations | statistics, crash reports, German |
-| `docs/operations/` | O, D | Operations, security | runbook, incident, threat model, German |
-| `docs/RELEASE-VERIFICATION.md` | A, D | Security | checksums, signatures, SBOM, German |
-| `docs/RECORDS-OF-PROCESSING.md`, `docs/LAWYER-BRIEFING.md`, `docs/THIRD-PARTY-LICENSES.md` | O, A | Legal | German |
-| `docs/COMPETITORS.md` | O | Reference | German |
-| `docs/adr/` | D, A | Decisions | eight entries, German |
+| `docs/hosting-*.md` | D, O | Operations | nginx, Traefik, Cloudflare, Plesk, German original with English version |
+| `docs/telemetry.md` | D, A | Operations | statistics, crash reports, German original with English version |
+| `docs/operations/` | O, D | Operations, security | runbook, incident, threat model, German original with English version |
+| `docs/RELEASE-VERIFICATION.md` | A, D | Security | checksums, signatures, SBOM, German original with English version |
+| `docs/RECORDS-OF-PROCESSING.md`, `docs/LAWYER-BRIEFING.md`, `docs/THIRD-PARTY-LICENSES.md` | O, A | Legal | German original with English version |
+| `docs/COMPETITORS.md` | O | Reference | German original with English version |
+| `docs/adr/` | D, A | Decisions | nine entries, English versions in `docs/en/adr/` |
 | `SECURITY.md`, `SUPPORT.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md` | all | Community | |
 
 ## New in this directory

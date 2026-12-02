@@ -16,7 +16,7 @@ STRIDE stands for Spoofing (pretending to be someone else), Tampering (manipulat
 | Telemetry data (only with consent) | Pseudonymous, personal data in the sense of the GDPR (IP address at the recipient). |
 | Signing keys and credentials (stores, hosting, GitHub) | Whoever has them can publish in the operator's name. |
 
-There is no backend, no accounts, no passwords and no payments. That removes whole classes of attacks (account takeover, SQL injection, session theft). See [ADR 0001](../adr/0001-no-backend-no-accounts.md).
+There is no backend, no accounts, no passwords and no payments. That removes whole classes of attacks (account takeover, SQL injection, session theft). See [ADR 0001](adr/0001-no-backend-no-accounts.md).
 
 ## Trust boundaries
 
@@ -44,7 +44,7 @@ The "Present" column lists measures that are documented in the repository. "Rema
 | S | Forged responses (man-in-the-middle) | HTTPS, certificate validation by the system | Compromised certificate authority or user device | S3 |
 | T | Manipulated or unexpected JSON data: overlong texts, wrong types, control characters, references to foreign addresses | Parser with type checks and fixtures in `test/fixtures/`. Covers and links are loaded only from fixed hosts (CSP on the web). | Robustness tests with random input are still missing | S3 |
 | I | Leak of user data | The app sends only the station identifier, no user identifier | laut.fm sees the IP address (technically necessary) | S4 |
-| D | API goes down or responds slowly | Polling with HTTP cache, the title display drops out, the stream keeps playing. WebSocket off ([ADR 0002](../adr/0002-laut-fm-websocket-off-polling.md)) | No title display during the outage | S3 |
+| D | API goes down or responds slowly | Polling with HTTP cache, the title display drops out, the stream keeps playing. WebSocket off ([ADR 0002](adr/0002-laut-fm-websocket-off-polling.md)) | No title display during the outage | S3 |
 | E | not applicable | | | |
 
 ### Audio stream (`<station>.stream.laut.fm`)

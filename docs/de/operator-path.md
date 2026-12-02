@@ -1,6 +1,6 @@
 # Betreiber-Strecke: vom Konto bis zum Live-Betrieb
 
-Diese Seite ist der rote Faden für LineFM Studios als Betreiber. Sie führt in der richtigen Reihenfolge durch alles, was zwischen "nichts eingerichtet" und "läuft im Alltag" liegt, und verweist je Station auf die ausführliche Anleitung. Die Details stehen dort, nicht hier.
+Diese Seite führt LineFM Studios als Betreiber in der richtigen Reihenfolge durch alles, was zwischen "nichts eingerichtet" und "läuft im Alltag" liegt. Zu jedem Schritt verweist sie auf die ausführliche Anleitung.
 
 English version: [operator-path.md](../en/operator-path.md)
 

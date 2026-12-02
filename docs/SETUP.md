@@ -886,7 +886,7 @@ Quellen: [Play Console](https://play.google.com/console), Signierung in [packagi
 - Wer: Betreiber trägt ein, Entwickler liefert Texte und Bilder.
 - Was: Kurz- (80 Zeichen) und Langbeschreibung auf Deutsch und Englisch, Grafiken, Kategorie "Musik & Audio".
 - Wozu: Das sieht jeder im Store.
-- Wo eintragen: Play Console > "Grow users" > "Store presence" > "Main store listing" (<https://support.google.com/googleplay/android-developer/answer/9859152>, <https://support.google.com/googleplay/android-developer/answer/9866151>, abgerufen 27.11.2026; Kategorie und Tags unter "Store settings"). Texte aus [STORE-LISTINGS.md](STORE-LISTINGS.md). Zum Veröffentlichen sind Pflicht:
+- Wo eintragen: Play Console > "Grow users" > "Store presence" > "Store listings" (<https://support.google.com/googleplay/android-developer/answer/9859152>, <https://support.google.com/googleplay/android-developer/answer/9866151>, abgerufen 27.11.2026; Kategorie und Tags unter "Store settings"). Texte aus [STORE-LISTINGS.md](STORE-LISTINGS.md). Zum Veröffentlichen sind Pflicht:
   1. Mindestens zwei Screenshots über alle Gerätetypen. Telefon: 2 bis 8 Screenshots, PNG oder JPEG (24 Bit, ohne Alpha), je höchstens 8 MB, Kantenlänge 320 bis 3840 px, die lange Seite höchstens 2,3-mal so lang wie die kurze. Die fertigen Bilder liefert der Entwickler nach Abschnitt 14 (Seitenverhältnis 16:9 bis 9:16), du lädst sie nur hoch, dann stimmen die Maße.
   2. Eine Feature-Grafik 1024 x 500 (das große Bild oben auf der Store-Seite; JPEG oder 24-Bit-PNG ohne Alpha, also ohne Transparenz, mit Alternativtext).
   3. Icon 512 x 512 (32-Bit-PNG mit Alpha, höchstens 1024 KB), liegt in `assets/branding/play_store_512.png`. Weiteres in Abschnitt 14.
@@ -895,7 +895,7 @@ Quellen: [Play Console](https://play.google.com/console), Signierung in [packagi
   2. Sichtbarkeit: öffentlich oder "nicht gelistet", nicht privat. Keine Altersbeschränkung, Werbung muss deaktiviert sein (in YouTube Studio beim Video unter "Monetization" auf "Off"), das Video muss auf Google Play einbettbar sein. Quer- und Hochformat sind möglich, bei Hochformat ohne schwarze Seitenbalken.
   3. Ein Maximum für die Länge nennt Google nicht. Nur die ersten 30 Sekunden spielen automatisch und stumm, je nach Gerät und Verbindung. Empfehlung, keine Pflicht: ein echtes In-App-Erlebnis in den ersten 10 Sekunden, mindestens 80 Prozent Nutzererlebnis, Video lokalisieren und Untertitel hinzufügen.
 - Woher: STORE-LISTINGS.md, Abschnitt "Google Play".
-- Prüfschritt: Die Vorschau der Store-Seite (in der Play Console auf der Seite "Main store listing") zeigt alle Felder ohne Fehler.
+- Prüfschritt: Die Vorschau der Store-Seite (in der Play Console auf der Seite "Store listings") zeigt alle Felder ohne Fehler.
 - Wenn es nicht klappt: Eine Grafik wird abgelehnt: Maße, Dateiformat und Alphakanal prüfen (Icon mit Alpha, Feature-Grafik ohne Alpha). Kurzbeschreibung zu lang: höchstens 80 Zeichen, keine Emojis oder Symbole. Änderungen an Kategorie und Tags können bis zu 24 Stunden brauchen. Ein Preview-Video muss eine einzelne öffentliche oder nicht gelistete YouTube-URL sein.
 - Nur für Nachfragen: Store-Regeln [G-06](STORE-POLICIES.de.md#g-06), [G-29](STORE-POLICIES.de.md#g-29)
 - [ ] erledigt

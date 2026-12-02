@@ -71,7 +71,7 @@ To be recorded so that no doubts arise later:
 
 - [ ] Approval to make the GitHub repository public. After that, everyone can see the code.
 - [ ] Approval for the launch in each store individually (Google Play, Microsoft Store, Flathub, Snap, GitHub Releases; Apple App Store with Mac App Store later in a separate round, see SETUP.md section 15). For each store, tick off the items in [STORE-POLICIES.de.md](../STORE-POLICIES.de.md) beforehand: [Google Play](../STORE-POLICIES.de.md#google-play), [Apple](../STORE-POLICIES.de.md#apple-app-store), [Microsoft](../STORE-POLICIES.de.md#microsoft-store), [Snap](../STORE-POLICIES.de.md#snap-store), [Flathub](../STORE-POLICIES.de.md#flathub), [Web](../STORE-POLICIES.de.md#web-und-pwa).
-- [ ] Flathub domain verification after acceptance: the token from the Developer Portal is set as DNS TXT record `_flathub.linefm.de` (`dig +short TXT _flathub.linefm.de` shows it), tick visible. Steps: [FLATHUB-DOMAIN-VERIFICATION.md](../FLATHUB-DOMAIN-VERIFICATION.md).
+- [ ] Flathub domain verification after acceptance: the token from the Developer Portal is set as DNS TXT record `_flathub.linefm.de` (`dig +short TXT _flathub.linefm.de` shows it), tick visible. Steps: [FLATHUB-DOMAIN-VERIFICATION.md](flathub-domain-verification.md).
 
 ## B. Device tests (release gate)
 
@@ -172,7 +172,7 @@ Status: the following tests have **not** been run yet. During development so far
 
 ## C. Store texts and privacy statements
 
-- [ ] Short and long descriptions in German and English have been read and approved (drafts in [STORE-LISTINGS.md](../STORE-LISTINGS.md)). They state only what the app can really do. Platform notes are correct (no CarPlay as long as Apple is missing).
+- [ ] Short and long descriptions in German and English have been read and approved (drafts in [STORE-LISTINGS.md](store-listings.md)). They state only what the app can really do. Platform notes are correct (no CarPlay as long as Apple is missing).
 - [ ] No statements such as "official app of RadioGruppe" unless LineFM Studios has confirmed them. The note "LINEFM is an offering of RadioGruppe Deutschland on behalf of LINEFM Gruppe" matches the web app.
 - [ ] Screenshots show the real app and no fictional data, and nothing from third parties (no third-party covers in large view without approval).
 - [ ] The age rating is correct: 13+ in all stores, OARS strong language moderate (+RAP: strong language possible). The answers per store are in [STORE-POLICIES.de.md](../STORE-POLICIES.de.md#antworten-zur-altersfreigabe-alle-stores).
@@ -196,7 +196,7 @@ Status: the following tests have **not** been run yet. During development so far
 - [ ] Privacy details: the pages `/privacy/` and `/legal-notice/` (German and English) are reachable, contain no open placeholders any more, and are released to search engines (no `noindex`).
 - [ ] The privacy information in the stores names the same providers as the privacy policy (laut.fm, Apple iTunes for covers, `cdn.linefm.de`, Google Cast SDK, active telemetry).
 - [ ] Data processing agreements (Art. 28 GDPR) with the hosting, CDN and telemetry operators are on file. For US providers, DPF certification has been checked (<https://www.dataprivacyframework.gov/list>).
-- [ ] Licence notices for Linux and Windows: libmpv and FFmpeg (LGPL or GPL) are described in [THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md) and included in the package.
+- [ ] Licence notices for Linux and Windows: libmpv and FFmpeg (LGPL or GPL) are described in [THIRD-PARTY-LICENSES.md](third-party-licenses.md) and included in the package.
 
 ## E. Law, accounts, operations and maintenance
 
@@ -217,7 +217,7 @@ The steps for these are in [SETUP.md](setup-guide.md), sections 17 to 20. The st
 - [ ] Age rating 13+ everywhere (IARC at Google and Microsoft), target audience 13+, OARS "Strong language: moderate", no children's target audience ([G-19](../STORE-POLICIES.de.md#g-19), [G-20](../STORE-POLICIES.de.md#g-20), [A-17](../STORE-POLICIES.de.md#a-17), [M-18](../STORE-POLICIES.de.md#m-18), [F-10](../STORE-POLICIES.de.md#f-10)).
 - [ ] Protection of minors: the lawyer has decided whether a youth protection officer is appointed under § 7 JMStV or LineFM Studios joins the FSM (step 17.10, [D-06](../STORE-POLICIES.de.md#d-06), [D-07](../STORE-POLICIES.de.md#d-07)).
 - [ ] GEMA/GVL: written confirmation from laut.fm is on file (step 2.1).
-- [ ] The record of processing activities is taken from the template and checked (step 17.11, [RECORDS-OF-PROCESSING.md](../RECORDS-OF-PROCESSING.md)). It is mandatory, with no exception under Art. 30(5) ([D-05](../STORE-POLICIES.de.md#d-05), [D-08](../STORE-POLICIES.de.md#d-08)).
+- [ ] The record of processing activities is taken from the template and checked (step 17.11, [RECORDS-OF-PROCESSING.md](records-of-processing.md)). It is mandatory, with no exception under Art. 30(5) ([D-05](../STORE-POLICIES.de.md#d-05), [D-08](../STORE-POLICIES.de.md#d-08)).
 - [ ] The reporting route for data breaches (72 hours) is entered in INCIDENT.md (step 17.12).
 - [ ] Retention periods are the same in the services, the privacy policy, the record and the store forms (step 17.13).
 - [ ] External links (YouTube Music, Spotify, radiogruppe.de, laut.fm, iTunes, `cdn.linefm.de`) are named in the privacy policy (step 17.2).

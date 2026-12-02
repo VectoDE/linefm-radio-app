@@ -84,7 +84,7 @@ Triggers are a release tag (final versions only) or a manual start of `deploy-we
 |---|---|---|---|
 | `WEB_DEPLOY_TARGETS` | Variable | Comma-separated: `cloudflare`, `ssh`, `plesk`. Empty = nothing is rolled out | LineFM Studios |
 
-**Cloudflare Pages** ([hosting-cloudflare.md](../hosting-cloudflare.md)):
+**Cloudflare Pages** ([hosting-cloudflare.md](hosting-cloudflare.md)):
 
 | Name | Type | Value / source | Who |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Triggers are a release tag (final versions only) or a manual start of `deploy-we
 | `CLOUDFLARE_ACCOUNT_ID` | Secret | Account ID (Dashboard, right column of the overview) | LineFM Studios |
 | `CLOUDFLARE_PAGES_PROJECT` | Variable | Project name, `linefm-app` (see `deploy/cloudflare/wrangler.toml`) | Developer |
 
-**Own server with nginx or Traefik** ([hosting-nginx.md](../hosting-nginx.md), [hosting-traefik.md](../hosting-traefik.md)):
+**Own server with nginx or Traefik** ([hosting-nginx.md](hosting-nginx.md), [hosting-traefik.md](hosting-traefik.md)):
 
 | Name | Type | Value / source | Who |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Triggers are a release tag (final versions only) or a manual start of `deploy-we
 | `DEPLOY_PORT` | Variable, optional | SSH port, default 22 | Developer |
 | `DEPLOY_RELOAD_COMMAND` | Variable, optional | Command that runs on the server after switching over, e.g. `sudo systemctl reload nginx` or, for Traefik, `cd /opt/linefm && docker compose up -d --build`. It must run without a password prompt (sudoers entry) | Developer |
 
-**Plesk over SSH** ([hosting-plesk.md](../hosting-plesk.md)): a Plesk subscription with SSH access (shell "/bin/bash (chrooted)" or without chroot) and key login.
+**Plesk over SSH** ([hosting-plesk.md](hosting-plesk.md)): a Plesk subscription with SSH access (shell "/bin/bash (chrooted)" or without chroot) and key login.
 
 | Name | Type | Value / source | Who |
 |---|---|---|---|

@@ -273,8 +273,8 @@ jobs:
         if: always()
         run: |
           mapfile -t files < <(grep -l "package:test/test.dart" test/tool/*_test.dart | sort)
-          dart test --coverage=coverage/tool-json "${files[@]}"
-          dart run coverage:format_coverage --lcov --branch-coverage --base-directory=. --in=coverage/tool-json --out=coverage/lcov.tool.info --packages=.dart_tool/package_config.json --report-on=tool
+          dart test --branch-coverage --coverage=coverage/tool-json "${files[@]}"
+          dart run coverage:format_coverage --lcov --base-directory=. --in=coverage/tool-json --out=coverage/lcov.tool.info --packages=.dart_tool/package_config.json --report-on=tool
 
       - name: Tests with coverage (setup UI, packages)
         if: always()

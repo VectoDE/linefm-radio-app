@@ -189,4 +189,8 @@ rs 180 web/icons/apple-touch-icon.png
 # 10. Social preview 1280x640: source is docs/assets/social-preview.svg, rendered with headless Edge
 # (command in the SVG header). Upload is only possible in the browser, by the owner.
 
+# 11. Android TV banner 320x180 (xhdpi): app icon plus wordmark on the brand
+# background (Google Play requires the banner for the leanback launcher).
+magick -size 320x180 "xc:#0F1221"   \( assets/branding/icon_1024.png -resize 112x112 \) -geometry +28+34 -composite   -font assets/fonts/Syncopate-Bold.ttf -pointsize 30 -fill white -gravity west   -annotate +160-6 "LINEFM"   -font assets/fonts/Poppins-SemiBold.ttf -pointsize 15 -fill "#A8ACC0"   -annotate +161+26 "Radio" -depth 8 "PNG24:$RES/drawable-xhdpi/tv_banner.png"
+
 echo "Icons erzeugt."

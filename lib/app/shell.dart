@@ -312,6 +312,15 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     }
     if (!ownFocus) return KeyEventResult.ignored;
+    // Android TV: the arrows are D-pad navigation. They must not step the
+    // station or the volume, they put the focus on the first control; from
+    // there Flutter's directional focus takes over.
+    if (event is KeyDownEvent &&
+        ref.read(platformInfoProvider).isTelevision &&
+        _arrows.contains(key)) {
+      node.nextFocus();
+      return KeyEventResult.handled;
+    }
     if (key == LogicalKeyboardKey.arrowRight) {
       unawaited(actions.stepStation(1));
       return KeyEventResult.handled;
@@ -330,6 +339,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     return KeyEventResult.ignored;
   }
+
+  static final Set<LogicalKeyboardKey> _arrows = <LogicalKeyboardKey>{
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowLeft,
+    LogicalKeyboardKey.arrowRight,
+  };
 
   static const List<LogicalKeyboardKey> _digits = <LogicalKeyboardKey>[
     LogicalKeyboardKey.digit1,
@@ -364,6 +380,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: Focus(
           focusNode: _focus,
           autofocus: true,
+          // Holds the shell shortcuts but is no stop for the D-pad.
+          skipTraversal: true,
           onKeyEvent: _onKey,
           child: Scaffold(
             backgroundColor: context.linefm.background,

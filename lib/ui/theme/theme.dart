@@ -1,9 +1,10 @@
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
+import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds the theme for the chosen mode (Material 3, spec 4.4).
-ThemeData buildLinefmTheme(Brightness brightness) {
+ThemeData buildLinefmTheme(Brightness brightness, {bool television = false}) {
   final tokens = brightness == Brightness.dark
       ? LinefmColors.dark
       : LinefmColors.light;
@@ -30,7 +31,9 @@ ThemeData buildLinefmTheme(Brightness brightness) {
         onError: tokens.onAccent,
       );
 
-  final focusRing = BorderSide(color: tokens.accent, width: 2);
+  // 10-foot UI: thicker ring and a stronger focus fill, readable from the sofa.
+  final ringWidth = television ? LinefmFocusStyle.televisionRingWidth : 2.0;
+  final focusRing = BorderSide(color: tokens.accent, width: ringWidth);
   const buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(LinefmMetrics.radiusLogo)),
   );
@@ -46,12 +49,15 @@ ThemeData buildLinefmTheme(Brightness brightness) {
     primaryTextTheme: LinefmText.textTheme(tokens.text),
     dividerColor: tokens.line,
     splashFactory: InkRipple.splashFactory,
-    focusColor: tokens.accent.withValues(alpha: 0.14),
+    focusColor: tokens.accent.withValues(alpha: television ? 0.30 : 0.14),
     hoverColor: tokens.accent.withValues(alpha: 0.06),
     highlightColor: Colors.transparent,
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    extensions: <ThemeExtension<dynamic>>[tokens],
+    extensions: <ThemeExtension<dynamic>>[
+      tokens,
+      LinefmFocusStyle(ringWidth: ringWidth),
+    ],
     dividerTheme: DividerThemeData(color: tokens.line, thickness: 1, space: 1),
     iconTheme: IconThemeData(color: tokens.text, size: 22),
     appBarTheme: AppBarTheme(

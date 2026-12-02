@@ -1,0 +1,144 @@
+// Android TV: the remote control (D-pad) must reach controls on every main
+// screen, and the focus must be clearly visible. Runs with the TV platform
+// flag and the Android target platform, without an emulator.
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:linefm_radio/app/navigation.dart';
+import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/features/settings/platform_info.dart';
+import 'package:linefm_radio/ui/theme/theme.dart';
+import 'package:linefm_radio/ui/widgets/focus_ring.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app_host.dart';
+import 'shell_helpers.dart';
+
+const PlatformInfo _tv = PlatformInfo(
+  isWeb: false,
+  platform: TargetPlatform.android,
+  isTelevision: true,
+);
+
+final TargetPlatformVariant _android = TargetPlatformVariant.only(
+  TargetPlatform.android,
+);
+
+/// Presses a D-pad key and lets the focus move.
+Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
+Future<AppHost> _open(
+  WidgetTester tester, {
+  PlatformInfo platform = _tv,
+}) async {
+  useSize(tester, 960, 540); // 1080p television at 2x density
+  final host = AppHost(settings: noAutoplay, platform: platform);
+  await pumpApp(tester, host);
+  return host;
+}
+
+/// Focus rings drawn by [FocusRing] with the TV thickness.
+Finder get _tvRing => find.byWidgetPredicate((w) {
+  if (w is! DecoratedBox) return false;
+  final d = w.decoration;
+  if (d is! BoxDecoration) return false;
+  final border = d.border;
+  return border is Border &&
+      border.top.width == LinefmFocusStyle.televisionRingWidth;
+});
+
+void main() {
+  testWidgets('first D-pad press moves the focus instead of the station', (
+    tester,
+  ) async {
+    final host = await _open(tester);
+    final before = host.active;
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    expect(host.active, before, reason: 'no station step on TV');
+    final focus = FocusManager.instance.primaryFocus;
+    expect(focus, isNotNull);
+    expect(focus!.context, isNotNull);
+    expect(focus.canRequestFocus, isTrue);
+    await disposeApp(tester, host);
+  }, variant: _android);
+
+  testWidgets('without TV the arrow still steps the station', (tester) async {
+    final host = await _open(
+      tester,
+      platform: const PlatformInfo(
+        isWeb: false,
+        platform: TargetPlatform.android,
+      ),
+    );
+    final before = host.active;
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    expect(host.active, isNot(before));
+    await disposeApp(tester, host);
+  }, variant: _android);
+
+  for (final screen in <AppScreen>[
+    AppScreen.stations,
+    AppScreen.player,
+    AppScreen.history,
+    AppScreen.favorites,
+    AppScreen.settings,
+  ]) {
+    testWidgets('${screen.name}: D-pad visits several controls', (
+      tester,
+    ) async {
+      final host = await _open(tester);
+      host.container.read(navigationProvider.notifier).go(screen);
+      await settleApp(tester);
+
+      final visited = <FocusNode>{};
+      final keys = <LogicalKeyboardKey>[
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowUp,
+      ];
+      for (final key in keys) {
+        await _press(tester, key);
+        final focus = FocusManager.instance.primaryFocus;
+        expect(focus?.context, isNotNull, reason: '${screen.name}: $key');
+        visited.add(focus!);
+      }
+      expect(
+        visited.length,
+        greaterThanOrEqualTo(3),
+        reason: '${screen.name}: the D-pad reaches several controls',
+      );
+      expect(tester.takeException(), isNull);
+      await disposeApp(tester, host);
+    }, variant: _android);
+  }
+
+  testWidgets('station card: thick focus ring, DPAD_CENTER starts playback', (
+    tester,
+  ) async {
+    final host = await _open(tester);
+    // Move down into the station list until a ring is drawn.
+    for (var i = 0; i < 12 && _tvRing.evaluate().isEmpty; i++) {
+      await _press(tester, LogicalKeyboardKey.arrowDown);
+    }
+    expect(_tvRing, findsWidgets, reason: 'visible ring with TV thickness');
+    await _press(tester, LogicalKeyboardKey.select);
+    await settleApp(tester);
+    expect(host.playback.state.isPlaying, isTrue);
+    await disposeApp(tester, host);
+  }, variant: _android);
+
+  test('TV theme has a thicker ring and a stronger focus fill', () {
+    final normal = buildLinefmTheme(Brightness.dark);
+    final tv = buildLinefmTheme(Brightness.dark, television: true);
+    expect(normal.extension<LinefmFocusStyle>()!.ringWidth, 2);
+    expect(tv.extension<LinefmFocusStyle>()!.ringWidth, 4);
+    expect(tv.focusColor.a, greaterThan(normal.focusColor.a));
+  });
+}

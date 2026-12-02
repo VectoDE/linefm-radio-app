@@ -10,6 +10,7 @@ import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/features/alarm/alarm_bootstrap.dart';
 import 'package:linefm_radio/features/consent/consent_dialog.dart';
 import 'package:linefm_radio/features/loader/app_loader.dart';
+import 'package:linefm_radio/features/settings/platform_info.dart';
 import 'package:linefm_radio/features/stations/station_unavailable_notice.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
@@ -107,12 +108,13 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
             .rescheduleAll(ref.read(alarmProvider)),
       );
     });
+    final television = ref.watch(platformInfoProvider).isTelevision;
     final forced = chooseLocale(urlLocale: _urlLocale, language: language);
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildLinefmTheme(Brightness.light),
-      darkTheme: buildLinefmTheme(Brightness.dark),
+      theme: buildLinefmTheme(Brightness.light, television: television),
+      darkTheme: buildLinefmTheme(Brightness.dark, television: television),
       themeMode: switch (themeMode) {
         AppThemeMode.system => ThemeMode.system,
         AppThemeMode.light => ThemeMode.light,

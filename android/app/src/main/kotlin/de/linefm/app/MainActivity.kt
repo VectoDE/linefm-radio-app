@@ -1,6 +1,9 @@
 package de.linefm.app
 
+import android.app.UiModeManager
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -15,6 +18,7 @@ import io.flutter.plugin.common.MethodChannel
  * on to Dart through the channel `de.linefm.app/deep_links`:
  * - `getInitialLink` → link the app was started with (once).
  * - `onLink(String)` → link while the app is running (onNewIntent).
+ * - `isTelevision` → true on Android TV (remote control navigation).
  *
  * Flutter's built-in deep linking is off ([shouldHandleDeeplinking]): the
  * app has no named routes, a link would otherwise go to the navigator as the
@@ -40,6 +44,7 @@ class MainActivity : AudioServiceActivity() {
                         result.success(initialLink)
                         initialLink = null
                     }
+                    "isTelevision" -> result.success(isTelevision())
                     else -> result.notImplemented()
                 }
             }
@@ -64,6 +69,12 @@ class MainActivity : AudioServiceActivity() {
         } else {
             active.invokeMethod("onLink", link)
         }
+    }
+
+    /** Android TV (Google TV, Fire TV): remote control instead of touch. */
+    private fun isTelevision(): Boolean {
+        val ui = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+        return ui.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
     }
 
     override fun shouldHandleDeeplinking(): Boolean = false

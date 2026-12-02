@@ -1,6 +1,28 @@
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Thickness of the focus ring, as theme extension: 2 dp normally, thicker
+/// on Android TV where the ring is read from the sofa.
+@immutable
+class LinefmFocusStyle extends ThemeExtension<LinefmFocusStyle> {
+  const LinefmFocusStyle({this.ringWidth = 2});
+
+  static const double televisionRingWidth = 4;
+
+  final double ringWidth;
+
+  @override
+  LinefmFocusStyle copyWith({double? ringWidth}) =>
+      LinefmFocusStyle(ringWidth: ringWidth ?? this.ringWidth);
+
+  @override
+  LinefmFocusStyle lerp(LinefmFocusStyle? other, double t) => other == null
+      ? this
+      : LinefmFocusStyle(
+          ringWidth: ringWidth + (other.ringWidth - ringWidth) * t,
+        );
+}
+
 /// Visible keyboard focus ring as in the web app (`outline: 2px solid
 /// accent; outline-offset: 4px`). Appears only with keyboard and remote
 /// control navigation (traditional focus mode), not with touch or mouse
@@ -53,7 +75,9 @@ class _FocusRingState extends State<FocusRing> {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).extension<LinefmColors>()!.accent;
+    final theme = Theme.of(context);
+    final color = theme.extension<LinefmColors>()!.accent;
+    final width = theme.extension<LinefmFocusStyle>()?.ringWidth ?? 2;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -77,7 +101,7 @@ class _FocusRingState extends State<FocusRing> {
                         : BorderRadius.circular(
                             widget.borderRadius + widget.offset,
                           ),
-                    border: Border.all(color: color, width: 2),
+                    border: Border.all(color: color, width: width),
                   ),
                 ),
               ),

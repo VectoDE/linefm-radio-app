@@ -194,7 +194,7 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read # download the coverage reference of the latest main run
@@ -257,17 +257,63 @@ jobs:
           flutter test --coverage --branch-coverage --coverage-path coverage/lcov.all.info "$out"
           rm -f "$out"
 
-      - name: Evaluate coverage (filtered, per file, HTML)
+      # Browser-only files (package:web, dart:js_interop) do not load on the VM.
+      # flutter test --platform chrome collects no coverage, so the browser tests
+      # (test/web, @TestOn('browser')) run with dart test and the Chrome of the
+      # runner image. The browser reports lines only, no branch data.
+      - name: Tests with coverage (browser files)
         if: always()
         run: |
-          if [ ! -f coverage/lcov.info ]; then
-            echo "No coverage file produced." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          bash tool/coverage_report.sh coverage/lcov.info coverage/lcov.all.info coverage/report
-          cat coverage/report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          dart test -p chrome --coverage=coverage/web-json test/web
+          dart run coverage:format_coverage --lcov --base-directory=. --in=coverage/web-json --out=coverage/lcov.web.info --packages=.dart_tool/package_config.json --report-on=lib
+
+      # The Dart tools (tool/*.dart) lie outside lib/, which flutter test never
+      # reports on; dart test reports every loaded file.
+      - name: Tests with coverage (Dart tools)
+        if: always()
+        run: |
+          mapfile -t files < <(grep -l "package:test/test.dart" test/tool/*_test.dart | sort)
+          dart test --coverage=coverage/tool-json "${files[@]}"
+          dart run coverage:format_coverage --lcov --branch-coverage --base-directory=. --in=coverage/tool-json --out=coverage/lcov.tool.info --packages=.dart_tool/package_config.json --report-on=tool
+
+      - name: Tests with coverage (setup UI, packages)
+        if: always()
+        run: |
+          (cd installer/ui && flutter pub get && flutter test --coverage --branch-coverage --reporter=expanded)
+          for d in packages/*/; do
+            (cd "$d" && flutter pub get && flutter test --coverage --branch-coverage --reporter=expanded)
+          done
+
+      # pytest runs both test styles under test/tool (unittest classes and plain
+      # pytest functions); pinned by hash like the font tools.
+      - name: Tests with coverage (Python tools)
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/covvenv"
+          "$RUNNER_TEMP/covvenv/bin/pip" install --quiet --require-hashes --no-deps -r tool/coverage/requirements.txt
+          "$RUNNER_TEMP/covvenv/bin/python" -m pytest -q -p no:cacheprovider test/tool --cov=tool --cov-branch --cov-report=lcov:coverage/lcov.py.info
+
+      # Gate: 100 % lines and branches in every measured file of every part.
+      # The only exclusion is generated code (lib/l10n/gen), see
+      # tool/coverage_report.py. Every part is evaluated, then the job fails if
+      # any part is below 100 %.
+      - name: Evaluate coverage (100 % gate, per file, HTML)
+        if: always()
+        run: |
+          fail=0
+          gate() { python3 tool/coverage_report.py --min 100 "$@" || fail=1; }
+          gate --title "lib/ (VM and browser)" --lcov coverage/lcov.info --lcov coverage/lcov.all.info --lcov coverage/lcov.web.info --scan lib --must-measure '_web[.]dart$' --out coverage/report
+          gate --title "tool/*.dart" --lcov coverage/lcov.tool.info --out coverage/report-tool
+          gate --title "installer/ui" --lcov installer/ui/coverage/lcov.info --prefix installer/ui/ --scan installer/ui/lib --must-measure '[.]dart$' --out coverage/report-installer
+          for d in packages/*/; do
+            n=$(basename "$d")
+            gate --title "packages/$n" --lcov "${d}coverage/lcov.info" --prefix "$d" --scan "${d}lib" --must-measure '[.]dart$' --out "coverage/report-$n"
+          done
+          gate --title "tool/*.py" --lcov coverage/lcov.py.info --out coverage/report-py
+          cat coverage/report*/summary.md >> "$GITHUB_STEP_SUMMARY"
           # No fallback and no --ignore-errors: an inconsistent report turns the job red.
           genhtml --quiet --branch-coverage --output-directory coverage/html coverage/report/lcov.filtered.info
+          exit "$fail"
 
       # Coverage must not drop: compare line coverage with the last successful run on
       # main (artifact coverage-lcov, file report/total.txt). Tolerance of 0.10 percentage
@@ -306,7 +352,8 @@ jobs:
           path: |
             coverage/lcov.info
             coverage/lcov.all.info
-            coverage/report/
+            coverage/lcov.*.info
+            coverage/report*/
           if-no-files-found: ignore
           retention-days: 30
 
@@ -506,7 +553,7 @@ jobs:
         shell: bash
         run: |
           mapfile -t web_defines < <(bash tool/web_define_passthrough.sh)
-          flutter build web --release --wasm --no-web-resources-cdn             --dart-define-from-file=config/app.json --base-href / "${web_defines[@]}"
+          flutter build web --release --wasm --no-web-resources-cdn --dart-define-from-file=config/app.json --base-href / "${web_defines[@]}"
 
       - name: Self-host fallback fonts
         run: |
@@ -641,7 +688,7 @@ jobs:
           printf '%s\n' 'tls:' '  certificates:' '    - certFile: /certs/test.crt' '      keyFile: /certs/test.key' '  stores:' '    default:' '      defaultCertificate:' '        certFile: /certs/test.crt' '        keyFile: /certs/test.key' > "$certdir/dynamic.yml"
           cp deploy/traefik/linefm-tls.dynamic.yml "$certdir/linefm-tls.yml"
           docker network create traefik
-          docker run -d --name traefik --network traefik             -p 127.0.0.1:8000:80 -p 127.0.0.1:8443:443             -v /var/run/docker.sock:/var/run/docker.sock:ro -v "$certdir:/certs:ro" "$TRAEFIK_IMAGE"             --providers.docker=true --providers.docker.exposedbydefault=false --providers.file.directory=/certs             --entrypoints.web.address=:80 --entrypoints.websecure.address=:443
+          docker run -d --name traefik --network traefik             -p 127.0.0.1:8000:80 -p 127.0.0.1:8443:443             -v /var/run/docker.sock:/var/run/docker.sock:ro -v "$certdir:/certs:ro" "$TRAEFIK_IMAGE" --providers.docker=true --providers.docker.exposedbydefault=false --providers.file.directory=/certs             --entrypoints.web.address=:80 --entrypoints.websecure.address=:443
           docker compose -f deploy/traefik/docker-compose.yml -f tool/hosting/traefik-smoke.yml             up -d --build --wait --wait-timeout 120
           for _ in $(seq 1 30); do
             curl -sf --cacert "$certdir/test.crt" -o /dev/null --resolve app.linefm.de:8443:127.0.0.1 https://app.linefm.de:8443/healthz && break

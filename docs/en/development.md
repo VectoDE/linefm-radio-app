@@ -165,13 +165,20 @@ Reference images depend on the platform's rasterization. They are therefore vali
 
 ### Coverage
 
-The CI job "Tests" measures line and branch coverage (`flutter test --coverage --branch-coverage`). You do not need it locally. Run it only in CI.
+The CI job "Tests" measures line and branch coverage and requires 100 % in every measured file (gate in the step "Evaluate coverage (100 % gate, per file, HTML)"). You do not need it locally. Run it only in CI.
 
-- Filtered: `lib/l10n/gen/*` does not count. The code comes from `flutter gen-l10n` and the job "Check translations" checks that it is up to date. Tests for it would test the generator, not the app.
-- `flutter test` does not report unloaded files on its own. An import run (`test/zz_coverage_all_test.dart`, generated only in CI) pulls them into the figure at 0 %. Files with web libraries (`*_web.dart`) cannot be loaded on the VM. They appear in the report under "Ohne Messdaten" (no measurement data) and need browser tests.
-- Report: a table per file in the job summary, an HTML report in the artifact `coverage-html`, raw data and summary in `coverage-lcov` (`report/summary.md`, `report/total.txt`).
-- Check "Coverage darf nicht sinken" (coverage must not drop): on change proposals the job compares line coverage with the last successful main run (tolerance 0.10 percentage points). A required check at 100 % follows once that is reached.
-- To reproduce the evaluation locally (with an existing `lcov.info`): `bash tool/coverage_report.sh coverage/lcov.info "" coverage/report`.
+- Five parts are measured, each on its own at 100 % lines and branches:
+  - `lib/` on the VM (`flutter test --coverage --branch-coverage`, without golden tests), plus the import run (`test/zz_coverage_all_test.dart`, generated only in CI), which pulls unloaded files into the figure at 0 %.
+  - Browser-only files (`*_web.dart`, `package:web`, `dart:js_interop`): tests under `test/web` with `@TestOn('browser')`, measured with `dart test -p chrome --coverage`. `flutter test --platform chrome` produces no coverage. The browser reports lines only, no branches; every branch still has its own test case. If a `*_web.dart` file is missing from the measurement, the gate fails.
+  - Dart tools `tool/*.dart` with `dart test --coverage` (`flutter test` reports `lib/` only). These tests import `package:test/test.dart`.
+  - The setup UI `installer/ui` and every package under `packages/` with `flutter test --coverage --branch-coverage` in their own folder.
+  - Python tools `tool/*.py` with pytest and pytest-cov over `test/tool` (both test styles). Versions pinned by hash in `tool/coverage/requirements.txt`.
+- The only exception is generated code under `lib/l10n/gen/`. It comes from `flutter gen-l10n` and the job "Check translations" checks that it is up to date. Tests for it would test the generator, not the app. There are no other exclusions and no `coverage:ignore` comments.
+- Files without measurement data (for example pure exports or constants) are listed in the report under "Without measurement data". The import run loads every VM-loadable file; if one is still missing, it has no executable line.
+- Evaluation: `tool/coverage_report.py` (standard library). It merges several lcov files, turns Windows paths (backslashes, absolute paths) into relative paths, drops branches without a line record (genhtml aborts otherwise) and writes `summary.md`, `total.txt`, `unmeasured.txt` and `lcov.filtered.info`.
+- Report: a table per part in the job summary, an HTML report for `lib/` in the artifact `coverage-html`, raw data and reports of all parts in `coverage-lcov`.
+- Check "Coverage darf nicht sinken" (coverage must not drop): on change proposals the job also compares the line coverage of `lib/` with the last successful main run (tolerance 0.10 percentage points).
+- To reproduce the evaluation locally (with an existing `lcov.info`, also on Windows): `python tool/coverage_report.py --lcov coverage/lcov.info --scan lib --min 100 --out coverage/report`.
 
 - Heavy builds (APK, Windows, web) do not run in parallel with `flutter test`, which needs a lot of memory.
 - A live probe of the laut.fm interface is in `tool/dev/now_playing_probe.dart`.

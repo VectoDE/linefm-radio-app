@@ -7,7 +7,7 @@ Englische Fassung: [docs/en](../en/README.md). Die Dateien in `docs/` sind die Q
 | Ich bin ... | Ich will ... | Start |
 |---|---|---|
 | Hörerin oder Hörer | die App nutzen | [README, Für Hörer](../../README.md#für-hörer), [Barrierefreiheit](../../.github/ACCESSIBILITY.md) |
-| Betreiber (LineFM Studios) | Konten einrichten, freigeben, ausliefern | [Einrichtung](../SETUP.md), [Freigabe-Checkliste](../RELEASE-CHECKLIST.md), [Bauen und Starten](../BUILD-AND-RUN.md) |
+| Betreiber (LineFM Studios) | Konten einrichten, freigeben, ausliefern | [Betreiber-Strecke](operator-path.md), [Repository-Einstellungen](repo-settings.md), [Einrichtung](../SETUP.md), [Freigabe-Checkliste](../RELEASE-CHECKLIST.md), [Bauen und Starten](../BUILD-AND-RUN.md) |
 | Entwickler oder Admin | bauen, testen, erweitern, hosten | [Entwicklung](../DEVELOPMENT.md), [Architektur](architecture.md), [Hosting](../hosting-overview.md) |
 | Presse, Partnersender, Prüfer | Stand, Datenschutz, Prüfbarkeit | [Datenfluss der Einwilligung](consent-data-flow.md), [Release prüfen](../RELEASE-VERIFICATION.md), [Standards und Konformität](../../README.md#standards-und-konformität) |
 

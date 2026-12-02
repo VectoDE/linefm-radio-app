@@ -7,7 +7,7 @@ German version: [docs/de](../de/README.md). The files in `docs/` are the source.
 | I am ... | I want to ... | Start |
 |---|---|---|
 | A listener | use the app | [README, For listeners](../../README.en.md#for-listeners), [Accessibility](../../.github/ACCESSIBILITY.md) |
-| The operator (LineFM Studios) | set up accounts, approve, ship | [Setup](../SETUP.md) (German), [Release checklist](../RELEASE-CHECKLIST.md) (German), [Build and run](../BUILD-AND-RUN.md) (German) |
+| The operator (LineFM Studios) | set up accounts, approve, ship | [Operator path](operator-path.md), [Repository settings](repo-settings.md), [Setup](../SETUP.md) (German), [Release checklist](../RELEASE-CHECKLIST.md) (German), [Build and run](../BUILD-AND-RUN.md) (German) |
 | A developer or admin | build, test, extend, host | [Development](../DEVELOPMENT.md) (German), [Architecture](architecture.md), [Hosting](../hosting-overview.md) (German) |
 | Press, partner station, auditor | state, privacy, verifiability | [Consent data flow](consent-data-flow.md), [Verify a release](../RELEASE-VERIFICATION.md) (German), [Standards and compliance](../../README.en.md#standards-and-compliance) |
 
@@ -37,6 +37,6 @@ flowchart LR
 | Legal | Privacy, licenses, store disclosures | [Record of processing](../RECORDS-OF-PROCESSING.md), [Store privacy disclosures](../STORE-PRIVACY-DISCLOSURES.md), [Third-party licenses](../THIRD-PARTY-LICENSES.md), [Material for the lawyer](../LAWYER-BRIEFING.md) (all German) |
 | Reference | Store policies, competition | [Store policies](../STORE-POLICIES.md) (English), [Store texts](../STORE-LISTINGS.md), [Competition](../COMPETITORS.md) (German) |
 | Decisions | ADRs | [Index](../adr/README.md) (German) |
-| New in this directory | Flows and terms | [Architecture](architecture.md), [Consent data flow](consent-data-flow.md), [Configuration: Trustpilot](configuration.md), [Release flow](release-flow.md), [Web share images](web-images.md), [Glossary](glossary.md), [Screenshot mode](screenshot-mode.md), [Stable playback and alarm](audio-stability.md), [Android TV](android-tv.md) |
+| New in this directory | Flows and terms | [Architecture](architecture.md), [Consent data flow](consent-data-flow.md), [Operator path](operator-path.md), [Setup guide introduction](setup-guide.md), [Build and run: macOS](build-and-run.md), [Configuration: Trustpilot](configuration.md), [Release flow](release-flow.md), [Web share images](web-images.md), [Glossary](glossary.md), [Screenshot mode](screenshot-mode.md), [Stable playback and alarm](audio-stability.md), [Android TV](android-tv.md) |
 
 Operations documents (runbook, incident, threat model) live in `docs/operations/` and are filed in a separate step. What is still missing is listed in the [inventory](inventory.md).

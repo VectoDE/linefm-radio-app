@@ -19,6 +19,8 @@ flowchart LR
 
 - Every merge to `main` produces a signed pre-release: `0.1.0`, then `0.1.1`, `0.1.2` and so on; a closed milestone `0.N` raises it to `0.N.0`, and once only operator tasks are open it becomes `1.0.0-rc.N`, but only from `0.9.x` on (before that it stays in 0.x and the run summary says why); `1.0.0` only follows a release candidate.
 - Without the Android upload key the release fails; an unsigned APK is never published.
+- A weekly run on Monday at 05:00 UTC releases only when `main` changed since the last release; a commit that already carries a release tag is skipped. It picks up a merge whose own release run failed or was cancelled.
+- Before anything is signed, `tool/release/check_artifact_versions.py` opens the web, Windows, Linux and Android files and checks that each carries the version of the tag (build name, build number, `APP_VERSION`). A mismatch stops the release.
 - Pre-releases go to no store and not to the web. That starts with `1.0.0`, after the operator's approval.
 - Each store pipeline runs only when its secrets are set and skips cleanly otherwise ([Secrets](../secrets.md), German).
 - Every release file has a checksum, a GitHub attestation and a cosign signature.

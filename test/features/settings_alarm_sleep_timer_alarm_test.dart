@@ -157,6 +157,25 @@ void main() {
       }
     });
 
+    testWidgets('iOS with AlarmKit shows the alarm hint', (tester) async {
+      useSize(tester, 420, 1200);
+      await tester.pumpWidget(
+        FeatureHost(
+          platform: const PlatformInfo(
+            isWeb: false,
+            platform: TargetPlatform.iOS,
+          ),
+          extra: <Override>[
+            iosAlarmKitProvider.overrideWith((ref) async => true),
+          ],
+        ).app(const AlarmScreen(), scaffold: false),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(l10n.alarmNoteIosAlarmKit), findsOneWidget);
+      expect(find.text(l10n.alarmNoteIos), findsNothing);
+    });
+
     testWidgets('add, edit, delete', (tester) async {
       useSize(tester, 420, 1400);
       final alarms = RecordingAlarms();

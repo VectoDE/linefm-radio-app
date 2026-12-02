@@ -1,3 +1,4 @@
 /* System texts of the app (German). Same keys as Info.plist. */
 "CFBundleDisplayName" = "LINEFM Radio";
 "NSLocalNetworkUsageDescription" = "LINEFM Radio sucht Chromecast-Geräte in deinem Netzwerk, damit du den Sender dort abspielen kannst.";
+"NSAlarmKitUsageDescription" = "LINEFM Radio weckt dich zur eingestellten Zeit mit einem Wecker. Tippe im Wecker auf Radio, um deinen Sender zu starten.";

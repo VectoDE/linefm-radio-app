@@ -34,7 +34,8 @@ Plugin-Autor), dann läuft wieder das aktuelle SDK.
 | `SceneDelegate.swift` | Telefon-Szene, zeigt die gemeinsame Engine (kein Storyboard mehr) |
 | `CarPlaySceneDelegate.swift` | CarPlay-Audio: Tabs Favoriten-Sender, Stationen, Zuletzt gehört; Antippen spielt und öffnet Now Playing |
 | `CarPlayChannel.swift` | Kanal `de.linefm.app/carplay` (Vertrag in `lib/platform/carplay_bridge.dart`) |
-| `AlarmNotifications.swift` | Kanal `de.linefm.app/alarm_ios`: Wecker als lokale Mitteilung (`UNCalendarNotificationTrigger`, Systemton) |
+| `AlarmNotifications.swift` | Kanal `de.linefm.app/alarm_ios`: ab iOS 26 Weiterleitung an AlarmKit, sonst Wecker als lokale Mitteilung (`UNCalendarNotificationTrigger`, Systemton) |
+| `AlarmKitScheduler.swift` | Wecker über AlarmKit (iOS 26+): ein Alarm je Regel, feste UUID aus der Regel-ID, Knopf „Radio“ öffnet den Sender-Link |
 | `AirPlayRoutePicker.swift` | Platform View `de.linefm.app/airplay_route_picker` + Kanal `de.linefm.app/airplay` |
 | `PrivacyInfo.xcprivacy` | Datenschutz-Manifest (Required Reason APIs, erhobene Daten) |
 | `Runner.entitlements` / `Runner-CarPlay.entitlements` | App Group; CarPlay nur in der zweiten Datei |

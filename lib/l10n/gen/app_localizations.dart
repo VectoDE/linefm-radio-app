@@ -1271,8 +1271,20 @@ abstract class AppLocalizations {
   /// No description provided for @alarmNoteIos.
   ///
   /// In de, this message translates to:
-  /// **'Auf iPhone und iPad weckt dich eine Mitteilung. Tippe darauf, um das Radio zu starten.'**
+  /// **'Auf dieser iOS-Version weckt dich eine Mitteilung, kein echter Wecker: Sie folgt Stummschaltung und Fokus, der Ton endet nach wenigen Sekunden. Tippe darauf, um das Radio zu starten.'**
   String get alarmNoteIos;
+
+  /// No description provided for @alarmNoteIosAlarmKit.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Wecker klingelt wie der Wecker der Uhr-App, auch im Stummmodus. Tippe im Wecker auf Radio, um deinen Sender zu starten.'**
+  String get alarmNoteIosAlarmKit;
+
+  /// No description provided for @alarmRadioButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Radio'**
+  String get alarmRadioButton;
 
   /// No description provided for @alarmNoteDesktop.
   ///

@@ -718,7 +718,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmNoteIos =>
-      'On iPhone and iPad a notification wakes you. Tap it to start the radio.';
+      'On this iOS version a notification wakes you, not a real alarm: it follows silent mode and Focus, and its sound stops after a few seconds. Tap it to start the radio.';
+
+  @override
+  String get alarmNoteIosAlarmKit =>
+      'Your alarm rings like the Clock app alarm, also in silent mode. Tap Radio in the alarm to start your station.';
+
+  @override
+  String get alarmRadioButton => 'Radio';
 
   @override
   String get alarmNoteDesktop =>

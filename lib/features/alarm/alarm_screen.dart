@@ -111,7 +111,9 @@ class AlarmScreen extends ConsumerWidget {
     final note = platform.isWeb
         ? l10n.alarmNoteWeb
         : platform.isIOS
-        ? l10n.alarmNoteIos
+        ? (ref.watch(iosAlarmKitProvider).value ?? false
+              ? l10n.alarmNoteIosAlarmKit
+              : l10n.alarmNoteIos)
         : platform.isDesktop
         ? l10n.alarmNoteDesktop
         : l10n.alarmNoteAndroid;

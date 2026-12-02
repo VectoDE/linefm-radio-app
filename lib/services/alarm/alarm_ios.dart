@@ -7,7 +7,12 @@ import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/alarm/alarm_texts.dart';
 
-/// iOS: local notification with system sound (`UNCalendarNotificationTrigger`,
+/// iOS 26 and later: AlarmKit alarm (rings like the Clock app, also in
+/// silent mode and Focus) with a "Radio" button that opens
+/// `linefm://play?station=slug`. Below iOS 26, or when the user declined
+/// AlarmKit, the native side falls back to the notification described next.
+///
+/// Fallback: local notification with system sound (`UNCalendarNotificationTrigger`,
 /// hour/minute, weekdays, `repeats: true`). iOS does not start an app at a
 /// fixed time; tapping the notification opens `linefm://play?station=slug`
 /// and starts the station via the deep link handling. No background
@@ -24,6 +29,8 @@ import 'package:linefm_radio/services/alarm/alarm_texts.dart';
 /// * `cancel` with `{id: String}` -> removes all related notifications.
 /// * `retain` with `{ids: list of strings}` -> removes all notifications
 ///   of the app alarm rules whose `id` is not in the list.
+/// * `usesAlarmKit` -> `bool`: true when the alarm goes through AlarmKit.
+///   `schedule` then also reads `buttonText` (label of the radio button).
 class IosAlarmPlatform implements AlarmPlatform {
   IosAlarmPlatform({MethodChannel? channel, this._texts})
     : _channel = channel ?? const MethodChannel(channelName);
@@ -32,6 +39,18 @@ class IosAlarmPlatform implements AlarmPlatform {
 
   final MethodChannel _channel;
   final AlarmTexts? _texts;
+
+  /// Whether the native side rings through AlarmKit (iOS 26 and later, not
+  /// declined). False when the channel is missing or answers nothing.
+  Future<bool> usesAlarmKit() async {
+    try {
+      return await _channel.invokeMethod<bool>('usesAlarmKit') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
 
   @override
   Stream<AlarmRing> get rings => const Stream<AlarmRing>.empty();
@@ -61,6 +80,7 @@ class IosAlarmPlatform implements AlarmPlatform {
         'title': texts.title,
         'body': texts.body(station.displayName),
         'url': 'linefm://play?station=${station.slug}',
+        'buttonText': texts.radioButton,
       });
     } on MissingPluginException {
       logInfo('Alarm iOS: native channel $channelName missing.');

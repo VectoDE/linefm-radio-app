@@ -95,6 +95,8 @@ Regeln, an die sich die Texte halten:
 
 Entwurf für die spätere Veröffentlichung. Er enthält nur Funktionen, die auf iOS laufen und die oben schon für Android beschrieben sind. Android Auto, Chromecast und das Android-Widget fehlen deshalb. CarPlay, AirPlay, Widget und Wecker fehlen ebenfalls, bis ihre Wirkung auf iOS auf einem echten Gerät geprüft ist (siehe [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md)). Die Schlüsselwörter sind ein Vorschlag von uns und kommen nicht aus den Play-Texten: Sie wiederholen den App-Namen nicht und nennen keine fremden Marken. Die Support-URL zeigt auf die Support-Seite der Web-App (`/support/`, englisch `/support/en/`), die Kontaktadresse ist support@linefm.de.
 
+Wecker-Zeile für später (erst nach der Geräteprüfung in die Beschreibung übernehmen, sie verspricht unter iOS 26 keinen echten Wecker). Deutsch: „Radiowecker: Ab iOS 26 klingelt er wie der Wecker der Uhr-App, ein Tipp auf „Radio“ startet deinen Sender. Auf älteren iOS-Versionen weckt dich eine Mitteilung, die Stummschaltung und Fokus folgt.“ Englisch: "Radio alarm: on iOS 26 and later it rings like the Clock app alarm, and a tap on "Radio" starts your station. On older iOS versions a notification wakes you; it follows silent mode and Focus."
+
 ### Deutsch
 
 **Name** (12 von 30 Zeichen)

@@ -721,7 +721,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get alarmNoteIos =>
-      'Auf iPhone und iPad weckt dich eine Mitteilung. Tippe darauf, um das Radio zu starten.';
+      'Auf dieser iOS-Version weckt dich eine Mitteilung, kein echter Wecker: Sie folgt Stummschaltung und Fokus, der Ton endet nach wenigen Sekunden. Tippe darauf, um das Radio zu starten.';
+
+  @override
+  String get alarmNoteIosAlarmKit =>
+      'Dein Wecker klingelt wie der Wecker der Uhr-App, auch im Stummmodus. Tippe im Wecker auf Radio, um deinen Sender zu starten.';
+
+  @override
+  String get alarmRadioButton => 'Radio';
 
   @override
   String get alarmNoteDesktop =>

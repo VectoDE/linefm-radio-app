@@ -425,9 +425,8 @@ def trigger_keys(wf: Workflow, lang: str) -> list[tuple[str, str, bool]]:
             for name in wf.labels:
                 out.append(("t_label_" + node_id(name), t["label"].format(name=name), False))
         elif event == "push":
-            if wf.push_branches():
-                br = ", ".join(wf.push_branches())
-                out.append(("t_push_" + node_id(br), t["push"].format(branches=br), paths))
+            br = ", ".join(wf.push_branches())
+            out.append(("t_push_" + node_id(br), t["push"].format(branches=br), paths))
             if wf.push_tags():
                 tg = ", ".join(wf.push_tags())
                 out.append(("t_tag_" + node_id(tg), t["tags"].format(tags=tg), paths))

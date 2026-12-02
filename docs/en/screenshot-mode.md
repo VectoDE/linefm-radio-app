@@ -31,7 +31,7 @@ Use a profile build. It runs at release speed and is allowed to carry the mode.
 
 ## Checks
 
-- `python3 -I tool/check_screenshot_mode.py --config` (job in `ci.yml`) fails when a workflow, `config/*.json`, `config/*.yaml` or a packaging file sets `SCREENSHOT_MODE=true`.
+- `python3 -I tool/check_screenshot_mode.py --config` (job in `ci.yml`) fails when a workflow other than `screenshots.yml`, `config/*.json`, `config/*.yaml` or a packaging file sets `SCREENSHOT_MODE=true`. `screenshots.yml` (the capture workflow, see [Screenshots](screenshots.md)) may set it but must use no secrets, no key material, no release or store build and upload only `shots-*` artifacts.
 - `python3 -I tool/check_screenshot_mode.py PATH ...` scans built packages for the demo strings, the screenshot application id and the label. It runs on the AAB and APK, on the Windows and Linux builds (direct download and setup) in `build.yml` and on the store packages for Google Play, Apple and Microsoft.
 - Tests: `test/data/live/screenshot_now_playing_repository_test.dart`, `test/app/screenshot_providers_test.dart`, `test/tool/test_check_screenshot_mode.py`, `test/data/storage/screenshot_prefs_dir_io_test.dart` (own storage file), `test/services/audio/radio_player_volume_test.dart` (muted), `test/app/player_controller_autoplay_mode_test.dart` (no autoplay).
 

@@ -9,7 +9,9 @@ defaults to false, so normal builds drop the demo data in tree shaking.
 Usage:
   python3 -I tool/check_screenshot_mode.py --config
       Static check of the repository: no workflow, packaging file or config
-      file sets SCREENSHOT_MODE=true.
+      file sets SCREENSHOT_MODE=true, except .github/workflows/screenshots.yml,
+      which must use no secrets, no signing material, no release or store build
+      and upload only shots-* and screenshots-result artifacts.
   python3 -I tool/check_screenshot_mode.py PATH [PATH ...]
       Scans built packages (zip based: aab, apk, msix, ipa, zip, ...) and
       directories for the demo data and the screenshot application id and
@@ -44,6 +46,43 @@ CONFIG_FILES = (
 
 ENABLES = re.compile(r"""SCREENSHOT_MODE["']?\s*[=:]\s*["']?true\b""", re.IGNORECASE)
 
+# The one workflow that may build with the mode: it makes capture builds with their
+# own application id and must stay apart from everything that signs, releases or
+# uploads to a store. Owner decision 2026-12-02.
+CAPTURE_WORKFLOW = ".github/workflows/screenshots.yml"
+CAPTURE_FORBIDDEN = (
+    (re.compile(r"\bsecrets\.", re.IGNORECASE), "uses secrets"),
+    (
+        re.compile(r"keystore|key\.properties|signing|codesign|notariz|provisioning|\.p12|\.pfx", re.IGNORECASE),
+        "touches signing material",
+    ),
+    (
+        re.compile(
+            r"gh\s+release|upload-release|softprops|fastlane|\bsupply\b|\bdeliver\b|altool|notarytool|"
+            r"flutter\s+build\s+(?:aab|appbundle|ipa|msix)|--release\b",
+            re.IGNORECASE,
+        ),
+        "builds or uploads release or store output",
+    ),
+)
+UPLOAD = re.compile(r"uses:\s*actions/upload-artifact@[^\n]*\n((?:[ \t]+(?=[^\s-])[^\n]*\n){1,8})")
+
+
+def check_capture_workflow(text: str) -> list[str]:
+    """Rules for the one workflow that may enable the mode."""
+    errors = []
+    for pattern, reason in CAPTURE_FORBIDDEN:
+        match = pattern.search(text)
+        if match:
+            errors.append(f"{CAPTURE_WORKFLOW}: {reason} ({match.group(0)!r})")
+    # Every artifact upload carries captures only (shots-*, or the gallery result).
+    for block in UPLOAD.finditer(text):
+        name = re.search(r"name:\s*(\S+)", block.group(1))
+        label = name.group(1) if name else "?"
+        if not re.match(r"(shots-|screenshots-result$)", label):
+            errors.append(f"{CAPTURE_WORKFLOW}: artifact upload that is not a capture ({label})")
+    return errors
+
 
 def check_config(root: Path) -> list[str]:
     errors: list[str] = []
@@ -53,8 +92,11 @@ def check_config(root: Path) -> list[str]:
             if path.is_file() and path not in seen:
                 seen.add(path)
                 text = path.read_text(encoding="utf-8", errors="replace")
-                if ENABLES.search(text):
-                    errors.append(f"{path.relative_to(root)}: enables SCREENSHOT_MODE")
+                rel = path.relative_to(root).as_posix()
+                if rel == CAPTURE_WORKFLOW:
+                    errors += check_capture_workflow(text)
+                elif ENABLES.search(text):
+                    errors.append(f"{rel}: enables SCREENSHOT_MODE")
     return errors
 
 

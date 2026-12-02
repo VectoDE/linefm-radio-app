@@ -31,7 +31,7 @@ Gebaut wird im Profilmodus. Er läuft so schnell wie ein Release und darf den Mo
 
 ## Prüfungen
 
-- `python3 -I tool/check_screenshot_mode.py --config` (Job in `ci.yml`) schlägt fehl, wenn ein Workflow, `config/*.json`, `config/*.yaml` oder eine Packaging-Datei `SCREENSHOT_MODE=true` setzt.
+- `python3 -I tool/check_screenshot_mode.py --config` (Job in `ci.yml`) schlägt fehl, wenn ein Workflow außer `screenshots.yml`, `config/*.json`, `config/*.yaml` oder eine Packaging-Datei `SCREENSHOT_MODE=true` setzt. `screenshots.yml` (der Aufnahme-Workflow, siehe [Screenshots](screenshots.md)) darf ihn setzen, aber keine Secrets, kein Schlüsselmaterial, keinen Release- oder Store-Build nutzen und nur `shots-*`-Artefakte hochladen.
 - `python3 -I tool/check_screenshot_mode.py PFAD …` durchsucht fertige Pakete nach den Demotexten, der Screenshot-ID und dem Namen. Das läuft auf AAB und APK, auf den Windows- und Linux-Builds (Direktdownload und Setup) in `build.yml` und auf den Store-Paketen für Google Play, Apple und Microsoft.
 - Tests: `test/data/live/screenshot_now_playing_repository_test.dart`, `test/app/screenshot_providers_test.dart`, `test/tool/test_check_screenshot_mode.py`, `test/data/storage/screenshot_prefs_dir_io_test.dart` (eigene Speicherdatei), `test/services/audio/radio_player_volume_test.dart` (stumm), `test/app/player_controller_autoplay_mode_test.dart` (kein Autoplay).
 

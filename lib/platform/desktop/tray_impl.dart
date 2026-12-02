@@ -17,10 +17,18 @@ import 'package:tray_manager/legacy.dart';
 /// submenu, mini player, always on top, show window, quit. Left click shows
 /// the window.
 class TrayManagerTrayController with TrayListener implements TrayController {
-  TrayManagerTrayController(this._desktop);
+  /// [trayManager] and [isLinux] are seams for tests; by default the shared
+  /// instance and the running platform are used.
+  TrayManagerTrayController(
+    this._desktop, {
+    TrayManager? trayManager,
+    bool? isLinux,
+  }) : _tray = trayManager ?? TrayManager.instance,
+       _isLinux = isLinux ?? Platform.isLinux;
 
   final DesktopController _desktop;
-  final TrayManager _tray = TrayManager.instance;
+  final TrayManager _tray;
+  final bool _isLinux;
   bool _available = false;
   String _signature = '';
   String _tooltip = '';
@@ -157,7 +165,7 @@ class TrayManagerTrayController with TrayListener implements TrayController {
   @override
   void onTrayIconRightMouseUp() {
     // Linux: the panel shows the exported menu itself.
-    if (Platform.isLinux) return;
+    if (_isLinux) return;
     unawaited(_tray.popUpContextMenu());
   }
 

@@ -23,18 +23,28 @@ const double linuxResizeEdge = 6;
 class WindowManagerCaptionControls
     with WindowListener
     implements WindowCaptionControls {
-  WindowManagerCaptionControls({required this.style, bool maximized = false})
-    : _state = ValueNotifier<WindowFrameState>(
-        WindowFrameState(maximized: maximized),
-      ) {
+  /// [windowManager] and [isLinux] are seams for tests; by default the
+  /// shared instance and the running platform are used.
+  WindowManagerCaptionControls({
+    required this.style,
+    bool maximized = false,
+    WindowManager? windowManager,
+    bool? isLinux,
+  }) : _wm = windowManager ?? WindowManager.instance,
+       _isLinux = isLinux ?? Platform.isLinux,
+       _state = ValueNotifier<WindowFrameState>(
+         WindowFrameState(maximized: maximized),
+       ) {
     _wm.addListener(this);
   }
 
   /// Style matching the running platform.
-  static CaptionStyle platformStyle() =>
-      Platform.isMacOS ? CaptionStyle.macos : CaptionStyle.buttons;
+  /// [isMacOS] overrides the running platform (tests).
+  static CaptionStyle platformStyle({bool? isMacOS}) =>
+      (isMacOS ?? Platform.isMacOS) ? CaptionStyle.macos : CaptionStyle.buttons;
 
-  final WindowManager _wm = WindowManager.instance;
+  final WindowManager _wm;
+  final bool _isLinux;
   final ValueNotifier<WindowFrameState> _state;
 
   @override
@@ -81,7 +91,7 @@ class WindowManagerCaptionControls
   Widget maximizeButtonArea(Widget child) => MaximizeButtonArea(child: child);
 
   @override
-  Widget resizeArea(Widget child, {required bool enabled}) => Platform.isLinux
+  Widget resizeArea(Widget child, {required bool enabled}) => _isLinux
       ? DragToResizeArea(
           resizeEdgeSize: linuxResizeEdge,
           enableResizeEdges: enabled ? null : const [],

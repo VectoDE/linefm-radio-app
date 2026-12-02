@@ -140,6 +140,11 @@ void main() {
       },
     );
 
+    test('Linux target: chmod is called by absolute path', () {
+      expect(linuxChmodTool, '/bin/chmod');
+      expect(linuxChmodTool, startsWith('/'));
+    });
+
     test('Linux target: chmod runs first, a failing chmod aborts', () async {
       final order = <String>[];
       await launchInstaller(
@@ -155,7 +160,7 @@ void main() {
         },
       );
       expect(order, <String>[
-        'chmod 0700 /tmp/setup.AppImage',
+        '/bin/chmod 0700 /tmp/setup.AppImage',
         'start /tmp/setup.AppImage',
       ]);
       var started = false;

@@ -30,6 +30,11 @@ Quellen:
 
 Wenn Flathub ablehnt, bleiben Snap Store und der GitHub-Release-Tarball. Rechtlich ersetzt das keinen Anwalt.
 
+## Berechtigungen und Architektur
+
+- `finish-args` ohne Busnamen für Mitteilungen: die App verschickt keine Desktop-Mitteilungen. `--talk-name=org.kde.StatusNotifierWatcher` bleibt für das Tray-Symbol (es gibt kein Portal dafür), `--share=ipc` für den X11-Rückfall. Begründungen stehen im Manifest.
+- `flathub.json` beschränkt den Build auf `x86_64`, weil CI nur diese Architektur baut und prüft.
+
 ## libmpv
 
 `media_kit_libs_linux` nutzt die System-libmpv. Weder die GNOME-Runtime noch die Freedesktop-Runtime liefern sie, deshalb baut das Manifest libass, FFmpeg, libplacebo und mpv als Module. Den Build prüft `flatpak-check.yml` in CI. Versionen sind per SHA256 bzw. Commit gepinnt.

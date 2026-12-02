@@ -137,7 +137,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -f flathub/flatpak-flutter.yml
-          cp linux/de.linefm.app.metainfo.xml flathub/
+          cp linux/de.linefm.app.metainfo.xml packaging/flathub/flathub.json flathub/
           sed -i "s|<release version=\"0.0.0-dev\" date=\"[0-9-]*\">|<release version=\"${LABEL}\" date=\"$(date -u +%F)\">|" flathub/de.linefm.app.metainfo.xml
           grep -qF "<release version=\"${LABEL}\"" flathub/de.linefm.app.metainfo.xml || { echo "::error::Release version not set in metainfo"; exit 1; }
           # Screenshot links: from the tag of this release, not from the moving branch.

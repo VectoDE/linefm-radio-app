@@ -35,14 +35,11 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Tray icon (StatusNotifierItem): there is no portal for tray icons, so the
-  # watcher name is the only way to show one.
+  # Tray icon: tray_manager registers a StatusNotifierItem through
+  # libayatana-appindicator, which needs the watcher's bus name. There is no
+  # portal for tray icons. The app sends no desktop notifications, so it has
+  # no access to org.freedesktop.Notifications.
   - --talk-name=org.kde.StatusNotifierWatcher
-  # Notifications: no Dart package of the app uses the notification service on Linux
-  # (pubspec.yaml), so this name is only a candidate for removal. Remove it after a
-  # test on Linux (Flatpak, alarm and update hints) shows nothing depends on it;
-  # a notification portal needs no talk-name.
-  - --talk-name=org.freedesktop.Notifications
   # MPRIS: media keys and lock screen controls. audio_service_mpris
   # reports org.mpris.MediaPlayer2.<channel ID>.instance<PID>; on Linux the
   # channel ID is "linefm_radio" (lib/services/audio/audio_backend.dart).

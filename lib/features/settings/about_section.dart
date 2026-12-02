@@ -3,7 +3,6 @@ import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/features/consent/trustpilot_consent.dart';
 import 'package:linefm_radio/features/legal/external_link.dart';
-import 'package:linefm_radio/features/loader/made_by_credit.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
@@ -79,8 +78,6 @@ class AboutSection extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: LinefmSpace.lg),
-          Semantics(container: true, child: const _MadeBy()),
-          const SizedBox(height: LinefmSpace.lg),
           const _Developer(),
           const SizedBox(height: LinefmSpace.sm),
           _ButtonRow(
@@ -133,25 +130,6 @@ class AboutSection extends ConsumerWidget {
 
 /// Height reserved for the TrustBox; the operator picks the template.
 const double _trustBoxHeight = 150;
-
-/// "Made by Tim Hauke with ♥" as on the loading screen, the name is a link.
-class _MadeBy extends ConsumerWidget {
-  const _MadeBy();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.linefm;
-    return MadeByCredit(
-      onAuthorTap: () => openExternalUrl(context, ref, developerUrl),
-      style: LinefmText.listTitle.copyWith(
-        color: c.muted,
-        fontSize: LinefmType.bodyLarge,
-      ),
-      authorColor: c.text,
-      heartColor: c.heart,
-    );
-  }
-}
 
 /// Developer credit with link and ownership notice.
 class _Developer extends ConsumerWidget {

@@ -241,7 +241,7 @@ jobs:
         if: ${{ env.NVD_API_KEY != '' }}
         run: |
           set -euo pipefail
-          for dir in tool/a11y tool/perf; do
+          for dir in tool/a11y tool/media tool/perf; do
             npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
           done
 

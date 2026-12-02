@@ -180,9 +180,9 @@ Stand 02.12.2026, Debug-Build, Emulator `linefm_tv` (Google TV, 1920 × 1080).
 - Befund vor dem Fix: Nach dem Start bewegte die Fernbedienung den Fokus, gezeichnet wurde aber nichts. Flutter blieb im Hervorhebungsmodus „Touch“, weil die Tasten des Steuerkreuzes ihn nicht umschalteten. Dazu kam ein unsichtbarer Fokusstopp: Vom Zahnrad aus führten Rechts und Oben auf die Fläche der ganzen Player-Spalte, dort schalteten Links und Rechts nur den Sender.
 - Fix: Auf dem Fernseher ist der Fokusring immer sichtbar, und der Player-Bereich ist kein eigenes Fokusziel mehr. Widget-Tests waren vorher rot und sind jetzt grün.
 - Nach dem Fix: Vom Zahnrad führt Rechts auf den Play-Knopf, Oben bleibt auf dem Zahnrad, danach geht es mit jeder Taste weiter. Die Zeile „Wecker“ ist erreichbar, OK öffnet die Weckerseite, dort erreicht das Steuerkreuz Zurück, „Einstellungen öffnen“ und „Wecker hinzufügen“. Die Fußzeilen-Links tragen den Fokusring, die Datenschutzerklärung scrollt mit Oben und Unten, Zurück führt in die Einstellungen zurück.
-- Auffällig, aber kein Fehler: Auf der Weckerseite zeigt „Einstellungen öffnen“ den Fokus nur als hellere Fläche, ohne Ring.
+- Zweiter Befund, ebenfalls behoben: Gefüllte Knöpfe wie „Einstellungen öffnen“ und „Wecker hinzufügen“ zeigten den Fokus nur als hellere Fläche. Segmentgruppen und Auswahllisten (Sleep-Timer, Wecker-Sender) hatten gar keinen Ring. Jetzt tragen alle den Ring. Ein Widget-Test geht alle Fokusziele der Hauptseiten und der Weckerseite durch.
 
-Die Bildserie (24 Aufnahmen, 1920 × 1080) liegt nicht im Repository.
+Die Bildserie (25 Aufnahmen, 1920 × 1080) liegt nicht im Repository.
 
 ## Automatisierte Prüfungen (ohne Gerät)
 

@@ -283,12 +283,27 @@ ThemeData buildLinefmTheme(Brightness brightness, {bool television = false}) {
             minimumSize: const Size(LinefmMetrics.minTarget, 44),
             shape: buttonShape,
           ).copyWith(
-            // The fill is the accent colour, so the ring (also accent) would
-            // vanish: draw it in the contrasting colour inside the button.
+            // The fill is the accent colour, so neither an accent ring nor a
+            // ring in the contrast colour stood out against the page. Focused,
+            // the button turns into the page colour with the accent ring,
+            // like every other control.
+            backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (states) => states.contains(WidgetState.disabled)
+                  ? null
+                  : states.contains(WidgetState.focused)
+                  ? tokens.background
+                  : tokens.accent,
+            ),
+            foregroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (states) => states.contains(WidgetState.disabled)
+                  ? null
+                  : states.contains(WidgetState.focused)
+                  ? tokens.accent
+                  : tokens.onAccent,
+            ),
             side: WidgetStateProperty.resolveWith<BorderSide?>(
-              (states) => states.contains(WidgetState.focused)
-                  ? BorderSide(color: tokens.onAccent, width: ringWidth)
-                  : null,
+              (states) =>
+                  states.contains(WidgetState.focused) ? focusRing : null,
             ),
           ),
     ),

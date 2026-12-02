@@ -66,6 +66,10 @@ class DesktopController {
   /// state and the scrolling title, and the OS gives no occlusion event.
   final ValueNotifier<bool> windowMinimized = ValueNotifier<bool>(false);
 
+  /// Window visible but fully covered (Windows only, see
+  /// `window_occlusion.dart`). Tickers stop as when minimized.
+  final ValueNotifier<bool> windowOccluded = ValueNotifier<bool>(false);
+
   /// "Always on top" (on by default in the mini window).
   final ValueNotifier<bool> alwaysOnTop = ValueNotifier<bool>(false);
 

@@ -5,6 +5,7 @@ import 'package:linefm_radio/platform/desktop/mini_window.dart';
 import 'package:linefm_radio/platform/desktop/title_bar.dart';
 import 'package:linefm_radio/platform/desktop/window.dart';
 import 'package:linefm_radio/platform/desktop/window_caption.dart';
+import 'package:linefm_radio/platform/desktop/window_occlusion.dart';
 import 'package:linefm_radio/ui/theme/contrast.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,7 +93,38 @@ void main() {
         ..miniMode.value = false
         ..windowHidden.value = false
         ..windowMinimized.value = false
+        ..windowOccluded.value = false
         ..alwaysOnTop.value = false;
+    });
+
+    testWidgets('fully covered: the runner signal turns tickers off', (
+      tester,
+    ) async {
+      useSize(tester, 1280, 720);
+      final host = AppHost(settings: noAutoplay);
+      await pumpApp(tester, host);
+      final bar = find.byType(DesktopTitleBar);
+
+      await handleWindowOcclusionCall(
+        const MethodCall('occluded', true),
+        desktop,
+      );
+      await tester.pump();
+      expect(bar, findsOneWidget);
+      expect(TickerMode.valuesOf(tester.element(bar)).enabled, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      // Unknown calls change nothing.
+      await handleWindowOcclusionCall(const MethodCall('other'), desktop);
+      expect(desktop.windowOccluded.value, isTrue);
+
+      await handleWindowOcclusionCall(
+        const MethodCall('occluded', false),
+        desktop,
+      );
+      await tester.pump();
+      expect(TickerMode.valuesOf(tester.element(bar)).enabled, isTrue);
+      await disposeApp(tester, host);
     });
 
     testWidgets('minimized: tickers off, the picture stays painted', (

@@ -27,7 +27,7 @@ class _Fixed extends UpdateController {
   UpdateState build() => initial;
 
   @override
-  Future<void> download() async => downloads++;
+  Future<void> download({bool automatic = false}) async => downloads++;
 }
 
 SemVer _v(String s) => SemVer.tryParse(s)!;

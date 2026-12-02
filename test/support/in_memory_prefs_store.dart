@@ -96,8 +96,12 @@ class InMemoryPrefsStore implements PrefsStore {
     _favorites = <Favorite>[];
     _favoriteStations = const <String>{};
     _volume = null;
-    // "Load cover: off" stays (like SharedPrefsStore).
-    _settings = AppSettings(loadArtwork: _settings.loadArtwork);
+    // "Load cover: off" and "install updates automatically: off" stay (like
+    // SharedPrefsStore).
+    _settings = AppSettings(
+      loadArtwork: _settings.loadArtwork,
+      autoInstallUpdates: _settings.autoInstallUpdates,
+    );
     _lastStation = null;
     _alarms = <AlarmRule>[];
     _telemetry = null;

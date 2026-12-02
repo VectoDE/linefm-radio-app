@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/update/web_update.dart';
 import 'package:linefm_radio/features/update/update_controller.dart';
 import 'package:linefm_radio/features/update/update_section.dart';
@@ -11,9 +12,11 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// - desktop: a background check found a release ("Download"), and a
 ///   verified download waits for the install ("Install", then a dialog);
+/// - desktop with automatic installs: the verified download installs after
+///   [UpdateController.autoInstallNotice] unless the user taps "Not now";
 /// - web: a new build took over through the service worker ("Reload").
 ///
-/// Every action needs a tap; nothing is downloaded or installed on its own.
+/// With automatic installs off every action needs a tap.
 class UpdateNotices extends ConsumerStatefulWidget {
   const UpdateNotices({
     required this.child,
@@ -43,9 +46,16 @@ class _UpdateNoticesState extends ConsumerState<UpdateNotices> {
     ref.listenManual<UpdateState>(updateControllerProvider, (previous, next) {
       if (previous?.phase == next.phase) return;
       if (next.phase == UpdatePhase.available && next.automatic) {
-        _showAvailable(next);
+        // With automatic installs on the download starts by itself.
+        if (!ref.read(settingsProvider).autoInstallUpdates) {
+          _showAvailable(next);
+        }
       } else if (next.phase == UpdatePhase.ready) {
-        _showReady(next);
+        if (next.automatic) {
+          _showAutoInstall(next);
+        } else {
+          _showReady(next);
+        }
       }
     });
     _web = widget.webUpdates().listen((_) => _showWebReload());
@@ -87,6 +97,16 @@ class _UpdateNoticesState extends ConsumerState<UpdateNotices> {
       l10n.updateInstall,
       () => unawaited(confirmAndInstallUpdate(context, ref)),
       const Duration(seconds: 30),
+    );
+  }
+
+  void _showAutoInstall(UpdateState state) {
+    final l10n = AppLocalizations.of(context);
+    _show(
+      l10n.updateAutoInstallNotice(state.version?.toString() ?? ''),
+      l10n.updateAutoInstallCancel,
+      ref.read(updateControllerProvider.notifier).cancelAutoInstall,
+      UpdateController.autoInstallNotice,
     );
   }
 

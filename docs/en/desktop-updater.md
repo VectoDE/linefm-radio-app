@@ -19,11 +19,14 @@ The switch is the compile-time value `UPDATER_ENABLED` (default `false`). It com
 
 1. 20 seconds after the start and every 12 hours after that, the app requests `https://api.github.com/repos/VectoDE/linefm-radio-app/releases`. It refuses other repositories, addresses or `http`. The request carries no version and no device or user identifier.
 2. It picks the newest version above the installed one that fits the channel (Settings → Updates, else `channel` from `updater.yaml`; `auto` = stage of the installed version). Drafts never count.
-3. It only **reports** the version. Downloading starts after "Download". "Skip this version" remembers the version: the background check stays quiet about it, a newer version is reported as usual. "Check now" shows the skipped version again.
+3. What happens next depends on Settings → Updates → "Install updates automatically" (on by default). On: a version found by the background check is downloaded and verified on its own (steps 4 to 6). Off, and always after "Check now": the app only **reports** the version and downloading starts after "Download". "Skip this version" remembers the version: the background check stays quiet about it, a newer version is reported as usual. "Check now" shows the skipped version again.
 4. For the download it fetches `SHA256SUMS.txt`, its Ed25519 signature `SHA256SUMS.txt.sig` and the installer for the system from `github.com`. Exactly one redirect to `objects.githubusercontent.com` or `release-assets.githubusercontent.com` is allowed. The installer may not be larger than the size GitHub announces and at most 512 MiB.
 5. Before it reads a single checksum, it verifies `SHA256SUMS.txt.sig` (raw 64-byte Ed25519 signature) over the exact bytes of `SHA256SUMS.txt` against the public keys pinned in the app (`updateSigningPublicKeysBase64` in `lib/core/update/update_policy.dart`). A release without the signature file is not offered. A missing, short or wrong signature stops the download ("The checksum signature is missing or invalid").
 6. If the SHA-256 checksum does not match or is missing, the file is deleted and nothing is installed.
-7. The installer starts only after "Install" and a confirmation dialog. Nothing is ever installed without consent.
+7. Automatic install: once the download is verified, a notice says the version is about to install. After 15 seconds the installer starts, unless "Not now" was tapped or the switch was turned off in the meantime; then the verified file waits for "Install". With the switch off, the installer starts only after "Install" and a confirmation dialog.
+8. Nothing is installed without a valid Ed25519 signature: every failure in steps 4 to 6 ends the run, the file is deleted and the settings show the reason. Builds without the updater (stores, packages, mobile, web) never download or install anything, whatever the switch says.
+
+"Install updates automatically: off" is kept even without the storage notice and survives "Clear storage", so the app never goes back to installing on its own after the user said no.
 
 ## Origin check: the Ed25519 signature
 

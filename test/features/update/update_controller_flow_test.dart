@@ -175,6 +175,9 @@ void main() {
 
   testWidgets('a background find is marked automatic', (tester) async {
     final c = _container(client: _github(<Uri>[]));
+    c
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(autoInstallUpdates: false));
     await tester.runAsync(
       () => c.read(updateControllerProvider.notifier).checkNow(manual: false),
     );

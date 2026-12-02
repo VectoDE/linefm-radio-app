@@ -119,4 +119,26 @@ void main() {
     expect(find.text('Download'), findsNothing);
     expect(host.prefs.readSettings().skippedUpdateVersion, '0.3.0');
   });
+
+  testWidgets('switch "Install updates automatically": on, then off', (
+    tester,
+  ) async {
+    final host = _host(enabled: true);
+    await tester.pumpWidget(
+      host.app(const UpdateSection(), locale: const Locale('en')),
+    );
+    expect(find.text('Install updates automatically'), findsOneWidget);
+    expect(host.prefs.readSettings().autoInstallUpdates, isTrue);
+    await tester.tap(find.text('Install updates automatically'));
+    await tester.pump();
+    expect(host.prefs.readSettings().autoInstallUpdates, isFalse);
+  });
+
+  testWidgets('off: no automatic-install switch', (tester) async {
+    final host = _host(enabled: false);
+    await tester.pumpWidget(
+      host.app(const UpdateSection(), locale: const Locale('en')),
+    );
+    expect(find.text('Install updates automatically'), findsNothing);
+  });
 }

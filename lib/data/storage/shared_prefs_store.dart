@@ -27,7 +27,8 @@ export 'package:linefm_radio/data/storage/prefs_keys.dart';
 ///   without consent the decision is not remembered.
 /// * Exception: "load covers: off" is remembered even without consent
 ///   ([PrefsKeys.privacyPreferences]) and survives [clearAll]. Going back to
-///   "on" is only possible through the switch itself.
+///   "on" is only possible through the switch itself. "Install updates
+///   automatically: off" is kept the same way.
 /// * Exception: the chosen app language is saved immediately and even
 ///   without consent ([PrefsKeys.explicitChoices]), but is gone after
 ///   [clearAll].
@@ -132,6 +133,9 @@ class SharedPrefsStore implements PrefsStore {
         loadArtwork: artwork ?? defaults.loadArtwork,
         language: _readLanguage(),
         preloadStreams: _readBool(_prefs, PrefsKeys.preloadStreams) ?? false,
+        autoInstallUpdates:
+            _readBool(_prefs, PrefsKeys.autoInstallUpdates) ??
+            defaults.autoInstallUpdates,
       );
     }
     return AppSettings.fromJson(<String, Object?>{
@@ -147,6 +151,7 @@ class SharedPrefsStore implements PrefsStore {
       'preloadStreams': _readBool(_prefs, PrefsKeys.preloadStreams),
       'updateChannel': _readString(PrefsKeys.updateChannel),
       'skippedUpdateVersion': _readString(PrefsKeys.skippedUpdate),
+      'autoInstallUpdates': _readBool(_prefs, PrefsKeys.autoInstallUpdates),
     });
   }
 
@@ -157,6 +162,11 @@ class SharedPrefsStore implements PrefsStore {
         () => settings.loadArtwork
             ? _prefs.remove(PrefsKeys.loadArtwork)
             : _prefs.setBool(PrefsKeys.loadArtwork, false),
+      );
+      await _write(
+        () => settings.autoInstallUpdates
+            ? _prefs.remove(PrefsKeys.autoInstallUpdates)
+            : _prefs.setBool(PrefsKeys.autoInstallUpdates, false),
       );
       await _writeLanguage(settings.language);
       await _writePreloadStreams(settings.preloadStreams);
@@ -182,6 +192,10 @@ class SharedPrefsStore implements PrefsStore {
       await _prefs.setString(
         PrefsKeys.skippedUpdate,
         settings.skippedUpdateVersion,
+      );
+      await _prefs.setBool(
+        PrefsKeys.autoInstallUpdates,
+        settings.autoInstallUpdates,
       );
       return true;
     });

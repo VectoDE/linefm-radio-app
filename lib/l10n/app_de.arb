@@ -699,6 +699,17 @@
   "webUpdateReload": "Neu laden",
   "updateManualBody": "Automatische Updates sind in dieser Version aus. Neue Versionen findest du auf der Release-Seite bei GitHub. Lade dort den Installer für dein System und starte ihn.",
   "updateOpenReleases": "Releases auf GitHub öffnen",
+  "updateAutoInstallTitle": "Updates automatisch installieren",
+  "updateAutoInstallBody": "Neue Versionen werden im Hintergrund geladen und geprüft. Nach einem kurzen Hinweis startet der Installer. Ohne gültige Signatur wird nichts installiert.",
+  "updateAutoInstallNotice": "LINEFM Radio {version} wird gleich installiert. Die App schließt dafür kurz.",
+  "@updateAutoInstallNotice": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAutoInstallCancel": "Nicht jetzt",
   "scheduleTitle": "Sendeplan",
   "scheduleHint": "Die Zeiten kommen von laut.fm in der Zeit Europe/Berlin und sind auf deine Ortszeit umgerechnet.",
   "scheduleLoading": "Sendeplan wird geladen",

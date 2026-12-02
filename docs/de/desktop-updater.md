@@ -19,11 +19,14 @@ Der Schalter ist der Kompilier-Wert `UPDATER_ENABLED` (Standard `false`). Er kom
 
 1. 20 Sekunden nach dem Start und danach alle 12 Stunden fragt die App `https://api.github.com/repos/VectoDE/linefm-radio-app/releases` ab. Andere Repositories, Adressen oder `http` lehnt sie ab. Die Anfrage enthält keine Version, keine Geräte- oder Nutzerkennung.
 2. Sie wählt die neueste Version über der installierten, die zum Kanal passt (Einstellungen → Updates, sonst `channel` aus `updater.yaml`; `auto` = Stufe der installierten Version). Entwürfe zählen nie.
-3. Sie **meldet** die Version nur. Laden startet erst nach „Herunterladen“. „Diese Version überspringen“ merkt sich die Version: Die Prüfung im Hintergrund meldet sie nicht wieder, eine neuere Version schon. „Jetzt suchen“ zeigt auch die übersprungene Version wieder an.
+3. Wie es weitergeht, entscheidet Einstellungen → Updates → „Updates automatisch installieren“ (ab Werk an). An: Eine Version, die die Prüfung im Hintergrund findet, wird von selbst geladen und geprüft (Schritte 4 bis 6). Aus, und immer nach „Jetzt suchen“: Die App **meldet** die Version nur, Laden startet erst nach „Herunterladen“. „Diese Version überspringen“ merkt sich die Version: Die Prüfung im Hintergrund meldet sie nicht wieder, eine neuere Version schon. „Jetzt suchen“ zeigt auch die übersprungene Version wieder an.
 4. Beim Laden holt sie `SHA256SUMS.txt`, die Ed25519-Signatur `SHA256SUMS.txt.sig` und den Installer des Systems von `github.com`. Genau eine Weiterleitung auf `objects.githubusercontent.com` bzw. `release-assets.githubusercontent.com` ist erlaubt. Der Installer darf nicht größer sein als die von GitHub gemeldete Größe und höchstens 512 MiB.
 5. Bevor sie eine einzige Prüfsumme liest, prüft sie `SHA256SUMS.txt.sig` (rohe 64-Byte-Signatur, Ed25519) über die unveränderten Bytes von `SHA256SUMS.txt` gegen die in der App hinterlegten öffentlichen Schlüssel (`updateSigningPublicKeysBase64` in `lib/core/update/update_policy.dart`). Ein Release ohne Signaturdatei wird gar nicht angeboten. Fehlt die Signatur, ist sie zu kurz oder falsch, bricht der Download ab („Die Signatur der Prüfsummen fehlt oder stimmt nicht“).
 6. Stimmt die SHA-256-Prüfsumme nicht oder fehlt sie, wird die Datei gelöscht und nichts installiert.
-7. Der Installer startet erst nach „Installieren“ und einer Rückfrage. Installiert wird nie ohne Zustimmung.
+7. Automatische Installation: Ist der Download geprüft, kündigt ein Hinweis die Installation an. Nach 15 Sekunden startet der Installer, außer es wurde „Nicht jetzt“ getippt oder der Schalter inzwischen ausgeschaltet; dann wartet die geprüfte Datei auf „Installieren“. Mit ausgeschaltetem Schalter startet der Installer erst nach „Installieren“ und einer Rückfrage.
+8. Ohne gültige Ed25519-Signatur wird nichts installiert: Jeder Fehler in den Schritten 4 bis 6 beendet den Lauf, die Datei wird gelöscht, die Einstellungen nennen den Grund. Ausgaben ohne Updater (Stores, Pakete, Mobil, Web) laden und installieren nie etwas, egal wie der Schalter steht.
+
+„Updates automatisch installieren: aus“ bleibt auch ohne Speicherhinweis gespeichert und übersteht „Speicher löschen“. Hat jemand Nein gesagt, installiert die App danach nie wieder von selbst.
 
 ## Herkunft: die Ed25519-Signatur
 

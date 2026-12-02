@@ -148,28 +148,7 @@ class StoreFormatsTest(unittest.TestCase):
         for fmt in formats:
             self.assertIn(fmt["source"], inventory["platforms"], fmt["id"])
             self.assertIn(fmt["source"], curated_platforms, fmt["id"])
-            if fmt.get("mode") == "window":
-                win = fmt["window"]
-                # Flathub: window of at most 1000x700 (2000x1400 on HiDPI).
-                self.assertLessEqual(win["width"] * win["scale"], 2000, fmt["id"])
-                self.assertLessEqual(win["height"] * win["scale"], 1400, fmt["id"])
-            else:
-                self.assertTrue(fmt.get("mode") == "copy" or fmt["width"] > 0)
-
-    @unittest.skipUnless(shutil.which("magick") or shutil.which("convert"), "ImageMagick missing")
-    def test_window_frame_adds_only_the_shadow_margin(self):
-        spec = importlib.util.spec_from_file_location("store_formats", ROOT / "tool/screenshots/store_formats.py")
-        assert spec is not None and spec.loader is not None
-        store = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(store)
-        with tempfile.TemporaryDirectory() as t:
-            tmp = Path(t)
-            source = tmp / "in.png"
-            source.write_bytes(png(400, 300))
-            target = tmp / "out.png"
-            store.frame_window(store.magick(), source, target, 1000, 700, "light", "LINEFM Radio")
-            width, height = shots.png_size(target)
-            self.assertEqual((width, height), (1000 + 2 * 40, 700 + 2 * 40))
+            self.assertTrue(fmt.get("mode") == "copy" or fmt["width"] > 0)
 
     @unittest.skipUnless(shutil.which("magick") or shutil.which("convert"), "ImageMagick missing")
     def test_render_fits_to_the_exact_size(self):

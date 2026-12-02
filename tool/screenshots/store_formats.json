@@ -1,5 +1,5 @@
 {
-  "note": "Checked against the official pages on 2026-12-02: Google Play Console help (answer 9866151), App Store Connect screenshot specifications, Microsoft Learn (Store screenshots, MSIX) and the Flathub metainfo and quality guidelines. Images are fitted (never stretched or cropped) and the margin gets the edge colour of the capture; mode copy keeps the file as captured, mode window adds a window frame with title bar and shadow. Re-check with the store policy watch before an upload.",
+  "note": "Checked against the official pages on 2026-12-02: Google Play Console help (answer 9866151), App Store Connect screenshot specifications, Microsoft Learn (Store screenshots, MSIX) and the Flathub metainfo and quality guidelines. Images are fitted (never stretched or cropped) and the margin gets the edge colour of the capture; mode copy keeps the file as captured. Re-check with the store policy watch before an upload.",
   "formats": [
     {
       "id": "play-phone",
@@ -77,14 +77,8 @@
       "id": "flathub-desktop",
       "store": "Flathub",
       "source": "linux",
-      "rule": "Window of at most 1000x700 (2000x1400 HiDPI) with title bar, rounded corners and shadow, light default theme first, no wallpaper; the capture is the app view and the tool adds the window frame; 3 to 6 images, captions of one sentence without full stop",
-      "mode": "window",
-      "window": {
-        "width": 1000,
-        "height": 700,
-        "scale": 2
-      },
-      "title": "LINEFM Radio"
+      "rule": "Real window of the Linux build, 1000x700 or smaller (2000x1400 HiDPI), with native title bar, rounded corners and shadow, not edited or cropped, light default theme first; made by linux_window_shot.sh; 3 to 6 images, captions of one sentence without full stop",
+      "mode": "copy"
     }
   ]
 }

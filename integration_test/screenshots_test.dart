@@ -7,6 +7,8 @@
 //   flutter test integration_test/screenshots_test.dart -d windows \
 //     --dart-define=SCREENSHOT_MODE=true --dart-define=SHOT_PLATFORM=windows \
 //     --dart-define=SHOT_OUT=<folder>
+// On Linux, --dart-define=SHOT_WINDOW_SCRIPT=<path of linux_window_shot.sh> photographs the
+// real window under a window manager instead (Flathub wants the native window).
 // Android and iOS run through `flutter drive` with test_driver/screenshots_driver.dart,
 // which writes the files; desktop writes them itself. The update notices need
 // --dart-define=UPDATER_ENABLED=true (desktop capture only).
@@ -36,6 +38,10 @@ import '../test/app/app_host.dart';
 
 const String _out = String.fromEnvironment('SHOT_OUT');
 const String _platform = String.fromEnvironment('SHOT_PLATFORM');
+
+/// Linux capture job: script that photographs the real window with title bar and
+/// shadow (tool/screenshots/linux_window_shot.sh), absolute path.
+const String _windowShot = String.fromEnvironment('SHOT_WINDOW_SCRIPT');
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -196,6 +202,19 @@ Future<void> _writeDesktop(
   GlobalKey key,
   String name,
 ) async {
+  if (_windowShot.isNotEmpty) {
+    final dir = Directory('$_out${Platform.pathSeparator}$_platform')
+      ..createSync(recursive: true);
+    final file = '${dir.path}${Platform.pathSeparator}$name.png';
+    await tester.pump(const Duration(milliseconds: 200));
+    final result = await tester.runAsync(
+      () => Process.run('bash', [_windowShot, file]),
+    );
+    expect(result!.exitCode, 0, reason: '${result.stdout}${result.stderr}');
+    // ignore: avoid_print
+    print('Screenshot: $file');
+    return;
+  }
   final context = key.currentContext;
   expect(context, isNotNull);
   final boundary = context!.findRenderObject()! as RenderRepaintBoundary;

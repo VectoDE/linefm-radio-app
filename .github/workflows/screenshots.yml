@@ -262,7 +262,7 @@ jobs:
         uses: ./.github/actions/linux-deps
 
       - name: Display server packages
-        run: sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox
+        run: sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox picom xdotool x11-utils x11-xserver-utils imagemagick
 
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
@@ -272,20 +272,24 @@ jobs:
         with:
           app-env: dev
 
+      # Real window with title bar and shadow, as Flathub asks (openbox decorates, picom adds the
+      # shadow, linux_window_shot.sh photographs the window at 1000x700).
       - name: Capture under Xvfb
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/shots"
           export DISPLAY=:99
-          Xvfb :99 -screen 0 1280x900x24 &
+          Xvfb :99 -screen 0 1400x1000x24 &
           xvfb_pid=$!
           trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT
           sleep 2
           openbox &
+          picom --config tool/screenshots/picom.conf &
           sleep 2
           flutter test integration_test/screenshots_test.dart -d linux --reporter=expanded \
-            --dart-define=SCREENSHOT_MODE=true --dart-define=SHOT_PLATFORM=linux --dart-define="SHOT_OUT=$RUNNER_TEMP/shots"
+            --dart-define=SCREENSHOT_MODE=true --dart-define=SHOT_PLATFORM=linux --dart-define="SHOT_OUT=$RUNNER_TEMP/shots" \
+            --dart-define="SHOT_WINDOW_SCRIPT=$PWD/tool/screenshots/linux_window_shot.sh"
 
       - name: Upload captures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

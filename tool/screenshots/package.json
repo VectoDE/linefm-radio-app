@@ -1,0 +1,17 @@
+{
+  "name": "linefm-screenshots",
+  "private": true,
+  "description": "Web captures, social preview and gallery test, see tool/screenshots/README.md and docs/en/screenshots.md",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "web": "node web_screens.mjs",
+    "social": "node social_preview.mjs",
+    "test": "node --test gallery.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

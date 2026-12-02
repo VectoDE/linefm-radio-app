@@ -1,0 +1,14 @@
+{
+  "note": "Pixel sizes from the store help pages as of 2026-12; re-check them with the store policy watch before an upload. Images are fitted (never stretched or cropped) and the margin is filled with the edge colour of the capture.",
+  "formats": [
+    { "id": "play-phone", "store": "Google Play", "width": 1080, "height": 1920, "source": "android" },
+    { "id": "play-tablet-7", "store": "Google Play", "width": 1200, "height": 1920, "source": "android-tablet" },
+    { "id": "play-tablet-10", "store": "Google Play", "width": 1600, "height": 2560, "source": "android-tablet" },
+    { "id": "play-tv", "store": "Google Play", "width": 1920, "height": 1080, "source": "android-tv" },
+    { "id": "appstore-iphone-6.9", "store": "App Store", "width": 1320, "height": 2868, "source": "ios" },
+    { "id": "appstore-iphone-6.5", "store": "App Store", "width": 1284, "height": 2778, "source": "ios" },
+    { "id": "appstore-mac", "store": "Mac App Store", "width": 2880, "height": 1800, "source": "macos" },
+    { "id": "mstore-desktop", "store": "Microsoft Store", "width": 1920, "height": 1080, "source": "windows" },
+    { "id": "flathub-desktop", "store": "Flathub", "width": 1920, "height": 1080, "source": "linux" }
+  ]
+}

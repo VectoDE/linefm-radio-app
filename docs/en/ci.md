@@ -57,6 +57,7 @@ flowchart LR
   t_pr -.-> wf_performance["Performance / performance.yml"]
   t_pr --> wf_pr_meta["Proposal title and release note / pr-meta.yml"]
   t_pr -.-> wf_repo_settings["Repository settings / repo-settings.yml"]
+  t_pr -.-> wf_screenshots["Screenshots / screenshots.yml"]
   t_pr --> wf_semgrep["Semgrep / semgrep.yml"]
   t_pr --> wf_snyk["Snyk / snyk.yml"]
   t_pr --> wf_sonar["SonarCloud / sonar.yml"]
@@ -93,6 +94,7 @@ flowchart LR
   t_push_main -.-> wf_pages["Pages / pages.yml"]
   t_push_main --> wf_release["Release / release.yml"]
   t_push_main --> wf_scorecard["OpenSSF Scorecard / scorecard.yml"]
+  t_push_main -.-> wf_screenshots["Screenshots / screenshots.yml"]
   t_push_main --> wf_semgrep["Semgrep / semgrep.yml"]
   t_push_main --> wf_snyk["Snyk / snyk.yml"]
   t_push_main --> wf_sonar["SonarCloud / sonar.yml"]
@@ -139,6 +141,7 @@ flowchart LR
   t_dispatch --> wf_release["Release / release.yml"]
   t_dispatch --> wf_repo_settings["Repository settings / repo-settings.yml"]
   t_dispatch --> wf_scorecard["OpenSSF Scorecard / scorecard.yml"]
+  t_dispatch --> wf_screenshots["Screenshots / screenshots.yml"]
   t_dispatch --> wf_security_alerts["Security findings / security-alerts.yml"]
   t_dispatch --> wf_semgrep["Semgrep / semgrep.yml"]
   t_dispatch --> wf_snyk["Snyk / snyk.yml"]
@@ -561,6 +564,20 @@ flowchart LR
   class j_log_gate gate
 ```
 
+#### Screenshots (`screenshots.yml`)
+
+```mermaid
+flowchart LR
+  j_capture_web["Capture web"]
+  j_publish["Publish gallery and screenshots branch"]
+  j_log_gate{{"Log gate"}}
+  j_capture_web --> j_publish
+  j_capture_web -.-> j_log_gate
+  j_publish -.-> j_log_gate
+  classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
+  class j_log_gate gate
+```
+
 #### Security findings (`security-alerts.yml`)
 
 ```mermaid
@@ -762,9 +779,9 @@ The diagram shows every workflow that runs on the proposed change. The ruleset f
 ```mermaid
 flowchart TD
   pr(["Proposed change (pull_request)"])
-  pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>repo-settings.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
+  pr --> checks["Checks on the proposed change:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>repo-settings.yml<br/>screenshots.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge into main"}}
-  merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml<br/>zap.yml"]
+  merge --> main["Runs on main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>screenshots.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml<br/>zap.yml"]
   merge --> r_start(["Release: release.yml"])
   r_version["Compute version"]
   r_build["Build (build.yml)"]

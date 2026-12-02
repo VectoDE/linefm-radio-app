@@ -60,6 +60,8 @@ Operator, build and development guides are available in English. English entry p
 
 All stations in one app, free and without an account.
 
+The newest screenshots of every screen, per platform, language and theme, are in the [screenshot gallery](https://vectode.github.io/linefm-radio-app/screenshots/). Each merge to `main` replaces them (details: [Screenshots](docs/en/screenshots.md)).
+
 - Listen live with station name, current title and cover. Playback continues in the background, also with the screen locked, and responds to media keys and headphones.
 - Remember a song: collect, share and export favorites. Stations can be marked as favorites too.
 - History of recently played titles.
@@ -133,17 +135,17 @@ Which workflow file runs on which trigger (star: only when matching paths change
 ```mermaid
 flowchart LR
   t_pr(["Proposed change (pull_request)"])
-  t_pr --> t_pr_list["a11y.yml<br/>build-scripts.yml *<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml *<br/>flatpak-check.yml *<br/>hosting-headers.yml *<br/>itest-linux.yml *<br/>itest-windows.yml *<br/>labeler.yml<br/>load.yml *<br/>pages.yml *<br/>performance.yml *<br/>pr-meta.yml<br/>repo-settings.yml *<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml *<br/>supply-chain.yml<br/>verify-release.yml *<br/>widget-evidence.yml *<br/>zap.yml *"]
+  t_pr --> t_pr_list["a11y.yml<br/>build-scripts.yml *<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml *<br/>flatpak-check.yml *<br/>hosting-headers.yml *<br/>itest-linux.yml *<br/>itest-windows.yml *<br/>labeler.yml<br/>load.yml *<br/>pages.yml *<br/>performance.yml *<br/>pr-meta.yml<br/>repo-settings.yml *<br/>screenshots.yml *<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml *<br/>supply-chain.yml<br/>verify-release.yml *<br/>widget-evidence.yml *<br/>zap.yml *"]
   t_label_ci_apple(["Label ci:apple"])
   t_label_ci_apple --> t_label_ci_apple_list["build.yml"]
   t_label_full_ci(["Label full-ci"])
   t_label_full_ci --> t_label_full_ci_list["a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>dast.yml<br/>flatpak-check.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>store-snap.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   t_push_main(["Push to main"])
-  t_push_main --> t_push_main_list["a11y.yml<br/>build-scripts.yml *<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml *<br/>pages.yml *<br/>release.yml<br/>scorecard.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml *<br/>zap.yml"]
+  t_push_main --> t_push_main_list["a11y.yml<br/>build-scripts.yml *<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml *<br/>pages.yml *<br/>release.yml<br/>scorecard.yml<br/>screenshots.yml *<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml *<br/>zap.yml"]
   t_schedule(["Schedule (cron)"])
   t_schedule --> t_schedule_list["a11y.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>performance.yml<br/>release.yml<br/>repo-settings.yml<br/>scorecard.yml<br/>security-alerts.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>stale.yml<br/>store-policy-watch.yml<br/>supply-chain.yml<br/>uptime.yml<br/>zap.yml"]
   t_dispatch(["Manual (workflow_dispatch)"])
-  t_dispatch --> t_dispatch_list["a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>deploy-web.yml<br/>flathub-prep.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>release.yml<br/>repo-settings.yml<br/>scorecard.yml<br/>security-alerts.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>stale.yml<br/>store-apple.yml<br/>store-google.yml<br/>store-microsoft.yml<br/>store-policy-watch.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>uptime.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>wiki-sync.yml<br/>zap.yml"]
+  t_dispatch --> t_dispatch_list["a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>deploy-web.yml<br/>flathub-prep.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>release.yml<br/>repo-settings.yml<br/>scorecard.yml<br/>screenshots.yml<br/>security-alerts.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>stale.yml<br/>store-apple.yml<br/>store-google.yml<br/>store-microsoft.yml<br/>store-policy-watch.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>uptime.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>wiki-sync.yml<br/>zap.yml"]
   t_call(["Called by another workflow"])
   t_call --> t_call_list["build.yml<br/>deploy-web.yml<br/>flathub-prep.yml<br/>store-apple.yml<br/>store-google.yml<br/>store-microsoft.yml<br/>store-snap.yml"]
   t_workflow_run(["After other workflows finish"])

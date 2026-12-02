@@ -1,0 +1,147 @@
+{
+  "naming": "<platform>/<surface>__<state>__<theme>__<lang>.png, one file per combination. Surfaces without a theme or language use the value \"any\".",
+  "themes": ["light", "dark"],
+  "languages": ["de", "en"],
+  "platforms": {
+    "android": {
+      "label": "Android phone",
+      "capture": "Android emulator or device with the screenshot build (docs: screenshot mode)",
+      "viewport": { "width": 1080, "height": 2400 },
+      "surfaces": [
+        { "id": "stations", "states": ["default", "loading", "error"], "curated": "default" },
+        { "id": "player", "states": ["default", "loading", "error"], "curated": "default" },
+        { "id": "history", "states": ["default", "empty"] },
+        { "id": "favorites", "states": ["default", "empty"] },
+        { "id": "alarm", "states": ["default"] },
+        { "id": "settings", "states": ["default"] },
+        { "id": "about", "states": ["default"] },
+        { "id": "consent", "states": ["default"] },
+        { "id": "legal", "states": ["default"] },
+        { "id": "mini-player", "states": ["default"] }
+      ]
+    },
+    "android-tablet": {
+      "label": "Android tablet",
+      "capture": "Android tablet emulator with the screenshot build",
+      "viewport": { "width": 1600, "height": 2560 },
+      "surfaces": [
+        { "id": "stations", "states": ["default"], "curated": "default" },
+        { "id": "player", "states": ["default"] }
+      ]
+    },
+    "android-tv": {
+      "label": "Android TV",
+      "capture": "Android TV emulator with the screenshot build",
+      "viewport": { "width": 1920, "height": 1080 },
+      "surfaces": [
+        { "id": "stations", "states": ["default"], "curated": "default" },
+        { "id": "player", "states": ["default"] }
+      ]
+    },
+    "ios": {
+      "label": "iPhone",
+      "capture": "iOS simulator with the screenshot build (macOS runner)",
+      "viewport": { "width": 1320, "height": 2868 },
+      "surfaces": [
+        { "id": "stations", "states": ["default", "loading", "error"], "curated": "default" },
+        { "id": "player", "states": ["default", "loading", "error"], "curated": "default" },
+        { "id": "history", "states": ["default", "empty"] },
+        { "id": "favorites", "states": ["default", "empty"] },
+        { "id": "alarm", "states": ["default"] },
+        { "id": "settings", "states": ["default"] },
+        { "id": "about", "states": ["default"] },
+        { "id": "consent", "states": ["default"] },
+        { "id": "legal", "states": ["default"] }
+      ]
+    },
+    "windows": {
+      "label": "Windows",
+      "capture": "Windows integration test (itest-windows workflow)",
+      "viewport": { "width": 1280, "height": 800 },
+      "surfaces": [
+        { "id": "stations", "states": ["default"], "curated": "default" },
+        { "id": "player", "states": ["default", "loading", "error"], "curated": "default" },
+        { "id": "history", "states": ["default", "empty"] },
+        { "id": "favorites", "states": ["default", "empty"] },
+        { "id": "settings", "states": ["default"] },
+        { "id": "mini-player", "states": ["default"] },
+        { "id": "update", "states": ["available", "ready"] }
+      ]
+    },
+    "macos": {
+      "label": "macOS",
+      "capture": "macOS runner with the screenshot build",
+      "viewport": { "width": 1280, "height": 800 },
+      "surfaces": [
+        { "id": "stations", "states": ["default"], "curated": "default" },
+        { "id": "player", "states": ["default", "loading", "error"], "curated": "default" },
+        { "id": "history", "states": ["default", "empty"] },
+        { "id": "favorites", "states": ["default", "empty"] },
+        { "id": "settings", "states": ["default"] },
+        { "id": "mini-player", "states": ["default"] }
+      ]
+    },
+    "linux": {
+      "label": "Linux",
+      "capture": "Linux integration test under Xvfb (itest-linux workflow)",
+      "viewport": { "width": 1920, "height": 1080 },
+      "surfaces": [
+        { "id": "player", "states": ["default"], "curated": "default", "store": "flathub" },
+        { "id": "stations", "states": ["default"], "curated": "default", "store": "flathub" },
+        { "id": "history", "states": ["default", "empty"] },
+        { "id": "favorites", "states": ["default", "empty"] },
+        { "id": "settings", "states": ["default"] },
+        { "id": "mini-player", "states": ["default"] }
+      ]
+    },
+    "web": {
+      "label": "Web",
+      "capture": "Playwright against the built web app (tool/screenshots/web_screens.mjs)",
+      "viewport": { "width": 1280, "height": 800 },
+      "surfaces": [
+        { "id": "start-shell", "states": ["default"], "themes": ["dark"], "curated": "default" },
+        { "id": "app-start", "states": ["default"], "curated": "default" },
+        { "id": "legal-notice", "states": ["default"] },
+        { "id": "privacy", "states": ["default"] },
+        { "id": "license", "states": ["default"] },
+        { "id": "accessibility", "states": ["default"] },
+        { "id": "support", "states": ["default"] }
+      ]
+    },
+    "installer-windows": {
+      "label": "Windows installer",
+      "capture": "installer UI run in build.yml (installer/ui/build/screenshots)",
+      "themes": ["any"],
+      "surfaces": [
+        { "id": "welcome", "states": ["default"] },
+        { "id": "options", "states": ["default"] },
+        { "id": "progress", "states": ["default"] },
+        { "id": "finish", "states": ["default"] },
+        { "id": "uninstall", "states": ["default", "finish"] }
+      ]
+    },
+    "installer-macos": {
+      "label": "macOS installer (DMG)",
+      "capture": "macOS runner, DMG window",
+      "themes": ["any"],
+      "languages": ["any"],
+      "surfaces": [
+        { "id": "dmg-window", "states": ["default"] },
+        { "id": "uninstall", "states": ["default"] }
+      ]
+    },
+    "installer-linux": {
+      "label": "Linux installer",
+      "capture": "installer UI run in build.yml",
+      "themes": ["any"],
+      "surfaces": [
+        { "id": "welcome", "states": ["default"] },
+        { "id": "progress", "states": ["default"] },
+        { "id": "finish", "states": ["default"] },
+        { "id": "uninstall", "states": ["default"] }
+      ]
+    }
+  },
+  "curatedFolder": "screenshots",
+  "storeFormats": "tool/screenshots/store_formats.json"
+}

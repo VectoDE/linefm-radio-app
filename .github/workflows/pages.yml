@@ -35,6 +35,7 @@ on:
     paths:
       - .github/workflows/pages.yml
       - tool/perf/pagespeed_gate.mjs
+      - tool/perf/competitors_table.py
       - docs/**
       - mkdocs.yml
       - tool/docs_site/**
@@ -154,6 +155,19 @@ jobs:
         with:
           name: docs-site
           path: build/web/docs
+
+      - name: Add the screenshot gallery (branch screenshots, replaced on every deploy)
+        run: |
+          set -euo pipefail
+          if git fetch --quiet --depth 1 origin screenshots; then
+            mkdir -p build/web/screenshots
+            git archive FETCH_HEAD gallery | tar -x -C build/web/screenshots --strip-components=1
+            git archive FETCH_HEAD social-preview.png | tar -x -C build/web/screenshots
+            test -f build/web/screenshots/index.html
+            echo "- Screenshot gallery: $(find build/web/screenshots -name '*.png' | wc -l) images" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Screenshot gallery skipped: branch screenshots does not exist yet" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Prepare Pages content
         run: |
@@ -319,6 +333,9 @@ jobs:
           for entry in linefm=$PAGES_URL radio-de=https://www.radio.de/ tunein=https://tunein.com/ laut-fm=https://laut.fm/ radio-net=https://www.radio.net/; do
             node pagespeed_gate.mjs --report-only --name "${entry%%=*}" --url "${entry#*=}" --out out/competitors || echo "- ${entry%%=*}: measurement failed" >> "$GITHUB_STEP_SUMMARY"
           done
+
+      - name: Comparison table and standing requirement (LINEFM not behind any competitor)
+        run: python3 -I tool/perf/competitors_table.py tool/perf/out/competitors
 
       - name: Upload reports
         if: ${{ always() }}

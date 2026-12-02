@@ -3,6 +3,8 @@ name: Pages
 # Public measurement target while app.linefm.de is not live:
 # - build:  own web build for the GitHub Pages sub path (--base-href /linefm-radio-app/),
 #           runs on every trigger, so proposed changes prove that the build works.
+# - docs:   searchable documentation site (MkDocs Material, German and English) built from
+#           docs/ in strict mode on every trigger; the build job serves it under /docs/.
 # - deploy: actions/deploy-pages into the environment github-pages, only on main and
 #           only if Pages is enabled (source: GitHub Actions); otherwise skipped with a note.
 # - gate:   quality gate against the live URL after each deploy. Uses the PageSpeed
@@ -25,11 +27,17 @@ on:
       - tool/copyright_config.dart
       - config/copyright.example.yaml
       - tool/perf/**
+      - docs/**
+      - mkdocs.yml
+      - tool/docs_site/**
       - .github/workflows/pages.yml
   pull_request:
     paths:
       - .github/workflows/pages.yml
       - tool/perf/pagespeed_gate.mjs
+      - docs/**
+      - mkdocs.yml
+      - tool/docs_site/**
   workflow_dispatch:
     inputs:
       competitors:
@@ -48,8 +56,49 @@ env:
   BASE_HREF: /linefm-radio-app/
 
 jobs:
+  docs:
+    name: Build docs site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install MkDocs Material (pinned, hash-checked)
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/docs-venv"
+          "$RUNNER_TEMP/docs-venv/bin/pip" install --quiet --require-hashes --no-deps -r tool/docs_site/requirements.txt
+
+      - name: Build the site (strict)
+        env:
+          NO_MKDOCS_2_WARNING: "true"
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/docs-venv/bin/mkdocs" build --strict --quiet
+          test -f build/docs/index.html
+          test -f build/docs/search/search_index.json
+
+      - name: Upload docs site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site
+          path: build/docs
+          retention-days: 7
+          if-no-files-found: error
+
   build:
     name: Build web for Pages
+    needs: docs
     # Heavy job: skipped on stack change proposals except the top one (label full-ci).
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
@@ -99,6 +148,12 @@ jobs:
           cp tool/fetch_font_fallback.dart tool/web_postbuild.dart tool/copyright_config.dart "$RUNNER_TEMP/"
           dart run "$RUNNER_TEMP/fetch_font_fallback.dart" build/web --strict
           dart run "$RUNNER_TEMP/web_postbuild.dart" build/web --no-precompress
+
+      - name: Download docs site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site
+          path: build/web/docs
 
       - name: Prepare Pages content
         run: |
@@ -279,7 +334,7 @@ jobs:
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Log gate
-    needs: [build, deploy, gate, competitors]
+    needs: [docs, build, deploy, gate, competitors]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -1,0 +1,58 @@
+site_name: LINEFM Radio Docs
+site_description: Documentation for the LINEFM Radio app in German and English
+site_url: https://vectode.github.io/linefm-radio-app/docs/
+repo_url: https://github.com/VectoDE/linefm-radio-app
+repo_name: VectoDE/linefm-radio-app
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: build/docs
+copyright: Copyright LineFM Studios. All rights reserved.
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+plugins:
+  - search:
+      lang:
+        - de
+        - en
+
+hooks:
+  - tool/docs_site/hooks.py
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - attr_list
+  - admonition
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  omitted_files: ignore
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+

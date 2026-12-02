@@ -406,13 +406,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  j_docs["Build docs site"]
   j_build["Build web for Pages"]
   j_deploy["Deploy to GitHub Pages"]
   j_gate["Web quality gate"]
   j_competitors["Competitor comparison (PageSpeed API)"]
   j_log_gate{{"Log gate"}}
+  j_docs --> j_build
   j_build --> j_deploy
   j_deploy --> j_gate
+  j_docs -.-> j_log_gate
   j_build -.-> j_log_gate
   j_deploy -.-> j_log_gate
   j_gate -.-> j_log_gate
@@ -1222,13 +1225,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  j_docs["Build docs site"]
   j_build["Build web for Pages"]
   j_deploy["Deploy to GitHub Pages"]
   j_gate["Web quality gate"]
   j_competitors["Competitor comparison (PageSpeed API)"]
   j_log_gate{{"Log gate"}}
+  j_docs --> j_build
   j_build --> j_deploy
   j_deploy --> j_gate
+  j_docs -.-> j_log_gate
   j_build -.-> j_log_gate
   j_deploy -.-> j_log_gate
   j_gate -.-> j_log_gate

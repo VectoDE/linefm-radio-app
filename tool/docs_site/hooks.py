@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import posixpath
 import re
+from typing import Any
 
 REPO = "https://github.com/VectoDE/linefm-radio-app"
 BRANCH = "main"
@@ -42,12 +43,15 @@ def rewrite(markdown: str, src_path: str) -> str:
     return LINK.sub(fix, markdown)
 
 
-def on_page_markdown(markdown: str, page, config, files) -> str:  # noqa: ARG001
+def on_page_markdown(markdown: str, page: Any, config: Any, files: Any) -> str:
+    """MkDocs passes all four by keyword, so the names stay; two are unused."""
+    del config, files
     return rewrite(markdown, page.file.src_path.replace("\\", "/"))
 
 
-def on_files(files, config):  # noqa: ARG001
+def on_files(files: Any, config: Any) -> Any:
     """Leave the moved-page stubs out of the site."""
+    del config
     for file in list(files):
         if file.src_path.endswith(".md") and is_stub(
             file.content_string if file.content_string is not None else ""

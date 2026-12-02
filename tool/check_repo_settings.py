@@ -29,7 +29,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / ".github" / "repo-settings.json"
@@ -52,10 +52,11 @@ query($owner: String!, $name: String!) {
 def validate_target(target: Any) -> list[str]:
     if not isinstance(target, dict):
         return ["target file: must be a JSON object"]
+    target = cast("dict[str, Any]", target)
     found = [f"target file: unknown key {key!r}" for key in sorted(set(target) - KNOWN_KEYS)]
     for key in ("topics", "rulesets", "milestones", "discussion_categories"):
         value = target.get(key, [])
-        if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        if not isinstance(value, list) or not all(isinstance(v, str) for v in cast("list[Any]", value)):
             found.append(f"target file: {key} must be a list of strings")
     if not isinstance(target.get("flags", {}), dict):
         found.append("target file: flags must be an object")

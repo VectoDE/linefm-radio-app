@@ -16,10 +16,11 @@ The Android app also runs on Android TV, Google TV and Fire TV devices, operated
 - On TV the first arrow key puts the focus on the first control. Normally the arrows step the station and the volume while no control has focus; on TV they are navigation only.
 - From there the directional focus of Flutter moves between controls with the D-pad. OK (DPAD_CENTER, select) activates the focused control. Back returns to the stations.
 - Visible focus: all controls draw the focus ring. On TV the ring is 4 dp instead of 2 dp and the focus fill is stronger (`LinefmFocusStyle`, `buildLinefmTheme(television: true)`), so it reads from the sofa.
+- On TV the player area itself is no focus stop. Before, Right or Up from the gear put the focus on the invisible area of the whole player column, where Left and Right only stepped the station. On TV the arrows never step the station in the player, they only move the focus.
 
 ## Tests
 
-`test/app/tv_focus_test.dart` sends D-pad keys on the Android target platform with the TV flag: focus moves instead of stepping the station, every main screen (stations, player, history, favorites, settings) is reachable with several controls, and the ring has the TV thickness. No emulator needed.
+`test/app/tv_focus_test.dart` sends D-pad keys on the Android target platform with the TV flag: focus moves instead of stepping the station, every main screen (stations, player, history, favorites, settings) is reachable with several controls, the ring has the TV thickness, every step from the gear lands on a single control, and the alarm row and the alarm page are reachable. No emulator needed.
 
 ## Emulator check
 

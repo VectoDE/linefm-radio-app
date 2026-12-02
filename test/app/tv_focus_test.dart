@@ -5,8 +5,10 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/features/alarm/alarm_screen.dart';
 import 'package:linefm_radio/features/settings/platform_info.dart';
 import 'package:linefm_radio/ui/theme/theme.dart';
 import 'package:linefm_radio/ui/widgets/focus_ring.dart';
@@ -178,6 +180,79 @@ void main() {
     final focus = FocusManager.instance.primaryFocus;
     expect(focus, isNot(isA<FocusScopeNode>()));
     expect(focus?.context, isNotNull);
+    await disposeApp(tester, host);
+  }, variant: _android);
+
+  for (final first in <LogicalKeyboardKey>[
+    LogicalKeyboardKey.arrowRight,
+    LogicalKeyboardKey.arrowUp,
+  ]) {
+    testWidgets('header gear, ${first.keyLabel}: focus lands on a control', (
+      tester,
+    ) async {
+      final host = await _open(tester);
+      final gear = find.byIcon(FontAwesomeIcons.gear.data);
+      Focus.of(tester.element(gear)).requestFocus();
+      await tester.pump();
+      final keys = <LogicalKeyboardKey>[
+        first,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowUp,
+      ];
+      for (final key in keys) {
+        await _press(tester, key);
+        final focus = FocusManager.instance.primaryFocus!;
+        // No invisible area node: every stop is a single control, far
+        // smaller than the 380 x 540 player column.
+        expect(
+          focus.rect.height,
+          lessThan(300),
+          reason: '${key.keyLabel}: ${focus.toStringShort()} ${focus.rect}',
+        );
+      }
+      await disposeApp(tester, host);
+    }, variant: _android);
+  }
+
+  testWidgets('settings: the D-pad reaches the alarm row and its page', (
+    tester,
+  ) async {
+    final host = await _open(tester);
+    host.container.read(navigationProvider.notifier).go(AppScreen.settings);
+    await settleApp(tester);
+    final row = find.bySemanticsLabel('Wecker');
+    bool onAlarmRow() {
+      final focus = FocusManager.instance.primaryFocus?.context;
+      if (focus == null) return false;
+      var found = false;
+      focus.visitAncestorElements((e) {
+        found =
+            e.widget is Semantics &&
+            (e.widget as Semantics).properties.label == 'Wecker';
+        return !found;
+      });
+      return found;
+    }
+
+    for (var i = 0; i < 40 && !onAlarmRow(); i++) {
+      await _press(tester, LogicalKeyboardKey.arrowDown);
+    }
+    expect(onAlarmRow(), isTrue, reason: 'alarm row reachable');
+    expect(row, findsWidgets);
+    await _press(tester, LogicalKeyboardKey.select);
+    await settleApp(tester);
+    expect(find.byType(AlarmScreen), findsOneWidget);
+
+    final visited = <FocusNode>{};
+    for (var i = 0; i < 6; i++) {
+      await _press(tester, LogicalKeyboardKey.arrowDown);
+      final focus = FocusManager.instance.primaryFocus!;
+      expect(focus, isNot(isA<FocusScopeNode>()), reason: 'step $i');
+      visited.add(focus);
+    }
+    expect(visited.length, greaterThanOrEqualTo(2));
     await disposeApp(tester, host);
   }, variant: _android);
 

@@ -21,14 +21,14 @@ _spec.loader.exec_module(cav)
 
 
 def _completed(out: str) -> Any:
-    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    def run(cmd: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
 
     return run
 
 
 def test_aapt2_from_path_parses_badging(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(cav.shutil, "which", lambda name: "/bin/aapt2")
+    monkeypatch.setattr(cav.shutil, "which", lambda _name: "/bin/aapt2")
     monkeypatch.setattr(
         cav.subprocess, "run", _completed("package: versionCode='7' versionName='1.2.3'")
     )
@@ -36,7 +36,7 @@ def test_aapt2_from_path_parses_badging(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_aapt2_without_version_in_output(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(cav.shutil, "which", lambda name: "/bin/aapt2")
+    monkeypatch.setattr(cav.shutil, "which", lambda _name: "/bin/aapt2")
     monkeypatch.setattr(cav.subprocess, "run", _completed("nothing"))
     with pytest.raises(RuntimeError, match="no version"):
         cav.aapt2_badging("a.apk")
@@ -47,11 +47,11 @@ def test_aapt2_found_in_build_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         tool = tmp_path / "build-tools" / version / "aapt2.exe"
         tool.parent.mkdir(parents=True)
         tool.write_text("", encoding="utf-8")
-    monkeypatch.setattr(cav.shutil, "which", lambda name: None)
+    monkeypatch.setattr(cav.shutil, "which", lambda _name: None)
     monkeypatch.setenv("ANDROID_HOME", str(tmp_path))
     used: list[str] = []
 
-    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    def run(cmd: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         used.append(cmd[0])
         return subprocess.CompletedProcess(
             cmd, 0, stdout="versionCode='1' versionName='0.1.0'", stderr=""
@@ -63,7 +63,7 @@ def test_aapt2_found_in_build_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 
 def test_aapt2_missing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(cav.shutil, "which", lambda name: None)
+    monkeypatch.setattr(cav.shutil, "which", lambda _name: None)
     monkeypatch.delenv("ANDROID_HOME", raising=False)
     monkeypatch.delenv("ANDROID_SDK_ROOT", raising=False)
     with pytest.raises(RuntimeError, match="aapt2 not found"):
@@ -107,7 +107,7 @@ def test_run_records_unreadable_artifact(tmp_path: Path) -> None:
 def test_run_processes_msix_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "x.msix").write_bytes(b"")
     seen: list[str] = []
-    monkeypatch.setattr(cav.Checker, "msix", lambda self, path: seen.append(path))
+    monkeypatch.setattr(cav.Checker, "msix", lambda _self, path: seen.append(path))
     cav.run(str(tmp_path), "1.0.0")
     assert seen == [str(tmp_path / "x.msix")]
 

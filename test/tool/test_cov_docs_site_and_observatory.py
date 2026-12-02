@@ -97,8 +97,8 @@ def test_summary_without_details_and_with_problems() -> None:
 
 
 def _stub_scan(monkeypatch: pytest.MonkeyPatch, result: Any) -> None:
-    monkeypatch.setattr(obs, "scan", lambda host: {})
-    monkeypatch.setattr(obs, "parse", lambda payload: result)
+    monkeypatch.setattr(obs, "scan", lambda _host: {})
+    monkeypatch.setattr(obs, "parse", lambda _payload: result)
 
 
 def test_main_ok_writes_step_summary(
@@ -124,7 +124,7 @@ def test_main_reports_problems(
 
 
 def test_main_scan_failure(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    def boom(host: str) -> dict[str, object]:
+    def boom(_host: str) -> dict[str, object]:
         raise urllib.error.URLError("offline")
 
     monkeypatch.setattr(obs, "scan", boom)

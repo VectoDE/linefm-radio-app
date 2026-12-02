@@ -21,7 +21,7 @@ _spec.loader.exec_module(cec)
 def test_tracked_files_splits_git_output(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[list[str]] = []
 
-    def fake(cmd: list[str], **kwargs: object) -> bytes:
+    def fake(cmd: list[str], **_kwargs: object) -> bytes:
         seen.append(cmd)
         return "a.dart\0b/c.py\0".encode()
 
@@ -101,7 +101,7 @@ def test_main_without_reconfigure(
 
 
 def test_script_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("subprocess.check_output", lambda *a, **k: b"README.md\0")
+    monkeypatch.setattr("subprocess.check_output", lambda *_a, **_k: b"README.md\0")
     with pytest.raises(SystemExit) as exc:
         runpy.run_path(str(SCRIPT), run_name="__main__")
     assert exc.value.code == 0

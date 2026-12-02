@@ -100,7 +100,7 @@ def test_check_repository_in_empty_root(tmp_path: Path) -> None:
 def test_check_repository_ignores_missing_data_and_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(cpm, "load_manifest", lambda path: (None, None))
+    monkeypatch.setattr(cpm, "load_manifest", lambda _path: (None, None))
     problems = cpm.check_repository(tmp_path)
     assert not any("manifest is missing" in p for p in problems)
 
@@ -118,12 +118,12 @@ def test_main_prints_problems_and_success(
 ) -> None:
     assert cpm.main(tmp_path) == 1
     assert "privacy manifest: " in capsys.readouterr().err
-    monkeypatch.setattr(cpm, "check_repository", lambda root: [])
+    monkeypatch.setattr(cpm, "check_repository", lambda _root: [])
     assert cpm.main(tmp_path) == 0
     assert "privacy manifests ok" in capsys.readouterr().out
 
 
-def test_script_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_script_entry_point() -> None:
     with pytest.raises(SystemExit) as exc:
         runpy.run_path(str(SCRIPT), run_name="__main__")
     assert exc.value.code == 0

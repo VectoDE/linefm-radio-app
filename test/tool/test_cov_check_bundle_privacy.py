@@ -36,7 +36,7 @@ def _ios_app(tmp_path: Path) -> Path:
 def test_otool_linker_parses_library_names(monkeypatch: pytest.MonkeyPatch) -> None:
     out = "bin:\n\t/usr/lib/libSystem.B.dylib (compatibility)\n\t/x/CoreBluetooth (c)\n"
 
-    def fake(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    def fake(cmd: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         assert cmd[:2] == ["otool", "-L"]
         return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
 
@@ -85,7 +85,7 @@ def test_build_report_with_linker_and_signer(tmp_path: Path) -> None:
         signed.append(path)
         return {"state": "invalid", "signer": [], "team": None, "detail": "bad seal"}
 
-    report = cbp.build_report(app, lambda exe: ["CoreBluetooth.framework"], signer)
+    report = cbp.build_report(app, lambda _exe: ["CoreBluetooth.framework"], signer)
     assert report["bluetooth"]["linked_by"] == ["Runner"]
     assert [p.name for p in signed] == ["Foo.framework"]
     problems = cbp.findings(report)
@@ -102,7 +102,7 @@ def test_main_writes_reports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     app = _ios_app(tmp_path)
-    monkeypatch.setattr(cbp.shutil, "which", lambda name: None)
+    monkeypatch.setattr(cbp.shutil, "which", lambda _name: None)
     out = tmp_path / "out"
     assert cbp.main([str(app), "--out", str(out)]) == 0
     data = json.loads((out / "privacy-report-runner.json").read_text(encoding="utf-8"))
@@ -117,8 +117,8 @@ def test_main_uses_tools_and_fails_on_findings(
     app = tmp_path / "Bare.app"
     app.mkdir()
     monkeypatch.setattr(cbp.shutil, "which", lambda name: f"/bin/{name}")
-    monkeypatch.setattr(cbp, "otool_linker", lambda exe: [])
-    monkeypatch.setattr(cbp, "codesign_signer", lambda path: {"state": "valid"})
+    monkeypatch.setattr(cbp, "otool_linker", lambda _exe: [])
+    monkeypatch.setattr(cbp, "codesign_signer", lambda _path: {"state": "valid"})
     assert cbp.main([str(app), "--out", str(tmp_path / "out")]) == 1
 
 

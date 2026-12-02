@@ -41,10 +41,10 @@ def test_stub_without_target(tmp_path: Path) -> None:
 def test_main_clean_and_failing(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(cd, "check", lambda root: [])
+    monkeypatch.setattr(cd, "check", lambda _root: [])
     assert cd.main() == 0
     assert "complete" in capsys.readouterr().out
-    monkeypatch.setattr(cd, "check", lambda root: ["a", "b"])
+    monkeypatch.setattr(cd, "check", lambda _root: ["a", "b"])
     assert cd.main() == 1
     captured = capsys.readouterr()
     assert captured.out == "a\nb\n"
@@ -61,10 +61,10 @@ def test_check_docs_entry_point() -> None:
 def test_readme_fresh_main(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(crf, "check", lambda root, today: [])
+    monkeypatch.setattr(crf, "check", lambda _root, _today: [])
     assert crf.main() == 0
     assert "READMEs are current." in capsys.readouterr().out
-    monkeypatch.setattr(crf, "check", lambda root, today: ["stale"])
+    monkeypatch.setattr(crf, "check", lambda _root, _today: ["stale"])
     assert crf.main() == 1
     assert "check_readme_fresh: stale" in capsys.readouterr().err
 

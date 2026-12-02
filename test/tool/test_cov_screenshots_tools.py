@@ -38,7 +38,7 @@ def test_magick_falls_back_to_convert(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_magick_missing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(sf.shutil, "which", lambda name: None)
+    monkeypatch.setattr(sf.shutil, "which", lambda _name: None)
     with pytest.raises(SystemExit, match="ImageMagick"):
         sf.magick()
 
@@ -46,7 +46,7 @@ def test_magick_missing(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_render_reads_corner_and_resizes(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[list[str]] = []
 
-    def fake(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    def fake(cmd: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         calls.append(cmd)
         return subprocess.CompletedProcess(cmd, 0, stdout="srgb(1,2,3)\n", stderr="")
 
@@ -84,7 +84,7 @@ def test_store_formats_main_renders_and_copies(
     monkeypatch.setattr(sf, "magick", lambda: "magick")
     rendered: list[tuple[Path, Path, int, int]] = []
     monkeypatch.setattr(
-        sf, "render", lambda b, s, t, w, h: rendered.append((s, t, w, h))
+        sf, "render", lambda _b, s, t, w, h: rendered.append((s, t, w, h))
     )
     inventory = sf.shots.load_inventory()
     android = [p for p in sf.shots.curated(inventory) if p.startswith("android/")][0]

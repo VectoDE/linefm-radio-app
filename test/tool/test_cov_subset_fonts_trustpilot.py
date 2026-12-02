@@ -28,7 +28,7 @@ tr = _load("trustpilot_readme_cov", "tool/trustpilot_readme.py")
 
 
 class _FakeFont:
-    def __init__(self, path: str, recalcTimestamp: bool) -> None:
+    def __init__(self, path: str, **_kwargs: Any) -> None:
         self.path = path
         self.kept: list[int] = []
 
@@ -139,10 +139,10 @@ def test_main_in_sync_and_out_of_sync(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(tr, "ROOT", tmp_path)
-    monkeypatch.setattr(tr, "check", lambda root=tmp_path, write=False: [])
+    monkeypatch.setattr(tr, "check", lambda **_kw: [])
     assert tr.main([]) == 0
     assert "in sync" in capsys.readouterr().out
-    monkeypatch.setattr(tr, "check", lambda root=tmp_path, write=False: ["bad"])
+    monkeypatch.setattr(tr, "check", lambda **_kw: ["bad"])
     assert tr.main(["--write"]) == 1
     assert "trustpilot_readme: bad" in capsys.readouterr().err
 

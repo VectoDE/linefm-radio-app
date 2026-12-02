@@ -119,7 +119,7 @@ def test_version_text_and_hreflang(tmp_path: Path) -> None:
 
 
 def test_main_consistent_and_failing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(csi, "findings", lambda: [])
     assert csi.main() == 0

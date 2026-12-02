@@ -26,7 +26,7 @@ def test_target_url_kinds() -> None:
 
 
 def test_git_files_splits_git_output(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ws.subprocess, "check_output", lambda cmd, cwd: b"a\0b/c.md\0")
+    monkeypatch.setattr(ws.subprocess, "check_output", lambda _cmd, **_kwargs: b"a\0b/c.md\0")
     assert ws.git_files() == ["a", "b/c.md"]
 
 
@@ -53,7 +53,7 @@ def _stub_build(monkeypatch: pytest.MonkeyPatch, files: dict[str, str], problems
     monkeypatch.setattr(ws, "load_rules", lambda: [])
     monkeypatch.setattr(ws, "load_moved", lambda: {})
     monkeypatch.setattr(ws, "git_files", lambda: [])
-    monkeypatch.setattr(ws, "build", lambda rules, read, tracked, moved: (files, problems))
+    monkeypatch.setattr(ws, "build", lambda _rules, _read, _tracked, _moved: (files, problems))
 
 
 def test_main_reports_problems(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:

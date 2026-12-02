@@ -25,7 +25,7 @@ AUDIT = "listed (A" + "-12)"
 
 
 def test_tracked_files_splits_git_output(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(cnir.subprocess, "check_output", lambda cmd: b"a.txt\0b.md\0")
+    monkeypatch.setattr(cnir.subprocess, "check_output", lambda _cmd: b"a.txt\0b.md\0")
     assert cnir.tracked_files() == ["a.txt", "b.md"]
 
 
@@ -94,7 +94,7 @@ def test_main_reports_every_kind(
 
 def test_script_entry_point(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr("subprocess.check_output", lambda *a, **k: b"")
+    monkeypatch.setattr("subprocess.check_output", lambda *_a, **_k: b"")
     with pytest.raises(SystemExit) as exc:
         runpy.run_path(str(SCRIPT), run_name="__main__")
     assert exc.value.code == 0

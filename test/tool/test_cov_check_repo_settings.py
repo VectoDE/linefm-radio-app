@@ -26,9 +26,9 @@ def test_validate_rejects_non_object() -> None:
 def test_gh_json_parses_stdout(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, Any] = {}
 
-    def fake_run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    def fake_run(cmd: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         seen["cmd"] = cmd
-        seen["kwargs"] = kwargs
+        seen["kwargs"] = _kwargs
         return subprocess.CompletedProcess(cmd, 0, stdout='{"a": 1}', stderr="")
 
     monkeypatch.setattr(crs.subprocess, "run", fake_run)
@@ -76,10 +76,10 @@ def test_main_live_match_and_difference(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     target = _write(tmp_path, {"description": "d"})
-    monkeypatch.setattr(crs, "fetch_live", lambda repo: {"description": "d"})
+    monkeypatch.setattr(crs, "fetch_live", lambda _repo: {"description": "d"})
     assert crs.main(["--repo", "o/n", "--target", str(target)]) == 0
     assert "match the target state" in capsys.readouterr().out
-    monkeypatch.setattr(crs, "fetch_live", lambda repo: {"description": "x"})
+    monkeypatch.setattr(crs, "fetch_live", lambda _repo: {"description": "x"})
     assert crs.main(["--repo", "o/n", "--target", str(target)]) == 1
 
 

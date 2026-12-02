@@ -61,7 +61,7 @@ flowchart LR
   t_pr --> wf_semgrep["Semgrep / semgrep.yml"]
   t_pr --> wf_snyk["Snyk / snyk.yml"]
   t_pr --> wf_sonar["SonarCloud / sonar.yml"]
-  t_pr -.-> wf_store_snap["Store Snap / store-snap.yml"]
+  t_pr --> wf_store_snap["Store Snap / store-snap.yml"]
   t_pr --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_pr -.-> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_pr -.-> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
@@ -713,7 +713,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   j_gate["Secret gate"]
-  j_publish["Build and upload snap"]
+  j_publish["Build snap"]
   j_log_gate{{"Log gate"}}
   j_gate --> j_publish
   j_gate -.-> j_log_gate

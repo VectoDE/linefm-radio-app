@@ -4,7 +4,9 @@
 # CI (store-snap.yml) copies it there:
 #   mkdir -p snap && cp packaging/snap/snapcraft.yaml snap/snapcraft.yaml
 #   snapcraft pack
-# Untested: snapcraft only runs on Linux (LXD/Multipass).
+# Proposed changes that touch the snap contents build it there as the check
+# "Build snap" (snapcraft pack via snapcore/action-build); snapcraft itself only
+# runs on Linux (LXD/Multipass).
 name: linefm-radio
 title: LINEFM Radio
 base: core24

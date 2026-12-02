@@ -133,7 +133,7 @@ Welche Workflow-Datei bei welchem Auslöser läuft (Stern: nur bei passenden Pfa
 ```mermaid
 flowchart LR
   t_pr(["Änderungsvorschlag (pull_request)"])
-  t_pr --> t_pr_list["a11y.yml<br/>build-scripts.yml *<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml *<br/>flatpak-check.yml *<br/>hosting-headers.yml *<br/>itest-linux.yml *<br/>itest-windows.yml *<br/>labeler.yml<br/>load.yml *<br/>pages.yml *<br/>performance.yml *<br/>pr-meta.yml<br/>repo-settings.yml *<br/>screenshots.yml *<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml *<br/>supply-chain.yml<br/>verify-release.yml *<br/>widget-evidence.yml *<br/>zap.yml *"]
+  t_pr --> t_pr_list["a11y.yml<br/>build-scripts.yml *<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml *<br/>flatpak-check.yml *<br/>hosting-headers.yml *<br/>itest-linux.yml *<br/>itest-windows.yml *<br/>labeler.yml<br/>load.yml *<br/>pages.yml *<br/>performance.yml *<br/>pr-meta.yml<br/>repo-settings.yml *<br/>screenshots.yml *<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml *<br/>widget-evidence.yml *<br/>zap.yml *"]
   t_label_ci_apple(["Label ci:apple"])
   t_label_ci_apple --> t_label_ci_apple_list["build.yml"]
   t_label_full_ci(["Label full-ci"])

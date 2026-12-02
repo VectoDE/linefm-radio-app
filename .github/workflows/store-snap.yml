@@ -3,8 +3,9 @@ name: Store Snap
 # Builds the snap from packaging/snap/snapcraft.yaml (copied to snap/, as snapcraft
 # expects) and uploads it to the Snap Store (default: channel edge).
 # Trigger: release.yml or manually with a tag. For proposed changes that touch the
-# snap packaging, the LGPL check or this workflow it only builds and checks the
-# snap from the proposed change (no upload, no secrets). Without the secret SNAPCRAFT_STORE_CREDENTIALS it is
+# snap packaging, the Linux runner, the app code or dependencies, the LGPL or
+# updater check or this workflow it only builds and checks the snap from the
+# proposed change with snapcraft pack (no upload, no secrets). Without the secret SNAPCRAFT_STORE_CREDENTIALS it is
 # skipped cleanly and the expensive build does not run at all. Untested (no Linux build
 # and no Snap Store account during development).
 #
@@ -12,11 +13,10 @@ name: Store Snap
 # the job writes beforehand like the other release builds (packaging/snap/snapcraft.yaml).
 
 on:
+  # Every proposed change runs this workflow so "Build snap" can be a required
+  # check; the gate skips the build (reported as skipped) when nothing that goes
+  # into the snap changed.
   pull_request:
-    paths:
-      - packaging/snap/**
-      - tool/check_native_lgpl.py
-      - .github/workflows/store-snap.yml
   workflow_call:
     inputs:
       tag:
@@ -64,9 +64,28 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read # list the changed files of the proposed change
     outputs:
       ready: ${{ steps.gate.outputs.ready }}
+      relevant: ${{ steps.paths.outputs.relevant }}
     steps:
+      - name: Changed files that go into the snap
+        id: paths
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')"
+          if grep -qE '^(packaging/snap/|linux/|lib/|assets/|config/|pubspec\.(yaml|lock)$|\.fvmrc$|tool/check_native_lgpl\.py$|tool/check_store_updater\.py$|\.github/workflows/store-snap\.yml$)' <<< "$files"; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing that goes into the snap changed; the build is skipped."
+          fi
+
       - name: Validate inputs
         if: github.event_name != 'pull_request'
         env:
@@ -119,10 +138,10 @@ jobs:
             SNAPCRAFT_STORE_CREDENTIALS=${{ secrets.SNAPCRAFT_STORE_CREDENTIALS != '' }}
 
   publish:
-    name: Build and upload snap
+    name: Build snap
     needs: gate
     # Heavy job: skipped on stack change proposals except the top one (label full-ci).
-    if: (needs.gate.outputs.ready == 'true' || inputs.build_only || github.event_name == 'pull_request') && (github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci'))
+    if: (needs.gate.outputs.ready == 'true' || inputs.build_only || (github.event_name == 'pull_request' && needs.gate.outputs.relevant == 'true')) && (github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci'))
     runs-on: ubuntu-latest
     # Builds for proposed changes and build-only runs never touch store credentials, so they skip the protected environment.
     environment: ${{ (github.event_name != 'pull_request' && !inputs.build_only) && 'store-snap' || '' }}

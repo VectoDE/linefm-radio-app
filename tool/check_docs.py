@@ -139,7 +139,7 @@ def check_pairs(root: Path) -> list[str]:
             text = strip_code(page.read_text(encoding="utf-8"))
             companions = [
                 t for t in LINK.findall(text)
-                if re.match(r"^\.\./[^/]+\.md(#.*)?$", t)
+                if re.match(r"^\.\./(?:operations/)?[^/]+\.md(#.*)?$", t)
             ]
             if not companions:
                 found.append(

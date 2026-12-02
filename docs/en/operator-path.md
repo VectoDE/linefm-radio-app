@@ -1,6 +1,6 @@
 # Operator path: from the first account to live operation
 
-This page is the common thread for LineFM Studios as operator. It walks through everything between "nothing set up" and "runs day to day" in the right order and points to the detailed guide at each stop. The details live there, not here. Most of the detailed guides are German; links to them are marked (German).
+This page is the common thread for LineFM Studios as operator. It walks through everything between "nothing set up" and "runs day to day" in the right order and points to the detailed guide at each stop. The details live there, not here. Links to guides that exist only in German are marked (German).
 
 German version: [operator-path.md](../de/operator-path.md)
 
@@ -21,13 +21,13 @@ What you need before anything is built: a GitHub account with access to the repo
 
 | Task | Guide |
 |---|---|
-| Order, costs and accounts at a glance | [Setup guide introduction](setup-guide.md), [order](../SETUP.md#reihenfolge-im-überblick) and [costs](../SETUP.md#übersicht-was-kostet-das) (German) |
-| Accounts and preparation | [Setup, 1. Preparation](../SETUP.md#1-vorbereitung) (German) |
-| Store contracts and confirmations | [Setup, 2. Contracts](../SETUP.md#2-verträge-und-bestätigungen) (German) |
-| Imprint, privacy policy, mandatory information | [Setup, 3. Legal texts](../SETUP.md#3-rechtstexte-und-pflichtangaben) (German) |
-| Domain, DNS, HTTPS | [Setup, 4. Domain](../SETUP.md#4-domain-dns-https-cdn-mail-dns) (German) |
+| Order, costs and accounts at a glance | [Setup guide introduction](setup-guide.md), [order](setup-guide.md#order-at-a-glance) and [costs](setup-guide.md#overview-what-does-it-cost) |
+| Accounts and preparation | [Setup, 1. Preparation](setup-guide.md#1-preparation) |
+| Store contracts and confirmations | [Setup, 2. Contracts](setup-guide.md#2-contracts-and-confirmations) |
+| Imprint, privacy policy, mandatory information | [Setup, 3. Legal texts](setup-guide.md#3-legal-texts-and-mandatory-details) |
+| Domain, DNS, HTTPS | [Setup, 4. Domain](setup-guide.md#4-domain-dns-https-cdn-mail-dns) |
 
-This is operator work that nobody can do for you (accounts, contracts, payment details). All secrets and variables in one table: [Secrets](../secrets.md) (German).
+This is operator work that nobody can do for you (accounts, contracts, payment details). All secrets and variables in one table: [Secrets](secrets.md).
 
 ## 2. Configuration
 
@@ -35,9 +35,9 @@ Everything that adapts the app to your project lives in `config/`: station list,
 
 | Task | Guide |
 |---|---|
-| All files and keys | [Configuration](../CONFIGURATION.md) (German), [Trustpilot switch](configuration.md), [config/README.md](../../config/README.md) (German) |
-| Add, change or remove stations | [Manage stations](../MANAGING-STATIONS.md) (German) |
-| Statistics and crash reports | [Telemetry](../telemetry.md) (German), [Consent data flow](consent-data-flow.md) |
+| All files and keys | [Configuration](configuration.md), [Trustpilot switch](configuration.md), [config/README.md](../../config/README.md) (German) |
+| Add, change or remove stations | [Manage stations](managing-stations.md) |
+| Statistics and crash reports | [Telemetry](telemetry.md), [Consent data flow](consent-data-flow.md) |
 
 Check with `dart run tool/check_config.dart`. CI does the same on every change.
 
@@ -47,8 +47,8 @@ GitHub builds every platform for you, with nothing to install. If you prefer to 
 
 | Task | Guide |
 |---|---|
-| Build in GitHub Actions, no installation | [Build and run, part A](../BUILD-AND-RUN.md#teil-a-bauen-lassen-auf-github-ohne-installation) (German) |
-| Build locally | [Build and run, part B](../BUILD-AND-RUN.md#teil-b-lokal-selbst-bauen) (German) |
+| Build in GitHub Actions, no installation | [Build and run, part A](build-and-run.md#part-a-let-github-build-it-no-installation) |
+| Build locally | [Build and run, part B](build-and-run.md#part-b-build-locally-yourself) |
 | macOS first launch | [Build and run: macOS](build-and-run.md) |
 | What the workflows do | [CI and releases](../CI.md#english) |
 
@@ -56,14 +56,14 @@ GitHub builds every platform for you, with nothing to install. If you prefer to 
 
 | Target | Guide |
 |---|---|
-| Web hosting and automatic roll-out | [Setup, 5. Web hosting](../SETUP.md#5-web-hosting-und-automatisches-ausrollen) and [Hosting overview](../hosting-overview.md) (German) |
-| Google Play | [Setup, 6. Google Play](../SETUP.md#6-google-play-android) (German) |
-| Microsoft Store | [Setup, 7. Partner Center](../SETUP.md#7-microsoft-partner-center-windows-store) (German) |
-| Flathub and Snap Store | [Setup, 8. Linux](../SETUP.md#8-linux-flathub-und-snap-store) (German) |
-| Apple (later) | [Setup, 15. Apple](../SETUP.md#15-apple-später-apple-runde) (German) |
+| Web hosting and automatic roll-out | [Setup, 5. Web hosting](setup-guide.md#5-web-hosting-and-automatic-rollout) and [Hosting overview](hosting-overview.md) |
+| Google Play | [Setup, 6. Google Play](setup-guide.md#6-google-play-android) |
+| Microsoft Store | [Setup, 7. Partner Center](setup-guide.md#7-microsoft-partner-center-windows-store) |
+| Flathub and Snap Store | [Setup, 8. Linux](setup-guide.md#8-linux-flathub-and-snap-store) |
+| Apple (later) | [Setup, 15. Apple](setup-guide.md#15-apple-later-apple-round) |
 | Privacy disclosures per store | [Store privacy disclosures](../STORE-PRIVACY-DISCLOSURES.md) (German) |
 | Store texts, images, screenshots | [Store texts](../STORE-LISTINGS.md) (German) |
-| Which workflow delivers where | [Store and deploy pipelines](../stores-pipelines.md) (German) |
+| Which workflow delivers where | [Store and deploy pipelines](stores-pipelines.md) |
 | Store policies | [Store policies](../STORE-POLICIES.md) |
 
 ## 5. Releases and updater
@@ -72,9 +72,9 @@ A release comes from the version in the changelog, not by hand. `release.yml` bu
 
 | Task | Guide |
 |---|---|
-| Approval before publishing | [Release checklist](../RELEASE-CHECKLIST.md) (German) |
+| Approval before publishing | [Release checklist](release-checklist.md) |
 | From change to release | [Release flow](release-flow.md) |
-| Verify signatures and checksums | [Verify a release](../RELEASE-VERIFICATION.md) (German) |
+| Verify signatures and checksums | [Verify a release](release-verification.md) |
 | Automatic updates of the desktop app | [Desktop updater](desktop-updater.md) |
 
 The updater is only active in direct downloads with an installer, only with a verified Ed25519 signature, and can be switched off in the settings. Store builds do not contain it.
@@ -83,20 +83,20 @@ The updater is only active in direct downloads with an installer, only with a ve
 
 | Task | Guide |
 |---|---|
-| What runs where, deploy, rollback | [Runbook](../operations/RUNBOOK.md) (German) |
-| Uptime monitoring | [Runbook, monitoring](../operations/RUNBOOK.md#überwachung-uptime-monitor) (German) |
-| Recurring tasks (monthly, quarterly) | [Runbook, recurring](../operations/RUNBOOK.md#regelmäßig) (German) |
-| Reading statistics and crash reports | [Telemetry](../telemetry.md) (German) |
-| Search Console, GA4, GTM | [Setup, 10. Search Console](../SETUP.md#10-search-console-ga4-und-gtm) (German) |
-| Support and upkeep | [Setup, 20. Support](../SETUP.md#20-support-und-pflege) (German) |
+| What runs where, deploy, rollback | [Runbook](runbook.md) |
+| Uptime monitoring | [Runbook, monitoring](runbook.md#monitoring-uptime-monitor) |
+| Recurring tasks (monthly, quarterly) | [Runbook, recurring](runbook.md#recurring-tasks) |
+| Reading statistics and crash reports | [Telemetry](telemetry.md) |
+| Search Console, GA4, GTM | [Setup, 10. Search Console](setup-guide.md#10-search-console-ga4-and-gtm) |
+| Support and upkeep | [Setup, 20. Support](setup-guide.md#20-support-and-maintenance) |
 
 ## 7. Emergency
 
 | Situation | Guide |
 |---|---|
-| Outage or incident | [Incidents](../operations/INCIDENT.md) (German) |
+| Outage or incident | [Incidents](incident.md) |
 | Report or handle a vulnerability | [SECURITY.md](../../SECURITY.md) |
-| Roll back a faulty version | [Runbook, rollback](../operations/RUNBOOK.md#rollback) (German) |
-| Threats and countermeasures | [Threat model](../operations/THREAT-MODEL.md) (German) |
+| Roll back a faulty version | [Runbook, rollback](runbook.md#rollback) |
+| Threats and countermeasures | [Threat model](threat-model.md) |
 
 A published app version cannot be withdrawn from a store. You publish a new, higher version with the old state, or stop the staged rollout.

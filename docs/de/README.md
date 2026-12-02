@@ -6,9 +6,9 @@ Englische Fassung: [docs/en](../en/README.md). Die Dateien in `docs/` sind die Q
 
 | Ich bin ... | Ich will ... | Start |
 |---|---|---|
-| Hörerin oder Hörer | die App nutzen | [README, Für Hörer](../../README.md#für-hörer), [Barrierefreiheit](../../.github/ACCESSIBILITY.md) |
+| Hörerin oder Hörer | die App nutzen | [README, Für Hörer](../../README.md#für-hörer), [FAQ](faq.md), [Plattformen](platforms.md), [Barrierefreiheit](../../.github/ACCESSIBILITY.md) |
 | Betreiber (LineFM Studios) | Konten einrichten, freigeben, ausliefern | [Betreiber-Strecke](operator-path.md), [Repository-Einstellungen](repo-settings.md), [Einrichtung](../SETUP.md), [Freigabe-Checkliste](../RELEASE-CHECKLIST.md), [Bauen und Starten](../BUILD-AND-RUN.md) |
-| Entwickler oder Admin | bauen, testen, erweitern, hosten | [Entwicklung](../DEVELOPMENT.md), [Architektur](architecture.md), [Hosting](../hosting-overview.md) |
+| Entwickler oder Admin | bauen, testen, erweitern, hosten | [Konfigurationsreferenz](config-reference.md), [Entwicklung](../DEVELOPMENT.md), [Architektur](architecture.md), [Hosting](../hosting-overview.md) |
 | Presse, Partnersender, Prüfer | Stand, Datenschutz, Prüfbarkeit | [Datenfluss der Einwilligung](consent-data-flow.md), [Release prüfen](../RELEASE-VERIFICATION.md), [Standards und Konformität](../../README.md#standards-und-konformität) |
 
 ## Gliederung
@@ -37,6 +37,7 @@ flowchart LR
 | Recht | Datenschutz, Lizenzen, Store-Angaben | [Verarbeitungsverzeichnis](../RECORDS-OF-PROCESSING.md), [Store-Datenschutzangaben](../STORE-PRIVACY-DISCLOSURES.md), [Lizenzen Dritter](../THIRD-PARTY-LICENSES.md), [Unterlagen für den Anwalt](../LAWYER-BRIEFING.md) |
 | Referenz | Store-Richtlinien, Wettbewerb | [Store-Richtlinien](../STORE-POLICIES.de.md), [Store-Texte](../STORE-LISTINGS.md), [Wettbewerb](../COMPETITORS.md) |
 | Entscheidungen | ADRs | [Übersicht](../adr/README.md) |
+| Hilfe | Fragen und Plattformen | [FAQ](faq.md), [Plattformen](platforms.md), [Konfigurationsreferenz](config-reference.md) |
 | Neu in diesem Verzeichnis | Abläufe und Begriffe | [Architektur](architecture.md), [Datenfluss der Einwilligung](consent-data-flow.md), [Release-Fluss](release-flow.md), [Vorschaubilder der Webseiten](web-images.md), [Glossar](glossary.md), [Screenshot-Modus](screenshot-mode.md), [Stabile Wiedergabe und Wecker](audio-stability.md), [Android TV](android-tv.md) |
 
 Betriebsdokumente (Runbook, Vorfall, Bedrohungsmodell) liegen unter `docs/operations/` und werden in einem eigenen Schritt eingeordnet. Was noch fehlt, steht in der [Bestandsaufnahme](inventory.md).

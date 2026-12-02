@@ -1,15 +1,15 @@
 # Documentation: English
 
-German version: [docs/de](../de/README.md). The files in `docs/` are the source. This directory sorts them by audience and topic and holds the pages that did not exist before (architecture, flows, glossary). Most older documents are still German and sit directly under `docs/`; they will be renamed and moved here later. Links to them are marked (German).
+German version: [docs/de](../de/README.md). The files in `docs/` are the source. This directory sorts them by audience and topic and holds the pages that did not exist before (architecture, flows, glossary). The operator, build and development guides have English versions here. Links to documents that exist only in German are marked (German).
 
 ## Start by audience
 
 | I am ... | I want to ... | Start |
 |---|---|---|
-| A listener | use the app | [README, For listeners](../../README.en.md#for-listeners), [Accessibility](../../.github/ACCESSIBILITY.md) |
-| The operator (LineFM Studios) | set up accounts, approve, ship | [Operator path](operator-path.md), [Repository settings](repo-settings.md), [Setup](../SETUP.md) (German), [Release checklist](../RELEASE-CHECKLIST.md) (German), [Build and run](../BUILD-AND-RUN.md) (German) |
-| A developer or admin | build, test, extend, host | [Development](../DEVELOPMENT.md) (German), [Architecture](architecture.md), [Hosting](../hosting-overview.md) (German) |
-| Press, partner station, auditor | state, privacy, verifiability | [Consent data flow](consent-data-flow.md), [Verify a release](../RELEASE-VERIFICATION.md) (German), [Standards and compliance](../../README.en.md#standards-and-compliance) |
+| A listener | use the app | [README, For listeners](../../README.en.md#for-listeners), [FAQ](faq.md), [Platforms](platforms.md), [Accessibility](../../.github/ACCESSIBILITY.md) |
+| The operator (LineFM Studios) | set up accounts, approve, ship | [Operator path](operator-path.md), [Repository settings](repo-settings.md), [Setup](setup-guide.md), [Release checklist](release-checklist.md), [Build and run](build-and-run.md), [Configuration reference](config-reference.md) |
+| A developer or admin | build, test, extend, host | [Development](development.md), [Architecture](architecture.md), [Hosting](hosting-overview.md) |
+| Press, partner station, auditor | state, privacy, verifiability | [Consent data flow](consent-data-flow.md), [Verify a release](release-verification.md), [Standards and compliance](../../README.en.md#standards-and-compliance) |
 
 ## Structure
 
@@ -29,14 +29,15 @@ flowchart LR
 
 | Module | Content | Documents |
 |---|---|---|
-| Users | Features, accessibility | [README](../../README.en.md), [ACCESSIBILITY.md](../../.github/ACCESSIBILITY.md), [Accessibility statement](../ACCESSIBILITY.md) (German) |
-| Operators | Accounts, configuration, build, stores, approval | [Setup](../SETUP.md), [Configuration](../CONFIGURATION.md), [Manage stations](../MANAGING-STATIONS.md), [Build and run](../BUILD-AND-RUN.md), [Store pipelines](../stores-pipelines.md), [Secrets](../secrets.md) (all German) |
-| Development | Structure, tests, platforms | [Development](../DEVELOPMENT.md), [Architecture](architecture.md), [Performance](../PERFORMANCE.md), [Device tests](../DEVICE-TESTS.md) |
-| Operations | Hosting, monitoring, emergencies | [Hosting](../hosting-overview.md), [CI and releases](../CI.md#english), [Telemetry](../telemetry.md) (German) |
-| Security | Verifying releases | [Verify a release](../RELEASE-VERIFICATION.md) (German), [Desktop updater](desktop-updater.md), [SECURITY.md](../../SECURITY.md) |
+| Users | Features, accessibility | [README](../../README.en.md), [ACCESSIBILITY.md](../../.github/ACCESSIBILITY.md), [Accessibility statement](accessibility.md) |
+| Operators | Accounts, configuration, build, stores, approval | [Setup](setup-guide.md), [Configuration](configuration.md), [Manage stations](managing-stations.md), [Build and run](build-and-run.md), [Store pipelines](stores-pipelines.md), [Secrets](secrets.md), [Configuration reference](config-reference.md) |
+| Development | Structure, tests, platforms | [Development](development.md), [Architecture](architecture.md), [Performance](../PERFORMANCE.md), [Device tests](../DEVICE-TESTS.md) |
+| Operations | Hosting, monitoring, emergencies | [Hosting](hosting-overview.md), [Runbook](runbook.md), [Incident handling](incident.md), [CI and releases](../CI.md#english), [Telemetry](telemetry.md) |
+| Security | Verifying releases | [Verify a release](release-verification.md), [Desktop updater](desktop-updater.md), [Threat model](threat-model.md), [SECURITY.md](../../SECURITY.md) |
 | Legal | Privacy, licenses, store disclosures | [Record of processing](../RECORDS-OF-PROCESSING.md), [Store privacy disclosures](../STORE-PRIVACY-DISCLOSURES.md), [Third-party licenses](../THIRD-PARTY-LICENSES.md), [Material for the lawyer](../LAWYER-BRIEFING.md) (all German) |
 | Reference | Store policies, competition | [Store policies](../STORE-POLICIES.md) (English), [Store texts](../STORE-LISTINGS.md), [Competition](../COMPETITORS.md) (German) |
 | Decisions | ADRs | [Index](../adr/README.md) (German) |
+| Help | Questions and platforms | [FAQ](faq.md), [Platforms](platforms.md) |
 | New in this directory | Flows and terms | [Architecture](architecture.md), [Consent data flow](consent-data-flow.md), [Operator path](operator-path.md), [Setup guide introduction](setup-guide.md), [Build and run: macOS](build-and-run.md), [Configuration: Trustpilot](configuration.md), [Release flow](release-flow.md), [Web share images](web-images.md), [Glossary](glossary.md), [Screenshot mode](screenshot-mode.md), [Stable playback and alarm](audio-stability.md), [Android TV](android-tv.md) |
 
-Operations documents (runbook, incident, threat model) live in `docs/operations/` and are filed in a separate step. What is still missing is listed in the [inventory](inventory.md).
+The German originals of the runbook, incident handling and threat model live in `docs/operations/`. What is still missing is listed in the [inventory](inventory.md).

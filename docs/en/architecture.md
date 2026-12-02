@@ -1,6 +1,6 @@
 # Architecture
 
-Short version of the layers. The folder list, the providers and the steps for a new feature are in [Development](../DEVELOPMENT.md#architektur-im-überblick) (German).
+Short version of the layers. The folder list, the providers and the steps for a new feature are in [Development](development.md#architecture-overview).
 
 ## Layers
 

@@ -1,6 +1,6 @@
 # Release flow
 
-From a change to the download. Checking the files: [Verify release files](../RELEASE-VERIFICATION.md) (German). Store flows in detail: [Store pipelines](../stores-pipelines.md) (German).
+From a change to the download. Checking the files: [Verify release files](release-verification.md). Store flows in detail: [Store pipelines](stores-pipelines.md).
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
 - A weekly run on Monday at 05:00 UTC releases only when `main` changed since the last release; a commit that already carries a release tag is skipped. It picks up a merge whose own release run failed or was cancelled.
 - Before anything is signed, `tool/release/check_artifact_versions.py` opens the web, Windows, Linux and Android files and checks that each carries the version of the tag (build name, build number, `APP_VERSION`). A mismatch stops the release.
 - Pre-releases go to no store and not to the web. That starts with `1.0.0`, after the operator's approval.
-- Each store pipeline runs only when its secrets are set and skips cleanly otherwise ([Secrets](../secrets.md), German).
+- Each store pipeline runs only when its secrets are set and skips cleanly otherwise ([Secrets](secrets.md), German).
 - Every release file has a checksum, a GitHub attestation and a cosign signature.
 - Every change proposal title follows Conventional Commits (`type(scope): description`); `feat` and `fix` also need a `## Versionshinweis` section with one German sentence for users. The `pr-meta.yml` workflow checks both. The release notes start with these notes, grouped into new, improved, fixed and security; without a note, the description from the title is used.
 - The notes belong to the changes in the release range: the merge commits between the last tag and the new state decide, not the time of the merge (GitHub stamps the merge a moment after the commit, which would put the last note into the next release again). `tool/release/changelog.py` writes the entry for `CHANGELOG.md` and keeps the updated file as the artifact `changelog` of the run, because the workflow may not push to `main`.

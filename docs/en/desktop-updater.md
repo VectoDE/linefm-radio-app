@@ -30,7 +30,7 @@ The switch is the compile-time value `UPDATER_ENABLED` (default `false`). It com
 
 ## Origin check: the Ed25519 signature
 
-`SHA256SUMS.txt` sits in the same release as the installer. Whoever can change a release can swap both files, so the checksum alone proves integrity, not origin. The app does not check the Sigstore bundles (`<file>.sigstore.json`, see [Verify a release](../RELEASE-VERIFICATION.md), German): that would mean checking the certificate chain, the workflow identity and the Rekor log itself, and there is no maintained Dart package for that.
+`SHA256SUMS.txt` sits in the same release as the installer. Whoever can change a release can swap both files, so the checksum alone proves integrity, not origin. The app does not check the Sigstore bundles (`<file>.sigstore.json`, see [Verify a release](release-verification.md), German): that would mean checking the certificate chain, the workflow identity and the Rekor log itself, and there is no maintained Dart package for that.
 
 Instead the release workflow (job "Updater signature (Ed25519)" in `release.yml`) signs `SHA256SUMS.txt` with an Ed25519 key that exists only as the secret `UPDATER_ED25519_PRIVATE_KEY` of the protected environment `release`. Right after signing it verifies the signature against the keys pinned in the app, attests it and signs it with cosign like every other release file. The app checks with the pure-Dart package `cryptography` (Apache-2.0), because Dart's `crypto` package has hashes only.
 

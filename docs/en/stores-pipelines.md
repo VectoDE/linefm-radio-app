@@ -19,6 +19,8 @@ All workflows load their files from the GitHub release (built, checked and attes
 
 Actions > pick the workflow > "Run workflow", enter the tag (a release with this tag must exist). With the GitHub CLI: `gh workflow run store-google.yml -f tag=vX.Y.Z -f track=internal`.
 
+Besides the AAB, `store-google.yml` sends the store listing (title, short and full description, 512 × 512 icon, feature graphic, phone and tablet screenshots from `fastlane/metadata/android/`) in one Play edit using `tool/play_listing.py`. Input `listing`: `upload` (default, committed), `validate` (the edit is checked against the API and discarded, as evidence without touching the console) or `skip`. Offline, `python3 tool/play_listing.py --check` verifies the layout and the image sizes. Tablet folders (`sevenInchScreenshots`, `tenInchScreenshots`) are optional and need 2 to 8 images.
+
 ## Order for the first release
 
 1. Set the release tag (only with the owner's approval). `release.yml` builds, signs and publishes.

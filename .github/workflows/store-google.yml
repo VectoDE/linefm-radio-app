@@ -1,6 +1,8 @@
 name: Store Google Play
 
-# Uploads the AAB from the GitHub release to a Play track.
+# Uploads the AAB from the GitHub release to a Play track and sends the store
+# listing (texts, icon, feature graphic, screenshots from fastlane/metadata/android)
+# in one edit through tool/play_listing.py.
 # Trigger: release.yml (after publishing) or manually with a tag.
 # Without the secret PLAY_SERVICE_ACCOUNT_JSON it is skipped cleanly (note in the summary).
 # Tracks: internal (default) and alpha (= "Closed testing"). Production is intentionally
@@ -23,6 +25,11 @@ on:
         type: string
         required: false
         default: draft
+      listing:
+        description: "Store listing: upload (commit), validate (check only, nothing changes) or skip"
+        type: string
+        required: false
+        default: upload
     secrets:
       PLAY_SERVICE_ACCOUNT_JSON:
         required: false
@@ -48,6 +55,14 @@ on:
           - draft
           - completed
         default: draft
+      listing:
+        description: Store listing (texts and images)
+        type: choice
+        options:
+          - upload
+          - validate
+          - skip
+        default: upload
 
 permissions: {}
 
@@ -67,6 +82,7 @@ jobs:
       TAG: ${{ inputs.tag }}
       TRACK: ${{ inputs.track }}
       STATUS: ${{ inputs.status }}
+      LISTING: ${{ inputs.listing }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -78,6 +94,7 @@ jobs:
           set -euo pipefail
           case "$TRACK" in internal|alpha) ;; *) echo "::error::Track '$TRACK' not allowed (internal, alpha)"; exit 1 ;; esac
           case "$STATUS" in draft|completed) ;; *) echo "::error::Status '$STATUS' not allowed (draft, completed)"; exit 1 ;; esac
+          case "$LISTING" in upload|validate|skip) ;; *) echo "::error::Listing '$LISTING' not allowed (upload, validate, skip)"; exit 1 ;; esac
 
       - name: Validate release tag
         env:
@@ -169,6 +186,22 @@ jobs:
           list="$(IFS=,; echo "${providers[*]:-}")"
           python3 -I tool/legal_store_check.py --aab "$AAB_PATH" --providers="$list"
 
+      # The listing goes in its own edit before the release. "validate" runs the whole
+      # edit against the API and discards it (evidence without a change in the console).
+      - name: Check store listing structure
+        if: steps.gate.outputs.ready == 'true' && inputs.listing != 'skip'
+        run: python3 -I tool/play_listing.py --check
+
+      - name: Upload store listing
+        if: steps.gate.outputs.ready == 'true' && inputs.listing != 'skip'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          args=(--upload)
+          if [ "$LISTING" = "validate" ]; then args+=(--dry-run); fi
+          python3 -I tool/play_listing.py "${args[@]}"
+
       - name: Upload to Google Play
         if: steps.gate.outputs.ready == 'true'
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
@@ -185,7 +218,7 @@ jobs:
         run: |
           {
             echo "### Google Play"
-            echo "- Version: $TAG, track: $TRACK, status: $STATUS"
+            echo "- Version: $TAG, track: $TRACK, status: $STATUS, listing: $LISTING"
             if [ "$STATUS" = "draft" ]; then
               echo "- The release stays a draft. Review it in the Play Console and submit it for review there."
             fi

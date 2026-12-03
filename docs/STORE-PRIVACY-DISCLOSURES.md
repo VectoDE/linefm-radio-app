@@ -33,7 +33,7 @@ Ob die Store-Version Daten sendet, entscheidet die Build-Konfiguration (`config/
 
 | Fall | Build-Konfiguration | Google Play | App Store |
 |---|---|---|---|
-| A | keine Telemetrie-Werte | "Keine Daten erhoben oder weitergegeben" (siehe 3.1) | "Data Not Collected" (siehe 4.1) |
+| A | keine Telemetrie-Werte | Android: nur die Cast-Angabe aus 3.5 (Pflicht, nicht abschaltbar). Ohne das Cast-SDK: "Keine Daten erhoben oder weitergegeben" (siehe 3.1) | "Data Not Collected" (siehe 4.1), sofern das Cast-SDK auf iOS nichts erhebt (siehe 4.4) |
 | B | Umami und/oder GlitchTip/Sentry konfiguriert | Tabellen 3.2 bis 3.4 | Tabellen 4.2 bis 4.3 |
 
 Die Fälle unterscheiden sich nur bei Statistik und Absturzberichten. Die Fremddienste aus der Tabelle oben (laut.fm, Apple-Suche, Cast) gelten in beiden Fällen und sind in 3.5 und 4.4 eingeordnet.
@@ -46,7 +46,7 @@ Pfad: Play Console > App-Inhalte > Datensicherheit.
 
 | Frage | Antwort | Grund |
 |---|---|---|
-| Erhebt oder teilt die App Nutzerdaten der vorgegebenen Typen? | Fall A: **Nein**. Fall B: **Ja**. | Nur Statistik und Absturzberichte gelten als Erhebung (Fall B). Zu den übrigen Flüssen siehe 3.5. |
+| Erhebt oder teilt die App Nutzerdaten der vorgegebenen Typen? | Fall A und B: **Ja** (wegen des Cast-SDK, siehe 3.5). | Das Cast-SDK von Google Play Services erhebt App-Aktivität, ohne dass Nutzer oder Entwickler das abschalten können. Statistik und Absturzberichte kommen in Fall B dazu. |
 | Sind alle erhobenen Daten bei der Übertragung verschlüsselt? | **Ja** | Alle Verbindungen laufen über HTTPS (laut.fm, Apple, Telemetrie). Die Telemetrie-Adressen müssen `https://` verwenden, sonst wäre die Antwort falsch. Zum Cast-Gerät im lokalen Netz überträgt die App keine Nutzerdaten an einen Server. |
 | Können Nutzer die Löschung ihrer Daten beantragen? | **Nein** vorgeschlagen **[Anwalt]** | Es gibt kein Konto. Statistik und Berichte enthalten keinen Namen und keine Kennung, die einen Nutzer auffindbar machen würde. Der Nutzer kann die Einwilligung jederzeit widerrufen, ab dann sendet die App nichts mehr. Ob ein Antrag per E-Mail an den Betreiber als Verfahren genügt, ist eine Rechtsfrage (Art. 17 DSGVO, steht in der Datenschutzerklärung). |
 
@@ -73,7 +73,7 @@ Der Einwilligungsdialog erscheint beim ersten Start, wenn Telemetrie konfigurier
 |---|---|---|
 | Stream und Titeldaten von laut.fm | nicht angeben | Der Nutzer fordert den Stream selbst an. IP-Adresse ist kein eigener Datentyp in der Liste (Google: nach tatsächlicher Verwendung angeben, hier keine Standortbestimmung). **[Anwalt]** Ob laut.fm als Dritter gilt, an den "geteilt" wird. Wir geben keine Nutzerdaten an laut.fm, die App ruft nur öffentliche Daten ab. |
 | Cover-Suche bei Apple | nicht angeben | Es geht nur Künstler und Titel (kein Nutzerinhalt) und die IP-Adresse an Apple. **[Anwalt]** Der Schalter "Cover laden" lässt sich abschalten. |
-| Google Cast (Android) | **[nicht belegt]** | Das SDK sendet laut Google eigene Nutzungsdaten. Welche Datentypen Google dafür vorsieht, haben wir nicht aus einer offiziellen Tabelle belegt. Vor Abgabe in der Cast-Dokumentation und den Hinweisen zu Play-Diensten nachlesen und die Angabe ergänzen. Datenschutzerklärung, Abschnitt Cast, enthält dieselbe offene Frage. |
+| Google Cast (Android) | **angeben**: App-Aktivität > App-Interaktionen, erhoben, **nicht optional**, nicht weitergegeben, Zweck Analyse (Google nennt: SDK-Nutzung messen, SDK verbessern, Softwarefehler erkennen). Verschlüsselt bei der Übertragung. Löschung: nicht möglich. | Beleg: Google, "Cast SDK Google Play Data Safety Section" (<https://developers.google.com/cast/docs/android_sender/data_disclosure>, abgerufen am 02.12.2026). Für `play-services-cast` und `play-services-cast-framework`: Interaktionen mit Cast-Geräten, Geräteangaben des Handys und Angaben zur Cast-App gehen an einen Google-Logserver, anonymisiert, kurz gespeichert, dann aggregiert. Nutzer und Entwickler können nicht abwählen und nicht löschen. Die Seite gilt nur für die neueste SDK-Version, ohne Versions- oder Datumsangabe. **[Anwalt]** Ob zusätzlich "Geräte- oder andere IDs" anzugeben ist (Google nennt "Geräteangaben", keine Kennung), vor Abgabe klären. Die Cast-Angabe gilt in Fall A und B, weil das SDK mit der App ausgeliefert wird. Datenschutzerklärung, Abschnitt Cast, nennt dieselbe Datennutzung. |
 | Lokaler Speicher | nicht angeben | Verlässt das Gerät nicht (Google: Verarbeitung auf dem Gerät ist keine Erhebung). |
 | Google Analytics 4 | nicht angeben | Gibt es nur in der Web-Version, nicht in den Store-Apps. |
 
@@ -123,7 +123,33 @@ Vorschlag: Im Formular **"Verknüpft: Ja"** angeben und `NSPrivacyCollectedDataT
 | Cover-Suche bei Apple | nicht angeben | Apple ist selbst der Empfänger. Es geht kein Nutzerinhalt, nur Künstler und Titel. |
 | AirPlay, CarPlay | nicht angeben | Systemfunktionen von Apple, die App sendet nichts an eigene oder fremde Server. |
 | Lokaler Speicher | nicht angeben | Bleibt auf dem Gerät. In `PrivacyInfo.xcprivacy` stehen dafür die Pflichtbegründungen für UserDefaults (`CA92.1`, `1C8F.1`) und Dateizeitstempel (`C617.1`). |
-| Google Cast auf iOS | **[nicht belegt]** | Die Store-Texte versprechen Cast nur für Android. Wird das Cast-SDK auch in der iOS-App mitgeliefert, muss seine Datenerfassung angegeben werden. Vor Abgabe im Xcode-Datenschutzbericht prüfen. |
+| Google Cast auf iOS | **[nicht belegt]** | Das Cast-SDK für iOS (Plugin `flutter_chrome_cast`) wird mitgeliefert. Google legt die Angaben je SDK-Version in der Datei `NutritionLabel/NutritionLabel.txt` im Framework ab (ab SDK 4.6.0, <https://developers.google.com/cast/docs/ios_sender/app_privacy>, abgerufen am 02.12.2026). Den Inhalt konnten wir ohne iOS-Build nicht lesen. Nach dem ersten Xcode-Lauf in der CI die Datei und den Xcode-Datenschutzbericht lesen und die Zeile ergänzen. Bis dahin Fall A auf iOS nicht als "Data Not Collected" einreichen. |
+
+## 4a. Was Firebase und Sentry wirklich senden
+
+Stand 02.12.2026, **aus der Herstellerdokumentation abgeleitet, nicht aus einem Laufzeitmitschnitt**. Der Mitschnitt (Emulator mit Proxy, Einwilligung erteilt) braucht ein Gerät und steht als Aufgabe beim Inhaber.
+
+| Dienst | Was ausgeht | Beleg |
+|---|---|---|
+| Sentry (`sendDefaultPii = false`, kein Tracing, keine Screenshots, siehe `lib/services/telemetry/sentry_sink.dart`) | Fehler und Stack, Laufzeitangaben (Dart-Version, Plattform), App-Version. Nicht gesendet: IP-Adresse, Nutzerangaben, Gerätename, HTTP-Header, Dateipfade, Text aus Bedienelementen. Der Server sieht die IP-Adresse der Verbindung technisch trotzdem, nur der Bericht enthält sie nicht. | Sentry, Datenerhebung Flutter-SDK: <https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/> |
+| Firebase Crashlytics | Stack bei Absturz, Anwendungszustand und Geräteangaben zum Absturz, **Crashlytics-Installations-UUID** (Gerätekennung auf App-Ebene). Mit Analytics zusätzlich Breadcrumbs (Nutzeraktionen vor dem Absturz). | Firebase, Play-Datenangaben: <https://firebase.google.com/docs/android/play-data-disclosure> |
+| Firebase Analytics (GA4) | Ereignisse, App-Instanz-ID (Firebase-Installations-ID), Geräte- und Systemangaben. Laut Google werden IP-Adressen in GA4 nicht protokolliert oder gespeichert. Wie der ungefähre Standort entsteht, nennt die gelesene Seite nicht. | Google Analytics Hilfe: <https://support.google.com/analytics/answer/2763052>. Die Aufstellung der Datentypen für Analytics steht auf der Firebase-Seite nicht und ist **[nicht belegt]**. |
+
+Folge für die Formulare: Bei aktivem Firebase sind "Geräte- oder andere IDs" (Play) und "Device ID" (Apple) anzugeben, wie in 3.2 und 4.2 vorgesehen. Der Einwilligungstext sagt "ohne Namen und ohne Konto" und nennt die IP-Adresse. Das stimmt mit der Aufstellung überein.
+
+## 4b. Einwilligungstext gegen die Store-Angaben
+
+Geprüft: `consentIntro`, `consentRecipients`, `consentFirebaseTransfer`, `consentOutro` in `lib/l10n/app_de.arb` und `app_en.arb`, zusammengesetzt in `telemetryConsentText`.
+
+| Aussage im Dialog | Store-Angabe | Ergebnis |
+|---|---|---|
+| Nutzungs- und Fehlerdaten, ohne Namen und Konto | Play: App-Interaktionen und Absturzprotokolle. Apple: Product Interaction und Crash Data, nicht für Tracking. | passt |
+| Empfänger werden namentlich genannt, nur die tatsächlich konfigurierten | Play und Apple: dieselben drei Dienste, optional | passt |
+| "Deine IP-Adresse wird dabei übertragen" | Weitergabe "Nein" nur mit Auftragsverarbeitung (3.3) | passt, Vertrag vor Abgabe nötig |
+| Google darf Daten in die USA übertragen (nur bei Firebase) | Datenschutzerklärung, Drittlandübertragung | passt |
+| "Freiwillig, ohne Zustimmung wird nichts gesendet" | Play und Apple: optional | passt für die drei Dienste. **Nicht** für das Cast-SDK auf Android: es sendet ohne Einwilligung und ist nicht abschaltbar (3.5). Der Dialog betrifft Cast nicht und darf es auch nicht versprechen. Der Hinweis steht in der Datenschutzerklärung, Abschnitt Cast. |
+
+Google führt die Angaben als "optional". Apple zählt auch optionale Erfassung (Angabe bleibt Pflicht). Beides deckt sich mit dem Dialog. Offen bleibt allein die anwaltliche Prüfung **[Anwalt]**.
 
 ## 5. Wenn sich etwas ändert
 

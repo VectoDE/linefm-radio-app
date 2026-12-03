@@ -17,6 +17,8 @@ Alle Abläufe laden die Dateien aus dem GitHub-Release (gebaut, geprüft und att
 
 Actions > Workflow wählen > "Run workflow", Tag eintragen (ein Release mit diesem Tag muss existieren). Mit der GitHub-CLI: `gh workflow run store-google.yml -f tag=vX.Y.Z -f track=internal`.
 
+Neben dem AAB sendet `store-google.yml` den Store-Eintrag (Titel, Kurz- und Langbeschreibung, Icon 512 × 512, Feature-Grafik, Handy- und Tablet-Screenshots aus `fastlane/metadata/android/`) mit `tool/play_listing.py` in einer Play-Änderung. Eingabe `listing`: `upload` (Standard, wird übernommen), `validate` (die Änderung wird gegen die API geprüft und verworfen, als Nachweis ohne Eingriff in die Console) oder `skip`. Ohne Netz prüft `python3 tool/play_listing.py --check` den Aufbau und die Bildgrößen. Tablet-Ordner (`sevenInchScreenshots`, `tenInchScreenshots`) sind optional und brauchen 2 bis 8 Bilder.
+
 ## Reihenfolge für die Erstveröffentlichung
 
 1. Release-Tag setzen (nur mit Freigabe des Inhabers). `release.yml` baut, signiert, veröffentlicht.

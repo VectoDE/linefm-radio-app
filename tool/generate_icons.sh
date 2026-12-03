@@ -64,6 +64,10 @@ magick -size 1024x1024 "xc:$C_RIGHT" -fill "$C_LEFT" \
 
 # Play-Store-Icon (512, opak).
 rs 512 assets/branding/play_store_512.png
+# The same icon goes into the Play listing folders (32 bit with alpha, as Play requires).
+for loc in de-DE en-US; do
+  magick assets/branding/play_store_512.png -strip "PNG32:fastlane/metadata/android/$loc/images/icon.png"
+done
 
 # 4. Android -----------------------------------------------------------------
 RES=android/app/src/main/res

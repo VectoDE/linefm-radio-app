@@ -128,6 +128,8 @@ This confirms A5: `CastContext` is created only after a tap on the Cast button, 
 
 Not done. The Desktop Head Unit is in the SDK (`extras/google/auto/desktop-head-unit.exe`). On the emulator, however, Android Auto is installed only as a placeholder (`1.2.542030-stub`). The head-unit server needs the full app from the Play Store, and that needs a signed-in Google account on the emulator. According to the manifest, the app registers as a `MediaBrowserService` for Android Auto.
 
+Checked automatically (`test/services/audio/audio_handler_car_test.dart`): at start, when state is restored and when the browse tree is read, no playback begins (no autoplay on connect). The session announces the voice and transport actions (`playFromMediaId`, `playFromSearch`, play/pause, stop, next, previous). A voice request starts the named station, and an empty or unknown request starts the last one. The media notification uses the `audio_service` channel without heads-up. Still to check on the head unit: real voice commands through Google Assistant or Gemini, no heads-up notification while driving, and the alarm case (waits for the cause in the alarm bug).
+
 ### A9 Store screenshots
 
 Seven images per language, 1080 × 1920 (9:16). Google Play allows 2:1 at most. The real display of 1080 × 2400 is above that, so the emulator ran with `wm size 1080x1920` for this.
@@ -147,6 +149,8 @@ The images show real app data with the programme running. "Load covers" was swit
 New captures come from the screenshot mode: fixed demo titles instead of programme data, only station logos, its own app ID next to the normal app. The procedure is in [docs/en/screenshot-mode.md](screenshot-mode.md).
 
 Feature graphic: `featureGraphic.png`, 1024 × 500, 24 bit without transparency, one per language. Built from the station logos under `assets/images/stations/` (only the four LINEFM stations), the fonts Syncopate and Poppins and the brand colours.
+
+Icon: `images/icon.png`, 512 × 512, 32 bit with alpha, one per language; `tool/generate_icons.sh` creates it from the brand icon. Tablet screenshots (7 and 10 inch) belong in `images/sevenInchScreenshots/` and `images/tenInchScreenshots/`.
 
 ### W1 NVDA
 

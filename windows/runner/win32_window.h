@@ -59,6 +59,9 @@ class Win32Window {
   RECT GetClientArea();
 
  protected:
+  // true once Reveal() lifted the start-up cloak.
+  bool revealed() const { return revealed_; }
+
   // Processes and route salient window messages for mouse handling,
   // size change and DPI. Delegates handling of these to member overloads that
   // inheriting classes can handle.

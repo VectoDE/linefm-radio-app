@@ -7,6 +7,26 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+namespace {
+
+// The window that receives the WinEvent callbacks (the runner has one).
+FlutterWindow* g_occlusion_window = nullptr;
+
+// Visible bounds without the invisible resize border.
+bool FrameBounds(HWND hwnd, RECT* rect) {
+  return SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS,
+                                         rect, sizeof(*rect)));
+}
+
+bool IsCloaked(HWND hwnd) {
+  DWORD cloaked = 0;
+  return SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloaked,
+                                         sizeof(cloaked))) &&
+         cloaked != 0;
+}
+
+}  // namespace
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -60,6 +80,25 @@ bool FlutterWindow::OnCreate() {
           result->NotImplemented();
         }
       });
+  // Fully covered window: Dart stops its animations (window_occlusion.dart).
+  // Windows sends no occlusion message, so the runner checks on the events
+  // that change it: another window comes to the front, is moved, resized,
+  // minimized or restored, or this window is cloaked (other virtual desktop).
+  // Out-of-context hooks run on this thread's message loop, no polling.
+  window_occlusion_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(),
+          "de.linefm.app/window_occlusion",
+          &flutter::StandardMethodCodec::GetInstance());
+  g_occlusion_window = this;
+  system_events_hook_ = SetWinEventHook(
+      EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND, nullptr,
+      &FlutterWindow::OnWinEvent, 0, 0, WINEVENT_OUTOFCONTEXT);
+  cloak_events_hook_ = SetWinEventHook(
+      EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED, nullptr,
+      &FlutterWindow::OnWinEvent, GetCurrentProcessId(), 0,
+      WINEVENT_OUTOFCONTEXT);
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
     SetTimer(GetHandle(), kRevealTimerId, kRevealFallbackMs, nullptr);
@@ -74,6 +113,18 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  if (system_events_hook_) {
+    UnhookWinEvent(system_events_hook_);
+    system_events_hook_ = nullptr;
+  }
+  if (cloak_events_hook_) {
+    UnhookWinEvent(cloak_events_hook_);
+    cloak_events_hook_ = nullptr;
+  }
+  if (g_occlusion_window == this) {
+    g_occlusion_window = nullptr;
+  }
+  window_occlusion_channel_ = nullptr;
   single_instance_channel_ = nullptr;
   window_reveal_channel_ = nullptr;
   if (flutter_controller_) {
@@ -137,10 +188,83 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         return 0;
       }
       break;
+    case WM_WINDOWPOSCHANGED:
+      UpdateOcclusion();
+      break;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
+}
+
+void CALLBACK FlutterWindow::OnWinEvent(HWINEVENTHOOK, DWORD event, HWND hwnd,
+                                        LONG id_object, LONG, DWORD, DWORD) {
+  // Only whole windows matter, not carets, cursors or controls.
+  if (g_occlusion_window == nullptr || id_object != OBJID_WINDOW) {
+    return;
+  }
+  switch (event) {
+    case EVENT_SYSTEM_FOREGROUND:
+    case EVENT_SYSTEM_MOVESIZEEND:
+    case EVENT_SYSTEM_MINIMIZESTART:
+    case EVENT_SYSTEM_MINIMIZEEND:
+      break;
+    case EVENT_OBJECT_CLOAKED:
+    case EVENT_OBJECT_UNCLOAKED:
+      if (hwnd != g_occlusion_window->GetHandle()) {
+        return;
+      }
+      break;
+    default:
+      return;
+  }
+  g_occlusion_window->UpdateOcclusion();
+}
+
+bool FlutterWindow::IsFullyCovered() {
+  HWND self = GetHandle();
+  // Hidden (tray) and minimized are handled elsewhere; the start-up cloak is
+  // not an occlusion (the loader must animate when the window appears).
+  if (self == nullptr || !revealed() || !IsWindowVisible(self) ||
+      IsIconic(self)) {
+    return false;
+  }
+  if (IsCloaked(self)) {
+    return true;  // On another virtual desktop.
+  }
+  // Always on top (mini window): nothing normal can cover it.
+  if (GetWindowLongPtr(self, GWL_EXSTYLE) & WS_EX_TOPMOST) {
+    return false;
+  }
+  HWND front = GetForegroundWindow();
+  if (front == nullptr || front == self) {
+    return false;
+  }
+  DWORD front_process = 0;
+  GetWindowThreadProcessId(front, &front_process);
+  if (front_process == GetCurrentProcessId() || !IsWindowVisible(front) ||
+      IsIconic(front) || IsCloaked(front)) {
+    return false;
+  }
+  RECT own = {};
+  RECT cover = {};
+  if (!FrameBounds(self, &own) || !FrameBounds(front, &cover)) {
+    return false;
+  }
+  // Only a front window that lies over all of this one counts (for example
+  // a maximised or full-screen app); partly covered windows stay animated.
+  return cover.left <= own.left && cover.top <= own.top &&
+         cover.right >= own.right && cover.bottom >= own.bottom;
+}
+
+void FlutterWindow::UpdateOcclusion() {
+  const bool occluded = IsFullyCovered();
+  if (occluded == occluded_ || !window_occlusion_channel_) {
+    return;
+  }
+  occluded_ = occluded;
+  window_occlusion_channel_->InvokeMethod(
+      "occluded", std::make_unique<flutter::EncodableValue>(occluded));
 }

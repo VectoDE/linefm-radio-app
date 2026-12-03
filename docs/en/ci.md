@@ -61,7 +61,7 @@ flowchart LR
   t_pr --> wf_semgrep["Semgrep / semgrep.yml"]
   t_pr --> wf_snyk["Snyk / snyk.yml"]
   t_pr --> wf_sonar["SonarCloud / sonar.yml"]
-  t_pr -.-> wf_store_snap["Store Snap / store-snap.yml"]
+  t_pr --> wf_store_snap["Store Snap / store-snap.yml"]
   t_pr --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_pr -.-> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_pr -.-> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
@@ -360,11 +360,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  j_bundle["Linux bundle"]
+  j_sources["Generate offline sources"]
   j_flatpak["Build Flatpak and check licenses"]
   j_log_gate{{"Log gate"}}
-  j_bundle --> j_flatpak
-  j_bundle -.-> j_log_gate
+  j_sources --> j_flatpak
+  j_sources -.-> j_log_gate
   j_flatpak -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
@@ -713,7 +713,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   j_gate["Secret gate"]
-  j_publish["Build and upload snap"]
+  j_publish["Build snap"]
   j_log_gate{{"Log gate"}}
   j_gate --> j_publish
   j_gate -.-> j_log_gate
@@ -855,9 +855,6 @@ flowchart LR
     a_build_yml_linux["Linux (x64 tar.gz, deb, rpm, AppImage, installer)<br/>dist-linux<br/>.AppImage, .tar.gz"]
     a_build_yml_windows["Windows (ZIP, MSIX, Installer)<br/>dist-windows<br/>.exe, .msix, .zip"]
     a_build_yml_macos["macOS (DMG)<br/>dist-macos<br/>.dmg"]
-  end
-  subgraph wf_flatpak_check["Flatpak check / flatpak-check.yml"]
-    a_flatpak_check_yml_bundle["Linux bundle<br/>linux-bundle<br/>.tar.gz"]
   end
   subgraph wf_release["Release / release.yml"]
     a_release_yml_web_images["Web share images<br/>dist-web-images<br/>.zip"]

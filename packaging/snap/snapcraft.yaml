@@ -4,7 +4,9 @@
 # CI (store-snap.yml) copies it there:
 #   mkdir -p snap && cp packaging/snap/snapcraft.yaml snap/snapcraft.yaml
 #   snapcraft pack
-# Untested: snapcraft only runs on Linux (LXD/Multipass).
+# Proposed changes that touch the snap contents build it there as the check
+# "Build snap" (snapcraft pack via snapcore/action-build); snapcraft itself only
+# runs on Linux (LXD/Multipass).
 name: linefm-radio
 title: LINEFM Radio
 base: core24
@@ -51,7 +53,7 @@ slots:
 
 parts:
   # libmpv and FFmpeg are built here as LGPL, like in the Flatpak manifest
-  # (packaging/flathub/de.linefm.app.yml): the Ubuntu packages libmpv2 and
+  # (packaging/flathub/flatpak-flutter.yml): the Ubuntu packages libmpv2 and
   # libavcodec are GPL builds and must not ship with the proprietary app.
   # store-snap.yml checks the packed snap with tool/check_native_lgpl.py.
   # Same versions and checksums as the Flatpak manifest.

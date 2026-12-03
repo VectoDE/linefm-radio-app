@@ -56,6 +56,20 @@ class DesktopController {
   /// Mini window (360x120) active.
   final ValueNotifier<bool> miniMode = ValueNotifier<bool>(false);
 
+  /// Window hidden in the tray. While true the app paints no frames and
+  /// runs no tickers, so a hidden window costs no GPU time.
+  final ValueNotifier<bool> windowHidden = ValueNotifier<bool>(false);
+
+  /// Window minimized. Tickers stop (no animation frames), but the last
+  /// picture stays painted for the taskbar preview. Losing focus alone does
+  /// not count: a visible window next to another app still shows the playing
+  /// state and the scrolling title, and the OS gives no occlusion event.
+  final ValueNotifier<bool> windowMinimized = ValueNotifier<bool>(false);
+
+  /// Window visible but fully covered (Windows only, see
+  /// `window_occlusion.dart`). Tickers stop as when minimized.
+  final ValueNotifier<bool> windowOccluded = ValueNotifier<bool>(false);
+
   /// "Always on top" (on by default in the mini window).
   final ValueNotifier<bool> alwaysOnTop = ValueNotifier<bool>(false);
 

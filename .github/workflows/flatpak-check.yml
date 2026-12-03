@@ -1,18 +1,27 @@
 name: Flatpak check
 
-# Build-only check of the Flatpak manifest (packaging/flathub/de.linefm.app.yml)
-# for proposed changes that touch it, the bundled license texts or the LGPL check.
-# Builds the Linux bundle from the proposed change, swaps it in for the release
-# tarball, runs flatpak-builder in the official container and then checks
-# that libmpv/FFmpeg are LGPL builds (tool/check_native_lgpl.py) and that the
-# license files are installed. Publishes nothing and submits nothing to Flathub.
+# Offline source build of the Flatpak (packaging/flathub/flatpak-flutter.yml)
+# for proposed changes that touch it, the Linux runner, the dependencies, the
+# bundled license texts or the checks. flatpak-flutter pins the Flutter SDK and
+# every Dart package of the proposed change as offline sources; flatpak-builder
+# then builds the app from source in the official container without network
+# access, as Flathub does. Afterwards the job checks that libmpv/FFmpeg are
+# LGPL builds (tool/check_native_lgpl.py), that the app has no updater and that
+# the license files are installed. Publishes nothing and submits nothing.
 
 on:
   pull_request:
     paths:
       - packaging/flathub/**
+      - linux/**
+      - pubspec.yaml
+      - pubspec.lock
+      - .fvmrc
       - assets/licenses/**
       - tool/check_native_lgpl.py
+      - tool/check_store_updater.py
+      - tool/flathub_manifest.py
+      - .github/actions/flatpak-sources/**
       - .github/workflows/flatpak-check.yml
   workflow_dispatch:
 
@@ -23,12 +32,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  bundle:
-    name: Linux bundle
+  sources:
+    name: Generate offline sources
     # Heavy job: skipped on stack change proposals except the top one (label full-ci).
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -42,39 +51,25 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: System packages
-        uses: ./.github/actions/linux-deps
+      - name: Generate the offline manifest
+        uses: ./.github/actions/flatpak-sources
+        with:
+          commit: ${{ github.event.pull_request.head.sha || github.sha }}
+          out: flatpak-ci
 
-      - name: Set up Flutter
-        uses: ./.github/actions/setup-flutter
-
-      # Default build values (no config/app.json), like the snap fallback:
-      # this job only checks packaging and licenses.
-      - name: Build Linux
-        run: flutter build linux --release --dart-define=UPDATER_ENABLED=false
-
-      - name: Check the bundle has no updater
-        run: python3 -I tool/check_store_updater.py build/linux/x64/release/bundle
-
-      - name: Create tar.gz
-        run: |
-          set -euo pipefail
-          mkdir -p dist
-          tar -C build/linux/x64/release/bundle -czf dist/linefm-radio-linux-x64.tar.gz .
-
-      - name: Upload bundle
+      - name: Upload sources
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: linux-bundle
-          path: dist/linefm-radio-linux-x64.tar.gz
+          name: flatpak-sources
+          path: flatpak-ci/
           if-no-files-found: error
           retention-days: 3
 
   flatpak:
     name: Build Flatpak and check licenses
-    needs: bundle
+    needs: sources
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: read
     container:
@@ -87,30 +82,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Download bundle
+      - name: Download sources
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: linux-bundle
+          name: flatpak-sources
           path: flatpak-ci
 
-      # Replace the release tarball and the LICENSE download (both pinned to a
-      # release tag) with the local bundle and the checked-out LICENSE.
-      - name: Prepare local manifest
-        run: |
-          set -euo pipefail
-          out=flatpak-ci/de.linefm.app.yml
-          cp packaging/flathub/de.linefm.app.yml "$out"
-          cp LICENSE flatpak-ci/LICENSE
-          tar_sha="$(sha256sum flatpak-ci/linefm-radio-linux-x64.tar.gz | cut -d' ' -f1)"
-          lic_sha="$(sha256sum flatpak-ci/LICENSE | cut -d' ' -f1)"
-          sed -E -i "s|^([[:space:]]*)url: .* # release-tarball\$|\1path: linefm-radio-linux-x64.tar.gz|" "$out"
-          sed -E -i "s|^([[:space:]]*sha256: ).*( # release-tarball)\$|\1'${tar_sha}'|" "$out"
-          sed -E -i "/# release-tag\$/{s|^([[:space:]]*)url: .*|\1path: LICENSE|;n;s|^([[:space:]]*sha256: ).*|\1${lic_sha}|}" "$out"
-          grep -qF 'path: linefm-radio-linux-x64.tar.gz' "$out" || { echo "::error::Tarball source not replaced"; exit 1; }
-          grep -qF 'path: LICENSE' "$out" || { echo "::error::LICENSE source not replaced"; exit 1; }
-          if grep -qE 'vX\.Y\.Z|^[[:space:]]*(url|sha256): .*# release-' "$out"; then echo "::error::Release placeholders left in the manifest"; exit 1; fi
-
-      - name: Build Flatpak
+      # flatpak-builder runs the build commands without network access; every
+      # source (app commit, Flutter SDK, Dart packages, libraries) is pinned.
+      - name: Build Flatpak from source
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
         with:
           manifest-path: flatpak-ci/de.linefm.app.yml
@@ -120,6 +100,9 @@ jobs:
 
       - name: Check libmpv and FFmpeg are LGPL
         run: python3 -I tool/check_native_lgpl.py flatpak_app/files/lib
+
+      - name: Check the app has no updater
+        run: python3 -I tool/check_store_updater.py flatpak_app/files/linefm
 
       - name: Check installed license files
         run: |
@@ -137,7 +120,7 @@ jobs:
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Log gate
-    needs: [bundle, flatpak]
+    needs: [sources, flatpak]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

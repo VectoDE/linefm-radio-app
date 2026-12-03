@@ -28,7 +28,7 @@ Windows (libmpv-2.dll)
   lcms2, OpenAL Soft (LGPL-2.0-or-later), mujs (ISC).
 
 Linux (Flatpak)
-  Built from source in the Flatpak manifest (packaging/flathub/de.linefm.app.yml):
+  Built from source in the Flatpak manifest (packaging/flathub/flatpak-flutter.yml):
   mpv 0.42.0 with -Dgpl=false (LGPL-2.1-or-later), https://github.com/mpv-player/mpv
   FFmpeg 8.0 without --enable-gpl (LGPL-2.1-or-later), https://ffmpeg.org
   libass (ISC), https://github.com/libass/libass

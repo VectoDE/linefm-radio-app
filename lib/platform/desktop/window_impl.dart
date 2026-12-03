@@ -8,6 +8,7 @@ import 'dart:ui';
 
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/data/storage/shared_prefs_store.dart';
+import 'package:linefm_radio/platform/desktop/desktop_controller.dart';
 import 'package:linefm_radio/platform/desktop/saved_bounds.dart';
 import 'package:linefm_radio/platform/desktop/window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -130,12 +131,21 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
   @override
   Future<void> show() async {
     if (await _wm.isMinimized()) await _wm.restore();
+    // Frames resume before the window appears, so it never shows a stale
+    // picture.
+    DesktopController.instance
+      ..windowHidden.value = false
+      ..windowMinimized.value = false;
     await _wm.show();
     await _wm.focus();
   }
 
   @override
-  Future<void> hide() => _wm.hide();
+  Future<void> hide() async {
+    await _wm.hide();
+    // The engine is not told the window is invisible; stop frames here.
+    DesktopController.instance.windowHidden.value = true;
+  }
 
   @override
   Future<void> setAlwaysOnTop({required bool value}) async {
@@ -223,6 +233,21 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
       unawaited(quit());
     }
   }
+
+  @override
+  void onWindowMinimize() =>
+      DesktopController.instance.windowMinimized.value = true;
+
+  @override
+  void onWindowRestore() =>
+      DesktopController.instance.windowMinimized.value = false;
+
+  // Focus does not pause animations (see DesktopController.windowMinimized),
+  // but a focused window is never minimized; this also covers platforms that
+  // restore without a restore event.
+  @override
+  void onWindowFocus() =>
+      DesktopController.instance.windowMinimized.value = false;
 
   @override
   void onWindowResized() => _scheduleSave();

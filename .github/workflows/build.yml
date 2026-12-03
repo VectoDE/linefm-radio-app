@@ -510,7 +510,9 @@ jobs:
         run: |
           set -euo pipefail
           apk=$(ls dist/*-android.apk)
-          "$RUNNER_TEMP/akvenv/bin/apkleaks" -f "$apk" --json -o out/apkleaks.json
+          # jadx prints "ERROR - finished with errors" for methods it cannot decompile; that is
+          # expected for a release APK and the zero-warning gate counts it, so keep it quiet.
+          "$RUNNER_TEMP/akvenv/bin/apkleaks" -f "$apk" --json -o out/apkleaks.json -a "--log-level quiet"
 
       - name: Gate (medium or higher)
         # No pipe: the script writes the job summary itself, so its exit

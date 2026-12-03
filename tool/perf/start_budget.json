@@ -1,6 +1,8 @@
 {
-  "_comment": "Start-time budget, checked by tool/perf/start_budget.py against medians of the CI measurement. Baseline = state before the performance work, see docs/PERFORMANCE.md. Halved = at most half of that baseline. android_first_frame_ms = half of the Android baseline 4624 ms (run 46189552844). web_desktop_lcp_ms covers the slowest hosted runner CPU: the unchanged static shell measured medians of 76-92 ms on Intel Xeon 6975P / AMD EPYC 9V74 runners and 156 ms on AMD EPYC 7763 runners (run 46317156809), plus one paint step of reserve.",
+  "_comment": "Start-time budget, checked by tool/perf/start_budget.py against medians of the CI measurement. Baseline = state before the performance work, see docs/PERFORMANCE.md. Halved = at most half of that baseline. android_first_frame_ms = half of the Android baseline 4624 ms (run 46189552844). web_desktop_lcp_ms covers the slowest hosted runner CPU: the unchanged static shell measured medians of 76-92 ms on Intel Xeon 6975P / AMD EPYC 9V74 runners and 156 ms on AMD EPYC 7763 runners (run 46317156809), plus one paint step of reserve. windows_tray_* = playback with the window hidden in the tray: CPU below 1 % of one core and no GPU work.",
   "windows_first_frame_ms": 535,
+  "windows_tray_cpu_pct": 1.0,
+  "windows_tray_gpu_pct": 0.0,
   "web_mobile_lcp_ms": 750,
   "web_desktop_lcp_ms": 180,
   "android_first_frame_regression_factor": 1.1,

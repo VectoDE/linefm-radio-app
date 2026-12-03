@@ -13,6 +13,7 @@ import 'package:linefm_radio/platform/desktop/hotkeys_impl.dart';
 import 'package:linefm_radio/platform/desktop/tray_impl.dart';
 import 'package:linefm_radio/platform/desktop/window_caption_impl.dart';
 import 'package:linefm_radio/platform/desktop/window_impl.dart';
+import 'package:linefm_radio/platform/desktop/window_occlusion.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/legacy.dart' show DragToMoveArea;
 
@@ -71,6 +72,9 @@ Future<void> initDesktopRuntime() async {
       ),
     );
 
+    windowOcclusionChannel.setMethodCallHandler(
+      (call) => handleWindowOcclusionCall(call, desktop),
+    );
     singleInstanceChannel.setMethodCallHandler((call) async {
       if (call.method != 'secondInstance') return;
       final args = (call.arguments as List<Object?>? ?? const <Object?>[])

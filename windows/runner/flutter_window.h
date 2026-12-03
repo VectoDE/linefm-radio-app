@@ -47,6 +47,28 @@ class FlutterWindow : public Win32Window {
   // Channel de.linefm.app/window_reveal (Dart: window_reveal.dart).
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       window_reveal_channel_;
+
+  // Channel de.linefm.app/window_occlusion (Dart: window_occlusion.dart).
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      window_occlusion_channel_;
+
+  // Hooks for foreground, move/size and minimize changes of any window and
+  // for cloaking of this process's windows (virtual desktops).
+  HWINEVENTHOOK system_events_hook_ = nullptr;
+  HWINEVENTHOOK cloak_events_hook_ = nullptr;
+
+  // Last value sent on window_occlusion_channel_.
+  bool occluded_ = false;
+
+  // Recomputes whether the window is fully covered and reports a change.
+  void UpdateOcclusion();
+
+  // true if the window is visible but nothing of it can be seen.
+  bool IsFullyCovered();
+
+  static void CALLBACK OnWinEvent(HWINEVENTHOOK hook, DWORD event, HWND hwnd,
+                                  LONG id_object, LONG id_child,
+                                  DWORD event_thread, DWORD event_time);
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

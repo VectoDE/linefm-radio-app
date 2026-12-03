@@ -25,6 +25,12 @@
       on the runner without a sound card; the "playing" display appears at the
       earliest 1 s after the start, minConnectDuration in audio_handler.dart).
       Afterwards CPU/memory during playback and a station switch.
+    - With -Audio, while the last station plays: CPU (percent of one core)
+      and GPU (sum of the process's "GPU Engine" counters, null when the
+      runner has none) for three window states: visible idle (before
+      playback), minimized, and hidden in the tray (window closed with
+      close-to-tray, the default). Stored per run under "states";
+      tool/perf/start_budget.py gates the tray state.
   Result: <OutDir>/windows-perf.json
 #>
 param(
@@ -62,6 +68,24 @@ public static class LfWin {
     }, IntPtr.Zero);
     return state;
   }
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  static IntPtr Find(int pid) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows((h, l) => {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p != (uint)pid) return true;
+      var sb = new StringBuilder(256); GetClassName(h, sb, 256);
+      if (sb.ToString() == "FLUTTER_RUNNER_WIN32_WINDOW") { found = h; return false; }
+      return true;
+    }, IntPtr.Zero);
+    return found;
+  }
+  // SW_MINIMIZE = 6, SW_RESTORE = 9
+  public static bool Minimize(int pid) { return ShowWindow(Find(pid), 6); }
+  public static bool Restore(int pid) { return ShowWindow(Find(pid), 9); }
+  // WM_CLOSE = 0x0010: with close-to-tray the app hides the window.
+  public static bool Close(int pid) { return PostMessage(Find(pid), 0x0010, IntPtr.Zero, IntPtr.Zero); }
 }
 '@
 
@@ -100,6 +124,28 @@ function Cpu-Sample([Diagnostics.Process]$p, [int]$seconds) {
   Start-Sleep -Seconds $seconds
   $p.Refresh(); $c2 = $p.TotalProcessorTime
   return [math]::Round(($c2 - $c1).TotalMilliseconds / $w.ElapsedMilliseconds * 100, 2)
+}
+
+# GPU use of the process in percent: sum of all "GPU Engine" instances of the
+# PID, averaged over the samples. Null when the counters are missing (runners
+# without a GPU driver expose none).
+function Gpu-Sample([int]$procId, [int]$seconds) {
+  try {
+    $set = Get-Counter -Counter "\GPU Engine(pid_$($procId)_*)\Utilization Percentage" `
+      -SampleInterval 1 -MaxSamples $seconds -ErrorAction Stop
+  } catch {
+    return $null
+  }
+  $sums = foreach ($sample in $set) { ($sample.CounterSamples | Measure-Object CookedValue -Sum).Sum }
+  return [math]::Round(($sums | Measure-Object -Average).Average, 2)
+}
+
+# CPU and GPU of one window state, measured over the same time window.
+function State-Sample([Diagnostics.Process]$p, [int]$seconds) {
+  $job = Start-ThreadJob -ScriptBlock ${function:Gpu-Sample} -ArgumentList $p.Id, $seconds
+  $cpu = Cpu-Sample $p $seconds
+  $gpu = Receive-Job -Job $job -Wait -AutoRemoveJob
+  return [ordered]@{ cpuPct = $cpu; gpuPct = $gpu }
 }
 
 # Settings up front: storage notice confirmed, autoplay off (idle measurable).
@@ -152,6 +198,7 @@ for ($i = 0; $i -lt $total; $i++) {
     $r.idleWorkingSetMB = [math]::Round($p.WorkingSet64 / 1MB, 1)
     $r.idlePrivateMB = [math]::Round($p.PrivateMemorySize64 / 1MB, 1)
     $r.idleCpuPct = Cpu-Sample $p 10
+    $visibleIdle = if ($Audio) { State-Sample $p 10 } else { $null }
 
     if ($Audio) {
       $r.audio = @()
@@ -184,6 +231,21 @@ for ($i = 0; $i -lt $total; $i++) {
           $a.playingCpuPct = Cpu-Sample $p 10
         }
         $r.audio += $a
+      }
+      # Window states while the last station plays.
+      $last = $r.audio[-1]
+      if ($last.endState -like 'player-playing*') {
+        $states = [ordered]@{ visibleIdle = $visibleIdle }
+        $null = [LfWin]::Minimize($p.Id)
+        Start-Sleep -Seconds 3
+        $states.minimized = State-Sample $p 10
+        $null = [LfWin]::Restore($p.Id)
+        Start-Sleep -Seconds 2
+        $null = [LfWin]::Close($p.Id)
+        Start-Sleep -Seconds 3
+        $states.trayHidden = ([LfWin]::State($p.Id) -eq 1)
+        $states.tray = State-Sample $p 10
+        $r.states = $states
       }
     }
   }

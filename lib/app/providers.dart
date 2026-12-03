@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show WidgetsBinding;
+import 'package:flutter/widgets.dart' show WidgetsBinding, immutable;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -12,6 +12,7 @@ import 'package:linefm_radio/app/user_activation.dart';
 import 'package:linefm_radio/core/clock.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/logging.dart';
+import 'package:linefm_radio/core/perf/perf_marks.dart';
 import 'package:linefm_radio/data/api/http_cache.dart';
 import 'package:linefm_radio/data/api/laut_api.dart';
 import 'package:linefm_radio/data/api/song_change_socket.dart';
@@ -55,6 +56,28 @@ part 'providers_state.dart';
 // sets the real ones via [productionOverrides], tests via test/support.
 
 // ---------------------------------------------------------------- Config/core
+
+/// Compile-time switches (`--dart-define`) as values, so tests can run both
+/// sides of every switch in one build.
+@immutable
+class BuildFlags {
+  const BuildFlags({
+    this.screenshotMode = kScreenshotMode,
+    this.perfMarks = kPerfMarks,
+    this.updaterEnabled = kUpdaterEnabled,
+  });
+
+  /// Store screenshot build with demo data.
+  final bool screenshotMode;
+
+  /// Startup measurement points are written.
+  final bool perfMarks;
+
+  /// Desktop build with the in-app updater.
+  final bool updaterEnabled;
+}
+
+final buildFlagsProvider = Provider<BuildFlags>((ref) => const BuildFlags());
 
 final appConfigProvider = Provider<AppConfig>(
   (ref) => AppConfig.fromEnvironment(),
@@ -361,7 +384,9 @@ List<Override> productionOverrides({
     return service;
   }),
   nowPlayingRepositoryProvider.overrideWith((ref) {
-    if (kScreenshotMode) return screenshotNowPlayingRepository(ref);
+    if (ref.read(buildFlagsProvider).screenshotMode) {
+      return screenshotNowPlayingRepository(ref);
+    }
     final repo = LiveNowPlayingRepository(
       api: ref.watch(lautApiProvider),
       artwork: ref.watch(artworkProvider),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:linefm_radio/app/player_controller.dart';
 import 'package:linefm_radio/app/providers.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
@@ -82,6 +83,7 @@ class Ctx {
     double? volume,
     bool Function()? activation,
     CastService? cast,
+    List<Override> extra = const <Override>[],
   }) {
     prefs.writeSettings(settings).ignore();
     if (lastStation != null) prefs.writeLastStation(lastStation).ignore();
@@ -94,6 +96,7 @@ class Ctx {
         if (activation != null)
           userActivationProvider.overrideWithValue(activation),
         if (cast != null) castServiceProvider.overrideWithValue(cast),
+        ...extra,
         nowPlayingRepositoryProvider.overrideWith((ref) {
           final repo = TestRepository();
           bindNowPlayingRepository(ref, repo);

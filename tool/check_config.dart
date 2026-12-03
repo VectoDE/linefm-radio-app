@@ -22,7 +22,7 @@
 // - app.example.yaml must contain every value that the app code reads via
 //   String/bool.fromEnvironment (except those from features, the UPDATER_*
 //   values from updater.yaml and the values set by the build: APP_VERSION,
-//   APP_COMMIT, LINEFM_PERF_MARKS).
+//   APP_COMMIT, LINEFM_PERF_MARKS, SCREENSHOT_MODE).
 //
 // New topic = new entry in [_schemas]; loading path and CI stay the same.
 // Exit code 0 = all good, 1 = at least one error.
@@ -315,6 +315,7 @@ const Set<String> _injectedKeys = <String>{
   'APP_VERSION',
   'APP_COMMIT',
   'LINEFM_PERF_MARKS',
+  'SCREENSHOT_MODE',
 };
 
 List<String> _appKeysInCode(String text) {

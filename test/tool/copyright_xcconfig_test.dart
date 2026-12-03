@@ -1,9 +1,11 @@
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 import '../../tool/copyright_config.dart';
-import '../../tool/copyright_xcconfig.dart';
+import '../../tool/copyright_xcconfig.dart' hide main;
+import '../../tool/copyright_xcconfig.dart' as xcconfig_tool show main;
+import 'io_capture.dart';
 
 void main() {
   group('copyright_xcconfig', () {
@@ -30,6 +32,100 @@ void main() {
     test('the settings file is valid', () {
       final text = File('config/copyright.example.yaml').readAsStringSync();
       expect(CopyrightConfig.parse(text).firstYear, 2026);
+    });
+
+    group('run', () {
+      late Directory root;
+      setUp(() {
+        root = Directory.systemTemp.createTempSync('xcconfig');
+        Directory('${root.path}/config').createSync();
+        for (final d in outputs) {
+          Directory('${root.path}/$d').createSync(recursive: true);
+        }
+      });
+      tearDown(() => root.deleteSync(recursive: true));
+
+      test('writes both runners by default', () async {
+        File('${root.path}/config/copyright.yaml')
+            .writeAsStringSync('firstYear: 2026\ncontinuing: true\n');
+        final c = await capture<int>(
+          () => run(
+            const <String>[],
+            root: root.path,
+            environment: const <String, String>{
+              'SOURCE_DATE_EPOCH': '1830000000',
+            },
+          ),
+        );
+        expect(c.result, 0);
+        for (final d in outputs) {
+          expect(
+            File('${root.path}/$d/Copyright.xcconfig').readAsStringSync(),
+            endsWith('LF_COPYRIGHT_YEARS = 2026-2027\n'),
+          );
+        }
+        expect(c.out, contains('Copyright.xcconfig: 2026-2027'));
+      });
+
+      test('writes only the given folders', () async {
+        File('${root.path}/config/copyright.example.yaml')
+            .writeAsStringSync('firstYear: 2026\ncontinuing: false\n');
+        final target = Directory('${root.path}/custom')..createSync();
+        final c = await capture<int>(
+          () => run(
+            <String>[target.path],
+            root: root.path,
+            environment: const <String, String>{},
+          ),
+        );
+        expect(c.result, 0);
+        expect(
+          File('${target.path}/Copyright.xcconfig').readAsStringSync(),
+          contains('LF_COPYRIGHT_YEARS = 2026\n'),
+        );
+        expect(
+          File('${root.path}/${outputs.first}/Copyright.xcconfig').existsSync(),
+          isFalse,
+        );
+      });
+
+      test('a missing configuration is reported with exit code 1', () async {
+        final c = await capture<int>(
+          () => run(
+            const <String>[],
+            root: root.path,
+            environment: const <String, String>{},
+          ),
+        );
+        expect(c.result, 1);
+        expect(c.err, contains('copyright_xcconfig: none of'));
+      });
+    });
+
+    test(
+      'main derives the project folder from the script',
+      () async {
+        final previous = exitCode;
+        addTearDown(() => exitCode = previous);
+        final dir = Directory.systemTemp.createTempSync('xcconfig_main');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        await capture<void>(() => xcconfig_tool.main(<String>[dir.path]));
+        expect(exitCode, 0);
+        expect(File('${dir.path}/Copyright.xcconfig').existsSync(), isTrue);
+      },
+      // Only a runner that starts tests from a non-file script (dart test)
+      // leaves the current folder as the project folder.
+      skip: Platform.script.scheme == 'file'
+          ? 'the script folder of this runner is no project folder'
+          : false,
+    );
+
+    test('the project folder is two levels above the script', () {
+      expect(
+        projectRootFromScript(Uri.file('/repo/tool/copyright_xcconfig.dart')),
+        File(Uri.file('/repo/tool/x').toFilePath()).parent.parent.path,
+      );
+      expect(projectRootFromScript(Uri.parse('data:text/plain,x')), '.');
     });
   });
 }

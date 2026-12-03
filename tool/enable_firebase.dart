@@ -17,46 +17,102 @@ const _stubTemplate = 'tool/templates/firebase_hook_stub.dart.tpl';
 const _packagePath = 'packages/linefm_firebase';
 const _configPath = 'config/app.json';
 
+/// Runs `flutter` with [args]; [executable] only differs in tests.
+Future<ProcessResult> runFlutter(
+  List<String> args, {
+  Future<ProcessResult> Function(
+        String executable,
+        List<String> arguments, {
+        bool runInShell,
+      })
+      run =
+      Process.run,
+}) => run('flutter', args, runInShell: true);
+
 Future<void> main(List<String> args) async {
+  exitCode = await runEnable(
+    args,
+    environment: Platform.environment,
+    flutter: runFlutter,
+  );
+}
+
+/// Thrown for every error that ends the script with exit code 1.
+class _Failure implements Exception {
+  _Failure(this.message);
+  final String message;
+}
+
+/// Runs the script below [root] and returns the exit code. [environment] holds
+/// FIREBASE_CONFIG_JSON, [flutter] starts the `flutter` command.
+Future<int> runEnable(
+  List<String> args, {
+  required Map<String, String> environment,
+  required Future<ProcessResult> Function(List<String> args) flutter,
+  String root = '.',
+}) async {
+  try {
+    await _run(args, environment, flutter, root);
+    return 0;
+  } on _Failure catch (e) {
+    stderr.writeln(e.message);
+    return 1;
+  }
+}
+
+Future<void> _run(
+  List<String> args,
+  Map<String, String> environment,
+  Future<ProcessResult> Function(List<String> args) flutter,
+  String root,
+) async {
   final disable = args.contains('--disable');
   final mergeConfig = args.contains('--merge-config');
 
-  if (!File('pubspec.yaml').existsSync()) {
-    _fail('Please run from the project root (pubspec.yaml is missing).');
+  if (!File('$root/pubspec.yaml').existsSync()) {
+    throw _Failure(
+      'Please run from the project root (pubspec.yaml is missing).',
+    );
   }
 
   if (disable) {
-    await _flutter(['pub', 'remove', 'linefm_firebase']);
-    File(_stubTemplate).copySync(_hookPath);
+    await _flutter(flutter, ['pub', 'remove', 'linefm_firebase']);
+    File('$root/$_stubTemplate').copySync('$root/$_hookPath');
     stdout.writeln('Firebase disabled, stub restored.');
     return;
   }
 
-  if (mergeConfig) _mergeConfigFromEnv();
+  if (mergeConfig) _mergeConfigFromEnv(environment, root);
 
-  await _flutter(['pub', 'add', 'linefm_firebase', '--path', _packagePath]);
-  File(_hookTemplate).copySync(_hookPath);
+  await _flutter(flutter, [
+    'pub',
+    'add',
+    'linefm_firebase',
+    '--path',
+    _packagePath,
+  ]);
+  File('$root/$_hookTemplate').copySync('$root/$_hookPath');
   stdout.writeln(
     'Firebase enabled. For the build, set FIREBASE_ENABLED=true and the '
     'FIREBASE_* values in config/app.json (see docs/telemetry.md).',
   );
 }
 
-void _mergeConfigFromEnv() {
-  final raw = Platform.environment['FIREBASE_CONFIG_JSON'];
+void _mergeConfigFromEnv(Map<String, String> environment, String root) {
+  final raw = environment['FIREBASE_CONFIG_JSON'];
   if (raw == null || raw.trim().isEmpty) {
-    _fail('FIREBASE_CONFIG_JSON is not set.');
+    throw _Failure('FIREBASE_CONFIG_JSON is not set.');
   }
   final Object? decoded;
   try {
     decoded = jsonDecode(raw);
   } on FormatException catch (e) {
-    _fail('FIREBASE_CONFIG_JSON is not valid JSON: ${e.message}');
+    throw _Failure('FIREBASE_CONFIG_JSON is not valid JSON: ${e.message}');
   }
   if (decoded is! Map<String, Object?>) {
-    _fail('FIREBASE_CONFIG_JSON must be a JSON object.');
+    throw _Failure('FIREBASE_CONFIG_JSON must be a JSON object.');
   }
-  final file = File(_configPath);
+  final file = File('$root/$_configPath');
   final current = file.existsSync()
       ? jsonDecode(file.readAsStringSync()) as Map<String, Object?>
       : <String, Object?>{};
@@ -71,16 +127,14 @@ void _mergeConfigFromEnv() {
   stdout.writeln('FIREBASE_* merged into $_configPath.');
 }
 
-Future<void> _flutter(List<String> args) async {
-  final result = await Process.run('flutter', args, runInShell: true);
+Future<void> _flutter(
+  Future<ProcessResult> Function(List<String> args) flutter,
+  List<String> args,
+) async {
+  final result = await flutter(args);
   stdout.write(result.stdout);
   stderr.write(result.stderr);
   if (result.exitCode != 0) {
-    _fail('flutter ${args.join(' ')} failed (${result.exitCode}).');
+    throw _Failure('flutter ${args.join(' ')} failed (${result.exitCode}).');
   }
-}
-
-Never _fail(String message) {
-  stderr.writeln(message);
-  exit(1);
 }

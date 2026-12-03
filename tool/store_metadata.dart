@@ -389,22 +389,24 @@ List<String> checkRepo(String root) {
   ];
 }
 
-void main(List<String> args) {
+void main(List<String> args) => exitCode = run(args);
+
+/// Checks or (with --write) regenerates the metadata below [root] and returns
+/// the exit code.
+int run(List<String> args, {String root = '.'}) {
   final bool write = args.contains('--write');
-  const String root = '.';
   if (write) {
     final String md = File('$root/docs/STORE-LISTINGS.md')
         .readAsStringSync()
         .replaceAll('\r\n', '\n');
     final Map<String, String> expected = parseStoreTexts(
       md,
-      firstYear: CopyrightConfig.load().firstYear,
+      firstYear: CopyrightConfig.load(root).firstYear,
     );
     final List<String> limits = checkLimits(expected);
     if (limits.isNotEmpty) {
       limits.forEach(stderr.writeln);
-      exitCode = 1;
-      return;
+      return 1;
     }
     final Directory dir = Directory('$root/fastlane/metadata');
     // Replace the texts only; screenshots and graphics (images/) stay.
@@ -419,13 +421,13 @@ void main(List<String> args) {
         ..writeAsStringSync(e.value);
     }
     stdout.writeln('${expected.length} files written to ${dir.path}.');
-    return;
+    return 0;
   }
   final List<String> problems = checkRepo(root);
   if (problems.isEmpty) {
     stdout.writeln('Store metadata OK.');
-    return;
+    return 0;
   }
   problems.forEach(stderr.writeln);
-  exitCode = 1;
+  return 1;
 }

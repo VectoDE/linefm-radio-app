@@ -135,13 +135,19 @@ const Map<String, Map<String, _Type>> _schemas = <String, Map<String, _Type>>{
   },
 };
 
-void main(List<String> args) {
+void main(List<String> args) => exitCode = runCheck(args);
+
+/// [path] below [root]; the plain [path] for the current folder.
+String _in(String root, String path) => root == '.' ? path : '$root/$path';
+
+/// Runs the checks and returns the exit code. [root] is the project folder
+/// that holds config/, lib/ and packages/ (default: the current folder).
+int runCheck(List<String> args, {String root = '.'}) {
   if (args.length == 2 && args.first == '--defines') {
-    exitCode = _writeDefines(File(args[1]));
-    return;
+    return _writeDefines(File(args[1]), root);
   }
   final files = args.isEmpty
-      ? (Directory('config')
+      ? (Directory(_in(root, 'config'))
             .listSync()
             .whereType<File>()
             .where((f) => f.path.endsWith('.yaml') || f.path.endsWith('.yml'))
@@ -153,7 +159,7 @@ void main(List<String> args) {
     final name = file.uri.pathSegments.last;
     final notes = <String>[];
     final errors = file.existsSync()
-        ? _check(file, name, notes)
+        ? _check(file, name, notes, root)
         : <String>['File not found.'];
     for (final n in notes) {
       stdout.writeln('NOTE    ${file.path}: $n');
@@ -167,16 +173,16 @@ void main(List<String> args) {
       }
     }
   }
-  if (failed) exitCode = 1;
+  return failed ? 1 : 0;
 }
 
-List<String> _check(File file, String name, List<String> notes) {
+List<String> _check(File file, String name, List<String> notes, String root) {
   final text = file.readAsStringSync();
   if (name.startsWith('stations') &&
       (name.endsWith('.yaml') || name.endsWith('.json'))) {
     return <String>[
       if (name.endsWith('.yaml')) ..._missingComments(text),
-      ..._checkStations(file, notes),
+      ..._checkStations(file, notes, root),
     ];
   }
   final match = RegExp(r'^([a-z]+)(\.example)?\.ya?ml$').firstMatch(name);
@@ -196,7 +202,7 @@ List<String> _check(File file, String name, List<String> notes) {
       example: example,
       emptyMeansOff: match.group(1) == 'trustpilot',
     ),
-    if (example && match.group(1) == 'app') ..._appKeysInCode(text),
+    if (example && match.group(1) == 'app') ..._appKeysInCode(text, root),
   ];
 }
 
@@ -310,7 +316,7 @@ const Map<String, String> _trustpilotDefines = <String, String>{
   'templateId': 'TRUSTPILOT_TEMPLATE_ID',
 };
 
-// Set by the build or release workflow, never by the operator.
+// Set by the build, release or screenshot workflow, never by the operator.
 const Set<String> _injectedKeys = <String>{
   'APP_VERSION',
   'APP_COMMIT',
@@ -318,15 +324,16 @@ const Set<String> _injectedKeys = <String>{
   'SCREENSHOT_MODE',
 };
 
-List<String> _appKeysInCode(String text) {
+List<String> _appKeysInCode(String text, String root) {
   final data = _readYaml(text, <String>[]) ?? const <String, Object?>{};
-  final source = <Directory>[Directory('lib'), Directory('packages')]
-      .where((d) => d.existsSync())
-      .expand((d) => d.listSync(recursive: true))
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.dart'))
-      .map((f) => f.readAsStringSync())
-      .join();
+  final source =
+      <Directory>[Directory(_in(root, 'lib')), Directory(_in(root, 'packages'))]
+          .where((d) => d.existsSync())
+          .expand((d) => d.listSync(recursive: true))
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .map((f) => f.readAsStringSync())
+          .join();
   final read = RegExp(r"(?:String|bool)\.fromEnvironment\('([A-Za-z0-9_]+)'")
       .allMatches(source)
       .map((m) => m.group(1)!)
@@ -344,7 +351,7 @@ List<String> _appKeysInCode(String text) {
   ];
 }
 
-List<String> _checkStations(File file, List<String> notes) {
+List<String> _checkStations(File file, List<String> notes, String root) {
   final result = parseStationsConfigBytes(file.readAsBytesSync());
   notes.addAll(result.notes.map((n) => n.toString()));
   final errors = <String>[for (final e in result.errors) e.toString()];
@@ -353,7 +360,7 @@ List<String> _checkStations(File file, List<String> notes) {
   }
   for (final e in result.entries) {
     final asset = e.logoAsset;
-    if (asset != null && !File(asset).existsSync()) {
+    if (asset != null && !File(_in(root, asset)).existsSync()) {
       errors.add(
         '${e.line == null ? '' : 'Line ${e.line}: '}The logo file '
         '"$asset" does not exist. Put it there or omit logoDatei.',
@@ -367,7 +374,7 @@ List<String> _checkStations(File file, List<String> notes) {
 /// overridden by config/app.yaml, config/features.yaml,
 /// config/updater.yaml and config/trustpilot.yaml (validated; updater keys as
 /// UPDATER_*, Trustpilot keys as TRUST_TRUSTPILOT_URL and TRUSTPILOT_*).
-int _writeDefines(File out) {
+int _writeDefines(File out, String root) {
   final values = <String, Object>{};
   for (final topic in <String>['app', 'features', 'updater', 'trustpilot']) {
     final schema = _schemas[topic]!;
@@ -379,7 +386,7 @@ int _writeDefines(File out) {
     for (final e in schema.entries) {
       values[name(e.key)] = e.value.standard;
     }
-    final real = File('config/$topic.yaml');
+    final real = File(_in(root, 'config/$topic.yaml'));
     if (!real.existsSync()) continue;
     final text = real.readAsStringSync();
     final errors = _checkSchema(
@@ -394,9 +401,9 @@ int _writeDefines(File out) {
       }
       return 1;
     }
+    // The schema check above rejects null values, so every value is set.
     for (final e in _readYaml(text, <String>[])!.entries) {
-      final v = e.value;
-      if (v != null) values[name(e.key)] = v;
+      values[name(e.key)] = e.value!;
     }
     stdout.writeln('${real.path} applied.');
   }

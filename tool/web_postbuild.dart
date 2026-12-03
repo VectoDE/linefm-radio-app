@@ -1170,6 +1170,13 @@ void removeSidecars(Directory web) {
   }
 }
 
+/// Runs `node` with [arguments] and returns the result; replaced in tests.
+typedef NodeRunner = ProcessResult Function(List<String> arguments);
+
+/// Starts the real `node`.
+ProcessResult runNode(List<String> arguments) =>
+    Process.runSync('node', arguments, runInShell: Platform.isWindows);
+
 const String _brotliScript = r"""
 const fs = require('fs');
 const zlib = require('zlib');
@@ -1186,7 +1193,7 @@ for (const f of files) {
 
 /// Brotli 11 via node (zlib), because dart:io has no Brotli and no new
 /// dependency is needed this way. Returns false if node is missing or fails.
-bool _brotliWithNode(List<File> files) {
+bool _brotliWithNode(List<File> files, NodeRunner node) {
   if (files.isEmpty) return true;
   final tmp = Directory.systemTemp.createTempSync('linefm_br');
   try {
@@ -1194,10 +1201,7 @@ bool _brotliWithNode(List<File> files) {
       ..writeAsStringSync(files.map((f) => f.absolute.path).join('\n'));
     final script = File('${tmp.path}/brotli.cjs')
       ..writeAsStringSync(_brotliScript);
-    final p = Process.runSync('node', <String>[
-      script.path,
-      list.path,
-    ], runInShell: Platform.isWindows);
+    final p = node(<String>[script.path, list.path]);
     if (p.exitCode != 0) {
       stderr.writeln('web_postbuild: node/brotli: ${p.stderr}');
     }
@@ -1212,8 +1216,12 @@ bool _brotliWithNode(List<File> files) {
 /// Writes `<file>.gz` and `<file>.br` next to every compressible file of at
 /// least [precompressMinBytes], only if the result is smaller. Old sidecars
 /// are removed first so a stale version is never served.
-/// Returns the number of files written.
-int precompressWeb(Directory web, {bool brotli = true}) {
+/// Brotli runs through [node]. Returns the number of files written.
+int precompressWeb(
+  Directory web, {
+  bool brotli = true,
+  NodeRunner node = runNode,
+}) {
   removeSidecars(web);
   final targets = <File>[
     for (final f in _filesIn(web))
@@ -1231,7 +1239,7 @@ int precompressWeb(Directory web, {bool brotli = true}) {
     }
   }
   if (brotli) {
-    if (_brotliWithNode(targets)) {
+    if (_brotliWithNode(targets, node)) {
       count += targets.where((f) => File('${f.path}.br').existsSync()).length;
     } else {
       stderr.writeln(

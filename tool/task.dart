@@ -124,7 +124,38 @@ String helpText() {
   return b.toString();
 }
 
-Future<int> run(List<String> args) async {
+/// Starts a process like [Process.start]; replaced in tests.
+typedef ProcessSpawner = Future<Process> Function(
+  String executable,
+  List<String> arguments, {
+  ProcessStartMode mode,
+  bool runInShell,
+});
+
+/// Starts [executable] with the console of this process and returns its exit
+/// code.
+Future<int> startInherited(
+  String executable,
+  List<String> arguments, {
+  ProcessSpawner spawn = Process.start,
+}) async {
+  final Process p = await spawn(
+    executable,
+    arguments,
+    mode: ProcessStartMode.inheritStdio,
+    runInShell: Platform.isWindows,
+  );
+  return p.exitCode;
+}
+
+/// Runs the task named by the first argument and returns the exit code.
+/// [start] runs one command; [pubspecPath] is the file that marks the root.
+Future<int> run(
+  List<String> args, {
+  Future<int> Function(String executable, List<String> arguments) start =
+      startInherited,
+  String pubspecPath = 'pubspec.yaml',
+}) async {
   if (args.isEmpty || args.first == 'help' || args.first == '--help') {
     stdout.write(helpText());
     return args.isEmpty ? 2 : 0;
@@ -135,20 +166,14 @@ Future<int> run(List<String> args) async {
     stderr.write(helpText());
     return 2;
   }
-  if (!File('pubspec.yaml').existsSync()) {
+  if (!File(pubspecPath).existsSync()) {
     stderr.writeln('Please run from the repo root (pubspec.yaml is missing).');
     return 2;
   }
   for (final Command c in task.build(args.sublist(1))) {
     final String exe = resolveExecutable(c.first, windows: Platform.isWindows);
     stdout.writeln('> ${c.join(' ')}');
-    final Process p = await Process.start(
-      exe,
-      c.sublist(1),
-      mode: ProcessStartMode.inheritStdio,
-      runInShell: Platform.isWindows,
-    );
-    final int code = await p.exitCode;
+    final int code = await start(exe, c.sublist(1));
     if (code != 0) {
       stderr.writeln('Aborted: "${c.join(' ')}" exited with code $code.');
       return code;

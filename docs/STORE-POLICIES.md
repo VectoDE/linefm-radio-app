@@ -65,7 +65,7 @@ Sources (all retrieved 2026-11-26):
 
 ### Technical and form requirements
 
-- [x] <a id="g-11"></a>**G-11 Target API level.** New apps and updates must target Android 16 (API 36) or higher. Status: OK. Where: `android/app/build.gradle.kts` (Flutter default 36). Source: [Target API](https://developer.android.com/google/play/requirements/target-sdk), 2026-11-26.
+- [x] <a id="g-11"></a>**G-11 Target API level.** New apps and updates must target Android 16 (API 36) or higher. The minimum is Android 8.0 (API 26, `minSdk`). Status: OK. Where: `android/app/build.gradle.kts` (Flutter default 36). Source: [Target API](https://developer.android.com/google/play/requirements/target-sdk), 2026-11-26.
 - [ ] <a id="g-12"></a>**G-12 Data safety form.** Declare every data type collected, including optional collection after consent: crash data (Sentry), app interactions (Firebase, Umami), plus what the Cast SDK sends. Status: owner. Where: Play Console > Data safety, prepared answers in `docs/STORE-PRIVACY-DISCLOSURES.md`. Source: [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469), 2026-11-26.
 - [ ] <a id="g-13"></a>**G-13 Privacy policy URL.** A public, reachable privacy policy, linked in the listing and inside the app, without placeholders. Status: open (placeholders). Where: `web/privacy/`, `fastlane/metadata/*/privacy_url.txt`. Source: [User data](https://support.google.com/googleplay/android-developer/answer/10144311), 2026-11-26.
 - [x] <a id="g-14"></a>**G-14 Foreground service type.** Playback runs as `mediaPlayback` with the matching permission. Status: OK. Where: `android/app/src/main/AndroidManifest.xml`. Source: [FGS types](https://developer.android.com/develop/background-work/services/fgs/service-types), 2026-11-26.

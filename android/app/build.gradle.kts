@@ -33,7 +33,8 @@ android {
 
     defaultConfig {
         applicationId = "de.linefm.app"
-        minSdk = 24
+        // Android 8.0 (API 26): older releases get no security updates.
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // Version from pubspec.yaml (CI sets the build number via --build-number).
         versionCode = flutter.versionCode

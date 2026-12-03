@@ -16,10 +16,8 @@ function Wait-Operation($operation, [Type]$resultType) {
   return $task.Result
 }
 
-$managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,
-  Windows.Media.Control, ContentType = WindowsRuntime]
-$propsType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,
-  Windows.Media.Control, ContentType = WindowsRuntime]
+$managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+$propsType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties, Windows.Media.Control, ContentType = WindowsRuntime]
 $manager = Wait-Operation ($managerType::RequestAsync()) $managerType
 
 $sessions = @()

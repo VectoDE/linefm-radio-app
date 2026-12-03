@@ -35,10 +35,18 @@ const String _miniKey = PrefsKeys.desktopMini;
 
 /// Window implementation using window_manager.
 class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
-  WindowManagerDesktopWindow(this._prefs);
+  /// [windowManager] and [isLinux] are seams for tests; by default the
+  /// shared instance and the running platform are used.
+  WindowManagerDesktopWindow(
+    this._prefs, {
+    WindowManager? windowManager,
+    bool? isLinux,
+  }) : _wm = windowManager ?? WindowManager.instance,
+       _isLinux = isLinux ?? Platform.isLinux;
 
   final SharedPreferences? _prefs;
-  final WindowManager _wm = WindowManager.instance;
+  final WindowManager _wm;
+  final bool _isLinux;
 
   bool _closeToTray = true;
   bool _trayAvailable = true;
@@ -122,7 +130,7 @@ class WindowManagerDesktopWindow with WindowListener implements DesktopWindow {
     TitleBarStyle.hidden,
     // Windows: keeps WS_SYSMENU (Alt+Space, snap layouts), macOS: traffic
     // lights.
-    windowButtonVisibility: !Platform.isLinux,
+    windowButtonVisibility: !_isLinux,
   );
 
   /// Currently maximised (initial state of the custom bar).

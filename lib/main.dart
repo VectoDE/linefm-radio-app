@@ -40,6 +40,11 @@ import 'package:linefm_radio/ui/widgets/cover_image.dart';
 Future<void> main(List<String> args) => runLinefm(args, steps: bootSteps);
 
 /// Steps that [main] uses; tests replace them before calling [main].
+///
+/// A variable rather than a parameter because the entry point's signature is
+/// fixed by the embedder (`main(List<String>)`). Only tests assign it
+/// (`@visibleForTesting`, the analyzer flags any other write); the app always
+/// runs with the real steps.
 @visibleForTesting
 BootSteps bootSteps = const BootSteps();
 

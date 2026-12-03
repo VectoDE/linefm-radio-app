@@ -507,8 +507,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install playwright install --with-deps chromium
           g="$RUNNER_TEMP/gallery"
-          phone="$(ls "$g"/android/player__default__dark__en.png 2>/dev/null | head -n 1 || true)"
-          desktop="$(ls "$g"/windows/player__default__dark__en.png "$g"/linux/player__default__dark__en.png "$g"/web/start-shell__default__dark__en.png 2>/dev/null | head -n 1 || true)"
+          first() { for f in "$@"; do if [ -f "$f" ]; then echo "$f"; return; fi; done; }
+          phone="$(first "$g"/android/player__default__dark__en.png)"
+          desktop="$(first "$g"/windows/player__default__dark__en.png "$g"/linux/player__default__dark__en.png "$g"/web/start-shell__default__dark__en.png)"
           node social_preview.mjs --out "$RUNNER_TEMP/out/social-preview.png" --phone "$phone" --desktop "$desktop"
 
       - name: Upload result

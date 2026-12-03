@@ -6,7 +6,7 @@ class FavoritesNotifier extends Notifier<List<Favorite>> {
   @override
   List<Favorite> build() {
     final stored = ref.read(prefsProvider).readFavorites();
-    if (kScreenshotMode && stored.isEmpty) {
+    if (ref.read(buildFlagsProvider).screenshotMode && stored.isEmpty) {
       return screenshotFavorites(screenshotLanguage(ref));
     }
     return stored;

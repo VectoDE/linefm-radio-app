@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/app/document_lang.dart';
 import 'package:linefm_radio/app/providers.dart';
@@ -73,7 +72,8 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
   @override
   void initState() {
     super.initState();
-    final uri = widget.launchUri ?? (kIsWeb ? Uri.base : null);
+    final web = ref.read(platformInfoProvider).isWeb;
+    final uri = widget.launchUri ?? (web ? Uri.base : null);
     _urlLocale = uri == null ? null : localeFromQuery(uri);
     appLanguageOverride = ref.read(settingsProvider).language.code;
   }
@@ -84,9 +84,8 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
     ref.watch(streamPreconnectProvider);
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     final language = ref.watch(settingsProvider.select((s) => s.language));
-    ref.listen(settingsProvider.select((s) => s.language), (previous, next) {
+    ref.listen(settingsProvider.select((s) => s.language), (_, next) {
       appLanguageOverride = next.code;
-      if (previous == null || previous == next) return;
       if (_urlLocale != null) setState(() => _urlLocale = null);
       // Notification texts of scheduled alarms are built when scheduling:
       // reschedule so they carry the new language.
@@ -103,8 +102,7 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
     // Reloaded station list: reschedule alarms so the notification text and
     // link replace a removed station with the substitute the alarm plays
     // when it rings.
-    ref.listen(stationsCatalogProvider, (previous, next) {
-      if (previous == null) return;
+    ref.listen(stationsCatalogProvider, (_, _) {
       unawaited(
         ref
             .read(alarmCoordinatorProvider)

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_chrome_cast/flutter_chrome_cast.dart';
@@ -17,13 +16,15 @@ bool get _supported =>
     (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS);
 
+bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+
 /// Initializes the cast context. `null` if the platform has no cast
 /// or the initialization fails (e.g. no Google Play Services).
 Future<CastBackend?> createPluginBackend() async {
   if (!_supported) return null;
   try {
     GoogleCastLogger.level = CastLogLevel.error;
-    final GoogleCastOptions options = Platform.isAndroid
+    final GoogleCastOptions options = _isAndroid
         ? GoogleCastOptionsAndroid(appId: _receiverAppId)
         : IOSGoogleCastOptions(
             GoogleCastDiscoveryCriteriaInitialize.initWithApplicationID(
@@ -44,25 +45,43 @@ Future<CastBackend?> createPluginBackend() async {
   }
 }
 
+/// Maps the plugin's session to the link state ([CastLinkState.none] without a
+/// session).
+@visibleForTesting
+CastLinkState castLinkOf(GoogleCastSession? session) {
+  if (session == null) return CastLinkState.none;
+  final device = session.device;
+  final link = switch (session.connectionState) {
+    GoogleCastConnectState.disconnected => CastLink.disconnected,
+    GoogleCastConnectState.connecting => CastLink.connecting,
+    GoogleCastConnectState.connected => CastLink.connected,
+    GoogleCastConnectState.disconnecting => CastLink.disconnecting,
+  };
+  return CastLinkState(link, device == null ? null : _toDevice(device));
+}
+
+CastDevice _toDevice(GoogleCastDevice d) =>
+    CastDevice(id: d.deviceID, name: d.friendlyName);
+
 class _PluginCastBackend implements CastBackend {
   _PluginCastBackend() {
     _devices = GoogleCastDiscoveryManager.instance.devices
         .map(_toDevice)
         .toList();
-    _link = _toLink(GoogleCastSessionManager.instance.currentSession);
+    _link = castLinkOf(GoogleCastSessionManager.instance.currentSession);
     _subs
       ..add(
         GoogleCastDiscoveryManager.instance.devicesStream.listen((list) {
           _devices = list.map(_toDevice).toList();
-          if (!_devicesController.isClosed) _devicesController.add(_devices);
+          _devicesController.add(_devices);
         }),
       )
       ..add(
         GoogleCastSessionManager.instance.currentSessionStream.listen((s) {
-          final next = _toLink(s);
+          final next = castLinkOf(s);
           if (next == _link) return;
           _link = next;
-          if (!_linkController.isClosed) _linkController.add(next);
+          _linkController.add(next);
         }),
       );
   }
@@ -75,21 +94,6 @@ class _PluginCastBackend implements CastBackend {
       StreamController<CastLinkState>.broadcast();
   late List<CastDevice> _devices;
   late CastLinkState _link;
-
-  static CastDevice _toDevice(GoogleCastDevice d) =>
-      CastDevice(id: d.deviceID, name: d.friendlyName);
-
-  static CastLinkState _toLink(GoogleCastSession? session) {
-    if (session == null) return CastLinkState.none;
-    final device = session.device;
-    final link = switch (session.connectionState) {
-      GoogleCastConnectState.disconnected => CastLink.disconnected,
-      GoogleCastConnectState.connecting => CastLink.connecting,
-      GoogleCastConnectState.connected => CastLink.connected,
-      GoogleCastConnectState.disconnecting => CastLink.disconnecting,
-    };
-    return CastLinkState(link, device == null ? null : _toDevice(device));
-  }
 
   @override
   List<CastDevice> get devices => _devices;
@@ -143,7 +147,7 @@ class _PluginCastBackend implements CastBackend {
       images: images,
     );
     final url = media.streamUrl;
-    final info = Platform.isAndroid
+    final info = _isAndroid
         ? GoogleCastMediaInformationAndroid(
             contentId: url.toString(),
             contentUrl: url,

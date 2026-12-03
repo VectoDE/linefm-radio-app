@@ -363,11 +363,11 @@ class ItunesArtworkService implements ArtworkService {
       final json = jsonDecode(text);
       if (json is! Map || json['v'] != _cacheVersion) return;
       final entries = json['e'];
-      if (entries is! Map) return;
+      if (entries is! Map<String, dynamic>) return;
       final now = _clock.now();
       final loaded = <(String, _CacheItem)>[];
       for (final MapEntry(:key, :value) in entries.entries) {
-        if (key is! String || value is! Map) continue;
+        if (value is! Map) continue;
         final x = value['x'];
         // Outside the DateTime range (+-8.64e15 ms) the constructor would
         // throw a RangeError: discard the entry.

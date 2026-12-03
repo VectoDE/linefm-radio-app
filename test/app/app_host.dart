@@ -12,6 +12,7 @@ import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/domain/track.dart';
 import 'package:linefm_radio/features/loader/app_loader.dart';
 import 'package:linefm_radio/features/settings/platform_info.dart';
+import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/telemetry/telemetry.dart';
 import 'package:linefm_radio/services/telemetry/telemetry_hub.dart';
 import 'package:material_ui/material_ui.dart';
@@ -90,26 +91,33 @@ class AppHost {
     this.extra = const <Override>[],
     this.platform,
     this.nowPlaying,
+    this.alarm,
+    NoopPlaybackService? playback,
     bool storageConfirmed = true,
-  }) : prefs = prefs ?? InMemoryPrefsStore() {
+  }) : prefs = prefs ?? InMemoryPrefsStore(),
+       playback = playback ?? NoopPlaybackService() {
     if (settings != null) this.prefs.writeSettings(settings).ignore();
     // Storage notice acknowledged: app and desktop would show a popup otherwise.
     if (storageConfirmed) this.prefs.setStorageConsent(value: true).ignore();
   }
 
   final InMemoryPrefsStore prefs;
-  final NoopPlaybackService playback = NoopPlaybackService();
+  final NoopPlaybackService playback;
   final RecordingSink sink = RecordingSink();
   TestRepository? repository;
   final List<Override> extra;
   final PlatformInfo? platform;
+
+  /// Replaces the silent alarm coordinator.
+  final AlarmCoordinator? alarm;
 
   /// Replaces the stub repository (screenshot capture uses the demo data).
   final NowPlayingRepository Function(Ref ref)? nowPlaying;
 
   late final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
-      ...noopServiceOverrides(playback: false),
+      ...noopServiceOverrides(playback: false, alarm: alarm == null),
+      if (alarm != null) alarmCoordinatorProvider.overrideWithValue(alarm!),
       prefsProvider.overrideWithValue(prefs),
       playbackServiceProvider.overrideWithValue(playback),
       nowPlayingRepositoryProvider.overrideWith(

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/semantics.dart'
     show OrdinalSortKey, SemanticsRole, SemanticsService;
@@ -11,8 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/app/shell/keep_provider_alive.dart';
 import 'package:linefm_radio/app/tv_focus.dart';
-import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
 import 'package:linefm_radio/features/alarm/alarm_screen.dart';
@@ -89,16 +87,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Subscribe permanently: a provider that is only read is paused in
     // Riverpod 3, so title updates to the notification/widget would stop.
     final controller = ref
-        .listenManual(playerControllerProvider, (_, _) {})
+        .listenManual(playerControllerProvider, keepProviderAlive)
         .read();
     ref
-      ..listenManual(nowPlayingRepositoryProvider, (_, _) {})
+      ..listenManual(nowPlayingRepositoryProvider, keepProviderAlive)
       // Subscribe to the cast service permanently: keeps the local/cast handover
       // active even without an open player. The SDK itself only starts on the
       // first tap on the cast button (initCast).
-      ..listenManual(castServiceProvider, (_, _) {})
+      ..listenManual(castServiceProvider, keepProviderAlive)
       // Favorite stations for the car menu, also after "Clear storage".
-      ..listenManual(favoriteStationsProvider, (_, _) {});
+      ..listenManual(favoriteStationsProvider, keepProviderAlive);
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
         final resumed = state == AppLifecycleState.resumed;
@@ -108,7 +106,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
     // Only Android gates: a headless start by Android Auto never reaches
     // "resumed", so autoplay waits until the user opens the app.
-    final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final info = ref.read(platformInfoProvider);
+    final android = !info.isWeb && info.platform == TargetPlatform.android;
     if (!android ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
       _foreground.complete();
@@ -134,8 +133,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     unawaited(
       controller.startup(
-        launchUri: kIsWeb ? Uri.base : null,
-        web: kIsWeb,
+        launchUri: info.isWeb ? Uri.base : null,
+        web: info.isWeb,
         untilForeground: Future.wait<void>(<Future<void>>[
           _foreground.future,
           noticeConfirmed.future,
@@ -163,7 +162,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       })
       ..listenManual<AsyncValue<PlayerUiState>>(
         playerStateProvider,
-        (previous, next) => _onPlayerState(previous?.value, next.value),
+        (previous, next) => _onPlayerState(previous?.value, next.requireValue),
       );
   }
 
@@ -201,23 +200,20 @@ class _AppShellState extends ConsumerState<AppShell> {
     unawaited(ref.read(telemetryProvider).screen(screen.telemetryName));
   }
 
-  Future<void> _openRoute(AppScreen screen) => switch (screen) {
-    AppScreen.alarm => openAlarm(context),
-    AppScreen.legal => openLegal(context, LegalKind.privacy),
-    _ => Future<void>.value(),
-  };
+  /// Only called for the own-route screens (alarm and legal).
+  Future<void> _openRoute(AppScreen screen) => screen == AppScreen.alarm
+      ? openAlarm(context)
+      : openLegal(context, LegalKind.privacy);
 
   /// SnackBar on reconnect and error while the player is not
   /// visible (the player shows the state itself).
-  void _onPlayerState(PlayerUiState? previous, PlayerUiState? next) {
-    if (next == null || !mounted) return;
+  void _onPlayerState(PlayerUiState? previous, PlayerUiState next) {
     final status = next.status;
     if (status == previous?.status) return;
     final playerVisible =
         ref.read(navigationProvider) == AppScreen.player ||
         WindowClass.of(context) == WindowClass.expanded;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
+    final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     if (status == PlayerStatus.playing &&
         previous?.status == PlayerStatus.reconnecting) {
@@ -262,10 +258,13 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   // ---------------------------------------------------------- Keyboard
 
-  bool _recoverFocus(KeyEvent event) =>
-      mounted &&
-      ref.read(platformInfoProvider).isTelevision &&
-      recoverTvFocus(event, _focus);
+  bool _recoverFocus(KeyEvent event) {
+    if (!mounted || !ref.read(platformInfoProvider).isTelevision) return false;
+    final result = recoverTvFocus(event, _focus);
+    // Applied right now, so the same key event finds the focus in place.
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    return result;
+  }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
@@ -326,11 +325,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         moveFocusWithinArea(down: key == LogicalKeyboardKey.arrowDown)) {
       return KeyEventResult.handled;
     }
-    // Focus lost (row disposed in a lazy list): the D-pad would do nothing.
-    final lost = FocusManager.instance.primaryFocus is FocusScopeNode;
-    if (!ownFocus && !(lost && ref.read(platformInfoProvider).isTelevision)) {
-      return KeyEventResult.ignored;
-    }
+    // A focused control keeps the remaining keys for itself.
+    if (!ownFocus) return KeyEventResult.ignored;
     // Android TV: the arrows are D-pad navigation. They must not step the
     // station or the volume, they put the focus on the first control; from
     // there Flutter's directional focus takes over.
@@ -340,7 +336,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       node.nextFocus();
       return KeyEventResult.handled;
     }
-    if (!ownFocus) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.arrowRight) {
       unawaited(actions.stepStation(1));
       return KeyEventResult.handled;
@@ -367,6 +362,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final screen = ref.watch(navigationProvider);
     final windowClass = WindowClass.of(context);
     final expanded = windowClass == WindowClass.expanded;
+    final web = ref.watch(platformInfoProvider).isWeb;
 
     final body = expanded
         ? _ExpandedLayout(screen: screen)
@@ -390,8 +386,9 @@ class _AppShellState extends ConsumerState<AppShell> {
           child: Scaffold(
             backgroundColor: context.linefm.background,
             // New desktop release or new web build: notice with action.
-            // Both conditions are constants; other builds drop the code.
-            body: kUpdaterEnabled || kIsWeb ? UpdateNotices(child: body) : body,
+            body: ref.read(buildFlagsProvider).updaterEnabled || web
+                ? UpdateNotices(child: body)
+                : body,
           ),
         ),
       ),

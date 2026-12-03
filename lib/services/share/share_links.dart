@@ -1,9 +1,7 @@
 import 'package:linefm_radio/domain/station.dart';
 
 /// Links to stations: web address for sharing and app link (deep link).
-class ShareLinks {
-  const ShareLinks._();
-
+abstract final class ShareLinks {
   /// `https://app.linefm.de/?station={slug}` (base without a trailing slash).
   static String stationUrl(String webBaseUrl, Station station) {
     final base = webBaseUrl.endsWith('/')

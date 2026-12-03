@@ -375,14 +375,14 @@ class StationsUpdater {
         out.add(chunk);
         if (out.length > limit) {
           unawaited(sub.cancel());
-          if (!completer.isCompleted) completer.complete(null);
+          completer.complete(null);
         }
       },
       onError: (Object e, StackTrace s) {
-        if (!completer.isCompleted) completer.completeError(e, s);
+        completer.completeError(e, s);
       },
       onDone: () {
-        if (!completer.isCompleted) completer.complete(out.takeBytes());
+        completer.complete(out.takeBytes());
       },
       cancelOnError: true,
     );

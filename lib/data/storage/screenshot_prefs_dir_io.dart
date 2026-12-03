@@ -16,8 +16,13 @@ const String screenshotDataFolder = 'screenshot-mode';
 /// favourites never touch the regular app on the same account. Mobile
 /// platforms keep the regular store (Android installs the screenshot build
 /// under its own application id).
-Future<void> useScreenshotPrefsDirectory() async {
-  if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
+///
+/// [desktop] replaces the platform check in tests.
+Future<void> useScreenshotPrefsDirectory({bool? desktop}) async {
+  if (!(desktop ??
+      (Platform.isWindows || Platform.isLinux || Platform.isMacOS))) {
+    return;
+  }
   final base = await getApplicationSupportDirectory();
   SharedPreferencesStorePlatform.instance = FileSharedPreferencesStore(
     File(

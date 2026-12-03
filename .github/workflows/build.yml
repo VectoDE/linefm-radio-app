@@ -379,6 +379,9 @@ jobs:
       - name: Verify APK signature
         if: needs.meta.outputs.sign_android == 'true'
         shell: bash
+        env:
+          # apksigner loads a native library, which newer JVMs warn about.
+          JAVA_TOOL_OPTIONS: --enable-native-access=ALL-UNNAMED
         run: |
           set -euo pipefail
           apks=(build/app/outputs/flutter-apk/app-release*.apk)
@@ -457,6 +460,9 @@ jobs:
       # a throwaway key made in this job (never stored, no secret); a signed
       # APK is scanned as it is.
       - name: Sign unsigned APK with a throwaway key
+        env:
+          # apksigner loads a native library, which newer JVMs warn about.
+          JAVA_TOOL_OPTIONS: --enable-native-access=ALL-UNNAMED
         run: |
           set -euo pipefail
           apk=$(ls dist/*-android.apk)

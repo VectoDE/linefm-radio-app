@@ -136,4 +136,4 @@ Messung am 19.11.2026 mit `flutter build web --release --wasm --no-web-resources
 
 Der Startsatz bleibt gleich, weil der Browser die entfernten Dateien nie geladen hat. Der Gewinn liegt bei Deploy-Zeit, Speicher und Cache-Größe. Beide Startwege laufen nach dem Postbuild ohne 404 und ohne Seitenfehler, geprüft mit Playwright in Chromium (Rückfall erzwungen, indem `WebAssembly.validate` auf `false` gesetzt wird). Firefox und Safari wurden nicht geprüft. Ihr Rückfall nutzt `canvaskit/canvaskit.wasm`, die Datei bleibt erhalten.
 
-Danach [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory) und SSL Labs laufen lassen. Ziel ist A+ bei beiden. Die Messung am echten Host erfolgt nach dem ersten Deploy.
+Danach [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory) und SSL Labs laufen lassen. Ziel ist A+ bei beiden. Die Messung am echten Host erfolgt nach dem ersten Deploy. Für das Observatory übernimmt das der Workflow `observatory.yml`: Sobald die Repository-Variable `WEB_BASE_URL` gesetzt ist, prüft er wöchentlich (und auf Knopfdruck) und schlägt unter Punktzahl 100 (A+) oder bei einem fehlgeschlagenen Einzeltest fehl.

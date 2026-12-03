@@ -1,0 +1,82 @@
+name: HTTP Observatory
+
+# Grades the security headers the live web version really sends with the MDN HTTP
+# Observatory (API v2) and fails below score 100 (grade A+) or on any failed test.
+# Runs only if the repository variable WEB_BASE_URL is set (the same variable as for
+# the web build and the uptime check). Without it the run skips itself with a note.
+# The static header comparison of all hosting targets stays in hosting-headers.yml.
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: observatory
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Observatory grade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      WEB_BASE_URL: ${{ vars.WEB_BASE_URL }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Check variable
+        id: gate
+        run: |
+          set -euo pipefail
+          if [ -z "${WEB_BASE_URL:-}" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "### Observatory skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "The repository variable WEB_BASE_URL is not set (Settings > Secrets and variables > Actions > Variables)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        if: steps.gate.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan with the MDN HTTP Observatory
+        if: steps.gate.outputs.ready == 'true'
+        run: python3 tool/observatory_check.py "$WEB_BASE_URL" --min-score 100
+
+  log-gate:
+    name: Log gate
+    needs: [scan]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan job logs and annotations
+        uses: ./.github/actions/log-gate
+        with:
+          job-name: Log gate
+          token: ${{ github.token }}

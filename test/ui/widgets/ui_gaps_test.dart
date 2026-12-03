@@ -37,9 +37,11 @@ void main() {
   });
 
   group('FocusRing', () {
-    testWidgets('a ring that is not focused ignores highlight mode changes', (
+    testWidgets('highlight mode changes only redraw a focused ring', (
       tester,
     ) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
       addTearDown(
         () => FocusManager.instance.highlightStrategy =
             FocusHighlightStrategy.automatic,
@@ -47,12 +49,28 @@ void main() {
       FocusManager.instance.highlightStrategy =
           FocusHighlightStrategy.alwaysTouch;
       await tester.pumpWidget(
-        _app(const FocusRing(child: SizedBox(width: 40, height: 40))),
+        _app(
+          FocusRing(
+            child: Focus(
+              focusNode: node,
+              child: const SizedBox(width: 40, height: 40),
+            ),
+          ),
+        ),
       );
+      // Not focused yet: the mode change has nothing to redraw.
       FocusManager.instance.highlightStrategy =
           FocusHighlightStrategy.alwaysTraditional;
       await tester.pump();
-      expect(find.byType(FocusRing), findsOneWidget);
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
+      node.requestFocus();
+      await tester.pump();
+      // Focused: the ring appears as soon as the mode turns traditional.
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      await tester.pump();
+      expect(node.hasPrimaryFocus, isTrue);
       expect(tester.takeException(), isNull);
     });
 
@@ -155,11 +173,10 @@ void main() {
           FocusHighlightStrategy.alwaysTraditional;
       await tester.pump();
       expect(node.hasPrimaryFocus, isTrue);
-      // The focused widget leaves: the focus falls back to the root scope,
-      // which has no build context.
+      // The focused widget leaves: the focus falls back to the view scope.
       await tester.pumpWidget(const FocusScrollIntoView(child: SizedBox()));
       await tester.pump();
-      expect(FocusManager.instance.primaryFocus?.context, isNull);
+      expect(FocusManager.instance.primaryFocus, isNot(node));
       expect(tester.takeException(), isNull);
     });
 

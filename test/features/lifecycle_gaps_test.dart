@@ -3,15 +3,12 @@ import 'package:linefm_radio/domain/alarm/alarm_rule.dart';
 import 'package:linefm_radio/features/alarm/alarm_screen.dart';
 import 'package:linefm_radio/features/consent/consent_dialog.dart';
 import 'package:linefm_radio/features/history/stagger_in.dart';
-import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'feature_host.dart';
 import 'remove_before_first_frame.dart';
 
 void main() {
-  final de = lookupAppLocalizations(const Locale('de'));
-
   testWidgets(
     'a consent gate removed before its first frame callback is quiet',
     (tester) async {
@@ -57,7 +54,9 @@ void main() {
     ]);
     await tester.pumpWidget(host.app(const AlarmScreen(), scaffold: false));
     await tester.pump();
-    await tester.tap(find.byTooltip(de.alarmDeleteAt('07:30')));
+    await tester.tap(
+      find.widgetWithIcon(IconButton, Icons.delete_outline).first,
+    );
     await tester.pumpAndSettle();
     final left = host.prefs.readAlarms();
     expect(left.map((r) => r.id), <String>['b']);

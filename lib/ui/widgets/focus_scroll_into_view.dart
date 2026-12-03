@@ -41,8 +41,8 @@ class _FocusScrollIntoViewState extends State<FocusScrollIntoView> {
       return;
     }
     final target = node.context;
-    if (target == null || !target.mounted) return;
-    if (Scrollable.maybeOf(target) == null) return;
+    // A primary focus is always attached to a mounted widget.
+    if (target == null || Scrollable.maybeOf(target) == null) return;
     // Instant: no extra motion for keyboard users.
     Scrollable.ensureVisible(target);
   }

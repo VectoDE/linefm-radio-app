@@ -367,17 +367,22 @@ class LinefmAudioHandler extends BaseAudioHandler implements PlaybackService {
     await session.configure(const AudioSessionConfiguration.music());
     _sessionSubs
       ..add(session.interruptionEventStream.listen(_onInterruption))
-      ..add(session.becomingNoisyEventStream.listen((_) => stopPlayback()));
+      ..add(session.becomingNoisyEventStream.listen(_onBecomingNoisy));
   }
 
   /// For tests: simulates an interruption event.
-  void debugInterrupt({required bool begin, bool duck = false}) =>
-      _onInterruption(
-        AudioInterruptionEvent(
-          begin,
-          duck ? AudioInterruptionType.duck : AudioInterruptionType.pause,
-        ),
-      );
+  void debugInterrupt({
+    required bool begin,
+    bool duck = false,
+    AudioInterruptionType? type,
+  }) => _onInterruption(
+    AudioInterruptionEvent(
+      begin,
+      type ?? (duck ? AudioInterruptionType.duck : AudioInterruptionType.pause),
+    ),
+  );
+
+  void debugBecomingNoisy() => _onBecomingNoisy(null);
 
   /// Error text for the media session. Android Auto shows it on the car
   /// display, so it is a short localized sentence, never the technical

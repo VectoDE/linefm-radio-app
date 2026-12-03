@@ -2,6 +2,12 @@ part of 'audio_handler.dart';
 
 /// Interruption handling of the audio session.
 extension _AudioHandlerSession on LinefmAudioHandler {
+  /// Headphones unplugged (or similar): live radio stops instead of playing
+  /// out loud.
+  void _onBecomingNoisy(void _) {
+    unawaited(stopPlayback());
+  }
+
   void _onInterruption(AudioInterruptionEvent event) {
     if (event.begin) {
       switch (event.type) {

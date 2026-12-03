@@ -24,17 +24,35 @@ const String audioNotificationIcon = 'drawable/ic_stat_linefm';
 /// Keeps the desktop media bridge (Windows SMTC) alive.
 Object? _desktopMediaControls;
 
+/// Starts the audio service with [config] (the real one by default).
+typedef AudioServiceStarter = Future<LinefmAudioHandler> Function(
+  AudioServiceConfig config,
+);
+
+Future<LinefmAudioHandler> _startAudioService(AudioServiceConfig config) =>
+    AudioService.init<LinefmAudioHandler>(
+      builder: LinefmAudioHandler.new,
+      config: config,
+    );
+
 /// Initializes the audio backend (media_kit on Windows/Linux,
 /// AudioService.init, audio session, Windows SMTC) and returns the service
 /// for the ProviderScope.
-Future<PlaybackService> initAudio() async {
-  initNativeAudioBackend();
+///
+/// [initBackend], [startService] and [attachControls] are seams for tests;
+/// they default to the real platform integration.
+Future<PlaybackService> initAudio({
+  void Function() initBackend = initNativeAudioBackend,
+  AudioServiceStarter startService = _startAudioService,
+  Future<Object?> Function(AudioHandler handler) attachControls =
+      attachDesktopMediaControls,
+}) async {
+  initBackend();
 
   LinefmAudioHandler handler;
   try {
-    handler = await AudioService.init<LinefmAudioHandler>(
-      builder: LinefmAudioHandler.new,
-      config: AudioServiceConfig(
+    handler = await startService(
+      AudioServiceConfig(
         // On Linux audio_service_mpris builds the MPRIS name from this
         // (org.mpris.MediaPlayer2.<ID>.instance<PID>) and the display in the
         // media widget; Flatpak --own-name and the Snap slot expect
@@ -66,7 +84,7 @@ Future<PlaybackService> initAudio() async {
     logInfo('Audio session not configured: $e');
   }
 
-  _desktopMediaControls ??= await attachDesktopMediaControls(handler);
+  _desktopMediaControls ??= await attachControls(handler);
   return handler;
 }
 

@@ -81,9 +81,7 @@ class AutoMenuTitles {
 /// Android Auto browse tree (spec 2.2): the root always shows
 /// three folders in a fixed order: favorite stations, stations, recently
 /// heard. Plus search in the station name.
-class BrowseTree {
-  const BrowseTree._();
-
+abstract final class BrowseTree {
   static const String rootId = AudioService.browsableRootId;
   static const String favoriteStationsId = 'favorite_stations';
   static const String stationsId = 'stations';
@@ -146,9 +144,11 @@ class BrowseTree {
   /// app's own origin: the logo CDN sends no CORS header, so the browser
   /// refuses to read it from another origin and logs an error. The relative
   /// URL resolves against the document base, like every Flutter asset.
-  static Uri defaultArt(Station station) {
+  ///
+  /// [web] says whether the app runs in a browser (tests set it).
+  static Uri defaultArt(Station station, {bool web = kIsWeb}) {
     final asset = station.logoAsset;
-    if (kIsWeb && asset != null && asset.isNotEmpty) {
+    if (web && asset != null && asset.isNotEmpty) {
       return Uri.parse('assets/$asset');
     }
     return remoteArt(station);

@@ -4,7 +4,13 @@ part of 'providers.dart';
 
 class FavoritesNotifier extends Notifier<List<Favorite>> {
   @override
-  List<Favorite> build() => ref.read(prefsProvider).readFavorites();
+  List<Favorite> build() {
+    final stored = ref.read(prefsProvider).readFavorites();
+    if (kScreenshotMode && stored.isEmpty) {
+      return screenshotFavorites(screenshotLanguage(ref));
+    }
+    return stored;
+  }
 
   void toggle(Favorite favorite) {
     state = FavoritesLogic.toggle(state, favorite);

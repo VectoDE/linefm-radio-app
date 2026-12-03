@@ -3,12 +3,21 @@
 // ignore_for_file: avoid_redundant_argument_values
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, kReleaseMode;
 
 /// Build value UPDATER_ENABLED as a compile-time constant. Every reference
 /// to updater code sits behind `if (kUpdaterEnabled)`, so builds without it
 /// (all store builds) drop the updater libraries in tree shaking.
 const bool kUpdaterEnabled = bool.fromEnvironment('UPDATER_ENABLED');
+
+/// Build value SCREENSHOT_MODE as a compile-time constant: fixed demo titles
+/// and logo-only artwork instead of laut.fm, for store and preview captures
+/// only. Every reference sits behind `if (kScreenshotMode)`, so normal builds
+/// drop the demo data in tree shaking. Release builds never carry it, even
+/// with the define set; tool/check_screenshot_mode.py fails a release
+/// artifact that still contains it.
+const bool kScreenshotMode =
+    bool.fromEnvironment('SCREENSHOT_MODE') && !kReleaseMode;
 
 /// Build configuration. Values come via
 /// --dart-define-from-file=config/app.json; missing values stay empty.

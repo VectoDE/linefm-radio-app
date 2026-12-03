@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:just_audio/just_audio.dart';
+import 'package:linefm_radio/core/config/app_config.dart';
 
 /// Simplified view of the player state for live radio.
 enum RadioSignal {
@@ -52,6 +54,12 @@ abstract interface class RadioPlayer {
 
 /// [RadioPlayer] based on just_audio. On Windows/Linux
 /// just_audio_media_kit takes over automatically (see audio_backend.dart).
+/// Level handed to the player: 0 to 1, and always 0 while [muted] (on in
+/// screenshot builds, so captures never play the stream out loud).
+@visibleForTesting
+double playerVolume(double volume, {bool muted = kScreenshotMode}) =>
+    muted ? 0 : volume.clamp(0.0, 1.0);
+
 class JustAudioRadioPlayer implements RadioPlayer {
   JustAudioRadioPlayer({AudioPlayer? player})
     : _player =
@@ -130,6 +138,8 @@ class JustAudioRadioPlayer implements RadioPlayer {
 
   @override
   Future<void> play() async {
+    // Screenshot builds stay silent from the first frame of audio.
+    if (kScreenshotMode) await _player.setVolume(0);
     // play() completes only on the next stop/pause, so do not await it.
     unawaited(
       _player.play().catchError((Object _) => _emit(RadioSignal.error)),
@@ -141,7 +151,7 @@ class JustAudioRadioPlayer implements RadioPlayer {
 
   @override
   Future<void> setVolume(double volume) =>
-      _player.setVolume(volume.clamp(0.0, 1.0));
+      _player.setVolume(playerVolume(volume));
 
   @override
   Future<void> dispose() async {

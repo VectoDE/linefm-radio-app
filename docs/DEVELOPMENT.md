@@ -165,8 +165,9 @@ Referenzbilder hängen von der Rasterung der Plattform ab. Sie gelten deshalb nu
 
 Der Job „Tests“ der CI misst Zeilen- und Zweigabdeckung und verlangt 100 % in jeder gemessenen Datei (Gate im Schritt „Evaluate coverage (100 % gate, per file, HTML)“). Lokal nicht nötig; nur in der CI ausführen.
 
-- Gemessen werden fünf Teile, jeder für sich mit 100 % Zeilen und Zweigen:
+- Gemessen werden sechs Quellen, jeder für sich mit 100 % Zeilen und Zweigen:
   - `lib/` auf der VM (`flutter test --coverage --branch-coverage`, ohne Golden-Tests), dazu der Import-Lauf (`test/zz_coverage_all_test.dart`, nur in der CI erzeugt), der ungeladene Dateien mit 0 % in den Wert holt.
+  - Compile-Zeit-Schalter (`UPDATER_ENABLED`, `SCREENSHOT_MODE`, `LINEFM_PERF_MARKS`) bleiben Konstanten, damit Release-Builds den toten Code verlieren. Tests für den eingeschalteten Zustand tragen das Tag `define-updater`, `define-screenshot-mode` bzw. `define-perf-marks`; der Standardlauf schließt sie aus, ein zweiter Lauf setzt den passenden `--dart-define`, und die Treffer werden zum Standardlauf addiert. Lokal: `flutter test --tags define-updater --dart-define=UPDATER_ENABLED=true`.
   - Reine Browser-Dateien (`*_web.dart`, `package:web`, `dart:js_interop`): Tests unter `test/web` mit `@TestOn('browser')`, gemessen mit `dart test -p chrome --coverage`. `flutter test --platform chrome` liefert keine Coverage. Der Browser meldet nur Zeilen, keine Zweige; jeder Zweig hat trotzdem einen eigenen Testfall. Fehlt eine `*_web.dart` in der Messung, ist das Gate rot.
   - Dart-Werkzeuge `tool/*.dart` mit `dart test --coverage` (`flutter test` meldet nur `lib/`). Diese Tests importieren `package:test/test.dart`.
   - Einrichtungsprogramm `installer/ui` und jedes Paket unter `packages/` mit `flutter test --coverage --branch-coverage` im eigenen Ordner.

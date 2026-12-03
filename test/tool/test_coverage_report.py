@@ -92,6 +92,25 @@ class ParseMergeTest(unittest.TestCase):
         # The second record of the same file in the same lcov replaces the first.
         self.assertEqual(recs[0].lines, {2: 0})
 
+    def test_add_sums_hits_and_adds_new_files(self) -> None:
+        base = cr.merge(
+            [
+                "SF:lib/a.dart\nDA:1,1\nDA:2,0\nBRDA:2,0,0,-\nBRDA:2,0,1,-\nend_of_record\n"
+            ],
+            "/r",
+            "",
+        )
+        extra = (
+            "SF:lib/a.dart\nDA:2,4\nBRDA:2,0,0,2\nend_of_record\n"
+            "SF:lib/l10n/gen/x.dart\nDA:1,1\nend_of_record\n"
+            "SF:lib/b.dart\nDA:1,0\nend_of_record\n"
+        )
+        again = "SF:lib/a.dart\nBRDA:2,0,0,1\nBRDA:2,0,1,-\nend_of_record\n"
+        recs = cr.add(base, [extra, again], "/r", "")
+        self.assertEqual([r.path for r in recs], ["lib/a.dart", "lib/b.dart"])
+        self.assertEqual(recs[0].lines, {1: 1, 2: 4})
+        self.assertEqual(recs[0].branches, {(2, "0", "0"): 3, (2, "0", "1"): None})
+
     def test_inconsistent_branches_are_dropped(self) -> None:
         text = cr.render_lcov(cr.merge([LCOV], "/r", ""))
         self.assertIn("BRDA:2,0,0,1", text)
@@ -183,6 +202,13 @@ class MainTest(unittest.TestCase):
         md = (self.dir / "rep/summary.md").read_text(encoding="utf-8")
         self.assertIn("**Below the minimum:** 1 file(s)", md)
         self.assertNotIn("Without measurement data", md)
+
+    def test_add_option_closes_define_only_lines(self) -> None:
+        a = self.write("a.info", "SF:x.py\nDA:1,1\nDA:2,0\nend_of_record\n")
+        b = self.write("b.info", "SF:x.py\nDA:2,1\nend_of_record\n")
+        code, out = run_main(["--lcov", a, "--add", b, "--out", "rep", "--min", "100"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "lines=100.00\nbranches=n/a\n")
 
     def test_gate_fails_on_missing_branches(self) -> None:
         a = self.write(

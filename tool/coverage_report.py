@@ -10,6 +10,9 @@ Usage (in the repository root):
 - Several --lcov files are merged: a later file only adds source files that the
   earlier ones do not contain (base run first, then the import run, then the
   browser run).
+- --add files are summed in line by line and branch by branch: runs of the
+  same tests with other compile-time defines (--dart-define), whose code is
+  dead in the default run.
 - Paths are normalized: backslashes (lcov written on Windows) become slashes,
   absolute paths inside the current directory become relative, --prefix is put
   in front of relative paths (for packages measured in their own folder).
@@ -111,6 +114,22 @@ def merge(texts: list[str], cwd: str, prefix: str) -> list[Record]:
                 continue
             names_here.add(rec.path)
             seen[rec.path] = rec
+    return [seen[k] for k in sorted(seen)]
+
+
+def add(records: list[Record], texts: list[str], cwd: str, prefix: str) -> list[Record]:
+    """Sum hits of further runs (other --dart-define values) into the records."""
+    seen = {r.path: r for r in records}
+    for text in texts:
+        for rec in parse(text, cwd, prefix):
+            if EXCLUDE.search(rec.path):
+                continue
+            cur = seen.setdefault(rec.path, Record(rec.path, other=rec.other))
+            for ln, hits in rec.lines.items():
+                cur.lines[ln] = cur.lines.get(ln, 0) + hits
+            for key, hits in rec.branches.items():
+                old = cur.branches.get(key)
+                cur.branches[key] = hits if old is None else old + (hits or 0)
     return [seen[k] for k in sorted(seen)]
 
 
@@ -235,6 +254,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--lcov", action="append", required=True, help="lcov file (repeatable)"
     )
+    ap.add_argument(
+        "--add",
+        action="append",
+        default=[],
+        help="lcov file whose hits are summed in (runs with other compile-time defines)",
+    )
     ap.add_argument("--out", required=True, help="output directory")
     ap.add_argument("--title", default="lib/")
     ap.add_argument("--prefix", default="", help="put in front of relative paths")
@@ -248,13 +273,14 @@ def main(argv: list[str] | None = None) -> int:
 
     cwd = os.getcwd()
     texts: list[str] = []
-    for name in args.lcov:
+    for name in [*args.lcov, *args.add]:
         p = Path(name)
         if not p.is_file():
             print(f"::error::lcov file missing: {name}")
             return 1
         texts.append(p.read_text(encoding="utf-8"))
-    records = merge(texts, cwd, args.prefix)
+    n = len(args.lcov)
+    records = add(merge(texts[:n], cwd, args.prefix), texts[n:], cwd, args.prefix)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "lcov.filtered.info").write_text(render_lcov(records), encoding="utf-8")

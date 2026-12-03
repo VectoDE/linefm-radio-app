@@ -224,7 +224,29 @@ jobs:
           FUZZ_RUNS: '10000'
         run: |
           mapfile -t files < <(find test -name '*_test.dart' ! -name '*_golden_test.dart' | sort)
-          flutter test --coverage --branch-coverage --reporter=expanded "${files[@]}"
+          flutter test --coverage --branch-coverage --reporter=expanded \
+            --exclude-tags define-updater,define-screenshot-mode,define-perf-marks "${files[@]}"
+
+      # Compile-time switches (bool.fromEnvironment) stay constants so release
+      # builds drop the dead code; their "on" branches only run with the define.
+      # Tests for them carry a tag (dart_test.yaml) and run once more with it;
+      # the gate sums these hits into the default run (--add).
+      - name: Tests with coverage (compile-time switches)
+        if: always()
+        run: |
+          mkdir -p coverage
+          mapfile -t files < <(find test -name '*_test.dart' ! -name '*_golden_test.dart' | sort)
+          for pair in define-updater=UPDATER_ENABLED define-screenshot-mode=SCREENSHOT_MODE \
+                      define-perf-marks=LINEFM_PERF_MARKS; do
+            tag=${pair%%=*}
+            mapfile -t tagged < <(grep -l -- "'$tag'" "${files[@]}" || true)
+            if [ "${#tagged[@]}" -eq 0 ]; then
+              : > "coverage/lcov.$tag.info"
+              continue
+            fi
+            flutter test --coverage --branch-coverage --reporter=expanded --tags "$tag" \
+              --dart-define="${pair#*=}=true" --coverage-path "coverage/lcov.$tag.info" "${tagged[@]}"
+          done
 
       - name: Install lcov (HTML report)
         if: always()
@@ -302,7 +324,7 @@ jobs:
         run: |
           fail=0
           gate() { python3 tool/coverage_report.py --min 100 "$@" || fail=1; }
-          gate --title "lib/ (VM and browser)" --lcov coverage/lcov.info --lcov coverage/lcov.all.info --lcov coverage/lcov.web.info --scan lib --must-measure '_web[.]dart$' --out coverage/report
+          gate --title "lib/ (VM and browser)" --lcov coverage/lcov.info --lcov coverage/lcov.all.info --lcov coverage/lcov.web.info --add coverage/lcov.define-updater.info --add coverage/lcov.define-screenshot-mode.info --add coverage/lcov.define-perf-marks.info --scan lib --must-measure '_web[.]dart$' --out coverage/report
           gate --title "tool/*.dart" --lcov coverage/lcov.tool.info --out coverage/report-tool
           gate --title "installer/ui" --lcov installer/ui/coverage/lcov.info --prefix installer/ui/ --scan installer/ui/lib --must-measure '[.]dart$' --out coverage/report-installer
           for d in packages/*/; do

@@ -3,3 +3,9 @@
 # Referenzbild-Vergleich ist nur dort aktiv, siehe test/golden_support.dart.
 tags:
   golden:
+  # Tests that need a compile-time switch. The default CI run excludes them,
+  # a second run passes the --dart-define (ci.yml, "compile-time switches").
+  # Locally: flutter test --tags define-updater --dart-define=UPDATER_ENABLED=true
+  define-updater:
+  define-screenshot-mode:
+  define-perf-marks:

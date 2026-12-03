@@ -167,8 +167,9 @@ Reference images depend on the platform's rasterization. They are therefore vali
 
 The CI job "Tests" measures line and branch coverage and requires 100 % in every measured file (gate in the step "Evaluate coverage (100 % gate, per file, HTML)"). You do not need it locally. Run it only in CI.
 
-- Five parts are measured, each on its own at 100 % lines and branches:
+- Six sources are measured, each on its own at 100 % lines and branches:
   - `lib/` on the VM (`flutter test --coverage --branch-coverage`, without golden tests), plus the import run (`test/zz_coverage_all_test.dart`, generated only in CI), which pulls unloaded files into the figure at 0 %.
+  - Compile-time switches (`UPDATER_ENABLED`, `SCREENSHOT_MODE`, `LINEFM_PERF_MARKS`) stay constants so release builds drop the dead code. Tests for the switched-on state carry the tag `define-updater`, `define-screenshot-mode` or `define-perf-marks`; the default run excludes them, a second run passes the matching `--dart-define`, and its hits are added to the default run. Locally: `flutter test --tags define-updater --dart-define=UPDATER_ENABLED=true`.
   - Browser-only files (`*_web.dart`, `package:web`, `dart:js_interop`): tests under `test/web` with `@TestOn('browser')`, measured with `dart test -p chrome --coverage`. `flutter test --platform chrome` produces no coverage. The browser reports lines only, no branches; every branch still has its own test case. If a `*_web.dart` file is missing from the measurement, the gate fails.
   - Dart tools `tool/*.dart` with `dart test --coverage` (`flutter test` reports `lib/` only). These tests import `package:test/test.dart`.
   - The setup UI `installer/ui` and every package under `packages/` with `flutter test --coverage --branch-coverage` in their own folder.

@@ -147,6 +147,21 @@
             android:exported="false"
             tools:replace="android:exported" />
 
+        <!-- Boot receiver of the alarm package: reschedules alarms after a
+             restart. BOOT_COMPLETED is a protected system broadcast that
+             reaches non-exported receivers too, so other apps cannot
+             trigger it. -->
+        <receiver
+            android:name="com.gdelataillade.alarm.alarm.BootReceiver"
+            android:exported="false"
+            tools:replace="android:exported" />
+
+        <!-- WorkManager diagnostics receiver: only a debugging hook for
+             adb, not needed in the app. -->
+        <receiver
+            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+            tools:node="remove" />
+
         <!-- Time zone/clock change: only sets a marker, does not start the
              app (see TimeChangeReceiver). -->
         <receiver

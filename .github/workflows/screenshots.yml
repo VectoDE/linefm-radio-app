@@ -478,15 +478,10 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: shots-*
-          path: ${{ runner.temp }}/in
-
-      - name: Merge the capture trees
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/gallery"
-          for tree in "$RUNNER_TEMP"/in/shots-*; do
-            cp -a "$tree"/. "$RUNNER_TEMP/gallery/"
-          done
+          # One folder for all captures: with a single matching artifact the
+          # action would not create a subfolder per artifact anyway.
+          merge-multiple: true
+          path: ${{ runner.temp }}/gallery
 
       - name: Coverage, gallery, curated set and store formats
         run: |
@@ -507,8 +502,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install playwright install --with-deps chromium
           g="$RUNNER_TEMP/gallery"
-          phone="$(ls "$g"/android/player__default__dark__en.png 2>/dev/null | head -n 1 || true)"
-          desktop="$(ls "$g"/windows/player__default__dark__en.png "$g"/linux/player__default__dark__en.png "$g"/web/start-shell__default__dark__en.png 2>/dev/null | head -n 1 || true)"
+          first() { for f in "$@"; do if [ -f "$f" ]; then echo "$f"; return; fi; done; }
+          phone="$(first "$g"/android/player__default__dark__en.png)"
+          desktop="$(first "$g"/windows/player__default__dark__en.png "$g"/linux/player__default__dark__en.png "$g"/web/start-shell__default__dark__en.png)"
           node social_preview.mjs --out "$RUNNER_TEMP/out/social-preview.png" --phone "$phone" --desktop "$desktop"
 
       - name: Upload result

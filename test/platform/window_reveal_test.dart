@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/platform/desktop/window_reveal.dart';
 
@@ -92,6 +93,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(finished, isTrue);
+  });
+
+  testWidgets('loaderPresented waits for the first rasterised frame', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SizedBox());
+    // The test binding never reports a rasterised frame: the wait stays
+    // open instead of revealing early.
+    var finished = false;
+    unawaited(loaderPresented().then((_) => finished = true));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(finished, isFalse);
   });
 
   group('waitForStableFrames', () {

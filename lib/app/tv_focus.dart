@@ -45,16 +45,26 @@ bool moveFocusWithinArea({required bool down}) {
   final old = FocusManager.instance.primaryFocus;
   final context = old?.context;
   if (old == null || context == null) return false;
-  final area = FocusTraversalGroup.maybeOf(context);
-  if (area == null) return false;
+  // Every focusable context lies below the root traversal group.
+  final area = FocusTraversalGroup.of(context);
   final direction = down ? TraversalDirection.down : TraversalDirection.up;
   final moved = old.focusInDirection(direction);
+  // The focus change is applied in a microtask; apply it now so the check
+  // below sees the new focus instead of the old one.
+  FocusManager.instance.applyFocusChangesIfNeeded();
   final nowContext = FocusManager.instance.primaryFocus?.context;
   if (moved &&
       nowContext != null &&
       FocusTraversalGroup.maybeOf(nowContext) != area) {
     old.requestFocus();
-    return down ? old.nextFocus() : old.previousFocus();
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    if (down) {
+      old.nextFocus();
+    } else {
+      old.previousFocus();
+    }
+    // Handled either way: the focus is back in Tab order from the old place.
+    return true;
   }
   return moved;
 }

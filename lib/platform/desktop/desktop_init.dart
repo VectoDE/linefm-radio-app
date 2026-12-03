@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:linefm_radio/platform/desktop/desktop_runtime_io.dart'
     if (dart.library.js_interop) 'package:linefm_radio/platform/desktop/desktop_runtime_stub.dart';
 
@@ -7,4 +8,7 @@ import 'package:linefm_radio/platform/desktop/desktop_runtime_io.dart'
 /// Runs before `runApp`: title, remembered size/position and minimum size are
 /// set before the window appears with the first frame. `DesktopHost` binds
 /// the playback actions afterwards (see there).
-Future<void> initDesktop() => initDesktopRuntime();
+///
+/// [desktop] replaces the platform check in tests.
+Future<void> initDesktop({@visibleForTesting bool? desktop}) =>
+    initDesktopRuntime(desktop: desktop);

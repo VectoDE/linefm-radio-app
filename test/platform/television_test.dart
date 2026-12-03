@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linefm_radio/features/settings/platform_info.dart';
@@ -33,5 +34,12 @@ void main() {
   test('a failing host counts as no television', () async {
     answer((call) => throw PlatformException(code: 'x'));
     expect(await detectTelevision(channel: channel, android: true), isFalse);
+  });
+
+  test('without a parameter the running platform decides', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(await detectTelevision(channel: channel), isFalse);
+    expect(PlatformInfo.televisionDetected, isFalse);
   });
 }

@@ -9,9 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// reloaded (`/history`, `/favorites`, ...). The station list lives at `/`.
 /// The hosting serves `index.html` for all paths without a file extension
 /// (nginx `try_files`, Cloudflare `_redirects`).
-class WebRoutes {
-  const WebRoutes._();
-
+abstract final class WebRoutes {
   static const Map<AppScreen, String> paths = <AppScreen, String>{
     AppScreen.stations: '/',
     AppScreen.player: '/player',
@@ -52,6 +50,8 @@ class WebRouteSync extends ConsumerStatefulWidget {
     required this.child,
     this.initialUri,
     this.enabled = kIsWeb,
+    this.listenPop = listenBrowserPop,
+    this.setPath = setBrowserPath,
   });
 
   final Widget child;
@@ -61,6 +61,12 @@ class WebRouteSync extends ConsumerStatefulWidget {
 
   /// Active on the web only (tests may enable it).
   final bool enabled;
+
+  /// Back/forward listener of the browser (tests replace it).
+  final void Function() Function(void Function(String path) onChange) listenPop;
+
+  /// Writes the address bar (tests replace it).
+  final void Function(String path, {String? query, bool push}) setPath;
 
   @override
   ConsumerState<WebRouteSync> createState() => _WebRouteSyncState();
@@ -87,9 +93,9 @@ class _WebRouteSyncState extends ConsumerState<WebRouteSync> {
       // start and jumps back only replace.
       final push = !_fromPop && previous != null && previous != next;
       _fromPop = false;
-      setBrowserPath(path, query: currentBrowserUri()?.query, push: push);
+      widget.setPath(path, query: currentBrowserUri()?.query, push: push);
     });
-    _unlisten = listenBrowserPop((path) {
+    _unlisten = widget.listenPop((path) {
       final screen = WebRoutes.screenFor(path);
       if (screen == null || !mounted) return;
       if (ref.read(navigationProvider) == screen) return;

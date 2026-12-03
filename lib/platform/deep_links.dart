@@ -29,9 +29,7 @@ import 'package:linefm_radio/domain/stations_config.dart';
 ///
 /// Links arrive via [stream]. If they arrive before anyone listens (cold
 /// start), they are remembered and delivered to the first listener.
-class DeepLinks {
-  DeepLinks._();
-
+abstract final class DeepLinks {
   static final StreamController<Uri> _controller =
       StreamController<Uri>.broadcast(
         onListen: () => scheduleMicrotask(_flushPending),
@@ -226,9 +224,9 @@ void _dispatchString(Object? value) {
 }
 
 /// Initialises deep link handling. Web: nothing to do (the PlayerController
-/// reads the start address).
-Future<void> initDeepLinks() async {
-  if (kIsWeb || _observer != null) return;
+/// reads the start address). [web] replaces the platform check in tests.
+Future<void> initDeepLinks({@visibleForTesting bool web = kIsWeb}) async {
+  if (web || _observer != null) return;
   final binding = WidgetsBinding.instance;
   _observer = DeepLinkObserver();
   binding.addObserver(_observer!);
@@ -237,4 +235,12 @@ Future<void> initDeepLinks() async {
   if (defaultTargetPlatform == TargetPlatform.android) {
     await bindAndroidDeepLinks();
   }
+}
+
+/// Tests only: remove the route observer so [initDeepLinks] runs again.
+@visibleForTesting
+void resetDeepLinkObserverForTest() {
+  final observer = _observer;
+  if (observer != null) WidgetsBinding.instance.removeObserver(observer);
+  _observer = null;
 }

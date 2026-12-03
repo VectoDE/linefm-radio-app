@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart'
     show LogicalKeyboardKey, PlatformException;
 import 'package:hotkey_manager/legacy.dart';
@@ -19,28 +20,48 @@ import 'package:smtc_windows/src/rust/frb_generated.dart' show RustLib;
 
 /// Global keyboard shortcuts using hotkey_manager (see [DesktopHotkeys]).
 class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
-  HotkeyManagerDesktopHotkeys(this._desktop);
+  /// [manager], [macOS], [windows] and [smtc] replace the plugin and the
+  /// platform checks in tests.
+  HotkeyManagerDesktopHotkeys(
+    this._desktop, {
+    @visibleForTesting HotKeyManager? manager,
+    @visibleForTesting bool? macOS,
+    @visibleForTesting bool? windows,
+    @visibleForTesting bool Function()? smtc,
+  }) : _manager = manager ?? HotKeyManager.instance,
+       _macOS = macOS ?? Platform.isMacOS,
+       _windows = windows ?? Platform.isWindows,
+       _smtc = smtc ?? (() => smtcActive);
 
   final DesktopController _desktop;
-  final HotKeyManager _manager = HotKeyManager.instance;
+  final HotKeyManager _manager;
+  final bool _macOS;
+  final bool _windows;
+  final bool Function() _smtc;
   final List<HotKey> _registered = <HotKey>[];
 
   /// Windows: is the SMTC bridge running? Then it receives the media keys
   /// from the system; a global shortcut on them would intercept them.
-  static bool get smtcActive {
-    if (!Platform.isWindows) return false;
+  static bool get smtcActive => smtcActiveWith();
+
+  /// [smtcActive] with replaceable platform check and library probe (tests).
+  @visibleForTesting
+  static bool smtcActiveWith({bool? windows, bool Function()? initialized}) {
+    if (!(windows ?? Platform.isWindows)) return false;
     try {
-      // ignore: invalid_use_of_internal_member
-      return RustLib.instance.initialized;
+      return (initialized ?? _rustLibInitialized)();
     } on Object {
       return false;
     }
   }
 
+  // ignore: invalid_use_of_internal_member
+  static bool _rustLibInitialized() => RustLib.instance.initialized;
+
   @override
   Future<void> register() async {
     final mod = <HotKeyModifier>[
-      if (Platform.isMacOS) HotKeyModifier.meta else HotKeyModifier.control,
+      if (_macOS) HotKeyModifier.meta else HotKeyModifier.control,
       HotKeyModifier.alt,
     ];
     await _add(
@@ -70,7 +91,7 @@ class HotkeyManagerDesktopHotkeys implements DesktopHotkeys {
 
     // Media key fallback: Windows without SMTC only. Linux (MPRIS) and macOS
     // (audio_service) get the keys from the system.
-    if (Platform.isWindows && !smtcActive) {
+    if (_windows && !_smtc()) {
       await _add(
         HotKey(key: LogicalKeyboardKey.mediaPlayPause),
         _desktop.togglePlayback,

@@ -84,5 +84,97 @@ void main() {
       );
       expect(c.read(navigationProvider), AppScreen.stations);
     });
+
+    testWidgets('without a start address the area stays and the bar follows', (
+      tester,
+    ) async {
+      final c = await pump(tester, null);
+      expect(c.read(navigationProvider), AppScreen.stations);
+    });
+  });
+
+  group('WebRouteSync history', () {
+    late List<(String, String?, bool)> written;
+    late void Function(String path)? pop;
+    late int unlistened;
+
+    Future<ProviderContainer> pump(WidgetTester tester, {Uri? uri}) async {
+      written = <(String, String?, bool)>[];
+      pop = null;
+      unlistened = 0;
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: WebRouteSync(
+              enabled: true,
+              initialUri: uri,
+              listenPop: (onChange) {
+                pop = onChange;
+                return () => unlistened++;
+              },
+              setPath: (path, {String? query, bool push = false}) =>
+                  written.add((path, query, push)),
+              child: const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return container;
+    }
+
+    testWidgets('area changes push, pages outside the shell write nothing', (
+      tester,
+    ) async {
+      final c = await pump(tester);
+      c.read(navigationProvider.notifier).go(AppScreen.history);
+      await tester.pump();
+      expect(written.last, ('/history', null, true));
+      final before = written.length;
+      c.read(navigationProvider.notifier).go(AppScreen.legal);
+      await tester.pump();
+      expect(written, hasLength(before));
+    });
+
+    testWidgets('back button switches the area and only replaces', (
+      tester,
+    ) async {
+      final c = await pump(tester);
+      c.read(navigationProvider.notifier).go(AppScreen.favorites);
+      await tester.pump();
+      pop!('/history');
+      await tester.pump();
+      expect(c.read(navigationProvider), AppScreen.history);
+      expect(written.last, ('/history', null, false));
+    });
+
+    testWidgets('back to an unknown or the current path changes nothing', (
+      tester,
+    ) async {
+      final c = await pump(tester);
+      c.read(navigationProvider.notifier).go(AppScreen.player);
+      await tester.pump();
+      final before = written.length;
+      pop!('/unknown');
+      pop!('/player');
+      await tester.pump();
+      expect(c.read(navigationProvider), AppScreen.player);
+      expect(written, hasLength(before));
+    });
+
+    testWidgets('after dispose the listener is gone and pops are ignored', (
+      tester,
+    ) async {
+      final c = await pump(tester);
+      final onPop = pop!;
+      await tester.pumpWidget(const SizedBox());
+      expect(unlistened, 1);
+      onPop('/history');
+      expect(c.read(navigationProvider), AppScreen.stations);
+    });
   });
 }

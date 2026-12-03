@@ -37,6 +37,17 @@ on:
   schedule:
     - cron: "0 5 * * 1"
   workflow_dispatch:
+    inputs:
+      version:
+        description: Pin the version (for example 0.4.0) for a backfill release; needs ref
+        type: string
+        required: false
+        default: ""
+      ref:
+        description: Commit on main to release (for a backfill release); needs version
+        type: string
+        required: false
+        default: ""
 
 permissions: {}
 
@@ -62,6 +73,7 @@ jobs:
       stage: ${{ steps.calc.outputs.stage }}
       prerelease: ${{ steps.calc.outputs.prerelease }}
       last: ${{ steps.calc.outputs.last }}
+      sha: ${{ steps.calc.outputs.sha }}
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -72,6 +84,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
           fetch-tags: true
 
@@ -90,6 +103,8 @@ jobs:
         id: calc
         env:
           GH_TOKEN: ${{ github.token }}
+          PIN_VERSION: ${{ inputs.version }}
+          PIN_REF: ${{ inputs.ref }}
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/version"
@@ -101,10 +116,32 @@ jobs:
             echo "Commit already has release $existing, skipped." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git tag --list 'v*' > "$dir/tags.txt"
+          # Backfill release: a pinned version on a commit of main. Both inputs or none.
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          pin=""
+          if [ -n "$PIN_VERSION$PIN_REF" ]; then
+            if [ -z "$PIN_VERSION" ] || [ -z "$PIN_REF" ]; then
+              echo "::error::Inputs version and ref must be given together"; exit 1
+            fi
+            if ! [[ "$PIN_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+              echo "::error::Version '$PIN_VERSION' is not X.Y.Z or X.Y.Z-(alpha|beta|rc).N"; exit 1
+            fi
+            if [ -n "$(git tag --list "v$PIN_VERSION")" ] || [ -n "$(git ls-remote --tags origin "refs/tags/v$PIN_VERSION")" ]; then
+              echo "::error::Tag v$PIN_VERSION already exists"; exit 1
+            fi
+            git fetch -q origin main
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "::error::Ref $PIN_REF is not a commit on main"; exit 1
+            fi
+            pin="$PIN_VERSION"
+          fi
+          pinargs=()
+          if [ -n "$pin" ]; then pinargs=(--pin "$pin"); fi
+          if [ -n "$pin" ]; then git tag --merged HEAD --list 'v*' > "$dir/tags.txt"; else git tag --list 'v*' > "$dir/tags.txt"; fi
           gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000             --json labels > "$dir/items.json"
           gh api --paginate "repos/$GITHUB_REPOSITORY/milestones?state=closed&per_page=100"             | jq -s 'add // []' > "$dir/milestones.json"
-          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --milestones "$dir/milestones.json") > "$dir/pre.txt"
+          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --milestones "$dir/milestones.json" "${pinargs[@]}") > "$dir/pre.txt"
           last="$(sed -n 's/^last=//p' "$dir/pre.txt")"
           if [ -n "$last" ]; then
             git log --format=%s "$last..HEAD" > "$dir/subjects.txt"
@@ -113,7 +150,7 @@ jobs:
             git log -1 --format=%s > "$dir/subjects.txt"
             git log -1 --format=%H > "$dir/shas.txt"
           fi
-          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --subjects "$dir/subjects.txt" --milestones "$dir/milestones.json") > "$dir/out.txt"
+          (cd tool/release && dart run next_version.dart --tags "$dir/tags.txt"             --items "$dir/items.json" --subjects "$dir/subjects.txt" --milestones "$dir/milestones.json" "${pinargs[@]}") > "$dir/out.txt"
           cat "$dir/out.txt"
           { echo "skip=false"; cat "$dir/out.txt"; } >> "$GITHUB_OUTPUT"
           cp "$dir/subjects.txt" subjects.txt
@@ -150,6 +187,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.version.outputs.tag }}
+      ref: ${{ inputs.ref }}
       apple: true
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -196,6 +234,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -255,6 +294,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Check version
         run: |
@@ -457,6 +497,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Fetch signed files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -537,6 +578,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Check version
         run: |
@@ -694,11 +736,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          TARGET_SHA: ${{ needs.version.outputs.sha }}
         run: |
           set -euo pipefail
           flags=()
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease --latest=false); fi
-          gh release create "$TAG" dist/*             --repo "$GITHUB_REPOSITORY"             --target "$GITHUB_SHA"             --title "LINEFM Radio $LABEL"             --notes-file "$NOTES_FILE"             "${flags[@]}"
+          gh release create "$TAG" dist/*             --repo "$GITHUB_REPOSITORY"             --target "$TARGET_SHA"             --title "LINEFM Radio $LABEL"             --notes-file "$NOTES_FILE"             "${flags[@]}"
 
   # Store and deploy pipelines. Each one only runs what its secrets/variables are
   # set for; otherwise it is skipped cleanly. The release files come from the
@@ -845,6 +888,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Scan job logs and annotations
         uses: ./.github/actions/log-gate

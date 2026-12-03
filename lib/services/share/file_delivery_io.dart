@@ -4,14 +4,21 @@ import 'dart:typed_data';
 /// The user's downloads folder: Windows `%USERPROFILE%\Downloads`, Linux
 /// `XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs` (otherwise `~/Downloads`),
 /// macOS `~/Downloads`. `null` if no folder can be determined.
+///
+/// [environment], [readFile], [windows] and [linux] replace the real system
+/// in tests.
 Directory? downloadDirectory({
   Map<String, String>? environment,
   String Function(String path)? readFile,
+  bool? windows,
+  bool? linux,
 }) {
   final env = environment ?? Platform.environment;
-  final home = Platform.isWindows ? env['USERPROFILE'] : env['HOME'];
+  final home = (windows ?? Platform.isWindows)
+      ? env['USERPROFILE']
+      : env['HOME'];
   if (home == null || home.isEmpty) return null;
-  if (Platform.isLinux) {
+  if (linux ?? Platform.isLinux) {
     final xdg = _xdgDownloads(
       home,
       readFile ?? (p) => File(p).readAsStringSync(),
@@ -54,8 +61,9 @@ Future<String> saveToDownloadFolder(
   String fileName,
   Uint8List bytes, {
   Directory? into,
+  Map<String, String>? environment,
 }) async {
-  final dir = into ?? downloadDirectory();
+  final dir = into ?? downloadDirectory(environment: environment);
   if (dir == null) {
     throw const FileSystemException('Downloads folder not found');
   }

@@ -24,9 +24,7 @@ class ShareFeedback {
 /// Feedback of the share service to the UI. Static, so that the
 /// service (built in `providers.dart` without context) and the listener in the app
 /// find each other without further wiring.
-class ShareFeedbackBus {
-  ShareFeedbackBus._();
-
+abstract final class ShareFeedbackBus {
   static final StreamController<ShareFeedback> _controller =
       StreamController<ShareFeedback>.broadcast();
 
@@ -66,7 +64,6 @@ class _ShareFeedbackListenerState extends State<ShareFeedbackListener> {
   }
 
   void _show(ShareFeedback feedback) {
-    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final text = switch (feedback.kind) {
       ShareFeedbackKind.copied => l10n.shareCopied,

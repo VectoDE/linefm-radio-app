@@ -2,9 +2,7 @@ import 'package:linefm_radio/domain/track.dart';
 
 /// Links to music services (spec 2.2). Apple Music uses trackViewUrl from the
 /// iTunes hit, the others are search links.
-class MusicLinks {
-  const MusicLinks._();
-
+abstract final class MusicLinks {
   static String _query(Track t) =>
       Uri.encodeQueryComponent('${t.artist} ${t.title}');
 

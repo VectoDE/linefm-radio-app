@@ -323,57 +323,40 @@ void main() {
   });
 
   group('RenderSlotGap', () {
-    testWidgets('pads a child by the gap on both sides', (tester) async {
-      await tester.pumpWidget(
-        const Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(
-            child: SlotGap(gap: 10, child: SizedBox(width: 40, height: 20)),
+    Future<void> pumpGap(WidgetTester tester, Widget child) =>
+        tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(child: child),
           ),
-        ),
+        );
+
+    Size sizeOf(WidgetTester tester, Type type) =>
+        tester.renderObject<RenderBox>(find.byType(type)).size;
+
+    testWidgets('pads a child by the gap on both sides', (tester) async {
+      await pumpGap(
+        tester,
+        const SlotGap(gap: 10, child: SizedBox(width: 40, height: 20)),
       );
-      final box = tester.renderObject<RenderBox>(find.byType(SlotGap));
-      expect(box.size, const Size(60, 20));
+      expect(sizeOf(tester, SlotGap), const Size(60, 20));
     });
 
     testWidgets('an empty child collapses and a new gap relayouts', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        const Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(child: SlotGap(gap: 10, child: SizedBox.shrink())),
-        ),
+      await pumpGap(tester, const SlotGap(gap: 10, child: SizedBox.shrink()));
+      expect(sizeOf(tester, SlotGap), Size.zero);
+      await pumpGap(
+        tester,
+        const SlotGap(gap: 12, child: SizedBox(width: 40, height: 20)),
       );
-      expect(
-        tester.renderObject<RenderBox>(find.byType(SlotGap)).size,
-        Size.zero,
-      );
-      await tester.pumpWidget(
-        const Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(
-            child: SlotGap(gap: 12, child: SizedBox(width: 40, height: 20)),
-          ),
-        ),
-      );
-      expect(
-        tester.renderObject<RenderBox>(find.byType(SlotGap)).size.width,
-        64,
-      );
+      expect(sizeOf(tester, SlotGap).width, 64);
     });
 
     testWidgets('a gap without any child has no size', (tester) async {
-      await tester.pumpWidget(
-        const Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(child: _BareGap()),
-        ),
-      );
-      expect(
-        tester.renderObject<RenderBox>(find.byType(_BareGap)).size,
-        Size.zero,
-      );
+      await pumpGap(tester, const _BareGap());
+      expect(sizeOf(tester, _BareGap), Size.zero);
     });
 
     test('intrinsic sizes and dry layout include the gap', () {

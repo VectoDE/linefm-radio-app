@@ -18,6 +18,11 @@ on:
       - docs/**
   workflow_dispatch:
     inputs:
+      ref:
+        description: Commit to build instead of the triggering one (backfill releases)
+        type: string
+        required: false
+        default: ""
       apple:
         description: Include the macOS and iOS build
         type: boolean
@@ -26,6 +31,11 @@ on:
     inputs:
       version:
         description: Version tag (vX.Y.Z or vX.Y.Z-(alpha|beta|rc).N)
+        type: string
+        required: false
+        default: ""
+      ref:
+        description: Commit to build instead of the triggering one (backfill releases)
         type: string
         required: false
         default: ""
@@ -102,6 +112,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Determine version
         id: version
@@ -266,6 +277,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
@@ -448,6 +460,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Download APK
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -556,6 +569,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
@@ -661,6 +675,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
@@ -821,6 +836,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
@@ -1102,6 +1118,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
@@ -1160,6 +1177,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
@@ -1295,6 +1313,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Set SOURCE_DATE_EPOCH from the commit
         shell: bash
@@ -1463,6 +1482,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       # Build timestamps = commit time (SOURCE_DATE_EPOCH), so identical
       # sources produce identical dates where the tools honor it (postbuild:
@@ -1571,6 +1591,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.ref }}
 
       - name: Scan job logs and annotations
         uses: ./.github/actions/log-gate

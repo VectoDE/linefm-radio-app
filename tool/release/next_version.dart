@@ -7,6 +7,8 @@
 //             the highest by SemVer counts as the last release
 // --items     output of `gh issue list --state open --json labels`
 // --subjects  commit subject lines since the last release, one per line
+// --pin       optional: release exactly this version (backfill); stage and channel
+//             are derived from it, the other inputs only select the last release
 // --milestones output of `gh api repos/{owner}/{repo}/milestones?state=closed`
 //             (closed milestones titled 0.N / v0.N raise 0.x to 0.N.0)
 //
@@ -58,6 +60,23 @@ int run(List<String> args) {
           (jsonDecode(File(milestonesPath).readAsStringSync()) as List<dynamic>)
               .map((m) => (m as Map<String, dynamic>)['title'] as String),
         );
+
+  final pin = opts['pin'];
+  if (pin != null && pin.isNotEmpty) {
+    // Backfill release: the version is given, only stage and channel are derived.
+    final pinned = SemVer.tryParse(pin);
+    if (pinned == null || pinned.stage == null) {
+      stderr.writeln('--pin is not a release version: $pin');
+      exit(2);
+    }
+    stdout
+      ..writeln('last=${last == null ? '' : 'v$last'}')
+      ..writeln('version=$pinned')
+      ..writeln('tag=v$pinned')
+      ..writeln('stage=${pinned.stage!.name}')
+      ..writeln('prerelease=${pinned.isPublishedAsPreRelease}');
+    return 0;
+  }
 
   final allowed = stageFromItems(open);
   final next = nextVersion(

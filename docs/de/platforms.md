@@ -23,7 +23,7 @@ Den Updater gibt es nur in den direkten Downloads, ab Werk ist er aus (`config/u
 
 ## Funktionen je Plattform
 
-- Android: ab Android 8.0 (API 26); Homescreen-Widget, Android Auto, Chromecast.
+- Android: ab Android 10 (API 29); Homescreen-Widget, Android Auto, Chromecast.
 - Desktop (Windows, macOS, Linux): Tray-Symbol, Mini-Fenster im Vordergrund, Tastenkürzel.
 - iOS: AirPlay und CarPlay sind vorbereitet, aber wie iOS selbst nicht veröffentlicht.
 

@@ -32,7 +32,7 @@ All files are under [Releases](https://github.com/VectoDE/linefm-radio-app/relea
 
 | Device | File | Note |
 |---|---|---|
-| Android | `linefm-radio-X.Y.Z-android.apk` | install directly, Android 8.0 or newer; the `.aab` is for stores only |
+| Android | `linefm-radio-X.Y.Z-android.apk` | install directly, Android 10 or newer; the `.aab` is for stores only |
 | Windows | `linefm-radio-X.Y.Z-windows-x64-setup.exe` | installer, recommended; alternatively `.msix` or `.zip` without installing |
 | macOS | `linefm-radio-X.Y.Z-macos-setup.dmg` | unsigned, [opening guide](packaging/macos/README.txt); alternatively `linefm-radio-X.Y.Z-macos.dmg` |
 | Linux | `linefm-radio-X.Y.Z-linux-x64.AppImage` | also `.deb`, `.rpm`, `.tar.gz` and `-setup.AppImage` |

@@ -44,6 +44,7 @@ class AppConfig {
     this.showListenerCount = false,
     this.updaterEnabled = false,
     this.updaterChannel = 'auto',
+    this.isWeb = kIsWeb,
   });
 
   /// Reads the values set via --dart-define.
@@ -140,6 +141,10 @@ class AppConfig {
   /// rc, beta or alpha. The choice in the settings wins.
   final String updaterChannel;
 
+  /// Running in a browser. Only tests set it; builds take the compile-time
+  /// platform.
+  final bool isWeb;
+
   bool get umamiConfigured => umamiUrl.isNotEmpty && umamiWebsiteId.isNotEmpty;
   bool get sentryConfigured => sentryDsn.isNotEmpty;
 
@@ -152,7 +157,7 @@ class AppConfig {
   /// The consent-gated TrustBox widget: web only, profile plus valid IDs.
   /// Independent of the plain link, which needs no consent.
   bool get trustpilotWidgetConfigured =>
-      kIsWeb &&
+      isWeb &&
       trustpilotConfigured &&
       _trustpilotIdPattern.hasMatch(trustpilotBusinessUnitId) &&
       _trustpilotIdPattern.hasMatch(trustpilotTemplateId);
@@ -168,7 +173,7 @@ class AppConfig {
 
   /// Reach measurement with Google: web only and only with a valid ID.
   /// Independent of [telemetryConfigured] (separate consent).
-  bool get googleAnalyticsConfigured => kIsWeb && googleAnalyticsIdsSet;
+  bool get googleAnalyticsConfigured => isWeb && googleAnalyticsIdsSet;
 
   /// At least one valid ID set (without platform check).
   bool get googleAnalyticsIdsSet =>
@@ -180,10 +185,17 @@ class AppConfig {
   /// Must stay identical to `packages/linefm_firebase` (test in
   /// app_config_test).
   static bool get firebasePlatformSupported =>
-      kIsWeb ||
-      defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.iOS ||
-      defaultTargetPlatform == TargetPlatform.macOS;
+      firebaseSupportedOn(web: kIsWeb, platform: defaultTargetPlatform);
+
+  /// [firebasePlatformSupported] for a given platform.
+  static bool firebaseSupportedOn({
+    required bool web,
+    required TargetPlatform platform,
+  }) =>
+      web ||
+      platform == TargetPlatform.android ||
+      platform == TargetPlatform.iOS ||
+      platform == TargetPlatform.macOS;
 
   bool get firebaseConfigured => firebaseEnabled && firebasePlatformSupported;
 
@@ -211,6 +223,9 @@ class AppConfig {
     String? trustpilotTemplateId,
     String? stationsUrl,
     bool? showListenerCount,
+    bool? updaterEnabled,
+    String? updaterChannel,
+    bool? isWeb,
   }) => AppConfig(
     appEnv: appEnv ?? this.appEnv,
     appVersion: appVersion ?? this.appVersion,
@@ -232,5 +247,8 @@ class AppConfig {
     trustpilotTemplateId: trustpilotTemplateId ?? this.trustpilotTemplateId,
     stationsUrl: stationsUrl ?? this.stationsUrl,
     showListenerCount: showListenerCount ?? this.showListenerCount,
+    updaterEnabled: updaterEnabled ?? this.updaterEnabled,
+    updaterChannel: updaterChannel ?? this.updaterChannel,
+    isWeb: isWeb ?? this.isWeb,
   );
 }

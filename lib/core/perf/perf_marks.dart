@@ -23,8 +23,12 @@ import 'package:linefm_radio/core/perf/perf_marks_stub.dart'
 const bool kPerfMarks = bool.fromEnvironment('LINEFM_PERF_MARKS');
 
 /// Sets the measurement point [name] (e.g. `first-frame`). Without the
-/// switch it has no effect and is removed by the compiler.
-void perfMark(String name) {
-  if (!kPerfMarks) return;
-  impl.writeMark(name);
+/// switch it has no effect. [enabled] and [write] are only replaced in tests.
+void perfMark(
+  String name, {
+  bool enabled = kPerfMarks,
+  void Function(String name) write = impl.writeMark,
+}) {
+  if (!enabled) return;
+  write(name);
 }

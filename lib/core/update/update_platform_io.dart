@@ -5,12 +5,15 @@ import 'package:linefm_radio/core/update/update_service.dart';
 
 /// Desktop operating system with an installer in the release, else null
 /// (Android and iOS update through their stores).
-DesktopTarget? currentDesktopTarget() {
-  if (Platform.isWindows) return DesktopTarget.windows;
-  if (Platform.isMacOS) return DesktopTarget.macos;
-  if (Platform.isLinux) return DesktopTarget.linux;
-  return null;
-}
+///
+/// [operatingSystem] replaces `Platform.operatingSystem` in tests.
+DesktopTarget? currentDesktopTarget({String? operatingSystem}) =>
+    switch (operatingSystem ?? Platform.operatingSystem) {
+      'windows' => DesktopTarget.windows,
+      'macos' => DesktopTarget.macos,
+      'linux' => DesktopTarget.linux,
+      _ => null,
+    };
 
 /// Writes the download as `<name>.part` in a private temp folder and
 /// renames it only after the checksum matched.

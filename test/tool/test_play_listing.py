@@ -278,24 +278,35 @@ class _Resp(io.BytesIO):
 
 
 class UrllibHttpTest(unittest.TestCase):
+    def test_opener_has_no_plain_http_or_file_handler(self) -> None:
+        for url in ("http://x.test/", "file:///etc/passwd"):
+            with self.assertRaises(pl.urllib.error.URLError):
+                pl._https_opener().open(url, timeout=1)
+
     def test_non_https_address_is_refused(self) -> None:
         with self.assertRaises(RuntimeError):
             pl.UrllibHttp().request("GET", "http://x.test/", headers={})
 
     def test_json_body_is_parsed(self) -> None:
-        with mock.patch.object(pl.urllib.request, "urlopen", return_value=_Resp(b'{"id": "E1"}')) as op:
+        opener = mock.Mock()
+        opener.open.return_value = _Resp(b'{"id": "E1"}')
+        with mock.patch.object(pl, "_https_opener", return_value=opener):
             reply = pl.UrllibHttp().request("POST", "https://x.test/a", headers={"A": "b"}, body=b"{}")
         self.assertEqual(reply, {"id": "E1"})
-        request = op.call_args.args[0]
+        request = opener.open.call_args.args[0]
         self.assertEqual((request.get_method(), request.data), ("POST", b"{}"))
 
     def test_empty_body_gives_empty_dict(self) -> None:
-        with mock.patch.object(pl.urllib.request, "urlopen", return_value=_Resp(b"")):
+        opener = mock.Mock()
+        opener.open.return_value = _Resp(b"")
+        with mock.patch.object(pl, "_https_opener", return_value=opener):
             self.assertEqual(pl.UrllibHttp().request("DELETE", "https://x.test/a", headers={}), {})
 
     def test_http_error_is_shortened_and_hides_query(self) -> None:
         error = pl.urllib.error.HTTPError("https://x.test/a?token=secret", 403, "no", None, io.BytesIO(b"x" * 500))  # type: ignore[arg-type]
-        with mock.patch.object(pl.urllib.request, "urlopen", side_effect=error):
+        opener = mock.Mock()
+        opener.open.side_effect = error
+        with mock.patch.object(pl, "_https_opener", return_value=opener):
             with self.assertRaises(RuntimeError) as raised:
                 pl.UrllibHttp().request("GET", "https://x.test/a?token=secret", headers={})
         message = str(raised.exception)

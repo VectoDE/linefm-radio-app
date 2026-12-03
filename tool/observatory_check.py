@@ -67,10 +67,24 @@ def evaluate(result: Result, min_score: int) -> list[str]:
     return problems
 
 
+def _https_opener() -> urllib.request.OpenerDirector:
+    """An opener that only speaks https: every other scheme (file:, ftp:, http:) is refused."""
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.UnknownHandler(),
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
 def scan(host: str, timeout: float = 90) -> dict[str, object]:
     url = f"{API}?{urllib.parse.urlencode({'host': host})}"
     request = urllib.request.Request(url, method="POST", headers={"Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected -- fixed https API URL, only the host query value varies and is url-encoded
+    with _https_opener().open(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
 
 

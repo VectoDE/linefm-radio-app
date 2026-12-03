@@ -74,16 +74,23 @@ class _Response(io.BytesIO):
 def test_scan_posts_and_parses(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, Any] = {}
 
-    def fake_urlopen(request: Any, timeout: float) -> _Response:
-        seen["url"] = request.full_url
-        seen["method"] = request.get_method()
-        seen["timeout"] = timeout
-        return _Response(json.dumps({"grade": "A"}).encode())
+    class _Opener:
+        def open(self, request: Any, timeout: float) -> _Response:
+            seen["url"] = request.full_url
+            seen["method"] = request.get_method()
+            seen["timeout"] = timeout
+            return _Response(json.dumps({"grade": "A"}).encode())
 
-    monkeypatch.setattr(obs.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(obs, "_https_opener", _Opener)
     assert obs.scan("example.org", timeout=5) == {"grade": "A"}
     assert seen["method"] == "POST" and seen["timeout"] == 5
     assert seen["url"].endswith("?host=example.org")
+
+
+@pytest.mark.parametrize("url", ["http://example.org/", "file:///etc/passwd", "ftp://example.org/"])
+def test_https_opener_refuses_other_schemes(url: str) -> None:
+    with pytest.raises(obs.urllib.error.URLError, match="unknown url type"):
+        obs._https_opener().open(url, timeout=1)
 
 
 def test_summary_without_details_and_with_problems() -> None:

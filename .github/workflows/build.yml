@@ -484,12 +484,15 @@ jobs:
             echo "APK already signed"
             exit 0
           fi
-          pass=$(openssl rand -hex 24)
-          echo "::add-mask::$pass"  # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command -- random per-run value
+          # The password lives only in the environment of this step: keytool
+          # and apksigner read it from there, so it is never on a command line
+          # or in the log.
+          SCAN_KS_PASS=$(openssl rand -hex 24)
+          export SCAN_KS_PASS
           keytool -genkeypair -keystore "$RUNNER_TEMP/scan.jks" -alias scan -keyalg RSA -keysize 3072 \
-            -validity 1 -dname "CN=CI scan" -storepass "$pass" -keypass "$pass" > /dev/null
+            -validity 1 -dname "CN=CI scan" -storepass:env SCAN_KS_PASS -keypass:env SCAN_KS_PASS > /dev/null
           "$apksigner" sign --ks "$RUNNER_TEMP/scan.jks" --ks-key-alias scan \
-            --ks-pass "pass:$pass" --key-pass "pass:$pass" "$apk"
+            --ks-pass env:SCAN_KS_PASS --key-pass env:SCAN_KS_PASS "$apk"
           rm -f "$RUNNER_TEMP/scan.jks"
           "$apksigner" verify "$apk"
 
@@ -500,18 +503,23 @@ jobs:
           set -euo pipefail
           mkdir -p out
           apk=$(ls dist/*-android.apk)
-          key=$(openssl rand -hex 32)
-          echo "::add-mask::$key"  # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command -- random per-run value
-          docker run -d --name mobsf -p 127.0.0.1:8000:8000 -e MOBSF_API_KEY="$key" "$MOBSF_IMAGE" > /dev/null
+          # The key stays in the environment and in a header file only readable
+          # by this user; it is never on a command line or in the log.
+          MOBSF_API_KEY=$(openssl rand -hex 32)
+          export MOBSF_API_KEY
+          auth="$RUNNER_TEMP/mobsf-auth.txt"
+          (umask 077 && printf 'Authorization: %s\n' "$MOBSF_API_KEY" > "$auth")
+          docker run -d --name mobsf -p 127.0.0.1:8000:8000 -e MOBSF_API_KEY "$MOBSF_IMAGE" > /dev/null
           for _ in $(seq 90); do
             if curl -fsS -o /dev/null http://127.0.0.1:8000/login/; then break; fi
             sleep 2
           done
-          hash=$(curl -fsS -H "Authorization: $key" -F "file=@$apk" http://127.0.0.1:8000/api/v1/upload | jq -er .hash)
-          curl -fsS -m 1800 -H "Authorization: $key" -d "hash=$hash" http://127.0.0.1:8000/api/v1/scan -o /dev/null
-          curl -fsS -H "Authorization: $key" -d "hash=$hash" http://127.0.0.1:8000/api/v1/scorecard -o out/mobsf-scorecard.json
-          curl -fsS -H "Authorization: $key" -d "hash=$hash" http://127.0.0.1:8000/api/v1/report_json -o out/mobsf-report.json
+          hash=$(curl -fsS -H "@$auth" -F "file=@$apk" http://127.0.0.1:8000/api/v1/upload | jq -er .hash)
+          curl -fsS -m 1800 -H "@$auth" -d "hash=$hash" http://127.0.0.1:8000/api/v1/scan -o /dev/null
+          curl -fsS -H "@$auth" -d "hash=$hash" http://127.0.0.1:8000/api/v1/scorecard -o out/mobsf-scorecard.json
+          curl -fsS -H "@$auth" -d "hash=$hash" http://127.0.0.1:8000/api/v1/report_json -o out/mobsf-report.json
           docker rm -f mobsf > /dev/null
+          rm -f "$auth"
           test -s out/mobsf-scorecard.json || { echo "::error::MobSF wrote no scorecard"; exit 1; }
 
       - name: Install apkleaks and jadx (pinned, hashes)

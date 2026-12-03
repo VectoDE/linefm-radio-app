@@ -532,9 +532,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit --quiet -m "chore: newest screenshots of ${SHA}"
-          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          echo "::add-mask::$auth"  # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command -- masks the derived header; no debug echo of it
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+          # The credential helper hands git the token straight from the
+          # environment (masked by the runner); no derived value is built.
+          # shellcheck disable=SC2016 # expanded by the helper shell, not here
+          git -c credential.helper= \
+            -c 'credential.helper=!f() { echo username=x-access-token; echo "password=${GH_TOKEN}"; }; f' \
             push --force "https://github.com/${REPO}.git" screenshots:refs/heads/screenshots
 
       - name: Start the Pages workflow (gallery under /screenshots/)

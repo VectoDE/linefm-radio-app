@@ -193,6 +193,20 @@ class Http(Protocol):
     ) -> dict[str, Any]: ...
 
 
+def _https_opener() -> urllib.request.OpenerDirector:
+    """An opener that only speaks https: every other scheme (file:, ftp:, http:) is refused."""
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.UnknownHandler(),
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
 class UrllibHttp:
     """Real transport. Error bodies are shortened and never contain the token."""
 
@@ -208,7 +222,7 @@ class UrllibHttp:
             raise RuntimeError("only https addresses are allowed")
         req = urllib.request.Request(url, data=body, method=method, headers=headers)  # noqa: S310
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected -- https only, checked above
+            with _https_opener().open(req, timeout=120) as resp:
                 raw = resp.read()
         except urllib.error.HTTPError as exc:
             detail = exc.read()[:300].decode("utf-8", "replace")

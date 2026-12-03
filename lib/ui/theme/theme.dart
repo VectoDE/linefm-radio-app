@@ -1,9 +1,10 @@
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
+import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds the theme for the chosen mode (Material 3, spec 4.4).
-ThemeData buildLinefmTheme(Brightness brightness) {
+ThemeData buildLinefmTheme(Brightness brightness, {bool television = false}) {
   final tokens = brightness == Brightness.dark
       ? LinefmColors.dark
       : LinefmColors.light;
@@ -30,7 +31,9 @@ ThemeData buildLinefmTheme(Brightness brightness) {
         onError: tokens.onAccent,
       );
 
-  final focusRing = BorderSide(color: tokens.accent, width: 2);
+  // 10-foot UI: thicker ring and a stronger focus fill, readable from the sofa.
+  final ringWidth = television ? LinefmFocusStyle.televisionRingWidth : 2.0;
+  final focusRing = BorderSide(color: tokens.accent, width: ringWidth);
   const buttonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(LinefmMetrics.radiusLogo)),
   );
@@ -46,12 +49,15 @@ ThemeData buildLinefmTheme(Brightness brightness) {
     primaryTextTheme: LinefmText.textTheme(tokens.text),
     dividerColor: tokens.line,
     splashFactory: InkRipple.splashFactory,
-    focusColor: tokens.accent.withValues(alpha: 0.14),
+    focusColor: tokens.accent.withValues(alpha: television ? 0.30 : 0.14),
     hoverColor: tokens.accent.withValues(alpha: 0.06),
     highlightColor: Colors.transparent,
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    extensions: <ThemeExtension<dynamic>>[tokens],
+    extensions: <ThemeExtension<dynamic>>[
+      tokens,
+      LinefmFocusStyle(ringWidth: ringWidth),
+    ],
     dividerTheme: DividerThemeData(color: tokens.line, thickness: 1, space: 1),
     iconTheme: IconThemeData(color: tokens.text, size: 22),
     appBarTheme: AppBarTheme(
@@ -255,21 +261,51 @@ ThemeData buildLinefmTheme(Brightness brightness) {
           ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: tokens.text,
-        textStyle: LinefmText.listTitle,
-        minimumSize: const Size(LinefmMetrics.minTarget, 44),
-        shape: buttonShape,
-      ),
+      style:
+          TextButton.styleFrom(
+            foregroundColor: tokens.text,
+            textStyle: LinefmText.listTitle,
+            minimumSize: const Size(LinefmMetrics.minTarget, 44),
+            shape: buttonShape,
+          ).copyWith(
+            side: WidgetStateProperty.resolveWith<BorderSide?>(
+              (states) =>
+                  states.contains(WidgetState.focused) ? focusRing : null,
+            ),
+          ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: tokens.accent,
-        foregroundColor: tokens.onAccent,
-        textStyle: LinefmText.settingTitle,
-        minimumSize: const Size(LinefmMetrics.minTarget, 44),
-        shape: buttonShape,
-      ),
+      style:
+          FilledButton.styleFrom(
+            backgroundColor: tokens.accent,
+            foregroundColor: tokens.onAccent,
+            textStyle: LinefmText.settingTitle,
+            minimumSize: const Size(LinefmMetrics.minTarget, 44),
+            shape: buttonShape,
+          ).copyWith(
+            // The fill is the accent colour, so neither an accent ring nor a
+            // ring in the contrast colour stood out against the page. Focused,
+            // the button turns into the page colour with the accent ring,
+            // like every other control.
+            backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (states) => states.contains(WidgetState.disabled)
+                  ? null
+                  : states.contains(WidgetState.focused)
+                  ? tokens.background
+                  : tokens.accent,
+            ),
+            foregroundColor: WidgetStateProperty.resolveWith<Color?>(
+              (states) => states.contains(WidgetState.disabled)
+                  ? null
+                  : states.contains(WidgetState.focused)
+                  ? tokens.accent
+                  : tokens.onAccent,
+            ),
+            side: WidgetStateProperty.resolveWith<BorderSide?>(
+              (states) =>
+                  states.contains(WidgetState.focused) ? focusRing : null,
+            ),
+          ),
     ),
     scrollbarTheme: ScrollbarThemeData(
       thumbColor: WidgetStatePropertyAll<Color>(

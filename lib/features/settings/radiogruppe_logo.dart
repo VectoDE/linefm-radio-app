@@ -3,6 +3,7 @@ import 'package:linefm_radio/features/legal/external_link.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
+import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:linefm_radio/ui/widgets/semantic_focus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,17 +59,20 @@ class RadioGruppeCredit extends ConsumerWidget {
           ),
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(
-              onTap: () => openExternalUrl(context, ref, radioGruppeUrl),
-              borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: LinefmMetrics.minTarget,
-                ),
-                child: Align(
-                  alignment: center ? Alignment.center : Alignment.centerLeft,
-                  widthFactor: 1,
-                  child: const _Logo(),
+            child: FocusRing(
+              offset: 2,
+              child: InkWell(
+                onTap: () => openExternalUrl(context, ref, radioGruppeUrl),
+                borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: LinefmMetrics.minTarget,
+                  ),
+                  child: Align(
+                    alignment: center ? Alignment.center : Alignment.centerLeft,
+                    widthFactor: 1,
+                    child: const _Logo(),
+                  ),
                 ),
               ),
             ),

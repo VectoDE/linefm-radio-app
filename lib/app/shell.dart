@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/app/tv_focus.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
@@ -84,6 +85,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    HardwareKeyboard.instance.addHandler(_recoverFocus);
     // Subscribe permanently: a provider that is only read is paused in
     // Riverpod 3, so title updates to the notification/widget would stop.
     final controller = ref
@@ -167,6 +169,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_recoverFocus);
     _lifecycle.dispose();
     _focus.dispose();
     super.dispose();
@@ -259,6 +262,11 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   // ---------------------------------------------------------- Keyboard
 
+  bool _recoverFocus(KeyEvent event) =>
+      mounted &&
+      ref.read(platformInfoProvider).isTelevision &&
+      recoverTvFocus(event, _focus);
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -305,11 +313,32 @@ class _AppShellState extends ConsumerState<AppShell> {
         unawaited(actions.shuffle());
         return KeyEventResult.handled;
       }
-      final digit = _digits.indexOf(key);
+      final digit = shellDigitKeys.indexOf(key);
       if (digit >= 0 && digit < stationsCatalog.length) {
         unawaited(controller.startStation(stationsCatalog[digit]));
         return KeyEventResult.handled;
       }
+    }
+    if (ref.read(platformInfoProvider).isTelevision &&
+        !ownFocus &&
+        (key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.arrowUp) &&
+        moveFocusWithinArea(down: key == LogicalKeyboardKey.arrowDown)) {
+      return KeyEventResult.handled;
+    }
+    // Focus lost (row disposed in a lazy list): the D-pad would do nothing.
+    final lost = FocusManager.instance.primaryFocus is FocusScopeNode;
+    if (!ownFocus && !(lost && ref.read(platformInfoProvider).isTelevision)) {
+      return KeyEventResult.ignored;
+    }
+    // Android TV: the arrows are D-pad navigation. They must not step the
+    // station or the volume, they put the focus on the first control; from
+    // there Flutter's directional focus takes over.
+    if (event is KeyDownEvent &&
+        ref.read(platformInfoProvider).isTelevision &&
+        tvArrowKeys.contains(key)) {
+      node.nextFocus();
+      return KeyEventResult.handled;
     }
     if (!ownFocus) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.arrowRight) {
@@ -330,15 +359,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     return KeyEventResult.ignored;
   }
-
-  static const List<LogicalKeyboardKey> _digits = <LogicalKeyboardKey>[
-    LogicalKeyboardKey.digit1,
-    LogicalKeyboardKey.digit2,
-    LogicalKeyboardKey.digit3,
-    LogicalKeyboardKey.digit4,
-    LogicalKeyboardKey.digit5,
-    LogicalKeyboardKey.digit6,
-  ];
 
   // -------------------------------------------------------------- Layout
 
@@ -364,6 +384,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: Focus(
           focusNode: _focus,
           autofocus: true,
+          // Holds the shell shortcuts but is no stop for the D-pad.
+          skipTraversal: true,
           onKeyEvent: _onKey,
           child: Scaffold(
             backgroundColor: context.linefm.background,

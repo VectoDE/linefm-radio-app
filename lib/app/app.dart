@@ -10,10 +10,12 @@ import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/features/alarm/alarm_bootstrap.dart';
 import 'package:linefm_radio/features/consent/consent_dialog.dart';
 import 'package:linefm_radio/features/loader/app_loader.dart';
+import 'package:linefm_radio/features/settings/platform_info.dart';
 import 'package:linefm_radio/features/stations/station_unavailable_notice.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/l10n/system_l10n.dart';
 import 'package:linefm_radio/platform/desktop/desktop_host.dart';
+import 'package:linefm_radio/platform/television_focus.dart';
 import 'package:linefm_radio/platform/web_routes.dart';
 import 'package:linefm_radio/services/preconnect/stream_preconnect.dart';
 import 'package:linefm_radio/services/share/share_feedback.dart';
@@ -66,6 +68,8 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
   /// in the settings, so the choice takes effect at once.
   Locale? _urlLocale;
 
+  final TelevisionModalFocus _tvModalFocus = TelevisionModalFocus();
+
   @override
   void initState() {
     super.initState();
@@ -107,12 +111,22 @@ class _LinefmAppState extends ConsumerState<LinefmApp> {
             .rescheduleAll(ref.read(alarmProvider)),
       );
     });
+    final television = ref.watch(platformInfoProvider).isTelevision;
+    // A TV has no touch screen: the focus ring must always show. Remote keys
+    // on the emulator and on real boxes left the automatic mode on "touch",
+    // so the focus moved but nothing was drawn and the D-pad looked dead.
+    FocusManager.instance.highlightStrategy = television
+        ? FocusHighlightStrategy.alwaysTraditional
+        : FocusHighlightStrategy.automatic;
     final forced = chooseLocale(urlLocale: _urlLocale, language: language);
     return MaterialApp(
+      navigatorObservers: television
+          ? <NavigatorObserver>[_tvModalFocus]
+          : const <NavigatorObserver>[],
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildLinefmTheme(Brightness.light),
-      darkTheme: buildLinefmTheme(Brightness.dark),
+      theme: buildLinefmTheme(Brightness.light, television: television),
+      darkTheme: buildLinefmTheme(Brightness.dark, television: television),
       themeMode: switch (themeMode) {
         AppThemeMode.system => ThemeMode.system,
         AppThemeMode.light => ThemeMode.light,

@@ -80,44 +80,49 @@ class _ChoiceRow<T> extends StatelessWidget {
             LayoutBuilder(
               // Too narrow for three segments side by side (320 dp, large
               // text): stacked instead of letter by letter.
-              builder: (context, box) => SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<T>(
-                  direction: _segmentsFitInline(context, box.maxWidth)
-                      ? Axis.horizontal
-                      : Axis.vertical,
-                  showSelectedIcon: false,
-                  style: SegmentedButton.styleFrom(
-                    foregroundColor: c.text,
-                    backgroundColor: Colors.transparent,
-                    selectedForegroundColor: c.onAccent,
-                    selectedBackgroundColor: c.accent,
-                    side: BorderSide(color: c.muted),
-                    textStyle: LinefmText.listMeta,
-                    minimumSize: const Size(0, LinefmMetrics.minTarget),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        LinefmMetrics.radiusLogo,
-                      ),
-                    ),
-                  ),
-                  // The "selected" state sits in the label part so that it falls into
-                  // the screen reader's button node.
-                  segments: <ButtonSegment<T>>[
-                    for (final s in segments)
-                      ButtonSegment<T>(
-                        value: s.value,
-                        icon: s.icon,
-                        enabled: s.enabled,
-                        label: Semantics(
-                          selected: s.value == selected,
-                          inMutuallyExclusiveGroup: true,
-                          child: s.label,
+              // The ring marks the group that holds the focus; the focused
+              // segment itself shows the focus fill.
+              builder: (context, box) => FocusRing(
+                borderRadius: LinefmMetrics.radiusLogo,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<T>(
+                    direction: _segmentsFitInline(context, box.maxWidth)
+                        ? Axis.horizontal
+                        : Axis.vertical,
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      foregroundColor: c.text,
+                      backgroundColor: Colors.transparent,
+                      selectedForegroundColor: c.onAccent,
+                      selectedBackgroundColor: c.accent,
+                      side: BorderSide(color: c.muted),
+                      textStyle: LinefmText.listMeta,
+                      minimumSize: const Size(0, LinefmMetrics.minTarget),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          LinefmMetrics.radiusLogo,
                         ),
                       ),
-                  ],
-                  selected: <T>{selected},
-                  onSelectionChanged: (s) => onChanged(s.first),
+                    ),
+                    // The "selected" state sits in the label part so that it falls into
+                    // the screen reader's button node.
+                    segments: <ButtonSegment<T>>[
+                      for (final s in segments)
+                        ButtonSegment<T>(
+                          value: s.value,
+                          icon: s.icon,
+                          enabled: s.enabled,
+                          label: Semantics(
+                            selected: s.value == selected,
+                            inMutuallyExclusiveGroup: true,
+                            child: s.label,
+                          ),
+                        ),
+                    ],
+                    selected: <T>{selected},
+                    onSelectionChanged: (s) => onChanged(s.first),
+                  ),
                 ),
               ),
             ),
@@ -176,42 +181,46 @@ class _NavRow extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: c.line)),
         ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: LinefmMetrics.minTarget,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: LinefmSpace.lg),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          title,
-                          style: LinefmText.settingTitle.copyWith(
-                            color: c.text,
-                          ),
-                        ),
-                        if (subtitle != null) ...<Widget>[
-                          const SizedBox(height: LinefmSpace.xs),
+        child: FocusRing(
+          offset: 2,
+
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(LinefmMetrics.radiusCard),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: LinefmMetrics.minTarget,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: LinefmSpace.lg),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
                           Text(
-                            subtitle!,
-                            style: LinefmText.settingCopy.copyWith(
-                              color: c.muted,
+                            title,
+                            style: LinefmText.settingTitle.copyWith(
+                              color: c.text,
                             ),
                           ),
+                          if (subtitle != null) ...<Widget>[
+                            const SizedBox(height: LinefmSpace.xs),
+                            Text(
+                              subtitle!,
+                              style: LinefmText.settingCopy.copyWith(
+                                color: c.muted,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: LinefmSpace.xl),
-                  Icon(Icons.chevron_right, color: c.muted),
-                ],
+                    const SizedBox(width: LinefmSpace.xl),
+                    Icon(Icons.chevron_right, color: c.muted),
+                  ],
+                ),
               ),
             ),
           ),

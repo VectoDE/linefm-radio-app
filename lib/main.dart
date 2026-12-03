@@ -19,6 +19,7 @@ import 'package:linefm_radio/platform/desktop/desktop_controller.dart';
 import 'package:linefm_radio/platform/desktop/desktop_init.dart';
 import 'package:linefm_radio/platform/desktop/legacy_data_dir.dart';
 import 'package:linefm_radio/platform/desktop/window_reveal.dart';
+import 'package:linefm_radio/platform/television.dart';
 import 'package:linefm_radio/services/alarm/alarm_coordinator.dart';
 import 'package:linefm_radio/services/audio/audio_backend.dart';
 import 'package:linefm_radio/services/telemetry/telemetry_hub.dart';
@@ -84,7 +85,11 @@ Future<void> main(List<String> args) async {
   final telemetry = await initTelemetry(config: appConfig, prefs: prefs);
   telemetry.installCrashHandlers();
   perfMark('telemetry-ready');
-  await Future.wait(<Future<void>>[initAlarm(), initHomeWidget()]);
+  await Future.wait(<Future<void>>[
+    initAlarm(),
+    initHomeWidget(),
+    detectTelevision(),
+  ]);
   await initDeepLinks();
   DeepLinks.dispatchFromArguments(args);
   perfMark('run-app');

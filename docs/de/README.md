@@ -37,6 +37,6 @@ flowchart LR
 | Recht | Datenschutz, Lizenzen, Store-Angaben | [Verarbeitungsverzeichnis](../RECORDS-OF-PROCESSING.md), [Store-Datenschutzangaben](../STORE-PRIVACY-DISCLOSURES.md), [Lizenzen Dritter](../THIRD-PARTY-LICENSES.md), [Unterlagen für den Anwalt](../LAWYER-BRIEFING.md) |
 | Referenz | Store-Richtlinien, Wettbewerb | [Store-Richtlinien](../STORE-POLICIES.de.md), [Store-Texte](../STORE-LISTINGS.md), [Wettbewerb](../COMPETITORS.md) |
 | Entscheidungen | ADRs | [Übersicht](../adr/README.md) |
-| Neu in diesem Verzeichnis | Abläufe und Begriffe | [Architektur](architecture.md), [Datenfluss der Einwilligung](consent-data-flow.md), [Release-Fluss](release-flow.md), [Vorschaubilder der Webseiten](web-images.md), [Glossar](glossary.md), [Screenshot-Modus](screenshot-mode.md), [Stabile Wiedergabe und Wecker](audio-stability.md) |
+| Neu in diesem Verzeichnis | Abläufe und Begriffe | [Architektur](architecture.md), [Datenfluss der Einwilligung](consent-data-flow.md), [Release-Fluss](release-flow.md), [Vorschaubilder der Webseiten](web-images.md), [Glossar](glossary.md), [Screenshot-Modus](screenshot-mode.md), [Stabile Wiedergabe und Wecker](audio-stability.md), [Android TV](android-tv.md) |
 
 Betriebsdokumente (Runbook, Vorfall, Bedrohungsmodell) liegen unter `docs/operations/` und werden in einem eigenen Schritt eingeordnet. Was noch fehlt, steht in der [Bestandsaufnahme](inventory.md).

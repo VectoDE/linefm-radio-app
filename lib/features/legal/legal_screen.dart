@@ -11,6 +11,7 @@ import 'package:linefm_radio/ui/theme/page_insets.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/section_heading.dart';
+import 'package:linefm_radio/ui/widgets/television_scroll.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the legal notice or privacy policy as its own screen (offline from the
@@ -116,9 +117,11 @@ class LegalBody extends ConsumerWidget {
     final compact = WindowClass.fromWidth(width) == WindowClass.compact;
     final blocks = document.visibleFor(providers);
 
-    return SelectionArea(
+    final television = ref.watch(platformInfoProvider).isTelevision;
+    Widget scroll(ScrollController? controller) => SelectionArea(
       child: LayoutBuilder(
         builder: (context, box) => ListView(
+          controller: controller,
           padding: PageInsets.horizontal(
             context,
             box.maxWidth,
@@ -140,6 +143,9 @@ class LegalBody extends ConsumerWidget {
         ),
       ),
     );
+    return television
+        ? TelevisionScroll(builder: (_, controller) => scroll(controller))
+        : scroll(null);
   }
 
   Widget _block(

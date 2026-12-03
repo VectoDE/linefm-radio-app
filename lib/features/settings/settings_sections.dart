@@ -115,23 +115,27 @@ class _Footer extends ConsumerWidget {
         onFocus: onFocus,
         child: child,
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: LinefmMetrics.minTarget,
-            minWidth: LinefmMetrics.minTarget,
-          ),
-          child: Center(
-            widthFactor: 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: LinefmSpace.sm),
-              child: Text(
-                label,
-                style: LinefmText.listTitle.copyWith(
-                  color: c.text,
-                  fontSize: LinefmType.caption,
+      child: FocusRing(
+        offset: 2,
+        borderRadius: LinefmMetrics.radiusLogo,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: LinefmMetrics.minTarget,
+              minWidth: LinefmMetrics.minTarget,
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: LinefmSpace.sm),
+                child: Text(
+                  label,
+                  style: LinefmText.listTitle.copyWith(
+                    color: c.text,
+                    fontSize: LinefmType.caption,
+                  ),
                 ),
               ),
             ),

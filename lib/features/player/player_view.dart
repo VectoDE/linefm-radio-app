@@ -88,6 +88,7 @@ class PlayerView extends StatelessWidget {
     this.topInset = 0,
     this.bottomInset = 0,
     this.embedded = false,
+    this.television = false,
   });
 
   final PlayerViewData data;
@@ -122,6 +123,11 @@ class PlayerView extends StatelessWidget {
 
   /// In the fixed player column of wide layouts: no closing.
   final bool embedded;
+
+  /// Android TV: the arrows are D-pad navigation only. The player area is
+  /// then no focus stop of its own (it was an invisible 380 x 540 stop that
+  /// swallowed left and right) and the arrows do not step the station.
+  final bool television;
 
   static const double _swipeVelocity = 300;
   static const double _closeVelocity = 700;
@@ -297,14 +303,18 @@ class PlayerView extends StatelessWidget {
           // Arrow keys: CallbackShortcuts must sit ABOVE the focus,
           // key events travel from the focus upwards.
           child: CallbackShortcuts(
-            bindings: <ShortcutActivator, VoidCallback>{
-              const SingleActivator(LogicalKeyboardKey.arrowRight):
-                  onNextStation,
-              const SingleActivator(LogicalKeyboardKey.arrowLeft):
-                  onPreviousStation,
-            },
+            bindings: television
+                ? const <ShortcutActivator, VoidCallback>{}
+                : <ShortcutActivator, VoidCallback>{
+                    const SingleActivator(LogicalKeyboardKey.arrowRight):
+                        onNextStation,
+                    const SingleActivator(LogicalKeyboardKey.arrowLeft):
+                        onPreviousStation,
+                  },
             child: Focus(
-              autofocus: embedded,
+              autofocus: embedded && !television,
+              canRequestFocus: !television,
+              skipTraversal: television,
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onHorizontalDragEnd: (details) {

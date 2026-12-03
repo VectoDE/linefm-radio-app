@@ -7,6 +7,7 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/services/sleep_timer/sleep_timer_service.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
+import 'package:linefm_radio/ui/widgets/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Status text of the sleep timer (web wording) for state [state] at
@@ -132,33 +133,38 @@ class _SleepTimerRowState extends ConsumerState<SleepTimerRow> {
 
     Widget picker({required bool expand}) => Semantics(
       label: l10n.sleepTimerTitle,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: c.surfaceRaised,
-          border: Border.all(color: c.line),
-          borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: LinefmSpace.md),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<SleepTimerMode>(
-              value: current,
-              isExpanded: expand,
-              dropdownColor: c.surfaceRaised,
-              borderRadius: BorderRadius.circular(LinefmMetrics.radiusPopover),
-              iconEnabledColor: c.muted,
-              style: LinefmText.listMeta.copyWith(color: c.text),
-              onChanged: (m) {
-                if (m != null) unawaited(_choose(m));
-              },
-              items: <DropdownMenuItem<SleepTimerMode>>[
-                for (final m in presets)
-                  DropdownMenuItem<SleepTimerMode>(
-                    value: m,
-                    enabled: m is! SleepTimerEndOfSong || endOfSongOk,
-                    child: Text(label(m)),
-                  ),
-              ],
+      child: FocusRing(
+        borderRadius: LinefmMetrics.radiusLogo,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.surfaceRaised,
+            border: Border.all(color: c.line),
+            borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: LinefmSpace.md),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<SleepTimerMode>(
+                value: current,
+                isExpanded: expand,
+                dropdownColor: c.surfaceRaised,
+                borderRadius: BorderRadius.circular(
+                  LinefmMetrics.radiusPopover,
+                ),
+                iconEnabledColor: c.muted,
+                style: LinefmText.listMeta.copyWith(color: c.text),
+                onChanged: (m) {
+                  if (m != null) unawaited(_choose(m));
+                },
+                items: <DropdownMenuItem<SleepTimerMode>>[
+                  for (final m in presets)
+                    DropdownMenuItem<SleepTimerMode>(
+                      value: m,
+                      enabled: m is! SleepTimerEndOfSong || endOfSongOk,
+                      child: Text(label(m)),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

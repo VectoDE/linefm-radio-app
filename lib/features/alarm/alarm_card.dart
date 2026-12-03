@@ -219,37 +219,42 @@ class _StationPicker extends ConsumerWidget {
           width: math.min(box.maxWidth, 200),
           child: Semantics(
             label: l10n.alarmStation,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.surfaceRaised,
-                border: Border.all(color: c.line),
-                borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: LinefmSpace.md),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: fallback.slug,
-                    isExpanded: true,
-                    dropdownColor: c.surfaceRaised,
-                    borderRadius: BorderRadius.circular(
-                      LinefmMetrics.radiusPopover,
-                    ),
-                    iconEnabledColor: c.muted,
-                    style: LinefmText.listMeta.copyWith(color: c.text),
-                    onChanged: (s) {
-                      if (s != null) onChanged(s);
-                    },
-                    items: <DropdownMenuItem<String>>[
-                      for (final s in stations)
-                        DropdownMenuItem<String>(
-                          value: s.slug,
-                          child: Text(
-                            s.displayName,
-                            overflow: TextOverflow.ellipsis,
+            child: FocusRing(
+              borderRadius: LinefmMetrics.radiusLogo,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.surfaceRaised,
+                  border: Border.all(color: c.line),
+                  borderRadius: BorderRadius.circular(LinefmMetrics.radiusLogo),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LinefmSpace.md,
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: fallback.slug,
+                      isExpanded: true,
+                      dropdownColor: c.surfaceRaised,
+                      borderRadius: BorderRadius.circular(
+                        LinefmMetrics.radiusPopover,
+                      ),
+                      iconEnabledColor: c.muted,
+                      style: LinefmText.listMeta.copyWith(color: c.text),
+                      onChanged: (s) {
+                        if (s != null) onChanged(s);
+                      },
+                      items: <DropdownMenuItem<String>>[
+                        for (final s in stations)
+                          DropdownMenuItem<String>(
+                            value: s.slug,
+                            child: Text(
+                              s.displayName,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -14,6 +14,7 @@ import 'package:linefm_radio/features/player/player_actions.dart';
 import 'package:linefm_radio/features/player/player_schedule.dart';
 import 'package:linefm_radio/features/player/player_strings.dart';
 import 'package:linefm_radio/features/player/player_view.dart';
+import 'package:linefm_radio/features/settings/platform_info.dart';
 import 'package:linefm_radio/features/settings/sleep_timer_row.dart';
 import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/platform/airplay_button.dart';
@@ -194,6 +195,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       ),
       strings: strings,
       embedded: embedded,
+      television: ref.watch(platformInfoProvider).isTelevision,
       topInset: topInset,
       bottomInset: bottomInset,
       onTogglePlayback: () => actions.togglePlayback().ignore(),

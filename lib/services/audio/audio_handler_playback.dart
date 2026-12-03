@@ -15,6 +15,16 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
       // loading. Starting it now would play the old station under the UI of
       // the new one.
       if (gen != _generation) return;
+      // Starting playback takes the audio focus again (just_audio activates
+      // the audio session on every play). Android grants it without ever
+      // ending an earlier duck, so a duck from before (the alarm tone, a
+      // navigation prompt) would keep the new stream at a fraction of its
+      // volume for good.
+      if (_ducked) {
+        _ducked = false;
+        await _applyVolume();
+        if (gen != _generation) return;
+      }
       await _player.play();
     } on Object catch (e) {
       if (gen == _generation) _onFailure('$e');

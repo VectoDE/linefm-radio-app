@@ -292,7 +292,11 @@ void main() {
 
     test('exit restores the custom bar and maximised bounds', () async {
       final prefs = await _prefs(<String, Object>{..._consent});
-      final window = WindowManagerDesktopWindow(prefs, windowManager: wm);
+      final window = WindowManagerDesktopWindow(
+        prefs,
+        windowManager: wm,
+        isLinux: false,
+      );
       await window.init(closeToTray: true);
       // Normal window was maximised before entering the mini window.
       wm.maximized = true;

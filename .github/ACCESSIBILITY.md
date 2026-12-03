@@ -89,15 +89,15 @@ These items are open and not fixed.
 
 | Area | Gap | Reference |
 |---|---|---|
-| All platforms | Spoken output not fully tested with real screen readers. TalkBack ran on the Android emulator and focuses the app; a swipe walkthrough could not be driven remotely. VoiceOver and NVDA are not tested. Labels in the accessibility tree are covered by tests and confirmed on the emulator. Report: [Device tests](../docs/DEVICE-TESTS.md) (German) | [Release checklist](../docs/RELEASE-CHECKLIST.md), B10 (German) |
+| All platforms | Spoken output not fully tested with real screen readers. TalkBack ran on the Android emulator and focuses the app; a swipe walkthrough could not be driven remotely. VoiceOver and NVDA are not tested. Labels in the accessibility tree are covered by tests and confirmed on the emulator. Report: [Device tests](../docs/en/device-tests.md) | [Release checklist](../docs/RELEASE-CHECKLIST.md), B10 (German) |
 | Desktop | The buttons of the custom title bar (minimize, maximize, close) cannot be reached with Tab. This is deliberate and a test pins it. Whether window actions work reliably from the keyboard through the system menu has not been checked. | Open, to be checked |
 | Windows installer | The UI has screen reader labels in code. It has not been checked with Windows UI Automation or NVDA. | Open |
 | Desktop, Settings | At a window width of 880, the label "Systemsprache" breaks in the middle of the word. | Open |
-| Web | Zoom to 400 percent without horizontal scrolling is not fully checked. | [Statement](../docs/ACCESSIBILITY.md) (German) |
-| Web | Tabbing past the end of the page briefly lands focus on unlabeled Flutter elements. | [Statement](../docs/ACCESSIBILITY.md) (German) |
-| App | A red heart icon in the light theme has about 4.2:1. That is enough for controls (3:1), not for text. | [Statement](../docs/ACCESSIBILITY.md) (German) |
-| Radio alarm | The alarm rings on time on the emulator, also in light Doze. The system dialogs of the alarm have not been checked with a screen reader. | [Device tests](../docs/DEVICE-TESTS.md) (German) |
-| Android, 200 % font | At 200 % system font size the bottom navigation labels run into each other without spacing. Long titles are cut off or scroll. | [Device tests](../docs/DEVICE-TESTS.md) (German) |
+| Web | Zoom to 400 percent without horizontal scrolling is not fully checked. | [Statement](../docs/en/accessibility.md) |
+| Web | Tabbing past the end of the page briefly lands focus on unlabeled Flutter elements. | [Statement](../docs/en/accessibility.md) |
+| App | A red heart icon in the light theme has about 4.2:1. That is enough for controls (3:1), not for text. | [Statement](../docs/en/accessibility.md) |
+| Radio alarm | The alarm rings on time on the emulator, also in light Doze. The system dialogs of the alarm have not been checked with a screen reader. | [Device tests](../docs/en/device-tests.md) |
+| Android, 200 % font | At 200 % system font size the bottom navigation labels run into each other without spacing. Long titles are cut off or scroll. | [Device tests](../docs/en/device-tests.md) |
 | Live stream | There are no captions and no transcripts for spoken content. The programme comes from laut.fm and the stations. | none |
 
 ### How we test
@@ -105,7 +105,7 @@ These items are open and not fixed.
 - On every proposed change, every push to `main` and weekly: the `a11y.yml` workflow builds the web version and runs axe-core with the WCAG 2.0 to 2.2 tags (A, AA, AAA) and best practices. The run fails on any violation of any level and on any view it cannot reach. Checks axe cannot decide appear in the report and need a manual verdict.
 - In the regular test suite: contrast, semantics and golden tests.
 - A Windows integration test in CI is open and not on `main` yet. After the merge it checks the title bar in a real window, not accessibility as a whole.
-- By hand before each release: keyboard walkthrough, zoom, screen reader spot check ([release checklist](../docs/RELEASE-CHECKLIST.md), B7 and B10, German). This manual check has not been run yet.
+- By hand before each release: keyboard walkthrough, zoom, screen reader spot check ([release checklist](../docs/en/release-checklist.md), B7 and B10). This manual check has not been run yet.
 
 Automatic tools find only part of the problems. A green axe run tells you nothing about screen reader use or readability.
 
@@ -120,6 +120,6 @@ A single person maintains this project. Replies usually come within a week, with
 
 ### More
 
-- [Accessibility statement (draft, German)](../docs/ACCESSIBILITY.md) with the full state
-- [Release checklist (German)](../docs/RELEASE-CHECKLIST.md)
+- [Accessibility statement (draft)](../docs/en/accessibility.md) with the full state
+- [Release checklist](../docs/en/release-checklist.md)
 - [Contributing](../CONTRIBUTING.md)

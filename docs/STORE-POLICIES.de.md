@@ -26,7 +26,7 @@ Diese Liste ist für den Kunden und den Betreiber gedacht. Sie dient als Vorlage
 - Support-Kontakt in jedem Store: support@linefm.de und eine Seite `/support/` (Deutsch und Englisch) in der Web-App.
 - Der Signaturschlüssel des Updaters ist das Secret `UPDATER_ED25519_PRIVATE_KEY` in der Umgebung `release`.
 - Der Kunde hat die Vereinbarung mit laut.fm und verwahrt sie selbst. Wo ein Store nach Inhaltsrechten fragt, steht es unten beim Eintrag.
-- Die Flathub-Domain-Bestätigung läuft über einen DNS-TXT-Eintrag `_flathub.linefm.de`, den der Kunde zum Livegang setzt (siehe [FLATHUB-DOMAINBESTAETIGUNG.md](FLATHUB-DOMAINBESTAETIGUNG.md)).
+- Die Flathub-Domain-Bestätigung läuft über einen DNS-TXT-Eintrag `_flathub.linefm.de`, den der Kunde zum Livegang setzt (siehe [FLATHUB-DOMAIN-VERIFICATION.md](FLATHUB-DOMAIN-VERIFICATION.md)).
 
 <a id="aktualitaet"></a>**Aktualität:** Der Workflow `.github/workflows/store-policy-watch.yml` prüft einmal im Monat jede verlinkte Seite (erreichbar, Text geändert) und legt bei einer Änderung ein Ticket an. Nach dem Durchsehen die Vergleichsbasis mit `python3 tool/check_store_policy_links.py --update-baseline` erneuern und die betroffenen Einträge und Daten hier und in der englischen Fassung anpassen.
 

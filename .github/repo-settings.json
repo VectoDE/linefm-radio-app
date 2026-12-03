@@ -1,0 +1,36 @@
+{
+  "description": "LINEFM Radio – die App zum Live-Hören der LINEFM-Sender für Android, iOS, Web, Windows, macOS und Linux",
+  "homepage": "https://vectode.github.io/linefm-radio-app/",
+  "topics": [
+    "android",
+    "android-auto",
+    "audio-streaming",
+    "chromecast",
+    "dart",
+    "desktop",
+    "flutter",
+    "internet-radio",
+    "ios",
+    "laut-fm",
+    "radio",
+    "web",
+    "webradio"
+  ],
+  "flags": {
+    "has_issues": true,
+    "has_discussions": true,
+    "has_wiki": true,
+    "has_projects": true,
+    "archived": false,
+    "private": false,
+    "allow_merge_commit": true,
+    "allow_squash_merge": true,
+    "allow_rebase_merge": false,
+    "allow_auto_merge": true,
+    "delete_branch_on_merge": true
+  },
+  "rulesets": ["main-schutz", "release-tags"],
+  "milestones": ["0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9"],
+  "discussion_categories": ["Announcements", "General", "Ideas", "Q&A", "Show and tell"],
+  "min_pinned_issues": 0
+}

@@ -17,12 +17,12 @@ flowchart LR
     GR -.-> AP[Apple, zurückgestellt]
 ```
 
-- Jeder Merge auf `main` erzeugt eine signierte Vorabversion: `0.1.0`, danach `0.1.1`, `0.1.2` und so weiter; ein geschlossener Meilenstein `0.N` hebt auf `0.N.0`, nur noch Betreiberaufgaben offen ergibt erst ab `0.9.x` `1.0.0-rc.N` (davor bleibt es bei 0.x, die Zusammenfassung des Laufs nennt den Grund), `1.0.0` folgt nur auf einen Release-Kandidaten.
+- Jeder Merge auf `main` erzeugt eine signierte Vorabversion: `0.1.0`, danach `0.1.1`, `0.1.2` und so weiter. Ein geschlossener Meilenstein `0.N` hebt auf `0.N.0`. Sind nur noch Betreiberaufgaben offen, folgt `1.0.0-rc.N`, aber erst ab `0.9.x`; davor bleibt es bei 0.x, und die Zusammenfassung des Laufs nennt den Grund. `1.0.0` folgt nur auf einen Release-Kandidaten.
 - Ohne Android-Upload-Schlüssel bricht das Release ab, eine unsignierte APK wird nie veröffentlicht.
 - Montags um 05:00 UTC läuft der Workflow zusätzlich. Er veröffentlicht nur, wenn sich `main` seit dem letzten Release geändert hat; ein Commit mit Release-Tag wird übersprungen. So kommt ein Merge doch noch heraus, dessen eigener Release-Lauf fehlgeschlagen ist oder abgebrochen wurde.
 - Bevor signiert wird, öffnet `tool/release/check_artifact_versions.py` die Dateien für Web, Windows, Linux und Android und prüft, ob jede die Version des Tags trägt (Build-Name, Build-Nummer, `APP_VERSION`). Weicht eine ab, bricht das Release ab.
 - Vorabversionen gehen in keinen Store und nicht ins Web. Das passiert erst ab `1.0.0`, nach Freigabe des Betreibers.
-- Jede Store-Pipeline läuft nur, wenn ihre Secrets gesetzt sind, und überspringt sonst sauber ([Secrets](../secrets.md)).
+- Jede Store-Pipeline läuft nur, wenn ihre Secrets gesetzt sind, und wird sonst ohne Fehler übersprungen ([Secrets](../secrets.md)).
 - Jede Release-Datei hat eine Prüfsumme, eine GitHub-Attestierung und eine cosign-Signatur.
 - Titel jedes Änderungsvorschlags folgen Conventional Commits (`typ(bereich): beschreibung`), `feat` und `fix` brauchen zusätzlich einen Abschnitt `## Versionshinweis` mit einem deutschen Satz für Nutzer. Der Workflow `pr-meta.yml` prüft beides. Die Release Notes beginnen mit diesen Hinweisen, gruppiert nach Neu, Verbessert, Behoben und Sicherheit; ohne Hinweis steht die Beschreibung aus dem Titel dort.
 - Die Hinweise gehören zu den Änderungen im Bereich des Releases: Maßgeblich sind die Merge-Commits zwischen dem letzten Tag und dem neuen Stand, nicht die Uhrzeit des Merges (GitHub stempelt den Merge einen Moment später als den Commit, sonst stünde der letzte Hinweis im nächsten Release noch einmal). Den Eintrag für `CHANGELOG.md` schreibt `tool/release/changelog.py` und legt die fortgeschriebene Datei als Artefakt `changelog` am Lauf ab, weil der Workflow nicht auf `main` pushen darf.

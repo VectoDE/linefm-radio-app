@@ -190,7 +190,7 @@ Geprüft gegen den Code auf `main` und Lauf [46189552844](https://github.com/Vec
 | 10 | erledigt | Lighthouse Best Practices 77 → 100 (mobil und Desktop) |
 | 11 | erledigt | Hintergrund des Miniplayers in eigener `RepaintBoundary` (`lib/features/mini_player/mini_player.dart`), wird beim Scrollen nicht neu gezeichnet |
 
-English: bottlenecks 1, 3, 5, 6, 8, 10 and 11 are done with the evidence above, 2 and 7 are done with a remainder (idle CPU on a GPU-less runner; server-side brotli at go-live), 4 is implemented (preconnect to the laut.fm stream hosts only with the separate opt-in "preload streams", off by default), 9 stays open.
+English: bottlenecks 1, 3, 5, 6, 8, 10 and 11 are done with the evidence above, 2 and 7 are done with a remainder (idle CPU on a GPU-less runner; server-side brotli at go-live), 4 is implemented (preconnect to the laut.fm stream hosts only with the separate opt-in "preload streams", off by default), and 9 is done as well.
 
 ## Nachmessung Lauf 46256647085
 

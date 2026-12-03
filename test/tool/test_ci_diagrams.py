@@ -100,13 +100,13 @@ class ViewTest(unittest.TestCase):
 class RenderTest(unittest.TestCase):
     def test_markers_replaced_and_idempotent(self) -> None:
         wfs = [_workflow()]
-        doc = cd.CI_DOC_TEMPLATE.replace(
-            "<!-- ci-diagrams:de:start -->\n", "<!-- ci-diagrams:de:start -->\nold\n"
-        )
-        d1 = cd.render(doc, wfs)
-        self.assertNotIn("old", d1)
-        self.assertIn("```mermaid", d1)
-        self.assertEqual(d1, cd.render(d1, wfs))
+        for lang in ("de", "en"):
+            start = f"<!-- ci-diagrams:{lang}:start -->\n"
+            doc = cd.CI_DOC_TEMPLATES[lang].replace(start, start + "old\n")
+            d1 = cd.render(doc, wfs, lang)
+            self.assertNotIn("old", d1)
+            self.assertIn("```mermaid", d1)
+            self.assertEqual(d1, cd.render(d1, wfs, lang))
 
     def test_readme_overview_replaced_and_idempotent(self) -> None:
         wfs = [_workflow()]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate Mermaid diagrams of the CI/CD pipeline from .github/workflows.
 
-The diagrams are written between markers into docs/CI.md (four views, German
-first, then English). A compact overview of view a) is also written into
+The diagrams are written between markers into docs/CI.md (German) and
+docs/en/ci.md (English), four views each. A compact overview of view a) is also written into
 README.md (German) and README.en.md (English):
 
   a) triggers -> workflows
@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_DIR = ROOT / ".github" / "workflows"
-CI_DOC = ROOT / "docs" / "CI.md"
+CI_DOCS = {"de": ROOT / "docs" / "CI.md", "en": ROOT / "docs" / "en" / "ci.md"}
 README_DOCS = {"de": ROOT / "README.md", "en": ROOT / "README.en.md"}
 
 
@@ -693,20 +693,24 @@ def doc_block(wfs: list[Workflow], lang: str) -> str:
     return "\n".join(parts)
 
 
-CI_DOC_TEMPLATE = """# CI und Releases
+CI_DOC_TEMPLATES = {
+    "de": """# CI und Releases
 
 Diese Seite wird aus `.github/workflows/` erzeugt: `python3 tool/ci_diagrams.py`. Die CI prüft mit `--check`, dass sie aktuell ist. Bitte nur außerhalb der Markierungen von Hand ändern.
 
 <!-- ci-diagrams:de:start -->
 <!-- ci-diagrams:de:end -->
+""",
+    "en": """# CI and releases
 
-## English
+German original: [CI.md](../CI.md).
 
 This page is generated from `.github/workflows/` by `python3 tool/ci_diagrams.py`; CI runs it with `--check`. Edit only outside the markers.
 
 <!-- ci-diagrams:en:start -->
 <!-- ci-diagrams:en:end -->
-"""
+""",
+}
 
 
 def replace_between(text: str, marker: str, body: str, where: str) -> str:
@@ -717,16 +721,15 @@ def replace_between(text: str, marker: str, body: str, where: str) -> str:
     return pattern.sub(lambda _: f"{start}\n{body}\n{end}", text, count=1)
 
 
-def render(ci_doc: str, wfs: list[Workflow]) -> str:
-    for lang in ("de", "en"):
-        ci_doc = replace_between(ci_doc, f"ci-diagrams:{lang}", doc_block(wfs, lang), "docs/CI.md")
-    return ci_doc
+def render(ci_doc: str, wfs: list[Workflow], lang: str = "de") -> str:
+    where = CI_DOCS[lang].relative_to(ROOT).as_posix()
+    return replace_between(ci_doc, f"ci-diagrams:{lang}", doc_block(wfs, lang), where)
 
 
 def readme_block(wfs: list[Workflow], lang: str) -> str:
     note = {
         "de": "Welche Workflow-Datei bei welchem Auslöser läuft (Stern: nur bei passenden Pfaden). Details je Workflow, der Weg bis in die Stores und die Artefakte je Plattform stehen in [docs/CI.md](docs/CI.md).",
-        "en": "Which workflow file runs on which trigger (star: only when matching paths change). Details per workflow, the path to the stores and the artifacts per platform are in [docs/CI.md](docs/CI.md) (German, with an English part).",
+        "en": "Which workflow file runs on which trigger (star: only when matching paths change). Details per workflow, the path to the stores and the artifacts per platform are in [docs/en/ci.md](docs/en/ci.md).",
     }[lang]
     return "\n".join([note, "", fence(view_triggers(wfs, lang, compact=True))])
 
@@ -740,8 +743,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail if generated sections are stale")
     args = parser.parse_args(argv)
     wfs = load_workflows()
-    old = CI_DOC.read_text(encoding="utf-8") if CI_DOC.exists() else CI_DOC_TEMPLATE
-    targets = [(CI_DOC, old, render(old, wfs))]
+    targets: list[tuple[Path, str, str]] = []
+    for lang, doc in CI_DOCS.items():
+        old = doc.read_text(encoding="utf-8") if doc.exists() else CI_DOC_TEMPLATES[lang]
+        targets.append((doc, old, render(old, wfs, lang)))
     for lang, path in README_DOCS.items():
         text = path.read_text(encoding="utf-8")
         targets.append((path, text, render_readme(text, wfs, lang)))
@@ -754,6 +759,7 @@ def main(argv: list[str] | None = None) -> int:
         print("CI diagrams are up to date.")
         return 0
     for path, new in stale:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new, encoding="utf-8", newline="\n")
         print(f"updated {path.relative_to(ROOT).as_posix()}")
     return 0

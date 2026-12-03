@@ -18,8 +18,6 @@ class FocusScrollIntoView extends StatefulWidget {
 }
 
 class _FocusScrollIntoViewState extends State<FocusScrollIntoView> {
-  FocusNode? _last;
-
   @override
   void initState() {
     super.initState();
@@ -33,15 +31,11 @@ class _FocusScrollIntoViewState extends State<FocusScrollIntoView> {
   }
 
   void _onFocusChange() {
-    final node = FocusManager.instance.primaryFocus;
-    if (node == null || identical(node, _last)) return;
-    _last = node;
     // Pointer and touch focus stays where the user put it.
     if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
       return;
     }
-    final target = node.context;
-    // A primary focus is always attached to a mounted widget.
+    final target = FocusManager.instance.primaryFocus?.context;
     if (target == null || Scrollable.maybeOf(target) == null) return;
     // Instant: no extra motion for keyboard users.
     Scrollable.ensureVisible(target);

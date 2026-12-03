@@ -93,16 +93,33 @@ void main() {
     final revealed = Completer<void>();
     pendingWindowReveal = revealed.future;
     final host = FeatureHost();
+    var show = true;
     await tester.pumpWidget(
-      host.app(const LoaderGate(child: Text('content')), scaffold: false),
+      host.app(
+        StatefulBuilder(
+          key: const Key('gate-host'),
+          builder: (context, setState) => show
+              ? const LoaderGate(child: Text('content'))
+              : const SizedBox(),
+        ),
+        scaffold: false,
+      ),
     );
     await tester.pump();
-    // The reveal queues the fade-out for after the next frame ...
+    final element = tester.element(find.byKey(const Key('gate-host')));
+    // This callback is registered first, so it runs before the gate's own
+    // fade-out callback in the next frame and unmounts the gate.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      show = false;
+      element.markNeedsBuild();
+      element.owner!.buildScope(element);
+      element.owner!.finalizeTree();
+    });
+    // The reveal queues the fade-out for after the next frame.
     revealed.complete();
-    await tester.pump(Duration.zero);
-    // ... and the gate leaves in that very frame.
-    await tester.pumpWidget(host.app(const SizedBox(), scaffold: false));
+    await tester.idle();
     await tester.pump();
+    expect(find.text('content'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

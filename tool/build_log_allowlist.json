@@ -140,5 +140,257 @@
     "job": "Android",
     "expires": "2027-02-28",
     "reason": "Kotlin Gradle plugin deprecation from the Flutter template (android.builtInKotlin=false) and third-party plugins that still apply KGP (alarm, audio_service, audio_session, file_selector_android, flutter_chrome_cast, home_widget). Resolves when these plugins move to built-in Kotlin."
+  },
+  {
+    "pattern": "(^|\\])npm/@fortawesome/fontawesome\\-free has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (a direct dependency of @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.5 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/@upsetjs/venn\\.js has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by mermaid under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.7 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/aria\\-hidden has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by react-aria under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.1 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/color\\-name has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by color-string under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.3 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/cytoscape\\-cose\\-bilkent has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by mermaid under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/cytoscape\\-fcose has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by mermaid under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-axis has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-brush has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-chord has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-color has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-dispatch has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.6 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-drag has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.7 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-dsv has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.9 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-ease has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.7 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-fetch has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.6 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-interpolate has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.9 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-path has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-polygon has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-quadtree has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-random has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.7 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-sankey has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by mermaid under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 1.7 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-scale\\-chromatic has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-time has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.7 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-timer has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.7 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-transition has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/d3\\-zoom has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3 under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/escalade has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by yargs under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.9 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/get\\-caller\\-file has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by yargs under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.1 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/hachure\\-fill has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by roughjs under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/import\\-meta\\-resolve has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by @mermaid-js/mermaid-cli, a dev dependency, and by @iconify/utils below it). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/internmap has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3-array under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/khroma has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by mermaid under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/layout\\-base has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by cose-base under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/path\\-data\\-parser has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by roughjs under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/points\\-on\\-curve has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by roughjs under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/points\\-on\\-path has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by roughjs under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/robust\\-predicates has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by delaunator under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.8 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/roughjs has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by mermaid under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/rw has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by d3-dsv under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 1.9 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])npm/safer\\-buffer has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the Mermaid diagram check in tool/mermaid (pulled in by iconv-lite under @mermaid-js/mermaid-cli, a dev dependency). OpenSSF Scorecard 2.1 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])pip/ghp\\-import has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the documentation site build in tool/docs_site/requirements.txt (pulled in by mkdocs, hash-pinned). OpenSSF Scorecard 2.9 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
+  },
+  {
+    "pattern": "(^|\\])pip/mergedeep has an OpenSSF Scorecard of [0-9.]+, which is less than this repository's threshold of 3\\.$",
+    "job": "^Dependency review$",
+    "expires": "2027-03-31",
+    "reason": "Transitive dependency of the documentation site build in tool/docs_site/requirements.txt (pulled in by mkdocs, hash-pinned). OpenSSF Scorecard 2 (below 3) when it was added; it only runs in CI for the docs and never ships in the app. Vulnerability and license checks of the dependency review still apply. Re-check the score at expiry and drop the entry once it reaches 3 or the package leaves the tree."
   }
 ]

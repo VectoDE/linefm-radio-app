@@ -453,11 +453,11 @@ jobs:
           fail-on-severity: high
           fail-on-scopes: runtime
           comment-summary-in-pr: never
-          # The OpenSSF Scorecard of each added package is only informational and
-          # emits a warning per package under 3, which the zero-warning rule counts as
-          # red. The new packages are documentation build tools, none ships in the app;
-          # vulnerabilities and licenses are still enforced above.
-          show-openssf-scorecard: false
+          # Shows the OpenSSF Scorecard of each added package. A score under 3 is a
+          # warning, which the zero-warning log gate counts as red; accepted
+          # packages are listed one by one with reason and expiry date in
+          # tool/build_log_allowlist.json.
+          show-openssf-scorecard: true
           deny-licenses: AGPL-3.0-only, AGPL-3.0-or-later, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, SSPL-1.0, EUPL-1.2, CC-BY-NC-4.0, CC-BY-NC-SA-4.0
           # These packages carry permissive licenses (material_ui BSD-3-Clause,
           # the others MIT; pub.dev and their LICENSE files), but the dependency

@@ -19,6 +19,8 @@ flowchart LR
 
 - Jeder Merge auf `main` erzeugt eine signierte Vorabversion: `0.1.0`, danach `0.1.1`, `0.1.2` und so weiter; ein geschlossener Meilenstein `0.N` hebt auf `0.N.0`, nur noch Betreiberaufgaben offen ergibt erst ab `0.9.x` `1.0.0-rc.N` (davor bleibt es bei 0.x, die Zusammenfassung des Laufs nennt den Grund), `1.0.0` folgt nur auf einen Release-Kandidaten.
 - Ohne Android-Upload-Schlüssel bricht das Release ab, eine unsignierte APK wird nie veröffentlicht.
+- Montags um 05:00 UTC läuft der Workflow zusätzlich. Er veröffentlicht nur, wenn sich `main` seit dem letzten Release geändert hat; ein Commit mit Release-Tag wird übersprungen. So kommt ein Merge doch noch heraus, dessen eigener Release-Lauf fehlgeschlagen ist oder abgebrochen wurde.
+- Bevor signiert wird, öffnet `tool/release/check_artifact_versions.py` die Dateien für Web, Windows, Linux und Android und prüft, ob jede die Version des Tags trägt (Build-Name, Build-Nummer, `APP_VERSION`). Weicht eine ab, bricht das Release ab.
 - Vorabversionen gehen in keinen Store und nicht ins Web. Das passiert erst ab `1.0.0`, nach Freigabe des Betreibers.
 - Jede Store-Pipeline läuft nur, wenn ihre Secrets gesetzt sind, und überspringt sonst sauber ([Secrets](../secrets.md)).
 - Jede Release-Datei hat eine Prüfsumme, eine GitHub-Attestierung und eine cosign-Signatur.

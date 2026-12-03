@@ -10,11 +10,13 @@ import 'package:http/testing.dart';
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/update/update_policy.dart';
 import 'package:linefm_radio/core/update/update_service.dart';
+import 'package:linefm_radio/domain/app_settings.dart';
 import 'package:linefm_radio/features/update/update_controller.dart';
 import 'package:linefm_radio/features/update/update_notices.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/update/update_signing_fixture.dart';
+import '../../support/in_memory_prefs_store.dart';
 import '../feature_host.dart';
 
 const String _dl =
@@ -76,9 +78,17 @@ MockClient _github() => MockClient((r) async {
 void main() {
   late List<String> launched;
 
-  FeatureHost host({List<Override> extra = const <Override>[]}) {
+  FeatureHost host({
+    List<Override> extra = const <Override>[],
+    bool autoInstall = false,
+  }) {
     launched = <String>[];
+    final prefs = InMemoryPrefsStore();
+    unawaited(
+      prefs.writeSettings(AppSettings(autoInstallUpdates: autoInstall)),
+    );
     return FeatureHost(
+      prefs: prefs,
       config: const AppConfig(appVersion: '0.2.0', updaterEnabled: true),
       extra: <Override>[
         updateTargetProvider.overrideWithValue(DesktopTarget.windows),
@@ -187,6 +197,48 @@ void main() {
           .phase,
       UpdatePhase.ready,
     );
+  });
+
+  testWidgets('automatic install: notice, "Not now" keeps the download', (
+    tester,
+  ) async {
+    final controller = await pump(tester, host(autoInstall: true));
+    await tester.runAsync(() => controller.checkNow(manual: false));
+    await settle(tester);
+    expect(find.text('LINEFM Radio 0.3.0 is available.'), findsNothing);
+    expect(
+      find.text(
+        'LINEFM Radio 0.3.0 is about to install. '
+        'The app closes briefly for it.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Not now'));
+    await tester.pump();
+    final state = ProviderScope.containerOf(tester.element(find.text('body')))
+        .read(updateControllerProvider);
+    expect(state.phase, UpdatePhase.ready);
+    expect(state.automatic, isFalse);
+    expect(launched, isEmpty);
+  });
+
+  testWidgets('automatic install starts the installer after the notice', (
+    tester,
+  ) async {
+    final controller = await pump(
+      tester,
+      host(
+        autoInstall: true,
+        extra: <Override>[
+          updateAutoInstallDelayProvider.overrideWithValue(
+            const Duration(milliseconds: 30),
+          ),
+        ],
+      ),
+    );
+    await tester.runAsync(() => controller.checkNow(manual: false));
+    await settle(tester);
+    expect(launched, hasLength(1));
   });
 
   testWidgets('"Check now" stays in the settings: no notice for the find', (

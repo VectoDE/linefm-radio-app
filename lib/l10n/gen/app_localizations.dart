@@ -1922,6 +1922,30 @@ abstract class AppLocalizations {
   /// **'Releases auf GitHub öffnen'**
   String get updateOpenReleases;
 
+  /// No description provided for @updateAutoInstallTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Updates automatisch installieren'**
+  String get updateAutoInstallTitle;
+
+  /// No description provided for @updateAutoInstallBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Versionen werden im Hintergrund geladen und geprüft. Nach einem kurzen Hinweis startet der Installer. Ohne gültige Signatur wird nichts installiert.'**
+  String get updateAutoInstallBody;
+
+  /// No description provided for @updateAutoInstallNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'LINEFM Radio {version} wird gleich installiert. Die App schließt dafür kurz.'**
+  String updateAutoInstallNotice(String version);
+
+  /// No description provided for @updateAutoInstallCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht jetzt'**
+  String get updateAutoInstallCancel;
+
   /// No description provided for @scheduleTitle.
   ///
   /// In de, this message translates to:

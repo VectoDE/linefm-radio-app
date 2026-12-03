@@ -11,6 +11,7 @@ import 'package:linefm_radio/l10n/gen/app_localizations.dart';
 import 'package:linefm_radio/ui/theme/tokens.dart';
 import 'package:linefm_radio/ui/theme/typography.dart';
 import 'package:linefm_radio/ui/widgets/named_dialog.dart';
+import 'package:linefm_radio/ui/widgets/settings_switch.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Status line of the updater in the user's language.
@@ -74,8 +75,8 @@ Future<void> confirmAndInstallUpdate(
   await ref.read(updateControllerProvider.notifier).install();
 }
 
-/// Settings block "Updates": channel, "Check now", status, download and
-/// skip. With the updater off, desktop builds show a link to the releases.
+/// Settings block "Updates": automatic installs, channel, "Check now",
+/// status, download and skip. With the updater off, desktop builds show a link to the releases.
 class UpdateSection extends ConsumerWidget {
   const UpdateSection({super.key});
 
@@ -125,6 +126,19 @@ class UpdateSection extends ConsumerWidget {
             Text(
               l10n.updateBody,
               style: LinefmText.settingCopy.copyWith(color: c.muted),
+            ),
+            SettingsSwitch(
+              title: l10n.updateAutoInstallTitle,
+              subtitle: l10n.updateAutoInstallBody,
+              value: ref.watch(
+                settingsProvider.select((s) => s.autoInstallUpdates),
+              ),
+              onChanged: (v) {
+                if (!v) controller.cancelAutoInstall();
+                ref
+                    .read(settingsProvider.notifier)
+                    .update((s) => s.copyWith(autoInstallUpdates: v));
+              },
             ),
             const SizedBox(height: LinefmSpace.md),
             Semantics(

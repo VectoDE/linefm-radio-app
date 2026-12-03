@@ -30,6 +30,12 @@ final updateLauncherProvider =
       (ref) => platform.launchInstaller,
     );
 
+/// Time between the automatic-install notice and the installer start;
+/// shortened in tests.
+final updateAutoInstallDelayProvider = Provider<Duration>(
+  (ref) => UpdateController.autoInstallNotice,
+);
+
 /// Overrides main() adds for the updater (GitHub releases of this
 /// repository only). Store builds compile with UPDATER_ENABLED=false and get
 /// none: no client, no request. The client is created with the first use and
@@ -85,17 +91,34 @@ class UpdateState {
   /// Path of the verified installer (ready).
   final String? path;
 
-  /// Found by the background check, not by "Check now".
+  /// Found by the background check, not by "Check now". In [UpdatePhase.ready]
+  /// it means the automatic install is pending: it starts after
+  /// [UpdateController.autoInstallNotice] unless the user cancels it.
   final bool automatic;
 }
 
-/// Checks at start and every 12 hours. Nothing is downloaded or installed
-/// on its own: the user agrees to the download, then confirms the install.
+/// Checks at start and every 12 hours.
+///
+/// With "Install updates automatically" on (the default), a release found by
+/// the background check is downloaded and verified on its own; after a
+/// notice of [autoInstallNotice] the installer starts unless the user
+/// cancels. This only ever runs in direct-download builds: without the
+/// compiled-in updater, a desktop target and the service the controller
+/// stays [UpdatePhase.inactive]. The install is reachable only through a
+/// finished [download], which fails closed when the Ed25519 signature of
+/// SHA256SUMS.txt is missing or wrong, or the checksum does not match.
+///
+/// With the switch off, or after "Check now", the user agrees to the
+/// download and confirms the install.
 class UpdateController extends Notifier<UpdateState> {
   static const Duration firstCheckDelay = Duration(seconds: 20);
   static const Duration interval = Duration(hours: 12);
 
+  /// Time between the notice and the start of an automatic install.
+  static const Duration autoInstallNotice = Duration(seconds: 15);
+
   Timer? _timer;
+  Timer? _installTimer;
   bool _busy = false;
   UpdateCandidate? _candidate;
 
@@ -125,7 +148,10 @@ class UpdateController extends Notifier<UpdateState> {
         _running != null &&
         ref.watch(updateTargetProvider) != null &&
         ref.watch(updateServiceProvider) != null;
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(() {
+      _timer?.cancel();
+      _installTimer?.cancel();
+    });
     if (!active) return const UpdateState(UpdatePhase.inactive);
     _timer = Timer(firstCheckDelay, _scheduled);
     return const UpdateState(UpdatePhase.idle);
@@ -179,11 +205,18 @@ class UpdateController extends Notifier<UpdateState> {
     } finally {
       _busy = false;
     }
+    if (!manual &&
+        state.phase == UpdatePhase.available &&
+        ref.read(settingsProvider).autoInstallUpdates) {
+      await download(automatic: true);
+    }
   }
 
-  /// Downloads and verifies the offered release. Call only after the user
-  /// agreed; the installer is not started here.
-  Future<void> download() async {
+  /// Downloads and verifies the offered release. Called after the user
+  /// agreed, or by the background check with [automatic] when automatic
+  /// installs are on; then the install is scheduled after
+  /// [autoInstallNotice]. The installer is not started here.
+  Future<void> download({bool automatic = false}) async {
     final service = ref.read(updateServiceProvider);
     final candidate = _candidate;
     if (_busy ||
@@ -217,12 +250,45 @@ class UpdateController extends Notifier<UpdateState> {
         UpdatePhase.ready,
         version: candidate.version,
         path: path,
+        automatic: automatic,
       );
+      if (automatic) {
+        _installTimer?.cancel();
+        _installTimer = Timer(
+          ref.read(updateAutoInstallDelayProvider),
+          _autoInstall,
+        );
+      }
     } on Object catch (e) {
       _fail(e);
     } finally {
       _busy = false;
     }
+  }
+
+  /// Fires after the notice. Installs only while the verified download is
+  /// still pending as automatic and the switch is still on.
+  void _autoInstall() {
+    _installTimer = null;
+    if (state.phase != UpdatePhase.ready ||
+        !state.automatic ||
+        !ref.read(settingsProvider).autoInstallUpdates) {
+      return;
+    }
+    unawaited(install());
+  }
+
+  /// "Not now" on the notice: the verified download stays ready and waits
+  /// for the user to tap "Install".
+  void cancelAutoInstall() {
+    _installTimer?.cancel();
+    _installTimer = null;
+    if (state.phase != UpdatePhase.ready || !state.automatic) return;
+    state = UpdateState(
+      UpdatePhase.ready,
+      version: state.version,
+      path: state.path,
+    );
   }
 
   /// Remembers the offered version as skipped. Background checks stay
@@ -245,8 +311,11 @@ class UpdateController extends Notifier<UpdateState> {
     );
   }
 
-  /// Starts the verified installer. Call only after the user confirmed.
+  /// Starts the verified installer: after the user confirmed, or after the
+  /// notice of an automatic install.
   Future<void> install() async {
+    _installTimer?.cancel();
+    _installTimer = null;
     final path = state.path;
     final target = ref.read(updateTargetProvider);
     if (state.phase != UpdatePhase.ready || path == null || target == null) {

@@ -43,6 +43,7 @@ class AppSettings {
     this.preloadStreams = false,
     this.updateChannel = '',
     this.skippedUpdateVersion = '',
+    this.autoInstallUpdates = true,
   });
 
   /// Tolerant: missing or wrongly typed fields get the default.
@@ -83,6 +84,10 @@ class AppSettings {
       skippedUpdateVersion: skipped is String
           ? skipped
           : defaults.skippedUpdateVersion,
+      autoInstallUpdates: flag(
+        'autoInstallUpdates',
+        defaults.autoInstallUpdates,
+      ),
     );
   }
 
@@ -126,6 +131,13 @@ class AppSettings {
   /// is offered as usual. Empty = nothing skipped.
   final String skippedUpdateVersion;
 
+  /// Desktop updater: download and install a release found by the
+  /// background check on its own, after a short notice. Applies only to
+  /// direct-download builds with the updater compiled in, and only to a
+  /// release whose checksum file carries a valid Ed25519 signature. On by
+  /// default; switching it off brings back "Download" and "Install" taps.
+  final bool autoInstallUpdates;
+
   AppSettings copyWith({
     bool? marquee,
     bool? rememberVolume,
@@ -139,6 +151,7 @@ class AppSettings {
     bool? preloadStreams,
     String? updateChannel,
     String? skippedUpdateVersion,
+    bool? autoInstallUpdates,
   }) => AppSettings(
     marquee: marquee ?? this.marquee,
     rememberVolume: rememberVolume ?? this.rememberVolume,
@@ -152,6 +165,7 @@ class AppSettings {
     preloadStreams: preloadStreams ?? this.preloadStreams,
     updateChannel: updateChannel ?? this.updateChannel,
     skippedUpdateVersion: skippedUpdateVersion ?? this.skippedUpdateVersion,
+    autoInstallUpdates: autoInstallUpdates ?? this.autoInstallUpdates,
   );
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -167,6 +181,7 @@ class AppSettings {
     'preloadStreams': preloadStreams,
     'updateChannel': updateChannel,
     'skippedUpdateVersion': skippedUpdateVersion,
+    'autoInstallUpdates': autoInstallUpdates,
   };
 
   @override
@@ -183,7 +198,8 @@ class AppSettings {
       other.coverCacheLimit == coverCacheLimit &&
       other.preloadStreams == preloadStreams &&
       other.updateChannel == updateChannel &&
-      other.skippedUpdateVersion == skippedUpdateVersion;
+      other.skippedUpdateVersion == skippedUpdateVersion &&
+      other.autoInstallUpdates == autoInstallUpdates;
 
   @override
   int get hashCode => Object.hash(
@@ -199,5 +215,6 @@ class AppSettings {
     preloadStreams,
     updateChannel,
     skippedUpdateVersion,
+    autoInstallUpdates,
   );
 }

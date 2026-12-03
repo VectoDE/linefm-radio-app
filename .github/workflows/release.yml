@@ -23,11 +23,19 @@ name: Release
 # Verify: docs/RELEASE-VERIFICATION.md.
 # After that the store workflows and the web deploy start, all only from 1.0.0 (no
 # prerelease). Every 0.x version and every rc goes out only as a GitHub prerelease.
+# Weekly run on Monday 05:00 UTC (06:00 in Germany in winter, 07:00 in summer):
+# it releases only when main changed since the last release; a main commit that
+# already carries a release tag is skipped by "Compute version". It catches a
+# merge whose release run failed or was cancelled.
+# Before signing, tool/release/check_artifact_versions.py opens the release files
+# and checks that each one carries the version of the tag.
 
 on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "0 5 * * 1"
   workflow_dispatch:
 
 permissions: {}
@@ -326,6 +334,12 @@ jobs:
             if [ -s "dist/$f" ]; then echo "found: $f"; else echo "::error::installer or package missing: $f"; missing=1; fi
           done
           exit "$missing"
+
+      - name: Check the version inside the release files
+        run: |
+          set -euo pipefail
+          tools="$(find "${ANDROID_HOME:?}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          PATH="$tools:$PATH" python3 tool/release/check_artifact_versions.py dist "$TAG" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Checksums
         run: |

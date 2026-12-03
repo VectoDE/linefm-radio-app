@@ -32,6 +32,9 @@ abstract final class PrefsKeys {
   /// Release version the user skipped in the desktop updater.
   static const String skippedUpdate = 'linefm-setting-update-skipped';
 
+  /// "Install updates automatically" of the desktop updater.
+  static const String autoInstallUpdates = 'linefm-setting-update-auto-install';
+
   static const String alarms = 'linefm-alarms';
   static const String telemetryConsent = 'linefm-telemetry-consent';
   static const String coverCache = 'linefm-cover-cache';
@@ -53,7 +56,12 @@ abstract final class PrefsKeys {
   /// (technically necessary): "load covers: off" must apply at the next
   /// start, otherwise a request to Apple would go out again. Only "off" is
   /// stored; "on" is the default and removes the entry.
-  static const List<String> privacyPreferences = <String>[loadArtwork];
+  /// "Install updates automatically: off" follows the same rule, so the
+  /// updater never installs on its own again after the user said no.
+  static const List<String> privacyPreferences = <String>[
+    loadArtwork,
+    autoInstallUpdates,
+  ];
 
   /// Explicit user choice that is stored right away, even without the
   /// storage notice: the app language. Only a non-default value is stored;
@@ -82,6 +90,7 @@ abstract final class PrefsKeys {
     preloadStreams,
     updateChannel,
     skippedUpdate,
+    autoInstallUpdates,
     alarms,
     telemetryConsent,
     coverCache,

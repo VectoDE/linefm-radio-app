@@ -1100,6 +1100,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateOpenReleases => 'Open releases on GitHub';
 
   @override
+  String get updateAutoInstallTitle => 'Install updates automatically';
+
+  @override
+  String get updateAutoInstallBody =>
+      'New versions are downloaded and checked in the background. After a short notice the installer starts. Without a valid signature nothing is installed.';
+
+  @override
+  String updateAutoInstallNotice(String version) {
+    return 'LINEFM Radio $version is about to install. The app closes briefly for it.';
+  }
+
+  @override
+  String get updateAutoInstallCancel => 'Not now';
+
+  @override
   String get scheduleTitle => 'Schedule';
 
   @override

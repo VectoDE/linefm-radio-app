@@ -452,7 +452,7 @@ jobs:
           name: dist-android
           path: dist
 
-      # Pull request builds carry no upload key, so their APK is unsigned and
+      # Builds of review branches carry no upload key, so their APK is unsigned and
       # MobSF reports the missing certificate. The scan signs such an APK with
       # a throwaway key made in this job (never stored, no secret); a signed
       # APK is scanned as it is.
@@ -466,7 +466,7 @@ jobs:
             exit 0
           fi
           pass=$(openssl rand -hex 24)
-          echo "::add-mask::$pass"
+          echo "::add-mask::$pass"  # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command -- random per-run value
           keytool -genkeypair -keystore "$RUNNER_TEMP/scan.jks" -alias scan -keyalg RSA -keysize 3072 \
             -validity 1 -dname "CN=CI scan" -storepass "$pass" -keypass "$pass" > /dev/null
           "$apksigner" sign --ks "$RUNNER_TEMP/scan.jks" --ks-key-alias scan \
@@ -482,7 +482,7 @@ jobs:
           mkdir -p out
           apk=$(ls dist/*-android.apk)
           key=$(openssl rand -hex 32)
-          echo "::add-mask::$key"
+          echo "::add-mask::$key"  # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command -- random per-run value
           docker run -d --name mobsf -p 127.0.0.1:8000:8000 -e MOBSF_API_KEY="$key" "$MOBSF_IMAGE" > /dev/null
           for _ in $(seq 90); do
             if curl -fsS -o /dev/null http://127.0.0.1:8000/login/; then break; fi

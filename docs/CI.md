@@ -6,6 +6,12 @@ Diese Seite wird aus `.github/workflows/` erzeugt: `python3 tool/ci_diagrams.py`
 
 Bei Änderungsvorschlägen aus Branches `stack/…` laufen die neun Pflichtprüfungen des Rulesets `main-schutz` immer. Schwere Jobs ohne Pflichtstatus (Plattform-Builds, macOS, iOS, Emulator, Performance, Lighthouse, Proben, DAST, Last, Flatpak, Snap, Widget-Nachweise, Release-Prüfung) laufen nur mit dem Label `full-ci`, das auf dem obersten Änderungsvorschlag des Stacks sitzt. Push auf `main`, Zeitpläne und manuelle Starts sind nicht betroffen; die Log-Gates überspringen Jobs ohne Protokoll. Details: [DEVELOPMENT.md](DEVELOPMENT.md#ci-bei-gestapelten-änderungsvorschlägen-stacks).
 
+## Laufzeit messen
+
+`python3 tool/ci/workflow_durations.py` liest die letzten erfolgreichen Läufe auf `main` und an Änderungsvorschlägen (nur lesend über `gh`) und gibt je Workflow und Job den Median samt den drei langsamsten Schritten aus. Vor und nach einer Beschleunigung messen und beide Tabellen vergleichen. Eine Beschleunigung darf keine Prüfung, keinen Pflichtstatus und keinen Jobnamen entfernen; Release-Builds stellen nie einen Cache wieder her.
+
+Die Konfigurationsprüfung im Job „Analyze“ startet die Dart-VM direkt mit `--packages=.dart_tool/package_config.json`. `dart run` würde vorher alle Native-Asset-Hooks gegen GTK bauen (Systempakete plus gut eine Minute), obwohl die Prüfung nur reinen Dart-Code liest. Lokal funktioniert weiterhin `dart run tool/check_config.dart`.
+
 ## Nur auf main
 
 Diese Jobs und Workflows laufen bewusst nicht an Änderungsvorschlägen. Ihr Fehlschlag zeigt sich erst nach dem Merge, deshalb gehören rote `main`-Läufe in den nächsten Änderungsvorschlag.

@@ -93,17 +93,15 @@ jobs:
       - name: Dependency overrides documented
         run: bash tool/check_dependency_overrides.sh
 
-      # The config check imports the app package, so "dart run" builds the
-      # native asset hooks against GTK. It runs here, beside the short analyzer,
-      # instead of on the critical path of the longer "Tests" job.
-      - name: System packages (native asset hooks)
-        uses: ./.github/actions/linux-deps
-
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
 
+      # The config check only needs pure Dart code of the app package. Running
+      # the VM with the package config directly skips "dart run", which would
+      # build every native asset hook against GTK first (system packages plus
+      # about a minute) without changing what the check reads.
       - name: Check config folder (config/)
-        run: dart run tool/check_config.dart
+        run: dart --packages=.dart_tool/package_config.json tool/check_config.dart
 
       - name: Store builds exclude the updater
         run: python3 -I tool/check_store_updater.py --config

@@ -379,6 +379,9 @@ jobs:
       - name: Verify APK signature
         if: needs.meta.outputs.sign_android == 'true'
         shell: bash
+        env:
+          # apksigner loads a native library, which newer JVMs warn about.
+          JAVA_TOOL_OPTIONS: --enable-native-access=ALL-UNNAMED
         run: |
           set -euo pipefail
           apks=(build/app/outputs/flutter-apk/app-release*.apk)
@@ -457,6 +460,9 @@ jobs:
       # a throwaway key made in this job (never stored, no secret); a signed
       # APK is scanned as it is.
       - name: Sign unsigned APK with a throwaway key
+        env:
+          # apksigner loads a native library, which newer JVMs warn about.
+          JAVA_TOOL_OPTIONS: --enable-native-access=ALL-UNNAMED
         run: |
           set -euo pipefail
           apk=$(ls dist/*-android.apk)
@@ -510,7 +516,9 @@ jobs:
         run: |
           set -euo pipefail
           apk=$(ls dist/*-android.apk)
-          "$RUNNER_TEMP/akvenv/bin/apkleaks" -f "$apk" --json -o out/apkleaks.json
+          # jadx prints "ERROR - finished with errors" for methods it cannot decompile; that is
+          # expected for a release APK and the zero-warning gate counts it, so keep it quiet.
+          "$RUNNER_TEMP/akvenv/bin/apkleaks" -f "$apk" --json -o out/apkleaks.json -a "--log-level quiet"
 
       - name: Gate (medium or higher)
         # No pipe: the script writes the job summary itself, so its exit

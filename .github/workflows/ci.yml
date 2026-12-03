@@ -122,8 +122,13 @@ jobs:
       - name: Analyzer (fatal-infos)
         run: flutter analyze --fatal-infos
 
+      # pytest runs both test styles under test/tool (unittest classes and plain
+      # pytest functions); pinned by hash in tool/coverage/requirements.txt.
       - name: Python tool tests
-        run: python3 -m unittest discover -s test/tool -p "test_*.py"
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pyvenv"
+          "$RUNNER_TEMP/pyvenv/bin/pip" install --quiet --require-hashes --no-deps -r tool/coverage/requirements.txt
+          "$RUNNER_TEMP/pyvenv/bin/python" -m pytest -q -p no:cacheprovider test/tool
 
       # The shipped Poppins files are subsets of tool/fonts/source/; fontTools pinned by hash.
       - name: Font subsets are current
@@ -146,9 +151,10 @@ jobs:
         working-directory: tool/pyright
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      # The tests import pytest: check against the venv of the Python tool tests.
       - name: Pyright (Python tool type check)
         working-directory: tool/pyright
-        run: npx --no-install pyright --project ../../pyrightconfig.json
+        run: npx --no-install pyright --project ../../pyrightconfig.json --pythonpath "$RUNNER_TEMP/pyvenv/bin/python"
 
       - name: Performance tool tests (Node)
         run: node --test "tool/perf/test/*.test.mjs"

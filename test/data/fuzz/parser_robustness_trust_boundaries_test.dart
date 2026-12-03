@@ -75,7 +75,7 @@ void main() {
           'parseStationsConfig',
           run,
           text,
-          () => parseStationsConfig(text),
+          () => quietly(() => parseStationsConfig(text)),
         );
         if (result.errors.isNotEmpty) continue;
         for (final e in result.entries) {
@@ -94,7 +94,7 @@ void main() {
           'parseStationsConfigBytes',
           run,
           bytes,
-          () => parseStationsConfigBytes(bytes),
+          () => quietly(() => parseStationsConfigBytes(bytes)),
         );
       }
     });

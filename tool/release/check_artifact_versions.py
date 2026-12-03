@@ -6,7 +6,8 @@ The version exists only in the tag; build.yml passes it to every build as
 APP_VERSION define (full label, e.g. 1.0.0-rc.2). This script opens the files
 in dist/ and compares what they contain:
 
-  web.zip, web-hosting.zip   version.json (version, build_number), label in main.*.dart.js
+  web.zip                    version.json (version, build_number), label in main.*.dart.js
+  web-hosting.zip            server configuration only, carries no version, not opened
   windows-x64.zip            linefm_radio.exe ProductVersion "X.Y.Z+N", label in data/app.so
   windows-x64-setup.exe      ProductVersion "X.Y.Z" of the installer
   *.msix (when present)      AppxManifest.xml Identity Version "X.Y.Z.0"
@@ -184,7 +185,6 @@ def run(dist, tag, badging=aapt2_badging):
             c.record(os.path.basename(prefix + suffix), "file", "(missing)", "present")
     handlers = [
         ("-web.zip", c.web),
-        ("-web-hosting.zip", c.web),
         ("-windows-x64.zip", c.windows_zip),
         ("-windows-x64-setup.exe", c.setup_exe),
         ("-linux-x64.tar.gz", c.linux),

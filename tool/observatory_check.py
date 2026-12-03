@@ -70,7 +70,7 @@ def evaluate(result: Result, min_score: int) -> list[str]:
 def scan(host: str, timeout: float = 90) -> dict[str, object]:
     url = f"{API}?{urllib.parse.urlencode({'host': host})}"
     request = urllib.request.Request(url, method="POST", headers={"Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (fixed https URL)
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected -- fixed https API URL, only the host query value varies and is url-encoded
         return json.loads(response.read().decode("utf-8"))
 
 

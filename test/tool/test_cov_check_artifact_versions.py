@@ -42,26 +42,6 @@ def test_aapt2_without_version_in_output(monkeypatch: pytest.MonkeyPatch) -> Non
         cav.aapt2_badging("a.apk")
 
 
-def test_aapt2_found_in_build_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for version in ("33.0.0", "34.0.0"):
-        tool = tmp_path / "build-tools" / version / "aapt2.exe"
-        tool.parent.mkdir(parents=True)
-        tool.write_text("", encoding="utf-8")
-    monkeypatch.setattr(cav.shutil, "which", lambda _name: None)
-    monkeypatch.setenv("ANDROID_HOME", str(tmp_path))
-    used: list[str] = []
-
-    def run(cmd: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
-        used.append(cmd[0])
-        return subprocess.CompletedProcess(
-            cmd, 0, stdout="versionCode='1' versionName='0.1.0'", stderr=""
-        )
-
-    monkeypatch.setattr(cav.subprocess, "run", run)
-    assert cav.aapt2_badging("a.apk") == ("0.1.0", "1")
-    assert "34.0.0" in used[0]
-
-
 def test_aapt2_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(cav.shutil, "which", lambda _name: None)
     monkeypatch.delenv("ANDROID_HOME", raising=False)

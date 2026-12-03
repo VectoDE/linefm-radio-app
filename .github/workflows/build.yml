@@ -452,6 +452,28 @@ jobs:
           name: dist-android
           path: dist
 
+      # Pull request builds carry no upload key, so their APK is unsigned and
+      # MobSF reports the missing certificate. The scan signs such an APK with
+      # a throwaway key made in this job (never stored, no secret); a signed
+      # APK is scanned as it is.
+      - name: Sign unsigned APK with a throwaway key
+        run: |
+          set -euo pipefail
+          apk=$(ls dist/*-android.apk)
+          apksigner="$(printf '%s\n' "${ANDROID_HOME:?}"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          if "$apksigner" verify "$apk" > /dev/null 2>&1; then
+            echo "APK already signed"
+            exit 0
+          fi
+          pass=$(openssl rand -hex 24)
+          echo "::add-mask::$pass"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/scan.jks" -alias scan -keyalg RSA -keysize 3072 \
+            -validity 1 -dname "CN=CI scan" -storepass "$pass" -keypass "$pass" > /dev/null
+          "$apksigner" sign --ks "$RUNNER_TEMP/scan.jks" --ks-key-alias scan \
+            --ks-pass "pass:$pass" --key-pass "pass:$pass" "$apk"
+          rm -f "$RUNNER_TEMP/scan.jks"
+          "$apksigner" verify "$apk"
+
       # Static analysis only, offline against the container on localhost.
       # The API key is random per run and never leaves the runner.
       - name: MobSF static analysis

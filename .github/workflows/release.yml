@@ -338,7 +338,8 @@ jobs:
       - name: Check the version inside the release files
         run: |
           set -euo pipefail
-          python3 tool/release/check_artifact_versions.py dist "$TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+          tools="$(find "${ANDROID_HOME:?}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          PATH="$tools:$PATH" python3 tool/release/check_artifact_versions.py dist "$TAG" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Checksums
         run: |

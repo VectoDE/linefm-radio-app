@@ -72,8 +72,13 @@ def compare(target: dict[str, Any], live: dict[str, Any]) -> list[str]:
     missing = sorted(set(target.get("topics", [])) - set(live.get("topics", [])))
     if missing:
         found.append("topics missing: " + ", ".join(missing))
+    flags = live.get("flags", {})
     for key, want in target.get("flags", {}).items():
-        if live.get("flags", {}).get(key) != want:
+        # The repository API only returns some flags (merge methods, auto-merge,
+        # branch deletion) to admins; a workflow token cannot see them.
+        if key not in flags:
+            continue
+        if flags.get(key) != want:
             found.append(f"{key}: live {live.get('flags', {}).get(key)!r}, target {want!r}")
     for key, label in (
         ("rulesets", "rulesets"),
@@ -89,6 +94,12 @@ def compare(target: dict[str, Any], live: dict[str, Any]) -> list[str]:
             f"target at least {target['min_pinned_issues']}"
         )
     return found
+
+
+def live_hidden(target: dict[str, Any], live: dict[str, Any]) -> list[str]:
+    """Target flags that the live state does not contain (token without admin rights)."""
+    flags = live.get("flags", {})
+    return sorted(k for k in target.get("flags", {}) if k not in flags)
 
 
 def gh_json(args: list[str]) -> Any:
@@ -138,10 +149,16 @@ def main(argv: list[str]) -> int:
         print(f"{args.target}: {e}", file=sys.stderr)
         return 1
     findings = validate_target(target)
+    live_state: dict[str, Any] = {}
     if not findings and not args.validate:
         if not args.repo:
             parser.error("--repo is required unless --validate is given")
-        findings = compare(target, fetch_live(args.repo))
+        live_state = fetch_live(args.repo)
+        findings = compare(target, live_state)
+    if not args.validate and args.repo and not findings:
+        hidden = live_hidden(target, live_state)
+        if hidden:
+            print("Not readable with this token, not compared: " + ", ".join(hidden))
     for line in findings:
         print(line)
     if findings:

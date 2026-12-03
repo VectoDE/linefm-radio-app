@@ -1,5 +1,6 @@
 import 'dart:js_interop';
 
+import 'package:linefm_radio/services/trustpilot/trustpilot_dom_port.dart';
 import 'package:web/web.dart' as web;
 
 /// Where the decision is kept; the privacy policy names this key.
@@ -17,9 +18,12 @@ extension type _TrustpilotApi._(JSObject _) implements JSObject {
   external void loadFromElement(JSObject element, JSBoolean full);
 }
 
+/// The browser side for the web version.
+TrustpilotDomPort? createTrustpilotDom() => TrustpilotDom();
+
 /// Everything the Trustpilot bridge does in the browser (storage, script,
 /// widget element), free of Flutter so it can be tested in a plain browser.
-class TrustpilotDom {
+class TrustpilotDom implements TrustpilotDomPort {
   /// the optional location is only for tests: reloading the real page would restart
   /// the test run itself, so they pass the location of a frame.
   TrustpilotDom([this._reloadTarget]);
@@ -32,6 +36,7 @@ class TrustpilotDom {
 
   /// `true` = agreed, `false` = declined, `null` = not decided (or storage
   /// blocked).
+  @override
   bool? get decision {
     try {
       return switch (web.window.localStorage.getItem(_storageKey)) {
@@ -65,13 +70,16 @@ class TrustpilotDom {
     );
   }
 
+  @override
   void grant() => _write('granted');
 
+  @override
   void deny() {
     _write('denied');
     _revoke();
   }
 
+  @override
   void reset() {
     _write(null);
     _revoke();
@@ -98,6 +106,7 @@ class TrustpilotDom {
   }
 
   /// Turns the platform view element into a TrustBox and renders it.
+  @override
   void mount(
     Object element, {
     required String businessUnitId,

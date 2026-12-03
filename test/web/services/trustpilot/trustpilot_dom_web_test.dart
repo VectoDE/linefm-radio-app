@@ -68,6 +68,10 @@ void main() {
     web.window.localStorage.removeItem(_key);
   });
 
+  test('the web version creates the browser side', () {
+    expect(createTrustpilotDom(), isA<TrustpilotDom>());
+  });
+
   group('consent', () {
     test('nothing stored means undecided', () {
       expect(dom.decision, isNull);

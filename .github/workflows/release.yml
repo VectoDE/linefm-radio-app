@@ -732,6 +732,7 @@ jobs:
       SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
     permissions:
       contents: read
+      pull-requests: read # the called secret gate lists changed files of proposed changes; unused here
       # The log gate of the called workflow reads job logs and annotations.
       actions: read # read the job logs for the log gate
       checks: read # read the check-run annotations for the log gate
@@ -763,7 +764,7 @@ jobs:
     with:
       tag: ${{ needs.version.outputs.tag }}
     permissions:
-      contents: read
+      contents: write # pin-screenshots creates the tag screenshots-<version>
       # The log gate of the called workflow reads job logs and annotations.
       actions: read # read the job logs for the log gate
       checks: read # read the check-run annotations for the log gate

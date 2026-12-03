@@ -39,10 +39,11 @@ def version_json(core: str, number: str) -> bytes:
 
 def write_release(d: str, label: str, core: str, number: str, define: str) -> None:
     p = os.path.join(d, f"linefm-radio-{label}")
-    for suffix in ("-web.zip", "-web-hosting.zip"):
-        with zipfile.ZipFile(p + suffix, "w") as z:
-            z.writestr("version.json", version_json(core, number))
-            z.writestr("main.abc.dart.js", f'x="{define}"')
+    with zipfile.ZipFile(p + "-web.zip", "w") as z:
+        z.writestr("version.json", version_json(core, number))
+        z.writestr("main.abc.dart.js", f'x="{define}"')
+    with zipfile.ZipFile(p + "-web-hosting.zip", "w") as z:
+        z.writestr("nginx/linefm-app.conf", "server {}")
     with zipfile.ZipFile(p + "-windows-x64.zip", "w") as z:
         z.writestr("linefm_radio.exe", pe(f"{core}+{number}"))
         z.writestr("data/app.so", define.encode())

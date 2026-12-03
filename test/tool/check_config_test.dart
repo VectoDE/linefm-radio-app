@@ -265,6 +265,16 @@ void main() {
       expect(r.err, isNotEmpty);
     });
 
+    test('a list with only hidden stations is reported', () async {
+      final f = put(
+        'stations.yaml',
+        '${_station.trimRight()}\n    aktiv: false\n',
+      );
+      final r = await _run(<String>[f.path], root: root.path);
+      expect(r.code, 1);
+      expect(r.err, contains('No station is active'));
+    });
+
     test('a missing logo file is an error', () async {
       final f = put(
         'stations.yaml',

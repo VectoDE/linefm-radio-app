@@ -102,23 +102,34 @@ void main() {
       });
     });
 
-    test(
-      'main derives the project folder from the script',
-      () async {
-        final previous = exitCode;
-        addTearDown(() => exitCode = previous);
-        final dir = Directory.systemTemp.createTempSync('xcconfig_main');
-        addTearDown(() => dir.deleteSync(recursive: true));
-        await capture<void>(() => xcconfig_tool.main(<String>[dir.path]));
-        expect(exitCode, 0);
-        expect(File('${dir.path}/Copyright.xcconfig').existsSync(), isTrue);
-      },
-      // Only a runner that starts tests from a non-file script (dart test)
-      // leaves the current folder as the project folder.
-      skip: Platform.script.scheme == 'file'
-          ? 'the script folder of this runner is no project folder'
-          : false,
-    );
+    test('main derives the project folder from the script', () async {
+      final previous = exitCode;
+      final locate = scriptLocation;
+      addTearDown(() {
+        exitCode = previous;
+        scriptLocation = locate;
+      });
+      final project = Directory.systemTemp.createTempSync('xcconfig_main');
+      addTearDown(() => project.deleteSync(recursive: true));
+      Directory('${project.path}/config').createSync();
+      File('${project.path}/config/copyright.yaml')
+          .writeAsStringSync('firstYear: 2020\ncontinuing: false\n');
+      scriptLocation = () => Uri.file('${project.path}/tool/x.dart');
+      final out = Directory('${project.path}/out')..createSync();
+      final c = await capture<void>(
+        () => xcconfig_tool.main(<String>[out.path]),
+      );
+      expect(exitCode, 0);
+      expect(
+        File('${out.path}/Copyright.xcconfig').readAsStringSync(),
+        contains('LF_COPYRIGHT_YEARS = 2020\n'),
+      );
+      expect(c.out, contains('Copyright.xcconfig: 2020'));
+    });
+
+    test('the default script location is the running script', () {
+      expect(scriptLocation(), Platform.script);
+    });
 
     test('the project folder is two levels above the script', () {
       expect(

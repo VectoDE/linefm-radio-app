@@ -157,13 +157,9 @@ int runCheck(List<String> args, {String root = '.'}) {
   var failed = false;
   for (final file in files) {
     final name = file.uri.pathSegments.last;
-    final notes = <String>[];
     final errors = file.existsSync()
-        ? _check(file, name, notes, root)
+        ? _check(file, name, root)
         : <String>['File not found.'];
-    for (final n in notes) {
-      stdout.writeln('NOTE    ${file.path}: $n');
-    }
     if (errors.isEmpty) {
       stdout.writeln('OK      ${file.path}');
     } else {
@@ -176,13 +172,13 @@ int runCheck(List<String> args, {String root = '.'}) {
   return failed ? 1 : 0;
 }
 
-List<String> _check(File file, String name, List<String> notes, String root) {
+List<String> _check(File file, String name, String root) {
   final text = file.readAsStringSync();
   if (name.startsWith('stations') &&
       (name.endsWith('.yaml') || name.endsWith('.json'))) {
     return <String>[
       if (name.endsWith('.yaml')) ..._missingComments(text),
-      ..._checkStations(file, notes, root),
+      ..._checkStations(file, root),
     ];
   }
   final match = RegExp(r'^([a-z]+)(\.example)?\.ya?ml$').firstMatch(name);
@@ -351,13 +347,9 @@ List<String> _appKeysInCode(String text, String root) {
   ];
 }
 
-List<String> _checkStations(File file, List<String> notes, String root) {
+List<String> _checkStations(File file, String root) {
   final result = parseStationsConfigBytes(file.readAsBytesSync());
-  notes.addAll(result.notes.map((n) => n.toString()));
   final errors = <String>[for (final e in result.errors) e.toString()];
-  if (!result.ok && errors.isEmpty) {
-    errors.add('At least one station must be shown (aktiv: true).');
-  }
   for (final e in result.entries) {
     final asset = e.logoAsset;
     if (asset != null && !File(_in(root, asset)).existsSync()) {

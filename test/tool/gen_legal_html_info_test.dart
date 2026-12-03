@@ -75,6 +75,17 @@ void main() {
       expect(render('license', 'de'), contains('href="/accessibility/"'));
     });
 
+    test('sitemap draft pages ignore a trailing slash of the base', () {
+      final String out = sitemapWithDraftPages(
+        '<urlset>\n  <!-- c -->\n</urlset>\n',
+        'https://app.linefm.de/',
+        '2026-11-27',
+        indexable: true,
+      );
+      expect(out, contains('https://app.linefm.de/accessibility/en/</loc>'));
+      expect(out, isNot(contains('de//accessibility')));
+    });
+
     test('sitemap lists draft pages only if indexable', () {
       const String base =
           '<urlset>\n  <url>\n    <loc>https://app.linefm.de/</loc>\n'

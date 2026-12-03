@@ -547,10 +547,11 @@ DateTime buildDate([Map<String, String>? env]) {
       : DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true);
 }
 
-/// Year range of the copyright line, see [CopyrightConfig.years].
-String copyrightYears(DateTime build) {
+/// Year range of the copyright line, see [CopyrightConfig.years]. [root] is
+/// the project folder that holds config/.
+String copyrightYears(DateTime build, {String root = '.'}) {
   try {
-    return CopyrightConfig.load().years(build);
+    return CopyrightConfig.load(root).years(build);
   } on CopyrightConfigException catch (e) {
     throw PostbuildException('$e');
   }
@@ -1250,8 +1251,8 @@ int precompressWeb(
   return count;
 }
 
-Map<String, dynamic> _readConfig(String? path) {
-  final candidates = <String>[?path, if (path == null) 'config/app.json'];
+Map<String, dynamic> _readConfig(String? path, String fallback) {
+  final candidates = <String>[?path, if (path == null) fallback];
   for (final c in candidates) {
     final f = File(c);
     if (f.existsSync()) {
@@ -1266,76 +1267,71 @@ Map<String, dynamic> _readConfig(String? path) {
 
 void main(List<String> args) => exitCode = runCli(args);
 
-/// Command-line entry point; returns the exit code.
-int runCli(List<String> args) {
-  String? webPath,
-      configPath,
-      extra,
-      deployDir,
-      hostingOut,
-      baseUrl,
-      gsc,
-      targets;
+/// Command-line entry point; returns the exit code. [defaultConfig] is read
+/// when `--config` is not given and the file exists.
+int runCli(List<String> args, {String defaultConfig = 'config/app.json'}) {
+  String? webPath, configPath, extra, baseUrl, gsc;
+  var deployDir = 'deploy';
+  var hostingOut = 'build/hosting';
+  var targets = const <String>{'cloudflare', 'plesk'};
   var keepDebug = false;
   var strict = false;
   var precompress = true;
-  for (var i = 0; i < args.length; i++) {
-    String next() {
-      if (i + 1 >= args.length) {
-        throw PostbuildException('value for ${args[i]} is missing');
-      }
-      return args[++i];
-    }
-
-    switch (args[i]) {
-      case '--config':
-        configPath = next();
-      case '--csp-connect-extra':
-        extra = next();
-      case '--targets':
-        targets = next();
-      case '--deploy-dir':
-        deployDir = next();
-      case '--hosting-out':
-        hostingOut = next();
-      case '--base-url':
-        baseUrl = next();
-      case '--gsc':
-        gsc = next();
-      case '--keep-debug':
-        keepDebug = true;
-      case '--strict':
-        strict = true;
-      case '--no-precompress':
-        precompress = false;
-      case final a when a.startsWith('--'):
-        stderr.writeln('Unknown option $a');
-        return 64;
-      default:
-        webPath = args[i];
-    }
-  }
-  if (webPath == null) {
-    stderr.writeln(
-      'Usage: dart run tool/web_postbuild.dart build/web [options]',
-    );
-    return 64;
-  }
   try {
+    for (var i = 0; i < args.length; i++) {
+      String next() {
+        if (i + 1 >= args.length) {
+          throw PostbuildException('value for ${args[i]} is missing');
+        }
+        return args[++i];
+      }
+
+      switch (args[i]) {
+        case '--config':
+          configPath = next();
+        case '--csp-connect-extra':
+          extra = next();
+        case '--targets':
+          targets = next()
+              .split(',')
+              .map((s) => s.trim())
+              .where((s) => s.isNotEmpty && s != 'none')
+              .toSet();
+        case '--deploy-dir':
+          deployDir = next();
+        case '--hosting-out':
+          hostingOut = next();
+        case '--base-url':
+          baseUrl = next();
+        case '--gsc':
+          gsc = next();
+        case '--keep-debug':
+          keepDebug = true;
+        case '--strict':
+          strict = true;
+        case '--no-precompress':
+          precompress = false;
+        case final a when a.startsWith('--'):
+          stderr.writeln('Unknown option $a');
+          return 64;
+        default:
+          webPath = args[i];
+      }
+    }
+    if (webPath == null) {
+      stderr.writeln(
+        'Usage: dart run tool/web_postbuild.dart build/web [options]',
+      );
+      return 64;
+    }
     final written = runPostbuild(
       PostbuildOptions(
         webDir: Directory(webPath),
-        config: _readConfig(configPath),
+        config: _readConfig(configPath, defaultConfig),
         cspConnectExtra: extra ?? Platform.environment['CSP_CONNECT_EXTRA'],
-        targets: targets == null
-            ? const <String>{'cloudflare', 'plesk'}
-            : targets
-                  .split(',')
-                  .map((s) => s.trim())
-                  .where((s) => s.isNotEmpty && s != 'none')
-                  .toSet(),
-        deployDir: deployDir ?? 'deploy',
-        hostingOut: hostingOut ?? 'build/hosting',
+        targets: targets,
+        deployDir: deployDir,
+        hostingOut: hostingOut,
         baseUrl: baseUrl,
         gsc: gsc,
         keepDebug: keepDebug,

@@ -26,9 +26,13 @@ DateTime buildDate(Map<String, String> env) {
       : DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true);
 }
 
+/// Location of the running script. A seam for tests, which cannot start the
+/// tool as a script of its own.
+Uri Function() scriptLocation = () => Platform.script;
+
 void main(List<String> args) => exitCode = run(
   args,
-  root: projectRootFromScript(Platform.script),
+  root: projectRootFromScript(scriptLocation()),
   environment: Platform.environment,
 );
 

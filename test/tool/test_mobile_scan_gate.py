@@ -29,6 +29,12 @@ TODAY = dt.date(2026, 12, 2)
 
 
 class MobileScanGateTest(unittest.TestCase):
+    def test_apkleaks_jwt_counts_only_real_token_shape(self) -> None:
+        token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJl"
+        data = {"results": [{"name": "JSON_Web_Token", "matches": ["version=18.2.0", "1.6.0-beta01", token]}]}
+        found = gate.apkleaks_findings(data)
+        self.assertEqual(found, [gate.Finding("apkleaks", f"JSON_Web_Token:{token}", "medium")])
+
     def test_mobsf_high_and_warning_block_info_does_not(self) -> None:
         data = {
             "high": [{"title": "Cleartext traffic"}],

@@ -23,7 +23,7 @@ The updater exists only in the direct downloads and is off by default (`config/u
 
 ## Features per platform
 
-- Android: home screen widget, Android Auto, Chromecast.
+- Android: Android 8.0 (API 26) or newer; home screen widget, Android Auto, Chromecast.
 - Desktop (Windows, macOS, Linux): tray icon, always-on-top mini window, keyboard shortcuts.
 - iOS: AirPlay and CarPlay are prepared but, like iOS itself, not published.
 

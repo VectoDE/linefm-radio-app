@@ -50,7 +50,7 @@ class CompareTest(unittest.TestCase):
             "description": "other",
             "homepage": "https://h",
             "topics": ["a"],
-            "flags": {"has_wiki": False},
+            "flags": {"has_wiki": False, "allow_rebase_merge": True},
             "rulesets": [],
             "milestones": [],
             "discussion_categories": [],
@@ -108,5 +108,11 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(crs.summary("one\n\ntwo"), "one")
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+class HiddenFlagsTest(unittest.TestCase):
+    def test_flags_hidden_from_the_token_are_not_compared(self) -> None:
+        target = {"flags": {"allow_merge_commit": True, "has_wiki": True}}
+        live = {"flags": {"has_wiki": True}}
+        self.assertEqual(crs.compare(target, live), [])
+        self.assertEqual(crs.live_hidden(target, live), ["allow_merge_commit"])
+

@@ -124,6 +124,14 @@ jobs:
             if [ -z "$PIN_VERSION" ] || [ -z "$PIN_REF" ]; then
               echo "::error::Inputs version and ref must be given together"; exit 1
             fi
+            # Only a full commit hash: a branch or tag name could move between this check
+            # and the build. Every later step uses the hash validated here.
+            if ! [[ "$PIN_REF" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Input ref must be a full 40-character commit hash"; exit 1
+            fi
+            if [ "$sha" != "$PIN_REF" ]; then
+              echo "::error::Checked out $sha, not $PIN_REF"; exit 1
+            fi
             if ! [[ "$PIN_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
               echo "::error::Version '$PIN_VERSION' is not X.Y.Z or X.Y.Z-(alpha|beta|rc).N"; exit 1
             fi
@@ -187,7 +195,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.version.outputs.tag }}
-      ref: ${{ inputs.ref }}
+      ref: ${{ needs.version.outputs.sha }}
       apple: true
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -234,7 +242,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.version.outputs.sha }}
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -294,7 +302,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.version.outputs.sha }}
 
       - name: Check version
         run: |
@@ -497,7 +505,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.version.outputs.sha }}
 
       - name: Fetch signed files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -578,7 +586,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.version.outputs.sha }}
 
       - name: Check version
         run: |
@@ -888,7 +896,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.version.outputs.sha }}
 
       - name: Scan job logs and annotations
         uses: ./.github/actions/log-gate

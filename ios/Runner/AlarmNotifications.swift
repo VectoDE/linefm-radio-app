@@ -16,6 +16,12 @@ import UserNotifications
 /// * `retain` `{ids}`: removes all alarm notifications whose `id` is not in
 ///   the list (orphaned rules).
 ///
+/// * `usesAlarmKit` -> Bool: true on iOS 26.1 and later unless the user
+///   declined AlarmKit. Then `schedule`, `cancel` and `retain` go through
+///   AlarmKit (`AlarmKitScheduler`, extra argument `buttonText`) and the
+///   notification rules of the same `id` are removed; otherwise they use the
+///   notification fallback described above.
+///
 /// Tapping the notification opens `url` (`linefm://play?station=slug`).
 /// The link goes through the URL scheme into the scene and from there through
 /// Flutter's deep linking to the `DeepLinkObserver`, which starts the station.
@@ -46,28 +52,89 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
 
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
+    case "usesAlarmKit":
+      result(Self.alarmKitUsable)
     case "requestPermission":
+      #if canImport(AlarmKit)
+        if #available(iOS 26.1, *), AlarmKitScheduler.usable {
+          Task { @MainActor in result(await AlarmKitScheduler.requestAuthorization()) }
+          return
+        }
+      #endif
       center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
         DispatchQueue.main.async { result(granted) }
       }
     case "schedule":
-      schedule(call.arguments as? [String: Any] ?? [:], result: result)
+      let args = call.arguments as? [String: Any] ?? [:]
+      #if canImport(AlarmKit)
+        if #available(iOS 26.1, *), AlarmKitScheduler.authorized {
+          scheduleWithAlarmKit(args, result: result)
+          return
+        }
+      #endif
+      schedule(args, result: result)
     case "cancel":
       guard let id = (call.arguments as? [String: Any])?["id"] as? String else {
-        result(FlutterError(code: "bad_args", message: "id fehlt", details: nil))
+        result(FlutterError(code: "bad_args", message: "id missing", details: nil))
         return
       }
+      #if canImport(AlarmKit)
+        if #available(iOS 26.1, *) { AlarmKitScheduler.cancel(id: id) }
+      #endif
       cancel(id: id)
       result(nil)
     case "retain":
-      let ids = (call.arguments as? [String: Any])?["ids"] as? [String] ?? []
-      retain(ids: Set(ids), result: result)
+      let ids = Set((call.arguments as? [String: Any])?["ids"] as? [String] ?? [])
+      #if canImport(AlarmKit)
+        if #available(iOS 26.1, *) { AlarmKitScheduler.retain(ids: ids) }
+      #endif
+      retain(ids: ids, result: result)
     default:
       result(FlutterMethodNotImplemented)
     }
   }
 
   // MARK: - Scheduling
+
+  /// AlarmKit is available and not declined by the user.
+  static var alarmKitUsable: Bool {
+    #if canImport(AlarmKit)
+      if #available(iOS 26.1, *) { return AlarmKitScheduler.usable }
+    #endif
+    return false
+  }
+
+  #if canImport(AlarmKit)
+    @available(iOS 26.1, *)
+    private func scheduleWithAlarmKit(_ args: [String: Any], result: @escaping FlutterResult) {
+      guard let id = args["id"] as? String,
+        let hour = args["hour"] as? Int,
+        let minute = args["minute"] as? Int,
+        (0...23).contains(hour), (0...59).contains(minute)
+      else {
+        result(FlutterError(code: "bad_args", message: "id/hour/minute missing", details: nil))
+        return
+      }
+      let weekdays = (args["weekdays"] as? [Int] ?? []).filter { (1...7).contains($0) }
+      let title = args["title"] as? String ?? "LINEFM Radio"
+      let buttonText = args["buttonText"] as? String ?? "Radio"
+      let url = args["url"] as? String
+      // One path per rule: drop notification rules left from the fallback.
+      cancel(id: id)
+      Task { @MainActor in
+        do {
+          try await AlarmKitScheduler.schedule(
+            id: id, hour: hour, minute: minute, weekdays: weekdays, title: title,
+            buttonText: buttonText, url: url)
+          result(nil)
+        } catch {
+          result(
+            FlutterError(
+              code: "schedule_failed", message: error.localizedDescription, details: nil))
+        }
+      }
+    }
+  #endif
 
   /// All identifiers that can belong to an alarm ID.
   static func identifiers(for id: String) -> [String] {
@@ -86,7 +153,7 @@ final class AlarmNotifications: NSObject, UNUserNotificationCenterDelegate {
       let minute = args["minute"] as? Int,
       (0...23).contains(hour), (0...59).contains(minute)
     else {
-      result(FlutterError(code: "bad_args", message: "id/hour/minute fehlen", details: nil))
+      result(FlutterError(code: "bad_args", message: "id/hour/minute missing", details: nil))
       return
     }
     let weekdays = (args["weekdays"] as? [Int] ?? []).filter { (1...7).contains($0) }

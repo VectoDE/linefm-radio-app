@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:linefm_radio/services/alarm/alarm_ios.dart';
 
 /// Checks whether the platform can allow the alarm (Android: exact alarms).
 /// Returns `false` if the permission is missing. The alarm service
@@ -71,3 +72,9 @@ final alarmPermissionStatusProvider =
     NotifierProvider<AlarmPermissionStatusNotifier, AlarmPermissionStatus>(
       AlarmPermissionStatusNotifier.new,
     );
+
+/// iOS only: whether the alarm rings through AlarmKit (iOS 26 and later)
+/// instead of the notification fallback. Decides the hint on the alarm page.
+final iosAlarmKitProvider = FutureProvider<bool>(
+  (ref) => IosAlarmPlatform().usesAlarmKit(),
+);

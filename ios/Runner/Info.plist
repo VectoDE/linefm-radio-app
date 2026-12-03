@@ -52,6 +52,8 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!-- Translated in de.lproj/en.lproj/InfoPlist.strings. -->
+	<key>NSAlarmKitUsageDescription</key>
+	<string>LINEFM Radio wakes you with an alarm at the time you set. Tap Radio in the alarm to start your station.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>LINEFM Radio searches your network for Chromecast devices so you can play the station there.</string>
 	<key>NSBonjourServices</key>

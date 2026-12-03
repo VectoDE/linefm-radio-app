@@ -53,6 +53,29 @@ void main() {
         'linefm://play?station=${stationsCatalog.first.slug}',
       );
       expect(args['title'], 'LINEFM Wecker');
+      expect(args['buttonText'], 'Radio');
+    });
+
+    test('usesAlarmKit asks the native side', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            channel,
+            (call) async => call.method == 'usesAlarmKit',
+          );
+      expect(await IosAlarmPlatform().usesAlarmKit(), isTrue);
+    });
+
+    test('usesAlarmKit is false without an answer or channel', () async {
+      expect(await IosAlarmPlatform().usesAlarmKit(), isFalse);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            channel,
+            (call) async => throw PlatformException(code: 'x'),
+          );
+      expect(await IosAlarmPlatform().usesAlarmKit(), isFalse);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      expect(await IosAlarmPlatform().usesAlarmKit(), isFalse);
     });
 
     test('disabled rule and cancel remove the notifications', () async {

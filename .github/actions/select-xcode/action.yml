@@ -1,0 +1,55 @@
+name: Select Xcode
+description: >
+  Selects the newest installed Xcode of the pinned major version, fails if the
+  runner image has none, and prints the Xcode and SDK versions to the log and
+  the step summary. Apple requires Xcode 26 and the iOS 26 / macOS 26 SDK for
+  App Store uploads since 2026-04-28
+  (https://developer.apple.com/news/upcoming-requirements/, checked
+  2026-12-02). For macOS runners only.
+
+inputs:
+  major:
+    description: Xcode major version to select (also the minimum SDK major for store uploads)
+    required: false
+    default: "26"
+
+outputs:
+  version:
+    description: Selected Xcode version, for example 26.1
+    value: ${{ steps.select.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode ${{ inputs.major }}
+      id: select
+      shell: bash
+      env:
+        MAJOR: ${{ inputs.major }}
+      run: |
+        set -euo pipefail
+        if ! [[ "$MAJOR" =~ ^[0-9]+$ ]]; then
+          echo "::error::Xcode major '$MAJOR' is not a number"
+          exit 1
+        fi
+        # Runner images ship Xcode as /Applications/Xcode_<version>.app; take the
+        # newest release of the pinned major (betas and release candidates excluded).
+        candidates=$(find /Applications -maxdepth 1 -name "Xcode_${MAJOR}*.app" -type d \
+          | grep -E "/Xcode_${MAJOR}(\.[0-9]+)*\.app$" | sort -V || true)
+        app=$(printf '%s\n' "$candidates" | tail -n 1)
+        if [ -z "$app" ]; then
+          echo "::error::No Xcode ${MAJOR} on this runner image. Installed:"
+          find /Applications -maxdepth 1 -name 'Xcode*.app' -print
+          exit 1
+        fi
+        sudo xcode-select --switch "$app/Contents/Developer"
+        version=$(xcodebuild -version | awk 'NR==1 {print $2}')
+        build=$(xcodebuild -version | awk 'NR==2 {print $3}')
+        ios_sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+        macos_sdk=$(xcrun --sdk macosx --show-sdk-version)
+        echo "Selected $app: Xcode $version ($build), iOS SDK $ios_sdk, macOS SDK $macos_sdk"
+        {
+          echo "### Xcode"
+          echo "- Xcode $version ($build), iOS SDK $ios_sdk, macOS SDK $macos_sdk"
+        } >> "$GITHUB_STEP_SUMMARY"
+        echo "version=$version" >> "$GITHUB_OUTPUT"

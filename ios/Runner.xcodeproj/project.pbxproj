@@ -19,6 +19,7 @@
 		D17A00000000000000000002 /* CarPlayChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17A00000000000000000001 /* CarPlayChannel.swift */; };
 		D17A00000000000000000004 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17A00000000000000000003 /* CarPlaySceneDelegate.swift */; };
 		D17A00000000000000000006 /* AlarmNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17A00000000000000000005 /* AlarmNotifications.swift */; };
+		D17A0000000000000000004F /* AlarmKitScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17A0000000000000000004E /* AlarmKitScheduler.swift */; };
 		D17A00000000000000000008 /* AirPlayRoutePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17A00000000000000000007 /* AirPlayRoutePicker.swift */; };
 		D17A0000000000000000000A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D17A00000000000000000009 /* PrivacyInfo.xcprivacy */; };
 		D17A00000000000000000010 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = D17A0000000000000000000D /* InfoPlist.strings */; };
@@ -102,6 +103,7 @@
 		D17A00000000000000000001 /* CarPlayChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayChannel.swift; sourceTree = "<group>"; };
 		D17A00000000000000000003 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		D17A00000000000000000005 /* AlarmNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmNotifications.swift; sourceTree = "<group>"; };
+		D17A0000000000000000004E /* AlarmKitScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmKitScheduler.swift; sourceTree = "<group>"; };
 		D17A00000000000000000007 /* AirPlayRoutePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayRoutePicker.swift; sourceTree = "<group>"; };
 		D17A00000000000000000009 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		D17A0000000000000000000B /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
@@ -214,6 +216,7 @@
 				D17A00000000000000000001 /* CarPlayChannel.swift */,
 				D17A00000000000000000003 /* CarPlaySceneDelegate.swift */,
 				D17A00000000000000000005 /* AlarmNotifications.swift */,
+				D17A0000000000000000004E /* AlarmKitScheduler.swift */,
 				D17A00000000000000000007 /* AirPlayRoutePicker.swift */,
 				D17A00000000000000000009 /* PrivacyInfo.xcprivacy */,
 				D17A0000000000000000000D /* InfoPlist.strings */,
@@ -483,6 +486,7 @@
 				D17A00000000000000000002 /* CarPlayChannel.swift in Sources */,
 				D17A00000000000000000004 /* CarPlaySceneDelegate.swift in Sources */,
 				D17A00000000000000000006 /* AlarmNotifications.swift in Sources */,
+				D17A0000000000000000004F /* AlarmKitScheduler.swift in Sources */,
 				D17A00000000000000000008 /* AirPlayRoutePicker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

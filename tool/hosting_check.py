@@ -201,7 +201,10 @@ def redirect_errors(root: Path) -> list[str]:
     """Static check: each hosting config carries a 301 rule for every legacy path."""
     errors: list[str] = []
     dep = root / "deploy"
-    nginx_rule = lambda o, n: [f"location ~ ^/{o}(?:/(.*))?$ {{", f"return 301 /{n}/$1$is_args$args;"]
+
+    def nginx_rule(o: str, n: str) -> list[str]:
+        return [f"location ~ ^/{o}(?:/(.*))?$ {{", f"return 301 /{n}/$1$is_args$args;"]
+
     sources = {
         "Cloudflare _redirects": (
             read(dep / "cloudflare/_redirects"),

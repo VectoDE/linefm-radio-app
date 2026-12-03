@@ -1,0 +1,944 @@
+{
+  "naming": "<platform>/<surface>__<state>__<theme>__<lang>.png, one file per combination. Surfaces without a theme or language use the value \"any\".",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "languages": [
+    "de",
+    "en"
+  ],
+  "platforms": {
+    "android": {
+      "label": "Android phone",
+      "capture": "Android emulator or device with the screenshot build (docs: screenshot mode)",
+      "viewport": {
+        "width": 1080,
+        "height": 2400
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "android-tv": {
+      "label": "Android TV",
+      "capture": "Android TV emulator with the screenshot build",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "ios": {
+      "label": "iPhone",
+      "capture": "iOS simulator (iPhone Pro) with the screenshot build (macOS runner)",
+      "viewport": {
+        "width": 1206,
+        "height": 2622
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "windows": {
+      "label": "Windows",
+      "capture": "Windows integration test (itest-windows workflow)",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "update",
+          "states": [
+            "available",
+            "ready"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "macos": {
+      "label": "macOS",
+      "capture": "macOS runner with the screenshot build",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "label": "Linux",
+      "capture": "Linux integration test under Xvfb (itest-linux workflow)",
+      "viewport": {
+        "width": 1000,
+        "height": 700
+      },
+      "surfaces": [
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default",
+          "store": "flathub"
+        },
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default",
+          "store": "flathub"
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "web": {
+      "label": "Web",
+      "capture": "Playwright against the built web app (tool/screenshots/web_screens.mjs)",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "surfaces": [
+        {
+          "id": "start-shell",
+          "states": [
+            "default"
+          ],
+          "themes": [
+            "dark"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "app-start",
+          "states": [
+            "default"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "legal-notice",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "privacy",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "license",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "accessibility",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "support",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "installer-windows": {
+      "label": "Windows installer",
+      "capture": "installer UI widget test (installer/ui/test/screenshots_test.dart), mapped by map_installer.py",
+      "surfaces": [
+        {
+          "id": "welcome",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "license",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "options",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "progress",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "app-running",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "finish",
+          "states": [
+            "default",
+            "error"
+          ]
+        },
+        {
+          "id": "update",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "uninstall",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "installer-macos": {
+      "label": "macOS installer",
+      "capture": "installer UI widget test (installer/ui/test/screenshots_test.dart), mapped by map_installer.py",
+      "surfaces": [
+        {
+          "id": "welcome",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "license",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "options",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "progress",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "app-running",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "finish",
+          "states": [
+            "default",
+            "error"
+          ]
+        },
+        {
+          "id": "update",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "uninstall",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "installer-linux": {
+      "label": "Linux installer",
+      "capture": "installer UI widget test (installer/ui/test/screenshots_test.dart), mapped by map_installer.py",
+      "surfaces": [
+        {
+          "id": "welcome",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "license",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "options",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "progress",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "app-running",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "finish",
+          "states": [
+            "default",
+            "error"
+          ]
+        },
+        {
+          "id": "update",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "uninstall",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "android-tablet-7": {
+      "label": "Android tablet 7 inch",
+      "capture": "Android emulator, wm size 1440x2560 at 360 dpi (640 dp wide), screenshot build",
+      "viewport": {
+        "width": 1440,
+        "height": 2560
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "android-tablet-10": {
+      "label": "Android tablet 10 inch",
+      "capture": "Android emulator, wm size 1440x2560 at 240 dpi (960 dp wide), screenshot build",
+      "viewport": {
+        "width": 1440,
+        "height": 2560
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    },
+    "ios-ipad": {
+      "label": "iPad",
+      "capture": "iOS simulator (iPad Pro 13 inch) with the screenshot build",
+      "viewport": {
+        "width": 2064,
+        "height": 2752
+      },
+      "surfaces": [
+        {
+          "id": "stations",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ],
+          "curated": "default"
+        },
+        {
+          "id": "player",
+          "states": [
+            "default",
+            "loading",
+            "error"
+          ]
+        },
+        {
+          "id": "history",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "favorites",
+          "states": [
+            "default",
+            "empty"
+          ]
+        },
+        {
+          "id": "settings",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "about",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "alarm",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "legal",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "consent",
+          "states": [
+            "default"
+          ]
+        },
+        {
+          "id": "mini-player",
+          "states": [
+            "default"
+          ]
+        }
+      ]
+    }
+  },
+  "curatedFolder": "screenshots",
+  "storeFormats": "tool/screenshots/store_formats.json"
+}

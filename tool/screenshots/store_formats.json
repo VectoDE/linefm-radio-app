@@ -1,0 +1,84 @@
+{
+  "note": "Checked against the official pages on 2026-12-02: Google Play Console help (answer 9866151), App Store Connect screenshot specifications, Microsoft Learn (Store screenshots, MSIX) and the Flathub metainfo and quality guidelines. Images are fitted (never stretched or cropped) and the margin gets the edge colour of the capture; mode copy keeps the file as captured. Re-check with the store policy watch before an upload.",
+  "formats": [
+    {
+      "id": "play-phone",
+      "store": "Google Play",
+      "width": 1080,
+      "height": 1920,
+      "source": "android",
+      "rule": "phone: 2 to 8 images, PNG or JPEG, each side 320 to 3840 px, 9:16 or 16:9, longer side at most 2.3 times the shorter, 8 MB each"
+    },
+    {
+      "id": "play-tablet-7",
+      "store": "Google Play",
+      "width": 1440,
+      "height": 2560,
+      "source": "android-tablet-7",
+      "rule": "7 inch tablet: at least 4 images, each side 1080 to 7680 px, 9:16 or 16:9"
+    },
+    {
+      "id": "play-tablet-10",
+      "store": "Google Play",
+      "width": 1440,
+      "height": 2560,
+      "source": "android-tablet-10",
+      "rule": "10 inch tablet: same rule as 7 inch"
+    },
+    {
+      "id": "play-tv",
+      "store": "Google Play",
+      "width": 1920,
+      "height": 1080,
+      "source": "android-tv",
+      "rule": "TV: at least one screenshot, no size given by Google; the separate TV banner (1280x720, no alpha) is not made here"
+    },
+    {
+      "id": "appstore-iphone-6.9",
+      "store": "App Store",
+      "width": 1320,
+      "height": 2868,
+      "source": "ios",
+      "rule": "Dynamic Island large class, optional; PNG or JPEG without alpha, up to 10"
+    },
+    {
+      "id": "appstore-iphone-6.3",
+      "store": "App Store",
+      "width": 1206,
+      "height": 2622,
+      "source": "ios",
+      "rule": "Dynamic Island medium class: at least one iPhone screenshot of this class is required"
+    },
+    {
+      "id": "appstore-ipad-13",
+      "store": "App Store",
+      "width": 2064,
+      "height": 2752,
+      "source": "ios-ipad",
+      "rule": "iPad 13 inch, required if the app runs on iPad"
+    },
+    {
+      "id": "appstore-mac",
+      "store": "Mac App Store",
+      "width": 2880,
+      "height": 1800,
+      "source": "macos",
+      "rule": "Mac: 1280x800, 1440x900, 2560x1600 or 2880x1800 (16:10)"
+    },
+    {
+      "id": "mstore-desktop",
+      "store": "Microsoft Store",
+      "width": 1920,
+      "height": 1080,
+      "source": "windows",
+      "rule": "Desktop: PNG, 1366x768 or larger up to 3840x2160, at most 10, 50 MB each"
+    },
+    {
+      "id": "flathub-desktop",
+      "store": "Flathub",
+      "source": "linux",
+      "rule": "Real window of the Linux build, 1000x700 or smaller (2000x1400 HiDPI), with native title bar, rounded corners and shadow, not edited or cropped, light default theme first; made by linux_window_shot.sh; 3 to 6 images, captions of one sentence without full stop",
+      "mode": "copy"
+    }
+  ]
+}

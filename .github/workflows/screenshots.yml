@@ -1,0 +1,574 @@
+name: Screenshots
+
+# Newest screenshots of everything, replaced on every merge to main.
+# - capture-web: Playwright captures of the web surfaces of tool/screenshots/inventory.json
+#                (static shell and information pages).
+# - capture-*:   the app itself in the screenshot mode (integration_test/screenshots_test.dart):
+#                Android emulator (phone, 7 and 10 inch tablet, TV), Windows, Linux, macOS,
+#                iOS simulator (iPhone, iPad), plus the installer UI.
+# This is the only workflow that may set SCREENSHOT_MODE (owner decision). The capture builds
+# use their own application id, need no secrets, touch no key material, and upload nothing but
+# shots-* artifacts; tool/check_screenshot_mode.py --config enforces that in CI.
+# - publish:     collects the capture artifacts (shots-*), writes the gallery, the curated set,
+#                the store formats and the social preview, and recreates the orphan branch
+#                "screenshots" as ONE commit, so old images are really gone from it.
+#                Then it starts the Pages workflow, which copies the gallery to /screenshots/.
+# Other platforms add their captures as artifacts named shots-<platform> that hold the tree
+# <platform>/<surface>__<state>__<theme>__<lang>.png; publish takes whatever exists.
+# The coverage table in the run summary shows what is still missing.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - lib/**
+      - web/**
+      - assets/**
+      - tool/screenshots/**
+      - tool/media/**
+      - integration_test/screenshots_test.dart
+      - test_driver/**
+      - installer/ui/**
+      - .github/workflows/screenshots.yml
+  pull_request:
+    paths:
+      - tool/screenshots/**
+      - integration_test/screenshots_test.dart
+      - test_driver/**
+      - installer/ui/test/screenshots_test.dart
+      - .github/workflows/screenshots.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  capture-web:
+    name: Capture web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tool/screenshots/package-lock.json
+
+      - name: Install Playwright
+        working-directory: tool/screenshots
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Serve and capture
+        working-directory: tool/screenshots
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8080 --bind 127.0.0.1 -d "$GITHUB_WORKSPACE/web" > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for _ in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          node web_screens.mjs --base http://127.0.0.1:8080/ --out "$RUNNER_TEMP/shots"
+
+      - name: Upload captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-web
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: error
+
+  capture-android:
+    name: Capture Android (${{ matrix.name }})
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone
+            platform: android
+            device: pixel_6
+          - name: tablet 7 inch
+            platform: android-tablet-7
+            device: pixel_6
+            wm_size: 1440x2560
+            wm_density: "360"
+          - name: tablet 10 inch
+            platform: android-tablet-10
+            device: pixel_6
+            wm_size: 1440x2560
+            wm_density: "240"
+          # sdkmanager --list: system-images;android-34;android-tv exists for x86 and arm64-v8a only
+          # (no x86_64); the device definition is tv_1080p.
+          - name: TV
+            platform: android-tv
+            device: tv_1080p
+            tag: android-tv
+            abi: x86
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /usr/share/swift /opt/hostedtoolcache/CodeQL \
+            /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/go /usr/local/julia* || true
+
+      - name: Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Write config
+        uses: ./.github/actions/write-config
+        with:
+          app-env: dev
+
+      - name: Boot emulator
+        timeout-minutes: 30
+        env:
+          EMULATOR_DEVICE: ${{ matrix.device }}
+          EMULATOR_TAG: ${{ matrix.tag || 'google_apis' }}
+          EMULATOR_ABI: ${{ matrix.abi || 'x86_64' }}
+          EMULATOR_WM_SIZE: ${{ matrix.wm_size }}
+          EMULATOR_WM_DENSITY: ${{ matrix.wm_density }}
+        run: |
+          bash tool/perf/android_emulator.sh tool/screenshots/out-emulator
+          echo "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
+
+      # Debug build (JIT) in the screenshot mode: own application id de.linefm.app.screenshots
+      # (android/app/build.gradle.kts reads the same dart-define); the regular app stays untouched.
+      - name: Capture
+        env:
+          SHOT_OUT: ${{ runner.temp }}/shots
+          SHOT_PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          flutter drive \
+            --driver=test_driver/screenshots_driver.dart \
+            --target=integration_test/screenshots_test.dart \
+            -d emulator-5554 \
+            --dart-define=SCREENSHOT_MODE=true --dart-define-from-file=config/app.json
+
+      - name: Upload captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-${{ matrix.platform }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: error
+
+  capture-windows:
+    name: Capture Windows
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain (for smtc_windows)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Write config
+        uses: ./.github/actions/write-config
+        with:
+          app-env: dev
+
+      - name: Capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$(cygpath -m "$RUNNER_TEMP")/shots"
+          mkdir -p "$out"
+          flutter test integration_test/screenshots_test.dart -d windows --reporter=expanded \
+            --dart-define=SCREENSHOT_MODE=true --dart-define=UPDATER_ENABLED=true --dart-define=SHOT_PLATFORM=windows --dart-define="SHOT_OUT=$out"
+
+      - name: Upload captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-windows
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: error
+
+  capture-linux:
+    name: Capture Linux
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: System packages
+        uses: ./.github/actions/linux-deps
+
+      - name: Display server packages
+        run: sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox picom xdotool x11-utils x11-xserver-utils imagemagick
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Write config
+        uses: ./.github/actions/write-config
+        with:
+          app-env: dev
+
+      # Real window with title bar and shadow, as Flathub asks (openbox decorates, picom adds the
+      # shadow, linux_window_shot.sh photographs the window at 1000x700).
+      - name: Capture under Xvfb
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shots"
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1400x1000x24 &
+          xvfb_pid=$!
+          trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT
+          sleep 2
+          openbox &
+          picom --config tool/screenshots/picom.conf &
+          sleep 2
+          flutter test integration_test/screenshots_test.dart -d linux --reporter=expanded \
+            --dart-define=SCREENSHOT_MODE=true --dart-define=SHOT_PLATFORM=linux --dart-define="SHOT_OUT=$RUNNER_TEMP/shots" \
+            --dart-define="SHOT_WINDOW_SCRIPT=$PWD/tool/screenshots/linux_window_shot.sh"
+
+      - name: Upload captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-linux
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: error
+
+  capture-macos:
+    name: Capture macOS
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Write config
+        uses: ./.github/actions/write-config
+        with:
+          app-env: dev
+
+      - name: Capture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shots"
+          flutter test integration_test/screenshots_test.dart -d macos --reporter=expanded \
+            --dart-define=SCREENSHOT_MODE=true --dart-define=SHOT_PLATFORM=macos --dart-define="SHOT_OUT=$RUNNER_TEMP/shots"
+
+      - name: Upload captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-macos
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: error
+
+  capture-ios:
+    name: Capture iOS (${{ matrix.name }})
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # iPhone Pro (6.3 inch class, 1206x2622) and iPad Pro 13 inch (2064x2752).
+          - name: iPhone
+            platform: ios
+            device_filter: iPhone 1[0-9] Pro$
+          - name: iPad
+            platform: ios-ipad
+            device_filter: iPad Pro 13-inch
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Write config
+        uses: ./.github/actions/write-config
+        with:
+          app-env: dev
+
+      - name: Pick and boot the simulator
+        id: sim
+        env:
+          FILTER: ${{ matrix.device_filter }}
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available -j \
+            | jq -r --arg f "$FILTER" '[.devices | to_entries[] | select(.key | test("iOS")) | .value[]
+                      | select(.name | test($f))] | last | .udid')
+          test -n "$udid" && test "$udid" != "null"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Capture
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+          SHOT_OUT: ${{ runner.temp }}/shots
+          SHOT_PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          flutter drive \
+            --driver=test_driver/screenshots_driver.dart \
+            --target=integration_test/screenshots_test.dart \
+            -d "$UDID" \
+            --dart-define=SCREENSHOT_MODE=true --dart-define-from-file=config/app.json
+
+      - name: Upload captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-${{ matrix.platform }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: error
+
+  capture-installers:
+    name: Capture installer UI
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      # The setup UI of all three systems is one Flutter app; its widget test renders every
+      # page in dark and light and in German and English (names: <os>-<page>-<lang>-<mode>).
+      - name: Render the pages
+        working-directory: installer/ui
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter test test/screenshots_test.dart
+
+      - name: Map to the capture tree
+        run: python3 -I tool/screenshots/map_installer.py installer/ui/build/screenshots "$RUNNER_TEMP/shots"
+
+      - name: Upload captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-installers
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: Publish gallery and screenshots branch
+    needs: [capture-web, capture-android, capture-windows, capture-linux, capture-macos, capture-ios, capture-installers]
+    # Publish whatever was captured, even when one platform failed (that run stays red).
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # recreate the orphan branch "screenshots"
+      actions: write # start the Pages workflow so the gallery goes live
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download captures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: shots-*
+          # One folder for all captures: with a single matching artifact the
+          # action would not create a subfolder per artifact anyway.
+          merge-multiple: true
+          path: ${{ runner.temp }}/gallery
+
+      - name: Install ImageMagick for the store formats
+        run: sudo apt-get install -y -q --no-install-recommends imagemagick
+
+      - name: Coverage, gallery, curated set and store formats
+        run: |
+          set -euo pipefail
+          g="$RUNNER_TEMP/gallery"
+          python3 -I tool/screenshots/shots.py coverage "$g" --markdown "$RUNNER_TEMP/coverage.md" >> "$GITHUB_STEP_SUMMARY"
+          python3 -I tool/screenshots/shots.py gallery "$g"
+          python3 -I tool/screenshots/shots.py curate "$g" "$RUNNER_TEMP/out/curated"
+          python3 -I tool/screenshots/store_formats.py "$g" "$RUNNER_TEMP/out/store"
+          cp "$RUNNER_TEMP/coverage.md" "$RUNNER_TEMP/out/COVERAGE.md"
+          mkdir -p "$RUNNER_TEMP/out/gallery"
+          cp -a "$g"/. "$RUNNER_TEMP/out/gallery/"
+
+      - name: Social preview
+        working-directory: tool/screenshots
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium
+          g="$RUNNER_TEMP/gallery"
+          first() { for f in "$@"; do if [ -f "$f" ]; then echo "$f"; return; fi; done; }
+          phone="$(first "$g"/android/player__default__dark__en.png)"
+          desktop="$(first "$g"/windows/player__default__dark__en.png "$g"/linux/player__default__dark__en.png "$g"/web/start-shell__default__dark__en.png)"
+          node social_preview.mjs --out "$RUNNER_TEMP/out/social-preview.png" --phone "$phone" --desktop "$desktop"
+
+      - name: Upload result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-result
+          path: ${{ runner.temp }}/out
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Recreate the screenshots branch (one orphan commit)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/out"
+          git init --quiet -b screenshots .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "chore: newest screenshots of ${SHA}"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"  # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command -- masks the derived header; no debug echo of it
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push --force "https://github.com/${REPO}.git" screenshots:refs/heads/screenshots
+
+      - name: Start the Pages workflow (gallery under /screenshots/)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+
+  # Zero-warning rule: any warning or error in a job log or a check-run
+  # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json
+  # holds the few documented upstream exceptions, each with an expiry date.
+  log-gate:
+    name: Log gate
+    needs: [capture-web, capture-android, capture-windows, capture-linux, capture-macos, capture-ios, capture-installers, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # read the job logs for the log gate
+      checks: read # read the check-run annotations for the log gate
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan job logs and annotations
+        uses: ./.github/actions/log-gate
+        with:
+          job-name: Log gate
+          token: ${{ github.token }}

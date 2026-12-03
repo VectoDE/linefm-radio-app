@@ -103,5 +103,48 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(len(csm.check_config(r)), 1)
 
 
+class CaptureWorkflowTest(unittest.TestCase):
+    """screenshots.yml is the only workflow that may enable the mode."""
+
+    GOOD = (
+        "run: flutter build apk --profile --dart-define=SCREENSHOT_MODE=true\n"
+        "  - uses: actions/upload-artifact@abc # v7\n    with:\n      name: shots-android\n      path: x\n"
+    )
+
+    def repo(self, name: str, body: str) -> Path:
+        r = tmpdir()
+        (r / ".github/workflows").mkdir(parents=True)
+        (r / ".github/workflows" / name).write_text(body, encoding="utf-8")
+        return r
+
+    def test_capture_workflow_may_enable_the_mode(self) -> None:
+        self.assertEqual(csm.check_config(self.repo("screenshots.yml", self.GOOD)), [])
+
+    def test_other_workflow_still_forbidden(self) -> None:
+        self.assertEqual(len(csm.check_config(self.repo("pages.yml", self.GOOD))), 1)
+
+    def test_secrets_forbidden(self) -> None:
+        r = self.repo("screenshots.yml", self.GOOD + "env: ${{ secrets.TOKEN }}\n")
+        self.assertTrue(any("secrets" in e for e in csm.check_config(r)))
+
+    def test_signing_forbidden(self) -> None:
+        r = self.repo("screenshots.yml", self.GOOD + "run: echo keystore\n")
+        self.assertTrue(any("signing" in e for e in csm.check_config(r)))
+
+    def test_release_and_store_output_forbidden(self) -> None:
+        for line in ("flutter build appbundle", "gh release upload v1 x", "flutter build apk --release", "fastlane supply"):
+            r = self.repo("screenshots.yml", self.GOOD + f"run: {line}\n")
+            self.assertTrue(any("release or store" in e for e in csm.check_config(r)), line)
+
+    def test_only_capture_artifacts_may_be_uploaded(self) -> None:
+        extra = "  - uses: actions/upload-artifact@abc\n    with:\n      name: app-build\n      path: build\n"
+        r = self.repo("screenshots.yml", self.GOOD + extra)
+        self.assertTrue(any("not a capture" in e for e in csm.check_config(r)))
+
+    def test_real_workflow_obeys_the_rules(self) -> None:
+        text = (ROOT / ".github/workflows/screenshots.yml").read_text(encoding="utf-8")
+        self.assertEqual(csm.check_capture_workflow(text), [])
+
+
 if __name__ == "__main__":
     unittest.main()

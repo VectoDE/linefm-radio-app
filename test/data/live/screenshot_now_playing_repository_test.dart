@@ -109,4 +109,43 @@ void main() {
       hasLength(1),
     );
   });
+
+  group('scenarios', () {
+    ScreenshotNowPlayingRepository repo(ScreenshotScenario scenario) =>
+        ScreenshotNowPlayingRepository(
+          languageCode: 'en',
+          scenario: scenario,
+          clock: clock,
+        );
+
+    test('normal is the default', () {
+      expect(
+        ScreenshotNowPlayingRepository(languageCode: 'en').scenario,
+        ScreenshotScenario.normal,
+      );
+    });
+
+    test('loading never delivers anything', () async {
+      final r = repo(ScreenshotScenario.loading);
+      final got = <Object>[];
+      final sub = r.watchHistory(first).listen(got.add, onError: got.add);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await sub.cancel();
+      expect(got, isEmpty);
+    });
+
+    test('error fails every stream and reports offline', () async {
+      final r = repo(ScreenshotScenario.error);
+      await expectLater(r.watchStations().first, throwsStateError);
+      await expectLater(r.watchHistory(first).first, throwsStateError);
+      expect(await r.watchOnline().first, isFalse);
+    });
+
+    test('empty history keeps the titles', () async {
+      final r = repo(ScreenshotScenario.emptyHistory);
+      expect(await r.watchHistory(first).first, isEmpty);
+      expect(await r.watchTrack(first).first, isNotNull);
+      expect(await r.watchOnline().first, isTrue);
+    });
+  });
 }

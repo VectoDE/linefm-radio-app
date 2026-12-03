@@ -699,6 +699,13 @@ jobs:
             echo "Flathub appstream lint skipped: metainfo still has placeholder-* screenshot URLs" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # The lint fetches the screenshots. Until the screenshots workflow has published
+          # the branch (first run after the merge that adds it) the URLs do not exist yet.
+          first="$(grep -o 'https://[^<]*\.png' linux/de.linefm.app.metainfo.xml | head -n 1)"
+          if ! curl -fsSI -o /dev/null "$first"; then
+            echo "Flathub appstream lint skipped: screenshot not published yet ($first)" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           docker run --rm -v "$PWD/linux:/data:ro" "$LINT_IMAGE" appstream /data/de.linefm.app.metainfo.xml
 
   # Zero-warning rule: any warning or error in a job log or a check-run

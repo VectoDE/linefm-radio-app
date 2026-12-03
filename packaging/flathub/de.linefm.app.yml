@@ -23,14 +23,21 @@ command: linefm_radio
 finish-args:
   # Load streams and metadata (laut.fm, iTunes covers).
   - --share=network
-  # IPC: X11 shared memory (MIT-SHM) for the X11 fallback, otherwise rendering errors.
+  # IPC: X11 shared memory (MIT-SHM) for the X11 fallback (fallback-x11 below);
+  # without it Flutter's GTK embedder shows rendering errors under X11. Not needed
+  # (and not used) on Wayland, so it stays only as long as the X11 fallback exists.
   - --share=ipc
   - --socket=pulseaudio
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Tray icon (StatusNotifierItem) and notifications.
+  # Tray icon (StatusNotifierItem): there is no portal for tray icons, so the
+  # watcher name is the only way to show one.
   - --talk-name=org.kde.StatusNotifierWatcher
+  # Notifications: no Dart package of the app uses the notification service on Linux
+  # (pubspec.yaml), so this name is only a candidate for removal. Remove it after a
+  # test on Linux (Flatpak, alarm and update hints) shows nothing depends on it;
+  # a notification portal needs no talk-name.
   - --talk-name=org.freedesktop.Notifications
   # MPRIS: media keys and lock screen controls. audio_service_mpris
   # reports org.mpris.MediaPlayer2.<channel ID>.instance<PID>; on Linux the

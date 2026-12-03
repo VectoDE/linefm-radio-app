@@ -4,7 +4,8 @@ name: Flathub preparation
 # stores it as an artifact together with a submission template. Submits NOTHING to
 # Flathub and creates no submission.
 # Triggers: release.yml (final versions only) or manually with a tag.
-# Needs no secrets. Prerequisite for Flathub: a public repository (the download URL
+# Needs no secrets. The job pin-screenshots writes one tag (screenshots-<version>) so the
+# metainfo links to a tag, as Flathub requires. Prerequisite for Flathub: a public repository (the download URL
 # must be reachable without signing in), see packaging/flathub/README.md.
 
 on:
@@ -28,8 +29,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  pin-screenshots:
+    name: Pin screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag screenshots-<version> on the commit of the screenshots branch
+    outputs:
+      ref: ${{ steps.pin.outputs.ref }}
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      # Flathub wants screenshot links from a tag or a commit, never from a branch. The branch
+      # screenshots is recreated on every merge, so each release gets its own tag on the
+      # branch commit of that moment. The tag keeps the commit (and the images) reachable.
+      - name: Tag the newest screenshots
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          name="screenshots-${TAG}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+            echo "::error::Tag '$TAG' is not a version tag"
+            exit 1
+          fi
+          sha="$(git ls-remote "https://github.com/$REPO.git" refs/heads/screenshots | cut -f1)"
+          if [ -z "$sha" ]; then
+            echo "::error::Branch screenshots does not exist yet (run the Screenshots workflow first)"
+            exit 1
+          fi
+          if existing="$(git ls-remote --tags "https://github.com/$REPO.git" "refs/tags/$name" | cut -f1)" && [ -n "$existing" ]; then
+            echo "Tag $name already exists ($existing), keeping it"
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f "ref=refs/tags/$name" -f "sha=$sha" > /dev/null
+            echo "Tagged $name at $sha"
+          fi
+          echo "ref=$name" >> "$GITHUB_OUTPUT"
+          echo "- Screenshots pinned: tag \`$name\` (commit \`$sha\`)" >> "$GITHUB_STEP_SUMMARY"
+
   prep:
     name: Fill manifest
+    needs: pin-screenshots
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -77,6 +124,7 @@ jobs:
         env:
           LABEL: ${{ steps.release.outputs.label }}
           REPO: ${{ github.repository }}
+          SHOTS_REF: ${{ needs.pin-screenshots.outputs.ref }}
         run: |
           set -euo pipefail
           tarballs=(dist/*-linux-x64.tar.gz)
@@ -96,9 +144,17 @@ jobs:
           # The version comes only from the release: replace the placeholders vX.Y.Z and 0.0.0-dev.
           sed -E -i "s|/vX\.Y\.Z/(.*) # release-tag\$|/${TAG}/\1|" "$out"
           grep -q 'vX\.Y\.Z' "$out" && { echo "::error::Placeholder vX.Y.Z left in the manifest"; exit 1; }
-          cp linux/de.linefm.app.metainfo.xml flathub/
+          cp linux/de.linefm.app.metainfo.xml packaging/flathub/flathub.json flathub/
           sed -i "s|<release version=\"0.0.0-dev\" date=\"[0-9-]*\">|<release version=\"${LABEL}\" date=\"$(date -u +%F)\">|" flathub/de.linefm.app.metainfo.xml
           grep -qF "<release version=\"${LABEL}\"" flathub/de.linefm.app.metainfo.xml || { echo "::error::Release version not set in metainfo"; exit 1; }
+          # Screenshot links: from the tag of this release, not from the moving branch.
+          sed -i "s#/linefm-radio-app/screenshots/store/#/linefm-radio-app/${SHOTS_REF}/store/#" flathub/de.linefm.app.metainfo.xml
+          grep -q "/linefm-radio-app/screenshots/" flathub/de.linefm.app.metainfo.xml && { echo "::error::Branch-based screenshot URL left in the metainfo"; exit 1; }
+          urls="$(grep -o 'https://raw.githubusercontent.com[^<]*\.png' flathub/de.linefm.app.metainfo.xml)"
+          test -n "$urls" || { echo "::error::No screenshot URL in the metainfo"; exit 1; }
+          while read -r url; do
+            curl -fsSI -o /dev/null "$url" || { echo "::error::Screenshot not reachable: $url"; exit 1; }
+          done <<< "$urls"
           {
             echo "# Submission template for flathub/flathub (version ${LABEL})"
             echo ""

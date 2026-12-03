@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/providers.dart';
+import 'package:linefm_radio/app/shell/keep_provider_alive.dart';
 import 'package:linefm_radio/app/tv_focus.dart';
 import 'package:linefm_radio/domain/player_ui_state.dart';
 import 'package:linefm_radio/domain/stations_catalog.dart';
@@ -49,9 +50,6 @@ part 'shell/notices.dart';
 
 /// Height of the mini player including the gap above it (web: 90 + 12).
 const double _miniReserve = 102;
-
-/// Listener that does nothing: its subscription only keeps the provider alive.
-void keepProviderAlive(Object? previous, Object? next) {}
 
 /// App frame like the web app:
 ///
@@ -260,15 +258,10 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   // ---------------------------------------------------------- Keyboard
 
-  bool _recoverFocus(KeyEvent event) =>
-      mounted &&
-      ref.read(platformInfoProvider).isTelevision &&
-      _recoverAndApply(event);
-
-  /// Gives the focus back to the shell right now, so the same key event
-  /// reaches the shell's key handler with the focus in place.
-  bool _recoverAndApply(KeyEvent event) {
+  bool _recoverFocus(KeyEvent event) {
+    if (!mounted || !ref.read(platformInfoProvider).isTelevision) return false;
     final result = recoverTvFocus(event, _focus);
+    // Applied right now, so the same key event finds the focus in place.
     FocusManager.instance.applyFocusChangesIfNeeded();
     return result;
   }

@@ -1,6 +1,8 @@
 """Tests for tool/perf/competitors_table.py."""
 
+import contextlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -28,7 +30,9 @@ class CompetitorsTableTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for name, data in sites.items():
                 write(Path(tmp), name, data)
-            return mod.main(["x", tmp])
+            # main prints workflow commands (::error::); keep them out of the job log.
+            with contextlib.redirect_stdout(io.StringIO()):
+                return mod.main(["x", tmp])
 
     def test_ahead_passes(self):
         self.assertEqual(self.run_main({"linefm": scores(100), "radio-de": scores(77, 94)}), 0)

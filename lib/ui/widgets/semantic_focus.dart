@@ -49,7 +49,6 @@ class _SemanticFocusState extends State<SemanticFocus> {
   }
 
   void _onFocusChange(bool value) {
-    if (!mounted || value == _focused) return;
     setState(() => _focused = value);
   }
 

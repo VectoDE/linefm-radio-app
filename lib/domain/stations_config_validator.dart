@@ -268,8 +268,7 @@ class _Validator {
     'kuerzel' => ' Example: "kuerzel": "linefmrap"',
     'name' => ' Example: "name": "LineFM +RAP"',
     'farbe' => ' Example: "farbe": "#FF0084"',
-    'logo' => ' Example: "logo": "https://cdn.linefm.de/images/icons/rap.png"',
-    _ => '',
+    _ => ' Example: "logo": "https://cdn.linefm.de/images/icons/rap.png"',
   };
 }
 

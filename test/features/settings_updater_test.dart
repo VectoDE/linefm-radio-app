@@ -8,15 +8,32 @@ import 'feature_host.dart';
 /// Builds without UPDATER_ENABLED (all store builds) never place the
 /// updater section in the settings: the reference sits behind a constant,
 /// so tree shaking removes the updater code from the binary.
+///
+/// The switch is fixed at compile time, so each branch has its own test.
+/// The `define-updater` test only runs with
+/// `--dart-define=UPDATER_ENABLED=true --tags define-updater`.
 void main() {
-  testWidgets('settings follow the UPDATER_ENABLED constant', (tester) async {
+  Future<void> pumpSettings(WidgetTester tester) async {
     useSize(tester, 600, 4000);
     await tester.pumpWidget(FeatureHost().app(const SettingsScreen()));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(
-      find.byType(UpdateSection, skipOffstage: false),
-      kUpdaterEnabled ? findsOneWidget : findsNothing,
-    );
-  });
+  }
+
+  testWidgets('settings without the updater show no update section', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    expect(find.byType(UpdateSection, skipOffstage: false), findsNothing);
+  }, skip: kUpdaterEnabled);
+
+  testWidgets(
+    'settings with the updater show the update section',
+    (tester) async {
+      await pumpSettings(tester);
+      expect(find.byType(UpdateSection, skipOffstage: false), findsOneWidget);
+    },
+    tags: <String>['define-updater'],
+    skip: !kUpdaterEnabled,
+  );
 }

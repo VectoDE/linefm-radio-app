@@ -37,7 +37,6 @@ class _StationUnavailableNoticeState extends State<StationUnavailableNotice> {
   }
 
   void _show() {
-    if (!mounted) return;
     final text = AppLocalizations.of(context).stationUnavailable;
     ScaffoldMessenger.maybeOf(context)
       ?..hideCurrentSnackBar()

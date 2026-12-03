@@ -3,9 +3,7 @@
 /// laut.fm publishes schedule times as Berlin wall-clock hours. The EU rule is
 /// fixed: summer time (UTC+2) runs from the last Sunday of March 01:00 UTC to
 /// the last Sunday of October 01:00 UTC, otherwise UTC+1.
-class BerlinTime {
-  const BerlinTime._();
-
+abstract final class BerlinTime {
   static int _lastSunday(int year, int month) {
     final last = DateTime.utc(year, month + 1, 0);
     return last.day - (last.weekday % 7);

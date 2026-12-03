@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:linefm_radio/app/providers.dart';
@@ -212,13 +212,20 @@ const TimePickerEntryMode timeEntryMode = kIsWeb
     ? TimePickerEntryMode.inputOnly
     : TimePickerEntryMode.dial;
 
+/// Heading text of the time dialog for the given input mode.
+@visibleForTesting
+String timePickerLabel(
+  MaterialLocalizations localizations,
+  TimePickerEntryMode mode,
+) => mode == TimePickerEntryMode.dial
+    ? localizations.timePickerDialHelpText
+    : localizations.timePickerInputHelpText;
+
 /// Time dialog with an accessible name (otherwise axe reports
 /// `aria-dialog-name`): the same text as the heading in the dialog.
 Widget _namedTimePicker(BuildContext context, Widget? child) => NamedDialog(
   // Same text as the visible heading of the respective input mode.
-  label: timeEntryMode == TimePickerEntryMode.dial
-      ? MaterialLocalizations.of(context).timePickerDialHelpText
-      : MaterialLocalizations.of(context).timePickerInputHelpText,
+  label: timePickerLabel(MaterialLocalizations.of(context), timeEntryMode),
   child: child!,
 );
 

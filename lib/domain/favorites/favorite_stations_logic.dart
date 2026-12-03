@@ -11,9 +11,7 @@ import 'package:linefm_radio/domain/stations_config.dart';
 /// Only the list of slugs is stored. Stations are shown in the order of the
 /// station list, so positions in the car menu and in the app stay stable
 /// regardless of the order in which they were marked.
-class FavoriteStationsLogic {
-  const FavoriteStationsLogic._();
-
+abstract final class FavoriteStationsLogic {
   /// Marks [station] or removes it if it is already marked.
   static Set<String> toggle(Set<String> slugs, Station station) {
     final next = <String>{...slugs};

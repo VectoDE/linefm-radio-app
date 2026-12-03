@@ -95,19 +95,19 @@
   },
   {
     "pattern": "^(:: )?WARNING: Library target 'placebo' has 'name_prefix' set\\.",
-    "job": "Build.(and.upload.snap|Flatpak)",
+    "job": "Build.((and.upload.)?snap|Flatpak)",
     "expires": "2027-02-28",
     "reason": "Meson notice from the libplacebo build files (upstream v7.387.0); built as a dependency of libmpv, nothing to change on our side."
   },
   {
     "pattern": "apt/package\\.py:\\d+: Warning: W:Download is performed unsandboxed as root as file '/root/\\.cache/snapcraft/download/\\S+\\.deb' couldn't be accessed by user '_apt'",
-    "job": "Build.and.upload.snap",
+    "job": "Build(.and.upload)?.snap",
     "expires": "2027-02-28",
     "reason": "snapcraft downloads stage packages as root into its own cache; the apt sandbox user cannot read it. Comes from snapcraft, not from snapcraft.yaml."
   },
   {
     "pattern": "Node\\.js 20 is deprecated\\. The following actions target Node\\.js 20 but are being forced to run on Node\\.js 24: snapcore/action-build@",
-    "job": "Build.and.upload.snap",
+    "job": "Build(.and.upload)?.snap",
     "expires": "2027-02-28",
     "reason": "snapcore/action-build v1.3.0 is the latest release and still declares node20; it runs on Node.js 24 without problems."
   },
@@ -119,7 +119,7 @@
   },
   {
     "pattern": "^(:: )?Warning: Non-SPDX licenses are deprecated\\. Use SPDX license strings or 'proprietary' instead\\.",
-    "job": "Build.and.upload.snap",
+    "job": "Build(.and.upload)?.snap",
     "expires": "2027-02-28",
     "reason": "snapcraft warns about license: Proprietary but rejects the lowercase 'proprietary' it suggests when packing (unknown license). The app has no SPDX licence; Proprietary is the only value snapcraft accepts."
   },

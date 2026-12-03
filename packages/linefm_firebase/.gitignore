@@ -1,0 +1,6 @@
+# Library package: the resolved versions come from the lock file of the
+# consuming app (see tool/enable_firebase.dart). A local `flutter pub get`
+# for the package tests must not leave a lock file behind in the repository.
+pubspec.lock
+coverage/
+build/

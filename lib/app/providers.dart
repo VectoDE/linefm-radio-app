@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:http/http.dart' as http;
+import 'package:linefm_radio/app/build_flags.dart';
 import 'package:linefm_radio/app/navigation.dart';
 import 'package:linefm_radio/app/player_controller.dart';
 import 'package:linefm_radio/app/stations_provider.dart';
@@ -45,6 +46,8 @@ import 'package:linefm_radio/services/share/system_share_service.dart';
 import 'package:linefm_radio/services/sleep_timer/sleep_timer_service.dart';
 import 'package:linefm_radio/services/telemetry/telemetry_hub.dart';
 import 'package:linefm_radio/services/widgets/home_widget_sync.dart';
+
+export 'package:linefm_radio/app/build_flags.dart';
 
 part 'providers_screenshot.dart';
 part 'providers_state.dart';
@@ -361,7 +364,9 @@ List<Override> productionOverrides({
     return service;
   }),
   nowPlayingRepositoryProvider.overrideWith((ref) {
-    if (kScreenshotMode) return screenshotNowPlayingRepository(ref);
+    if (ref.read(buildFlagsProvider).screenshotMode) {
+      return screenshotNowPlayingRepository(ref);
+    }
     final repo = LiveNowPlayingRepository(
       api: ref.watch(lautApiProvider),
       artwork: ref.watch(artworkProvider),

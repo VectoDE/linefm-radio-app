@@ -61,7 +61,10 @@ abstract interface class ShareBackend {
 
 /// Real platform accesses: share_plus, clipboard, url_launcher.
 class PluginShareBackend implements ShareBackend {
-  const PluginShareBackend();
+  /// [saveFile] writes into the downloads folder; tests replace it.
+  const PluginShareBackend({this.saveFile = delivery.saveToDownloadFolder});
+
+  final Future<String> Function(String name, Uint8List bytes) saveFile;
 
   @override
   bool get isWeb => kIsWeb;
@@ -122,7 +125,7 @@ class PluginShareBackend implements ShareBackend {
 
   @override
   Future<String> saveToDownloads(String name, Uint8List bytes) =>
-      delivery.saveToDownloadFolder(name, bytes);
+      saveFile(name, bytes);
 
   @override
   Future<String?> saveWithDialog(String name, Uint8List bytes) async {

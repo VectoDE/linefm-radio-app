@@ -64,9 +64,7 @@ class SleepTimerState {
 /// Pure calculation logic of the sleep timer. Time always comes in as a
 /// parameter (`Clock.now()`), so everything is testable without a real
 /// clock.
-class SleepTimerLogic {
-  const SleepTimerLogic._();
-
+abstract final class SleepTimerLogic {
   /// How long before the end the fade-out starts.
   static const Duration fadeLead = Duration(seconds: 20);
 

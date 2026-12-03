@@ -66,7 +66,8 @@ class _FocusRingState extends State<FocusRing> {
   // Focus can arrive before the first key switches the highlight mode; the
   // ring must still appear once keyboard navigation starts.
   void _onHighlightMode(FocusHighlightMode _) {
-    if (mounted && _focused) setState(() {});
+    // The listener is removed in dispose, so the state is always mounted.
+    if (_focused) setState(() {});
   }
 
   bool get _visible =>

@@ -44,12 +44,14 @@ enum DataDirMigration { noSource, targetHasData, moved, copied }
 
 /// Moves [from] to [to]. Falls back to a recursive copy (then deletes the
 /// source) when a rename is not possible ([rename] replaces the real rename in
-/// tests). Leaves both untouched when [to] already contains files.
+/// tests; [deleteDir] likewise replaces removing the emptied company folder).
+/// Leaves both untouched when [to] already contains files.
 @visibleForTesting
 Future<DataDirMigration> migrateDataDir({
   required Directory from,
   required Directory to,
   void Function(Directory from, String toPath)? rename,
+  void Function(Directory dir)? deleteDir,
 }) async {
   if (!from.existsSync()) return DataDirMigration.noSource;
   if (to.existsSync() && to.listSync().isNotEmpty) {
@@ -59,12 +61,12 @@ Future<DataDirMigration> migrateDataDir({
   if (to.existsSync()) to.deleteSync();
   try {
     (rename ?? (d, path) => d.renameSync(path))(from, to.path);
-    _removeIfEmpty(from.parent);
+    _removeIfEmpty(from.parent, deleteDir);
     return DataDirMigration.moved;
   } on FileSystemException {
     await _copyDir(from, to);
     from.deleteSync(recursive: true);
-    _removeIfEmpty(from.parent);
+    _removeIfEmpty(from.parent, deleteDir);
     return DataDirMigration.copied;
   }
 }
@@ -82,9 +84,11 @@ Future<void> _copyDir(Directory from, Directory to) async {
   }
 }
 
-void _removeIfEmpty(Directory dir) {
+void _removeIfEmpty(Directory dir, void Function(Directory dir)? delete) {
   try {
-    if (dir.existsSync() && dir.listSync().isEmpty) dir.deleteSync();
+    if (dir.existsSync() && dir.listSync().isEmpty) {
+      (delete ?? (d) => d.deleteSync())(dir);
+    }
   } on FileSystemException {
     // Not important: an empty company folder may stay.
   }

@@ -48,6 +48,7 @@ String secondsBucket(int seconds) {
 class PlayerController {
   PlayerController(this._ref) {
     final service = _ref.read(playbackServiceProvider);
+    _perfMarks = _ref.read(buildFlagsProvider).perfMarks;
     _last = service.state;
     _stateSub = service.stateStream.listen(_onState);
     if (service is LinefmAudioHandler) {
@@ -85,6 +86,7 @@ class PlayerController {
   late PlayerUiState _last;
   DateTime? _playStartedAt;
   bool _startedUp = false;
+  late final bool _perfMarks;
   bool _autoplayPending = false;
   bool _userStarted = false;
   (Station, Track?, bool)? _pushed;
@@ -244,8 +246,11 @@ class PlayerController {
   void _onState(PlayerUiState next) {
     final prev = _last;
     _last = next;
-    if (kPerfMarks && prev.status != next.status) {
-      perfMark('player-${next.status.name}:${next.station?.slug ?? '-'}');
+    if (_perfMarks && prev.status != next.status) {
+      perfMark(
+        'player-${next.status.name}:${next.station?.slug ?? '-'}',
+        enabled: true,
+      );
     }
     final wasActive = prev.isPlaying || prev.isBusy;
     final isActive = next.isPlaying || next.isBusy;

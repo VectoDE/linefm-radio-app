@@ -163,13 +163,21 @@ Referenzbilder hängen von der Rasterung der Plattform ab. Sie gelten deshalb nu
 
 ### Coverage
 
-Der Job „Tests“ der CI misst Zeilen- und Zweigabdeckung (`flutter test --coverage --branch-coverage`). Lokal nicht nötig; nur in der CI ausführen.
+Der Job „Tests“ der CI misst Zeilen- und Zweigabdeckung und verlangt 100 % in jeder gemessenen Datei (Gate im Schritt „Evaluate coverage (100 % gate, per file, HTML)“). Lokal nicht nötig; nur in der CI ausführen.
 
-- Gefiltert: `lib/l10n/gen/*` zählt nicht mit. Der Code kommt aus `flutter gen-l10n` und wird im Job „Check translations“ auf Aktualität geprüft; Tests dafür testen den Generator, nicht die App.
-- Ungeladene Dateien meldet `flutter test` von sich aus nicht. Ein Import-Lauf (`test/zz_coverage_all_test.dart`, wird nur in der CI erzeugt) holt sie mit 0 % in den Wert. Dateien mit Web-Bibliotheken (`*_web.dart`) lassen sich auf der VM nicht laden; sie stehen im Bericht unter „Ohne Messdaten“ und brauchen Browser-Tests.
-- Bericht: Tabelle je Datei in der Job-Zusammenfassung, HTML-Bericht im Artifact `coverage-html`, Rohdaten und Zusammenfassung in `coverage-lcov` (`report/summary.md`, `report/total.txt`).
-- Check „Coverage darf nicht sinken“: Auf Änderungsvorschläge vergleicht der Job die Zeilenabdeckung mit dem letzten erfolgreichen main-Lauf (Toleranz 0,10 Prozentpunkte). Ein Pflicht-Check mit 100 % folgt, sobald das erreicht ist.
-- Auswertung lokal nachstellen (mit einer vorhandenen `lcov.info`): `bash tool/coverage_report.sh coverage/lcov.info "" coverage/report`.
+- Gemessen werden sechs Quellen, jeder für sich mit 100 % Zeilen und Zweigen:
+  - `lib/` auf der VM (`flutter test --coverage --branch-coverage`, ohne Golden-Tests), dazu der Import-Lauf (`test/zz_coverage_all_test.dart`, nur in der CI erzeugt), der ungeladene Dateien mit 0 % in den Wert holt.
+  - Compile-Zeit-Schalter (`UPDATER_ENABLED`, `SCREENSHOT_MODE`, `LINEFM_PERF_MARKS`) bleiben Konstanten, damit Release-Builds den toten Code verlieren. Tests für den eingeschalteten Zustand tragen das Tag `define-updater`, `define-screenshot-mode` bzw. `define-perf-marks`; der Standardlauf schließt sie aus, ein zweiter Lauf setzt den passenden `--dart-define`, und die Treffer werden zum Standardlauf addiert. Lokal: `flutter test --tags define-updater --dart-define=UPDATER_ENABLED=true`.
+  - Reine Browser-Dateien (`*_web.dart`, `package:web`, `dart:js_interop`): Tests unter `test/web` mit `@TestOn('browser')`, gemessen mit `dart test -p chrome --coverage`. `flutter test --platform chrome` liefert keine Coverage. Zweigabdeckung ist dort eine strukturelle Grenze: `dart test -p chrome` liefert nur Zeilentreffer, keine Zweigdaten. Pflicht bleibt 100 % der Zeilen, und jeder Zweig hat einen eigenen Testfall; nachweisen lässt sich die Zweigabdeckung dieser Dateien maschinell nicht. Fehlt eine `*_web.dart` in der Messung, ist das Gate rot.
+  - Dart-Werkzeuge `tool/*.dart` mit `dart test --coverage` (`flutter test` meldet nur `lib/`). Diese Tests importieren `package:test/test.dart`.
+  - Einrichtungsprogramm `installer/ui` und jedes Paket unter `packages/` mit `flutter test --coverage --branch-coverage` im eigenen Ordner.
+  - Python-Werkzeuge `tool/*.py` mit pytest und pytest-cov über `test/tool` (beide Teststile). Versionen per Hash in `tool/coverage/requirements.txt`.
+- Einzige Ausnahme: generierter Code unter `lib/l10n/gen/`. Er kommt aus `flutter gen-l10n` und wird im Job „Check translations“ auf Aktualität geprüft; Tests dafür testen den Generator, nicht die App. Weitere Ausschlüsse gibt es nicht, auch keine `coverage:ignore`-Kommentare.
+- Dateien ohne Messdaten (z. B. reine Exporte oder Konstanten) stehen im Bericht unter „Without measurement data“. Der Import-Lauf lädt jede VM-fähige Datei; fehlt sie trotzdem, hat sie keine ausführbare Zeile.
+- Auswertung: `tool/coverage_report.py` (Standardbibliothek). Es führt mehrere lcov-Dateien zusammen, wandelt Windows-Pfade (Backslashes, absolute Pfade) in relative Pfade um, verwirft Zweige ohne Zeilendatensatz (sonst bricht genhtml ab) und schreibt `summary.md`, `total.txt`, `unmeasured.txt` und `lcov.filtered.info`.
+- Bericht: Tabelle je Teil in der Job-Zusammenfassung, HTML-Bericht für `lib/` im Artifact `coverage-html`, Rohdaten und Berichte aller Teile in `coverage-lcov`.
+- Check „Coverage darf nicht sinken“: Auf Änderungsvorschläge vergleicht der Job zusätzlich die Zeilenabdeckung von `lib/` mit dem letzten erfolgreichen main-Lauf (Toleranz 0,10 Prozentpunkte).
+- Auswertung lokal nachstellen (mit vorhandener `lcov.info`, auch unter Windows): `python tool/coverage_report.py --lcov coverage/lcov.info --scan lib --min 100 --out coverage/report`.
 
 - Schwere Builds (APK, Windows, Web) laufen nicht parallel zu `flutter test`, das braucht viel Arbeitsspeicher.
 - Eine Live-Probe der laut.fm-Schnittstelle liegt in `tool/dev/now_playing_probe.dart`.

@@ -137,8 +137,13 @@ class UmamiSink implements AnalyticsSink {
   static String _defaultUserAgent(AppConfig config) =>
       'LINEFM-Radio/${config.versionLabel} (${defaultTargetPlatform.name})';
 
-  static String _defaultScreenSize() {
-    final views = ui.PlatformDispatcher.instance.views;
+  static String _defaultScreenSize() =>
+      screenSizeOf(ui.PlatformDispatcher.instance.views);
+
+  /// Logical size of the first of [views] as `WIDTHxHEIGHT`, `0x0` without
+  /// a view.
+  @visibleForTesting
+  static String screenSizeOf(Iterable<ui.FlutterView> views) {
     if (views.isEmpty) return '0x0';
     final size = views.first.physicalSize / views.first.devicePixelRatio;
     return '${size.width.round()}x${size.height.round()}';

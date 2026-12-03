@@ -42,9 +42,7 @@ class FavoritesExportLabels {
 
 /// Export of the favorites: CSV (UTF-8 with BOM, semicolon, CRLF; opens
 /// correctly in German Excel right away) or a text list.
-class FavoritesExport {
-  const FavoritesExport._();
-
+abstract final class FavoritesExport {
   /// Byte order mark so that Excel recognizes UTF-8.
   static const String bom = '﻿';
 

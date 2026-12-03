@@ -92,9 +92,10 @@ def load_allowlist(path: Path) -> tuple[list[dict], list[str]]:
     problems: list[str] = []
     active: list[dict] = []
     for entry in entries:
-        for key in ("pattern", "expires", "reason"):
-            if not entry.get(key):
-                problems.append(f"allow-list entry without {key}: {entry}")
+        missing = [key for key in ("pattern", "expires", "reason") if not entry.get(key)]
+        problems.extend(f"allow-list entry without {key}: {entry}" for key in missing)
+        if missing:
+            continue
         expires = dt.date.fromisoformat(entry["expires"])
         if expires < today:
             problems.append(

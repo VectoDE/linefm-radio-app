@@ -34,9 +34,7 @@ class LocalScheduleEntry {
 /// in `BerlinTime`, so blocks around the switch dates land on the right local
 /// hour. The week is the Berlin week containing [reference]; across a switch
 /// the offset of each block is the one valid on its own day.
-class LocalSchedule {
-  const LocalSchedule._();
-
+abstract final class LocalSchedule {
   /// Entries sorted by local weekday and time. [toLocal] converts a UTC
   /// instant to local wall-clock time (default: `DateTime.toLocal`; tests
   /// inject a fixed zone).

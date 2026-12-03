@@ -64,9 +64,9 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
   /// (Re)starts the stall watchdog for the current connection.
   void _armStallWatchdog() {
     _stallTimer?.cancel();
-    final gen = _generation;
+    // Every place that ends or replaces the connection cancels this timer
+    // first, so when it fires the connection is still the current one.
     _stallTimer = Timer(stallTimeout, () {
-      if (gen != _generation || _desired == null) return;
       if (_state.status != PlayerStatus.playing) return;
       logInfo('Playback stalled for ${stallTimeout.inSeconds} s, reconnecting');
       _onFailure('stall');
@@ -76,10 +76,8 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
   void _markPlaying() {
     if (_state.status == PlayerStatus.playing) return;
     final gen = _generation;
-    final started = _connectStartedAt;
-    final elapsed = started == null
-        ? minConnectDuration
-        : DateTime.now().difference(started);
+    // Set by playStation before any signal of the connection can arrive.
+    final elapsed = DateTime.now().difference(_connectStartedAt!);
     final remaining = minConnectDuration - elapsed;
     if (_state.status == PlayerStatus.connecting && remaining > Duration.zero) {
       _minDurationTimer?.cancel();
@@ -94,8 +92,8 @@ extension _AudioHandlerPlayback on LinefmAudioHandler {
   }
 
   void _onFailure(String reason) {
-    final station = _desired;
-    if (station == null) return;
+    // Every caller runs for the current connection, which has a station.
+    final station = _desired!;
     // Repeated report of the same drop, reconnect is already scheduled.
     if (_reconnectTimer?.isActive ?? false) return;
     _errorMessage = reason;

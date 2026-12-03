@@ -255,9 +255,9 @@ class _BandState extends State<_Band> {
   }
 
   bool _computeOnScreen() {
-    final box = context.findRenderObject();
+    // Runs after a frame while mounted, so the box is attached and laid out.
+    final box = context.findRenderObject()! as RenderBox;
     final viewport = Scrollable.maybeOf(context)?.context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return true;
     if (viewport is! RenderBox || !viewport.attached || !viewport.hasSize) {
       return true;
     }
@@ -279,7 +279,6 @@ class _BandState extends State<_Band> {
   }
 
   void _syncRunning() {
-    if (!mounted) return;
     final run = _shouldRun;
     if (run && !_running) {
       _running = true;
@@ -305,7 +304,6 @@ class _BandState extends State<_Band> {
 
   /// Called by the clock: rebuild only when the pixel position changed.
   void tick() {
-    if (!mounted) return;
     final moved = _MarqueeClock.instance.elapsedMicros - _clockBase;
     final micros = math.max(1, widget.duration.inMicroseconds);
     final pixel = (moved % micros) * _loopPixels ~/ micros;

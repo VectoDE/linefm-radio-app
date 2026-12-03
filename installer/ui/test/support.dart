@@ -20,6 +20,10 @@ class FakePlatform implements SetupPlatform {
   final List<String> launched = [];
   String? folder;
 
+  /// Result of [launch]; [launchGate] holds the answer back until completed.
+  bool launchResult = true;
+  Completer<void>? launchGate;
+
   void emit(String line) {
     final event = EngineEvent.parse(line);
     if (event != null) eventsCtrl.add(event);
@@ -59,7 +63,8 @@ class FakePlatform implements SetupPlatform {
   @override
   Future<bool> launch(String exe) async {
     launched.add(exe);
-    return true;
+    await launchGate?.future;
+    return launchResult;
   }
 
   @override

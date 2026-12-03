@@ -61,7 +61,11 @@ class _QuietTooltipState extends State<QuietTooltip> {
       if (widget.message.isEmpty) {
         _hideNow();
       } else {
-        _entry?.markNeedsBuild();
+        // The entry is built in the overlay, a different part of the tree
+        // than this widget: marking it during this build phase is an error.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _entry?.markNeedsBuild();
+        });
       }
     }
   }

@@ -187,12 +187,14 @@ String encodeLock({
 
 /// Flutter root: FLUTTER_ROOT or derived from the running Dart
 /// (`<flutter>/bin/cache/dart-sdk/bin/dart`).
-Directory? _flutterRoot() {
-  final env = Platform.environment['FLUTTER_ROOT'];
+///
+/// [environment] and [executable] default to the running process.
+Directory? flutterRoot({Map<String, String>? environment, String? executable}) {
+  final env = (environment ?? Platform.environment)['FLUTTER_ROOT'];
   if (env != null && env.isNotEmpty && Directory(env).existsSync()) {
     return Directory(env);
   }
-  var dir = File(Platform.resolvedExecutable).parent;
+  var dir = File(executable ?? Platform.resolvedExecutable).parent;
   for (var i = 0; i < 4; i++) {
     dir = dir.parent;
   }
@@ -201,8 +203,11 @@ Directory? _flutterRoot() {
       : null;
 }
 
-({List<FallbackFont> fonts, String engineRevision}) readSdk(String? dataPath) {
-  final root = _flutterRoot();
+({List<FallbackFont> fonts, String engineRevision}) readSdk(
+  String? dataPath, {
+  Directory? Function() findRoot = flutterRoot,
+}) {
+  final root = findRoot();
   final engineDir = dataPath != null
       ? File(dataPath).parent
       : Directory('${root?.path}/bin/cache/flutter_web_sdk/lib/_engine/engine');
@@ -233,7 +238,11 @@ Directory? _flutterRoot() {
   return (fonts: fonts, engineRevision: rev);
 }
 
-Future<List<int>> _download(HttpClient client, Uri url) async {
+Future<List<int>> _download(
+  HttpClient client,
+  Uri url,
+  Duration retryDelay,
+) async {
   Object? last;
   for (var attempt = 1; attempt <= 3; attempt++) {
     try {
@@ -252,7 +261,7 @@ Future<List<int>> _download(HttpClient client, Uri url) async {
     } on Object catch (e) {
       last = e;
     }
-    await Future<void>.delayed(Duration(seconds: attempt));
+    await Future<void>.delayed(retryDelay * attempt);
   }
   throw FontFallbackException('Download failed: $url ($last)');
 }
@@ -284,6 +293,7 @@ Future<List<int>> fetchVerified(
   required String source,
   required Directory cache,
   bool useCache = true,
+  Duration retryDelay = const Duration(seconds: 1),
 }) async {
   final cached = File('${cache.path}/${font.path}');
   if (useCache && cached.existsSync()) {
@@ -293,7 +303,11 @@ Future<List<int>> fetchVerified(
     }
     cached.deleteSync();
   }
-  final bytes = await _download(client, Uri.parse(source).resolve(font.path));
+  final bytes = await _download(
+    client,
+    Uri.parse(source).resolve(font.path),
+    retryDelay,
+  );
   final hash = sha256Hex(bytes);
   if (font.sha256 != null && hash != font.sha256) {
     throw FontFallbackException(

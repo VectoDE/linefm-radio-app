@@ -48,7 +48,7 @@ extension _NowPlayingSnapshot on LiveNowPlayingRepository {
 
   void _persist() {
     final write = _writeSnapshot;
-    if (write == null || _disposed) return;
+    if (write == null) return;
     final json = _snapshot();
     if (json == _lastSnapshot) return;
     _lastSnapshot = json;

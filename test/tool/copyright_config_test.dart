@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 import '../../tool/copyright_config.dart';
 import '../../tool/web_postbuild.dart';
@@ -47,6 +47,7 @@ void main() {
         'firstYear: 2026\ncontinuing: yes please\n',
         'firstYear: 2026\n',
         'firstYear: 2026\ncontinuing: true\nextra: 1\n',
+        'firstYear: 2026\nfirstYear: 2027\ncontinuing: true\n',
         'just text\n',
         '',
         'firstYear: [\n',

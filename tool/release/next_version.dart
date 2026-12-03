@@ -21,7 +21,10 @@ import 'dart:io';
 // ignore: avoid_relative_lib_imports
 import '../../lib/core/update/app_version.dart';
 
-void main(List<String> args) {
+void main(List<String> args) => exitCode = run(args);
+
+/// Prints the outputs and returns the exit code (2: --items is missing).
+int run(List<String> args) {
   final opts = <String, String>{};
   for (var i = 0; i + 1 < args.length; i += 2) {
     opts[args[i].replaceFirst('--', '')] = args[i + 1];
@@ -35,7 +38,7 @@ void main(List<String> args) {
   final itemsPath = opts['items'];
   if (itemsPath == null) {
     stderr.writeln('--items is missing.');
-    exit(2);
+    return 2;
   }
   final raw = jsonDecode(File(itemsPath).readAsStringSync()) as List<dynamic>;
   final open = raw.map((e) {
@@ -90,4 +93,5 @@ void main(List<String> args) {
     ..writeln('stage=${next.stage!.name}')
     ..writeln('prerelease=${next.isPublishedAsPreRelease}');
   if (note != null) stdout.writeln('note=$note');
+  return 0;
 }

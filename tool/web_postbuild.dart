@@ -547,10 +547,11 @@ DateTime buildDate([Map<String, String>? env]) {
       : DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true);
 }
 
-/// Year range of the copyright line, see [CopyrightConfig.years].
-String copyrightYears(DateTime build) {
+/// Year range of the copyright line, see [CopyrightConfig.years]. [root] is
+/// the project folder that holds config/.
+String copyrightYears(DateTime build, {String root = '.'}) {
   try {
-    return CopyrightConfig.load().years(build);
+    return CopyrightConfig.load(root).years(build);
   } on CopyrightConfigException catch (e) {
     throw PostbuildException('$e');
   }
@@ -1170,6 +1171,13 @@ void removeSidecars(Directory web) {
   }
 }
 
+/// Runs `node` with [arguments] and returns the result; replaced in tests.
+typedef NodeRunner = ProcessResult Function(List<String> arguments);
+
+/// Starts the real `node`.
+ProcessResult runNode(List<String> arguments) =>
+    Process.runSync('node', arguments, runInShell: Platform.isWindows);
+
 const String _brotliScript = r"""
 const fs = require('fs');
 const zlib = require('zlib');
@@ -1186,7 +1194,7 @@ for (const f of files) {
 
 /// Brotli 11 via node (zlib), because dart:io has no Brotli and no new
 /// dependency is needed this way. Returns false if node is missing or fails.
-bool _brotliWithNode(List<File> files) {
+bool _brotliWithNode(List<File> files, NodeRunner node) {
   if (files.isEmpty) return true;
   final tmp = Directory.systemTemp.createTempSync('linefm_br');
   try {
@@ -1194,10 +1202,7 @@ bool _brotliWithNode(List<File> files) {
       ..writeAsStringSync(files.map((f) => f.absolute.path).join('\n'));
     final script = File('${tmp.path}/brotli.cjs')
       ..writeAsStringSync(_brotliScript);
-    final p = Process.runSync('node', <String>[
-      script.path,
-      list.path,
-    ], runInShell: Platform.isWindows);
+    final p = node(<String>[script.path, list.path]);
     if (p.exitCode != 0) {
       stderr.writeln('web_postbuild: node/brotli: ${p.stderr}');
     }
@@ -1212,8 +1217,12 @@ bool _brotliWithNode(List<File> files) {
 /// Writes `<file>.gz` and `<file>.br` next to every compressible file of at
 /// least [precompressMinBytes], only if the result is smaller. Old sidecars
 /// are removed first so a stale version is never served.
-/// Returns the number of files written.
-int precompressWeb(Directory web, {bool brotli = true}) {
+/// Brotli runs through [node]. Returns the number of files written.
+int precompressWeb(
+  Directory web, {
+  bool brotli = true,
+  NodeRunner node = runNode,
+}) {
   removeSidecars(web);
   final targets = <File>[
     for (final f in _filesIn(web))
@@ -1231,7 +1240,7 @@ int precompressWeb(Directory web, {bool brotli = true}) {
     }
   }
   if (brotli) {
-    if (_brotliWithNode(targets)) {
+    if (_brotliWithNode(targets, node)) {
       count += targets.where((f) => File('${f.path}.br').existsSync()).length;
     } else {
       stderr.writeln(
@@ -1242,8 +1251,8 @@ int precompressWeb(Directory web, {bool brotli = true}) {
   return count;
 }
 
-Map<String, dynamic> _readConfig(String? path) {
-  final candidates = <String>[?path, if (path == null) 'config/app.json'];
+Map<String, dynamic> _readConfig(String? path, String fallback) {
+  final candidates = <String>[?path, if (path == null) fallback];
   for (final c in candidates) {
     final f = File(c);
     if (f.existsSync()) {
@@ -1258,76 +1267,71 @@ Map<String, dynamic> _readConfig(String? path) {
 
 void main(List<String> args) => exitCode = runCli(args);
 
-/// Command-line entry point; returns the exit code.
-int runCli(List<String> args) {
-  String? webPath,
-      configPath,
-      extra,
-      deployDir,
-      hostingOut,
-      baseUrl,
-      gsc,
-      targets;
+/// Command-line entry point; returns the exit code. [defaultConfig] is read
+/// when `--config` is not given and the file exists.
+int runCli(List<String> args, {String defaultConfig = 'config/app.json'}) {
+  String? webPath, configPath, extra, baseUrl, gsc;
+  var deployDir = 'deploy';
+  var hostingOut = 'build/hosting';
+  var targets = const <String>{'cloudflare', 'plesk'};
   var keepDebug = false;
   var strict = false;
   var precompress = true;
-  for (var i = 0; i < args.length; i++) {
-    String next() {
-      if (i + 1 >= args.length) {
-        throw PostbuildException('value for ${args[i]} is missing');
-      }
-      return args[++i];
-    }
-
-    switch (args[i]) {
-      case '--config':
-        configPath = next();
-      case '--csp-connect-extra':
-        extra = next();
-      case '--targets':
-        targets = next();
-      case '--deploy-dir':
-        deployDir = next();
-      case '--hosting-out':
-        hostingOut = next();
-      case '--base-url':
-        baseUrl = next();
-      case '--gsc':
-        gsc = next();
-      case '--keep-debug':
-        keepDebug = true;
-      case '--strict':
-        strict = true;
-      case '--no-precompress':
-        precompress = false;
-      case final a when a.startsWith('--'):
-        stderr.writeln('Unknown option $a');
-        return 64;
-      default:
-        webPath = args[i];
-    }
-  }
-  if (webPath == null) {
-    stderr.writeln(
-      'Usage: dart run tool/web_postbuild.dart build/web [options]',
-    );
-    return 64;
-  }
   try {
+    for (var i = 0; i < args.length; i++) {
+      String next() {
+        if (i + 1 >= args.length) {
+          throw PostbuildException('value for ${args[i]} is missing');
+        }
+        return args[++i];
+      }
+
+      switch (args[i]) {
+        case '--config':
+          configPath = next();
+        case '--csp-connect-extra':
+          extra = next();
+        case '--targets':
+          targets = next()
+              .split(',')
+              .map((s) => s.trim())
+              .where((s) => s.isNotEmpty && s != 'none')
+              .toSet();
+        case '--deploy-dir':
+          deployDir = next();
+        case '--hosting-out':
+          hostingOut = next();
+        case '--base-url':
+          baseUrl = next();
+        case '--gsc':
+          gsc = next();
+        case '--keep-debug':
+          keepDebug = true;
+        case '--strict':
+          strict = true;
+        case '--no-precompress':
+          precompress = false;
+        case final a when a.startsWith('--'):
+          stderr.writeln('Unknown option $a');
+          return 64;
+        default:
+          webPath = args[i];
+      }
+    }
+    if (webPath == null) {
+      stderr.writeln(
+        'Usage: dart run tool/web_postbuild.dart build/web [options]',
+      );
+      return 64;
+    }
     final written = runPostbuild(
       PostbuildOptions(
         webDir: Directory(webPath),
-        config: _readConfig(configPath),
+        config: _readConfig(configPath, defaultConfig),
         cspConnectExtra: extra ?? Platform.environment['CSP_CONNECT_EXTRA'],
-        targets: targets == null
-            ? const <String>{'cloudflare', 'plesk'}
-            : targets
-                  .split(',')
-                  .map((s) => s.trim())
-                  .where((s) => s.isNotEmpty && s != 'none')
-                  .toSet(),
-        deployDir: deployDir ?? 'deploy',
-        hostingOut: hostingOut ?? 'build/hosting',
+        targets: targets,
+        deployDir: deployDir,
+        hostingOut: hostingOut,
         baseUrl: baseUrl,
         gsc: gsc,
         keepDebug: keepDebug,

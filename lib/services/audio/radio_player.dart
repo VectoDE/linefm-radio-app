@@ -62,7 +62,8 @@ double playerVolume(double volume, {bool muted = kScreenshotMode}) =>
     muted ? 0 : volume.clamp(0.0, 1.0);
 
 class JustAudioRadioPlayer implements RadioPlayer {
-  JustAudioRadioPlayer({AudioPlayer? player})
+  /// [muted] keeps the player silent (screenshot builds); the tests set it.
+  JustAudioRadioPlayer({AudioPlayer? player, this._muted = kScreenshotMode})
     : _player =
           player ??
           AudioPlayer(
@@ -90,6 +91,7 @@ class JustAudioRadioPlayer implements RadioPlayer {
   }
 
   final AudioPlayer _player;
+  final bool _muted;
   final StreamController<RadioSignal> _signals =
       StreamController<RadioSignal>.broadcast();
   late final StreamSubscription<PlayerState> _stateSub;
@@ -151,7 +153,7 @@ class JustAudioRadioPlayer implements RadioPlayer {
   @override
   Future<void> play() async {
     // Screenshot builds stay silent from the first frame of audio.
-    if (kScreenshotMode) await _player.setVolume(0);
+    if (_muted) await _player.setVolume(0);
     // play() completes only on the next stop/pause, so do not await it.
     unawaited(
       _player.play().catchError((Object _) => _emit(RadioSignal.error)),
@@ -163,7 +165,7 @@ class JustAudioRadioPlayer implements RadioPlayer {
 
   @override
   Future<void> setVolume(double volume) =>
-      _player.setVolume(playerVolume(volume));
+      _player.setVolume(playerVolume(volume, muted: _muted));
 
   @override
   Future<void> dispose() async {

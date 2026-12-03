@@ -26,16 +26,37 @@ DateTime buildDate(Map<String, String> env) {
       : DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true);
 }
 
-void main(List<String> args) {
-  final root = File.fromUri(Platform.script).parent.parent.path;
+/// Location of the running script. A seam for tests, which cannot start the
+/// tool as a script of its own.
+Uri Function() scriptLocation = () => Platform.script;
+
+void main(List<String> args) => exitCode = run(
+  args,
+  root: projectRootFromScript(scriptLocation()),
+  environment: Platform.environment,
+);
+
+/// Project folder of the script at [script] (`<root>/tool/<script>.dart`). A
+/// script that does not live in a file (e.g. started from a test runner) has no
+/// location; the current folder counts as the project folder then.
+String projectRootFromScript(Uri script) =>
+    script.scheme == 'file' ? File.fromUri(script).parent.parent.path : '.';
+
+/// Writes the files and returns the exit code. [root] is the project folder
+/// that holds config/ and the runner folders.
+int run(
+  List<String> args, {
+  required String root,
+  required Map<String, String> environment,
+}) {
   final CopyrightConfig config;
   try {
     config = CopyrightConfig.load(root);
   } on CopyrightConfigException catch (e) {
     stderr.writeln('copyright_xcconfig: $e');
-    exit(1);
+    return 1;
   }
-  final years = config.years(buildDate(Platform.environment));
+  final years = config.years(buildDate(environment));
   final dirs = args.isEmpty ? outputs.map((d) => '$root/$d').toList() : args;
   for (final dir in dirs) {
     File('$dir/Copyright.xcconfig').writeAsStringSync(
@@ -44,4 +65,5 @@ void main(List<String> args) {
     );
     stdout.writeln('$dir/Copyright.xcconfig: $years');
   }
+  return 0;
 }

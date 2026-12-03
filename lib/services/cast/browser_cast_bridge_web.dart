@@ -1,6 +1,6 @@
 import 'dart:js_interop';
 
-import 'package:linefm_radio/services/cast/browser_cast.dart';
+import 'package:linefm_radio/services/cast/browser_cast_api.dart';
 
 @JS('linefmCast')
 external _CastApi? get _api;

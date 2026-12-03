@@ -8,9 +8,17 @@ import 'package:smtc_windows/smtc_windows.dart';
 
 /// Windows/Linux: just_audio via media_kit (libmpv). Must run before the first
 /// AudioPlayer. Android/iOS/macOS stay on the native backends.
-void initNativeAudioBackend() {
-  if (Platform.isWindows || Platform.isLinux) {
-    JustAudioMediaKit.ensureInitialized();
+///
+/// [windows], [linux] and [ensureMediaKit] are seams for tests: the platform
+/// defaults to the running one, the media_kit start to the real library
+/// (which needs libmpv).
+void initNativeAudioBackend({
+  bool? windows,
+  bool? linux,
+  void Function() ensureMediaKit = JustAudioMediaKit.ensureInitialized,
+}) {
+  if ((windows ?? Platform.isWindows) || (linux ?? Platform.isLinux)) {
+    ensureMediaKit();
     JustAudioMediaKit.title = 'LINEFM Radio';
   }
 }
@@ -18,11 +26,19 @@ void initNativeAudioBackend() {
 /// Windows: System Media Transport Controls (media flyout, media keys,
 /// lock screen). audio_service has no backend on Windows.
 /// Linux needs nothing: audio_service_mpris registers itself.
-Future<Object?> attachDesktopMediaControls(AudioHandler handler) async {
-  if (!Platform.isWindows) return null;
+///
+/// [windows], [initialize] and [create] are seams for tests (platform, native
+/// library start, SMTC instance); they default to the real ones.
+Future<Object?> attachDesktopMediaControls(
+  AudioHandler handler, {
+  bool? windows,
+  Future<void> Function() initialize = SMTCWindows.initialize,
+  SmtcFactory create = SMTCWindows.new,
+}) async {
+  if (!(windows ?? Platform.isWindows)) return null;
   try {
-    await SMTCWindows.initialize();
-    final bridge = WindowsSmtcBridge(handler);
+    await initialize();
+    final bridge = WindowsSmtcBridge(handler, create: create);
     await bridge.start();
     return bridge;
   } on Object catch (e) {
@@ -33,18 +49,25 @@ Future<Object?> attachDesktopMediaControls(AudioHandler handler) async {
   }
 }
 
+/// Creates the SMTC instance (the real constructor by default).
+typedef SmtcFactory = SMTCWindows Function({
+  SMTCConfig? config,
+  PlaybackStatus? status,
+});
+
 /// Mirrors the audio_service state into the Windows SMTC and forwards
 /// key presses to the handler.
 class WindowsSmtcBridge {
-  WindowsSmtcBridge(this._handler);
+  WindowsSmtcBridge(this._handler, {this._create = SMTCWindows.new});
 
   final AudioHandler _handler;
+  final SmtcFactory _create;
   late final SMTCWindows _smtc;
   final List<StreamSubscription<Object?>> _subs =
       <StreamSubscription<Object?>>[];
 
   Future<void> start() async {
-    _smtc = SMTCWindows(
+    _smtc = _create(
       config: const SMTCConfig(
         playEnabled: true,
         pauseEnabled: true,

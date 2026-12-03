@@ -5,9 +5,7 @@ import 'package:linefm_radio/domain/track.dart';
 
 /// Platform-neutral favorites logic. Behaviour of the web app: new favorites
 /// go first (`unshift`), marking again removes the entry.
-class FavoritesLogic {
-  const FavoritesLogic._();
-
+abstract final class FavoritesLogic {
   static String keyFor({
     required String stationSlug,
     required String artist,

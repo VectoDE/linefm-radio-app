@@ -462,7 +462,7 @@ jobs:
           allow-dependencies-licenses: >-
             pkg:pub/material_ui, pkg:pub/cnativeapi, pkg:pub/nativeapi,
             pkg:pub/nativeapi_flutter, pkg:pub/permission_handler_platform_interface,
-            pkg:pub/tray_manager, pkg:pub/window_manager
+            pkg:pub/tray_manager, pkg:pub/window_manager, pkg:pub/petitparser
 
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json

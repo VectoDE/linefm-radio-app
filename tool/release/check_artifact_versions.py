@@ -54,13 +54,10 @@ def pe_string(data, key):
 
 def aapt2_badging(apk):
     """(versionName, versionCode) from `aapt2 dump badging`."""
+    # The release workflow puts the newest Android build-tools folder on PATH.
     tool = shutil.which("aapt2")
     if tool is None:
-        home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
-        found = sorted(glob.glob(os.path.join(home or "", "build-tools", "*", "aapt2*")))
-        tool = found[-1] if found else None
-    if tool is None:
-        raise RuntimeError("aapt2 not found (ANDROID_HOME/build-tools)")
+        raise RuntimeError("aapt2 not found on PATH (Android build-tools)")
     out = subprocess.run([tool, "dump", "badging", apk], check=True,
                          capture_output=True, text=True).stdout
     m = re.search(r"versionCode='(\d+)' versionName='([^']*)'", out)

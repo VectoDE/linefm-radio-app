@@ -21,3 +21,12 @@ commits = [
   "627d7804f2b9a182e75549fc43000c464eff11c8",
 ]
 paths = ['''^tool/release/updater_signature\.sh$''']
+
+# One commit put a dummy JSON Web Token (header, {"sub":"x"}, the word
+# "signature") into a scan gate test as a literal. It carries no secret; the
+# test now builds the string at runtime, but history scans still see the commit.
+[[allowlists]]
+description = "Dummy JWT literal in the mobile scan gate test"
+condition = "AND"
+commits = ["3b4fd5a3bed089958fb824e4f65a89eb6210576e"]
+paths = ['''^test/tool/test_mobile_scan_gate\.py$''']

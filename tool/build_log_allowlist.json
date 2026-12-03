@@ -95,7 +95,7 @@
   },
   {
     "pattern": "^(:: )?WARNING: Library target 'placebo' has 'name_prefix' set\\.",
-    "job": "Build.(and.upload.snap|Flatpak)",
+    "job": "Build.((and.upload.)?snap|Flatpak)",
     "expires": "2027-02-28",
     "reason": "Meson notice from the libplacebo build files (upstream v7.387.0); built as a dependency of libmpv, nothing to change on our side."
   },

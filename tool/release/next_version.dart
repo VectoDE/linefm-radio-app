@@ -75,7 +75,7 @@ int run(List<String> args) {
       ..writeln('tag=v$pinned')
       ..writeln('stage=${pinned.stage!.name}')
       ..writeln('prerelease=${pinned.isPublishedAsPreRelease}');
-    return;
+    return 0;
   }
 
   final allowed = stageFromItems(open);

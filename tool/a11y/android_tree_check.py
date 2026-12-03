@@ -163,7 +163,8 @@ def main():
     p.add_argument("--density", type=float)
     a = p.parse_args()
     if a.xml:
-        text = open(a.xml, encoding="utf-8").read()
+        with open(a.xml, encoding="utf-8") as handle:
+            text = handle.read()
         density = a.density or 2.625
     elif a.adb:
         text = dump_via_adb(a.adb, a.serial)

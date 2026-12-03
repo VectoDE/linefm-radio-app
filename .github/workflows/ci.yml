@@ -577,7 +577,7 @@ jobs:
       - name: Header and cache consistency across nginx, .htaccess and _headers
         run: |
           set -euo pipefail
-          python3 tool/test_hosting_check.py
+          python3 -m unittest discover -s test/tool -p "test_hosting_check.py"
           python3 tool/hosting_check.py consistency
 
       - name: compose config, nginx -t, httpd -t

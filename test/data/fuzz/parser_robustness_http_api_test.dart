@@ -62,8 +62,8 @@ void main() {
             // definierter Fehlertyp
           } on Object catch (e) {
             fail(
-              '$key warf ${e.runtimeType} (Seed $seed, Durchlauf $run, '
-              'Status $status): $e\nEingabe: ${describe(bytes)}',
+              '$key threw ${e.runtimeType} (seed $seed, run $run, '
+              'status $status): $e\ninput:${describe(bytes)}',
             );
           }
         }

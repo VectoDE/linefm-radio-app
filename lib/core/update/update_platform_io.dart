@@ -76,6 +76,11 @@ typedef InstallerProcessRunner = Future<ProcessResult> Function(
 /// Tool that mounts a DMG on macOS.
 const String macOpenTool = '/usr/bin/open';
 
+/// chmod on Linux, called by absolute path so that a manipulated PATH cannot
+/// substitute another program (/bin is present on every merged-/usr system
+/// and inside the Flatpak runtime).
+const String linuxChmodTool = '/bin/chmod';
+
 Future<Process> _startProcess(
   String executable,
   List<String> arguments, {
@@ -89,14 +94,15 @@ Future<ProcessResult> _runProcess(String executable, List<String> arguments) =>
 /// version until its own copy step succeeded and restores it on failure
 /// (installer/windows and installer/posix); the user data stays untouched.
 ///
-/// [start], [run] and [openTool] default to the real process APIs and
-/// exist so callers can run against fakes instead of host tools.
+/// [start], [run], [openTool] and [chmodTool] default to the real process
+/// APIs and exist so callers can run against fakes instead of host tools.
 Future<void> launchInstaller(
   String path,
   DesktopTarget target, {
   InstallerProcessStarter start = _startProcess,
   InstallerProcessRunner run = _runProcess,
   String openTool = macOpenTool,
+  String chmodTool = linuxChmodTool,
 }) async {
   switch (target) {
     case DesktopTarget.windows:
@@ -105,7 +111,7 @@ Future<void> launchInstaller(
       // Mounts the DMG; the user starts "LINEFM Radio Setup" from it.
       await start(openTool, <String>[path], mode: ProcessStartMode.detached);
     case DesktopTarget.linux:
-      final chmod = await run('chmod', <String>['0700', path]);
+      final chmod = await run(chmodTool, <String>['0700', path]);
       if (chmod.exitCode != 0) {
         throw FileSystemException('chmod failed', path);
       }

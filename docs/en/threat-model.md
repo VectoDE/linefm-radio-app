@@ -103,7 +103,7 @@ The "Present" column lists measures that are documented in the repository. "Rema
 
 | STRIDE | Threat | Present | Remaining | Level |
 |---|---|---|---|---|
-| T | Manipulated import file for favorites | File chosen by the user, parser with validation, import only into favorites | Parser fuzz tests are missing | S4 |
+| T | Manipulated import file for favorites | File chosen by the user, parser with validation, import only into favorites | Covered by random-based robustness tests (test/data/fuzz) | S4 |
 | I | Access to device data by other apps or backups | Data in the app container. An iOS backup can contain it (the privacy policy names this). Web: `localStorage` per origin | Device with root or jailbreak | S4 |
 | I | Export file lying around openly | The user chooses the location | | S4 |
 | D | Full or corrupted storage | Defaults when reading, "Delete storage" function | | S4 |
@@ -143,11 +143,20 @@ The "Present" column lists measures that are documented in the repository. "Rema
 - Physical access to a device.
 - Legal risks (trademarks, licenses, GDPR classification). The notes in the legal texts and the release checklist cover these, with review by a lawyer.
 
+## Pentest round 2 (02.12.2026)
+
+- Desktop updater reviewed: queries only over https to github.com, at most one redirect to GitHub download hosts, size limit, SHA256SUMS.txt used only after a valid Ed25519 signature against built-in keys. The installer name contains the version and is listed in the signed file of that version, so old files cannot be passed off as a new version (no downgrade). The download lands in its own randomly named temp folder of the user (Linux 0700); a DLL planted next to the installer requires write access of the same user. No new finding.
+- Random-based robustness tests extended to deep links, the station file, favorites import and stored favorites, the checksum file and the updater's version tags (test/data/fuzz).
+- DAST (dast.yml) also scans the web build on localhost with nuclei (pinned version and templates); findings of medium severity or higher fail the run.
+- Finding fixed: the Linux updater called `chmod` through the PATH lookup; it now uses `/bin/chmod` (with a test).
+- ZAP (zap.yml) runs the full scan against the local web build after the baseline. Findings of medium risk or higher fail the run unless `.zap/full-allowlist.tsv` lists them with a reason and an unexpired date.
+- Android: the build workflow scans the release APK with MobSF (static analysis in a container) and apkleaks. Findings of medium severity or higher fail the run; exceptions only through `.mobsf/allowlist.tsv` with a reason and an expiry date.
+- TLS: testssl.sh checks the shipped nginx configuration (`deploy/nginx`) behind a throwaway certificate on localhost. Certificate findings come from the test certificate and are only listed; every other finding of MEDIUM or higher fails the run. Production is not contacted.
+
 ## Open points from this model
 
 | Point | Where tracked |
 |---|---|
-| Robustness and fuzz tests for parsers (laut.fm JSON, favorites import) | Task "Fuzz-Tests" (fuzz tests) |
 | Cross-check the signatures with cosign 2.x and 3.x | Task "cosign" |
 | Verify App Links (`autoVerify`) | Open, requires `assetlinks.json` on the server (after app.linefm.de goes live) |
 | Ship the RadioGruppe logo as an asset in the package instead of loading it remotely | Open, operator's decision (decision 47 in the project history provides for loading it remotely) |

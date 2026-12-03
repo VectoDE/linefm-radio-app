@@ -2,7 +2,8 @@ name: DAST
 
 # Dynamic checks of the own web build. Everything runs against
 # localhost on the runner: the web build is served with Cloudflare Pages
-# semantics (wrangler pages dev, real _headers) and scanned with nikto.
+# semantics (wrangler pages dev, real _headers) and scanned with nikto
+# and nuclei (pinned binary and template release).
 # No third-party host is scanned. dependency-check runs when the secret
 # NVD_API_KEY exists and is skipped cleanly otherwise.
 # Report only: findings do not fail the job; triage happens in the tracker.
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/dast.yml
+      - deploy/nginx/**
   # Every merge to main is scanned as well, not only once a week.
   push:
     branches: [main]
@@ -30,6 +32,12 @@ env:
   WRANGLER_VERSION: "4.165.0"
   # sullo/nikto has no releases; pinned commit (checked 2026-11-25).
   NIKTO_COMMIT: 312645d873478a77986627ab1fc8cffe595e85d4
+  # projectdiscovery/nuclei release and nuclei-templates tag commit
+  # (checked 2026-12-02); the zip checksum comes from the release's
+  # nuclei_<version>_checksums.txt.
+  NUCLEI_VERSION: "3.11.1"
+  NUCLEI_SHA256: ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
+  NUCLEI_TEMPLATES_COMMIT: 06e2a782a9a17331248f1d5b970e155b825213df
   DC_VERSION: "13.0.0"
   DC_SHA256: 44d920d1ec03e948df862a253f0912782a31b9beee8a7c8895b9cb95760176ed
 
@@ -173,6 +181,38 @@ jobs:
             exit 1
           fi
 
+      - name: Fetch nuclei and templates (pinned, checksum)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLo nuclei.zip "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_linux_amd64.zip"
+          echo "${NUCLEI_SHA256}  nuclei.zip" | sha256sum -c -
+          unzip -q nuclei.zip nuclei -d nuclei-bin
+          git init -q nuclei-templates
+          git -C nuclei-templates fetch -q --depth 1 https://github.com/projectdiscovery/nuclei-templates.git "$NUCLEI_TEMPLATES_COMMIT"
+          git -C nuclei-templates checkout -q FETCH_HEAD
+          test "$(git -C nuclei-templates rev-parse HEAD)" = "$NUCLEI_TEMPLATES_COMMIT"
+
+      # Only HTTP templates against the own server on localhost; no update
+      # check, no template download, no denial-of-service or fuzzing tags.
+      # Findings of severity medium or higher fail the job; low and info
+      # are listed in the summary for triage.
+      - name: nuclei
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/nuclei-bin/nuclei" -u http://127.0.0.1:8788             -t "$RUNNER_TEMP/nuclei-templates/http"             -disable-update-check -no-color -silent             -etags dos,fuzz,intrusive,osint             -rate-limit 50 -timeout 10             -jsonl -o out/nuclei.jsonl || true
+          touch out/nuclei.jsonl
+          total=$(wc -l < out/nuclei.jsonl)
+          serious=$(jq -s '[.[] | select(.info.severity == "medium" or .info.severity == "high" or .info.severity == "critical")] | length' out/nuclei.jsonl)
+          {
+            echo "**nuclei** (v${NUCLEI_VERSION}, templates \`${NUCLEI_TEMPLATES_COMMIT:0:7}\`, localhost): $total findings, $serious of severity medium or higher"
+            jq -r '"- \(.info.severity): \(."template-id") \(."matched-at" // "")"' out/nuclei.jsonl | head -50
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$serious" -gt 0 ]; then
+            echo "::error::nuclei reported $serious finding(s) of severity medium or higher, see the job summary"
+            exit 1
+          fi
+
       - name: Summary
         if: ${{ always() }}
         run: |
@@ -189,6 +229,108 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nikto-report-${{ github.sha }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: error
+
+  testssl:
+    name: testssl.sh (nginx TLS config on localhost)
+    # Heavy job: skipped on stack change proposals except the top one (label full-ci).
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'stack/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # Same image as tool/check_hosting_config.sh.
+      NGINX_IMAGE: nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+      # testssl/testssl.sh v3.2.5 (commit of the tag, checked 2026-12-02).
+      TESTSSL_COMMIT: 4f17be931a9d60f3f987975aea8221f1a8eaf7aa
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The shipped site config (deploy/nginx/linefm-app.conf with its
+      # snippets) behind a throwaway certificate, reachable only on the runner.
+      - name: Serve the nginx TLS config
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tls"
+          mkdir -p "$work/certs" "$work/sites" "$work/www" "$work/log"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=app.linefm.de" \
+            -addext "subjectAltName=DNS:app.linefm.de" \
+            -keyout "$work/certs/privkey.pem" -out "$work/certs/fullchain.pem" 2>/dev/null
+          chmod 644 "$work/certs/"*.pem
+          cp deploy/nginx/linefm-app.conf "$work/sites/"
+          echo '<!doctype html><title>LINEFM</title>' > "$work/www/index.html"
+          cat > "$work/nginx.conf" <<'CONF'
+          pid /tmp/nginx.pid;
+          events {}
+          http {
+              include /etc/nginx/mime.types;
+              include /work/sites/linefm-app.conf;
+          }
+          CONF
+          docker run -d --name tls --user 0 -p 127.0.0.1:8443:443 \
+            -v "$GITHUB_WORKSPACE/deploy/nginx/snippets:/etc/nginx/snippets:ro" \
+            -v "$work:/work:ro" \
+            -v "$work/certs:/etc/letsencrypt/live/app.linefm.de:ro" \
+            -v "$work/www:/var/www/linefm-app/current:ro" \
+            -v "$work/log:/var/log/nginx" \
+            --entrypoint nginx "$NGINX_IMAGE" -g 'daemon off;' -c /work/nginx.conf > /dev/null
+          for _ in $(seq 30); do
+            if curl -ksS -o /dev/null --resolve app.linefm.de:8443:127.0.0.1 https://app.linefm.de:8443/; then exit 0; fi
+            sleep 1
+          done
+          docker logs tls
+          exit 1
+
+      - name: Fetch testssl.sh (pinned commit)
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/testssl"
+          git -C "$RUNNER_TEMP/testssl" fetch -q --depth 1 https://github.com/testssl/testssl.sh.git "$TESTSSL_COMMIT"
+          git -C "$RUNNER_TEMP/testssl" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/testssl" rev-parse HEAD)" = "$TESTSSL_COMMIT"
+
+      - name: testssl.sh
+        run: |
+          mkdir -p out
+          "$RUNNER_TEMP/testssl/testssl.sh" --quiet --warnings off --color 0 --ip 127.0.0.1 \
+            --jsonfile out/testssl.json --htmlfile out/testssl.html app.linefm.de:8443 > out/testssl.txt || true
+          test -s out/testssl.json || { echo "::error::testssl.sh wrote no report"; exit 1; }
+
+      # Certificate findings (trust chain, CA, OCSP/CRL, CAA, validity) come
+      # from the throwaway self-signed certificate, not from the config, and
+      # are listed but not rated. Every other finding of severity MEDIUM or
+      # higher (protocols, ciphers, vulnerabilities, headers) fails the job.
+      - name: Gate (medium or higher)
+        run: |
+          set -euo pipefail
+          jq -r '.[] | select(.severity == "MEDIUM" or .severity == "HIGH" or .severity == "CRITICAL")
+            | "\(.id) \(.severity) \(.finding)"' out/testssl.json > "$RUNNER_TEMP/serious.txt"
+          grep -Ev '^(cert_|DNS_CAArecord|OCSP_|intermediate_cert)' "$RUNNER_TEMP/serious.txt" > "$RUNNER_TEMP/blocking.txt" || true
+          {
+            echo "**testssl.sh** (v3.2.5, nginx config on localhost): $(wc -l < "$RUNNER_TEMP/serious.txt") finding(s) of MEDIUM or higher, $(wc -l < "$RUNNER_TEMP/blocking.txt") blocking"
+            sed 's/^/- /' "$RUNNER_TEMP/serious.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -s "$RUNNER_TEMP/blocking.txt" ]; then
+            echo "::error::testssl.sh reported findings of MEDIUM or higher, see the job summary"
+            exit 1
+          fi
+
+      - name: Upload report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testssl-report-${{ github.sha }}
           path: out/
           retention-days: 30
           if-no-files-found: error
@@ -285,7 +427,7 @@ jobs:
   # holds the few documented upstream exceptions, each with an expiry date.
   log-gate:
     name: Log gate
-    needs: [nikto, dependency-check]
+    needs: [nikto, testssl, dependency-check]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10

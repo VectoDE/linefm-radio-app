@@ -65,7 +65,7 @@ flowchart LR
   t_pr --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_pr -.-> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_pr -.-> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
-  t_pr -.-> wf_zap["ZAP baseline / zap.yml"]
+  t_pr -.-> wf_zap["ZAP / zap.yml"]
   t_label_ci_apple(["Label ci:apple"])
   t_label_ci_apple --> wf_build["Build / build.yml"]
   t_label_full_ci(["Label full-ci"])
@@ -83,7 +83,7 @@ flowchart LR
   t_label_full_ci --> wf_store_snap["Store Snap / store-snap.yml"]
   t_label_full_ci --> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_label_full_ci --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
-  t_label_full_ci --> wf_zap["ZAP baseline / zap.yml"]
+  t_label_full_ci --> wf_zap["ZAP / zap.yml"]
   t_push_main(["Push to main"])
   t_push_main --> wf_a11y["Accessibility / a11y.yml"]
   t_push_main -.-> wf_build_scripts["Build scripts / build-scripts.yml"]
@@ -100,7 +100,7 @@ flowchart LR
   t_push_main --> wf_sonar["SonarCloud / sonar.yml"]
   t_push_main --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_push_main -.-> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
-  t_push_main --> wf_zap["ZAP baseline / zap.yml"]
+  t_push_main --> wf_zap["ZAP / zap.yml"]
   t_schedule(["Schedule (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
@@ -121,7 +121,7 @@ flowchart LR
   t_schedule --> wf_store_policy_watch["Store policy watch / store-policy-watch.yml"]
   t_schedule --> wf_supply_chain["Supply Chain / supply-chain.yml"]
   t_schedule --> wf_uptime["Uptime / uptime.yml"]
-  t_schedule --> wf_zap["ZAP baseline / zap.yml"]
+  t_schedule --> wf_zap["ZAP / zap.yml"]
   t_dispatch(["Manual (workflow_dispatch)"])
   t_dispatch --> wf_a11y["Accessibility / a11y.yml"]
   t_dispatch --> wf_build_scripts["Build scripts / build-scripts.yml"]
@@ -157,7 +157,7 @@ flowchart LR
   t_dispatch --> wf_verify_release["Verify release signatures / verify-release.yml"]
   t_dispatch --> wf_widget_evidence["Widget evidence / widget-evidence.yml"]
   t_dispatch --> wf_wiki_sync["Wiki sync / wiki-sync.yml"]
-  t_dispatch --> wf_zap["ZAP baseline / zap.yml"]
+  t_dispatch --> wf_zap["ZAP / zap.yml"]
   t_call(["Called by another workflow"])
   t_call --> wf_build["Build / build.yml"]
   t_call --> wf_deploy_web["Deploy Web / deploy-web.yml"]
@@ -229,6 +229,7 @@ flowchart LR
 flowchart LR
   j_meta["Version and secret gates"]
   j_android["Android (APK + AAB)"]
+  j_android_scan["Android security scan (MobSF, apkleaks)"]
   j_web["Web"]
   j_linux["Linux (x64 tar.gz, deb, rpm, AppImage, installer)"]
   j_windows["Windows (ZIP, MSIX, Installer)"]
@@ -238,6 +239,8 @@ flowchart LR
   j_ios["iOS (compile check, no signing)"]
   j_log_gate{{"Build log gate"}}
   j_meta --> j_android
+  j_meta --> j_android_scan
+  j_android --> j_android_scan
   j_meta --> j_web
   j_meta --> j_linux
   j_meta --> j_windows
@@ -249,6 +252,7 @@ flowchart LR
   j_meta --> j_ios
   j_meta -.-> j_log_gate
   j_android -.-> j_log_gate
+  j_android_scan -.-> j_log_gate
   j_web -.-> j_log_gate
   j_linux -.-> j_log_gate
   j_windows -.-> j_log_gate
@@ -309,9 +313,11 @@ flowchart LR
 ```mermaid
 flowchart LR
   j_nikto["nikto (web build on localhost)"]
+  j_testssl["testssl.sh (nginx TLS config on localhost)"]
   j_dependency_check["OWASP dependency-check"]
   j_log_gate{{"Log gate"}}
   j_nikto -.-> j_log_gate
+  j_testssl -.-> j_log_gate
   j_dependency_check -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
@@ -785,7 +791,7 @@ flowchart LR
   class j_log_gate gate
 ```
 
-#### ZAP baseline (`zap.yml`)
+#### ZAP (`zap.yml`)
 
 ```mermaid
 flowchart LR

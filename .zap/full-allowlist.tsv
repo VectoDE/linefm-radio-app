@@ -1,0 +1,4 @@
+# ZAP full scan: accepted findings of risk medium or higher.
+# Format: <plugin id>	<expires YYYY-MM-DD>	<reason>
+# Each entry needs a reviewed reason and an expiry date; an expired entry
+# no longer suppresses the finding. Keep this list empty when possible.

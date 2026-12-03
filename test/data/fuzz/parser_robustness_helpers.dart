@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -79,3 +80,11 @@ List<String> fixtures(String dir) => <String>[
   for (final f in Directory(dir).listSync())
     if (f is File && f.path.endsWith('.json')) f.readAsStringSync(),
 ];
+
+/// Runs [body] with `print` silenced. The YAML parser prints a warning for
+/// some random inputs (for example an unknown directive), which the CI log
+/// gate counts as a warning.
+T quietly<T>(T Function() body) => runZoned(
+  body,
+  zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) {}),
+);

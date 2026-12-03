@@ -151,9 +151,10 @@ jobs:
         working-directory: tool/pyright
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      # The tests import pytest: check against the venv of the Python tool tests.
       - name: Pyright (Python tool type check)
         working-directory: tool/pyright
-        run: npx --no-install pyright --project ../../pyrightconfig.json
+        run: npx --no-install pyright --project ../../pyrightconfig.json --pythonpath "$RUNNER_TEMP/pyvenv/bin/python"
 
       - name: Performance tool tests (Node)
         run: node --test "tool/perf/test/*.test.mjs"

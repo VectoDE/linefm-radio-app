@@ -198,7 +198,6 @@ class SetupController extends ChangeNotifier {
 
   void setScope(Scope value) {
     if (locationLocked || scope == value) return;
-    if (value == Scope.machine && !context.machineScopeAvailable) return;
     scope = value;
     if (!_dirEdited) dir = _defaultDir(value);
     optionsError = null;
@@ -256,23 +255,21 @@ class SetupController extends ChangeNotifier {
   }
 
   Future<void> next() async {
+    // The progress page never gets past this guard ([canGoNext] is false).
     if (!canGoNext) return;
-    switch (step) {
-      case SetupStep.welcome:
-        step = SetupStep.license;
-      case SetupStep.license:
-        step = SetupStep.options;
-      case SetupStep.options:
-      case SetupStep.confirm:
-        await _startEngine();
-        return;
-      case SetupStep.done:
-        await finish();
-        return;
-      case SetupStep.progress:
-        return;
+    final page = switch (step) {
+      SetupStep.welcome => SetupStep.license,
+      SetupStep.license => SetupStep.options,
+      _ => null,
+    };
+    if (page != null) {
+      step = page;
+      notifyListeners();
+    } else if (step == SetupStep.done) {
+      await finish();
+    } else {
+      await _startEngine();
     }
-    notifyListeners();
   }
 
   List<String> engineArgs() {

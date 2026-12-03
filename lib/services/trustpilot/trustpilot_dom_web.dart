@@ -1,7 +1,6 @@
 import 'dart:js_interop';
 
-import 'package:flutter/widgets.dart';
-import 'package:linefm_radio/services/trustpilot/trustpilot_bridge.dart';
+import 'package:linefm_radio/services/trustpilot/trustpilot_dom_port.dart';
 import 'package:web/web.dart' as web;
 
 /// Where the decision is kept; the privacy policy names this key.
@@ -19,13 +18,24 @@ extension type _TrustpilotApi._(JSObject _) implements JSObject {
   external void loadFromElement(JSObject element, JSBoolean full);
 }
 
-TrustpilotBridge createTrustpilotBridge() => _WebTrustpilotBridge();
+/// The browser side for the web version.
+TrustpilotDomPort? createTrustpilotDom() => TrustpilotDom();
 
-class _WebTrustpilotBridge implements TrustpilotBridge {
+/// Everything the Trustpilot bridge does in the browser (storage, script,
+/// widget element), free of Flutter so it can be tested in a plain browser.
+class TrustpilotDom implements TrustpilotDomPort {
+  /// the optional location is only for tests: reloading the real page would restart
+  /// the test run itself, so they pass the location of a frame.
+  TrustpilotDom([this._reloadTarget]);
+
+  final web.Location? _reloadTarget;
+
   /// Did this page load the script? A loaded script cannot be unloaded, so
   /// revoking then reloads the page (like web/analytics.js).
   bool _scriptAdded = false;
 
+  /// `true` = agreed, `false` = declined, `null` = not decided (or storage
+  /// blocked).
   @override
   bool? get decision {
     try {
@@ -54,7 +64,7 @@ class _WebTrustpilotBridge implements TrustpilotBridge {
     // Let running writes finish, then start clean without the script.
     web.window.setTimeout(
       () {
-        web.window.location.reload();
+        (_reloadTarget ?? web.window.location).reload();
       }.toJS,
       300.toJS,
     );
@@ -95,31 +105,30 @@ class _WebTrustpilotBridge implements TrustpilotBridge {
     web.document.head!.appendChild(script);
   }
 
+  /// Turns the platform view element into a TrustBox and renders it.
   @override
-  Widget buildBox({
+  void mount(
+    Object element, {
     required String businessUnitId,
     required String templateId,
     required String profileUrl,
     required String locale,
     required bool dark,
-  }) => HtmlElementView.fromTagName(
-    tagName: 'div',
-    onElementCreated: (Object element) {
-      final div = element as web.HTMLElement
-        ..className = 'trustpilot-widget'
-        ..setAttribute('data-locale', locale)
-        ..setAttribute('data-template-id', templateId)
-        ..setAttribute('data-businessunit-id', businessUnitId)
-        ..setAttribute('data-style-height', '100%')
-        ..setAttribute('data-style-width', '100%')
-        ..setAttribute('data-theme', dark ? 'dark' : 'light');
-      final link = web.document.createElement('a') as web.HTMLAnchorElement
-        ..href = profileUrl
-        ..target = '_blank'
-        ..rel = 'noopener'
-        ..text = 'Trustpilot';
-      div.appendChild(link);
-      _render(div);
-    },
-  );
+  }) {
+    final div = element as web.HTMLElement
+      ..className = 'trustpilot-widget'
+      ..setAttribute('data-locale', locale)
+      ..setAttribute('data-template-id', templateId)
+      ..setAttribute('data-businessunit-id', businessUnitId)
+      ..setAttribute('data-style-height', '100%')
+      ..setAttribute('data-style-width', '100%')
+      ..setAttribute('data-theme', dark ? 'dark' : 'light');
+    final link = web.document.createElement('a') as web.HTMLAnchorElement
+      ..href = profileUrl
+      ..target = '_blank'
+      ..rel = 'noopener'
+      ..text = 'Trustpilot';
+    div.appendChild(link);
+    _render(div);
+  }
 }

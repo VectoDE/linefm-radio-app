@@ -67,6 +67,10 @@ class SetupTitleBar extends StatelessWidget {
                               'assets/images/logo.png',
                               width: SetupTitleBarMetrics.logoSize,
                               height: SetupTitleBarMetrics.logoSize,
+                              errorBuilder: (_, _, _) => const SizedBox(
+                                width: SetupTitleBarMetrics.logoSize,
+                                height: SetupTitleBarMetrics.logoSize,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),

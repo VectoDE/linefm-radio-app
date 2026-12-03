@@ -319,6 +319,9 @@ String docPath(String kind, String lang) => legalKinds.contains(kind)
     ? 'assets/legal/$lang/${legalAssetName(kind)}.json'
     : 'tool/pages/$lang/$kind.json';
 
+/// [path] below [root]; the plain [path] for the current folder.
+String _in(String root, String path) => root == '.' ? path : '$root/$path';
+
 /// File name (snake_case, without extension) of a legal text. The public
 /// web path (`legal-notice`) is stored in the `path` field of the JSON.
 String legalAssetName(String kind) => kind.replaceAll('-', '_');
@@ -630,7 +633,17 @@ void _write(String path, String content) {
   f.writeAsStringSync(content);
 }
 
-Future<void> main(List<String> args) async {
+void main(List<String> args) => exitCode = run(args);
+
+/// Generates the pages and returns the exit code. [root] is the project folder
+/// (assets/, tool/pages/ and the files of [strictFiles]); [clock] gives the
+/// date for the sitemap.
+int run(
+  List<String> args, {
+  String root = '.',
+  DateTime Function() clock = DateTime.now,
+}) {
+  var code = 0;
   final Set<String> providers;
   final String baseUrl;
   try {
@@ -638,8 +651,7 @@ Future<void> main(List<String> args) async {
     baseUrl = checkedBaseUrl(_arg(args, 'base-url') ?? 'https://app.linefm.de');
   } on FormatException catch (e) {
     stderr.writeln('gen_legal_html: ERROR: ${e.message}');
-    exitCode = 2;
-    return;
+    return 2;
   }
   final String out = _arg(args, 'out') ?? 'web';
   final Map<String, String> values = nonBlankValues(
@@ -648,7 +660,7 @@ Future<void> main(List<String> args) async {
   final bool strict = args.contains('--strict');
 
   final Object? meta = jsonDecode(
-    File('assets/legal/placeholders.json').readAsStringSync(),
+    File(_in(root, 'assets/legal/placeholders.json')).readAsStringSync(),
   );
   final Map<String, Object?> required =
       ((meta! as Map<String, Object?>)['placeholders']!
@@ -657,13 +669,12 @@ Future<void> main(List<String> args) async {
   final Set<String> allOpen = <String>{};
   for (final String kind in <String>[...legalKinds, ...infoKinds]) {
     for (final String lang in <String>['de', 'en']) {
-      final Map<String, Object?> doc = _readDoc(docPath(kind, lang));
+      final Map<String, Object?> doc = _readDoc(_in(root, docPath(kind, lang)));
       if (legalKinds.contains(kind) && doc['path'] != kind) {
         stderr.writeln(
           'gen_legal_html: ERROR: ${docPath(kind, lang)} must carry "path": "$kind".',
         );
-        exitCode = 2;
-        return;
+        return 2;
       }
       allOpen.addAll(openPlaceholders(doc, providers, values));
       final String dir = lang == 'de' ? '$out/$kind' : '$out/$kind/en';
@@ -685,7 +696,7 @@ Future<void> main(List<String> args) async {
   if (args.contains('--fill-assets')) {
     for (final String lang in <String>['de', 'en']) {
       for (final String kind in <String>['legal-notice', 'privacy']) {
-        final File f = File(docPath(kind, lang));
+        final File f = File(_in(root, docPath(kind, lang)));
         f.writeAsStringSync(substituteJsonText(f.readAsStringSync(), values));
       }
     }
@@ -696,13 +707,17 @@ Future<void> main(List<String> args) async {
     final bool indexable = <String>[
       for (final String k in draftInfoKinds)
         for (final String l in <String>['de', 'en'])
-          ...openPlaceholders(_readDoc(docPath(k, l)), providers, values),
+          ...openPlaceholders(
+            _readDoc(_in(root, docPath(k, l))),
+            providers,
+            values,
+          ),
     ].isEmpty;
     final String xml = sitemap.readAsStringSync();
     final String updated = sitemapWithDraftPages(
       xml,
       baseUrl,
-      DateTime.now().toIso8601String().substring(0, 10),
+      clock().toIso8601String().substring(0, 10),
       indexable: indexable,
     );
     if (updated != xml) sitemap.writeAsStringSync(updated);
@@ -722,16 +737,19 @@ Future<void> main(List<String> args) async {
     stderr.writeln(
       'gen_legal_html: ERROR (--strict): required entries missing: ${openRequired.join(", ")}',
     );
-    exitCode = 1;
+    code = 1;
   }
   if (strict) {
-    final Map<String, Set<String>> files = openPlaceholdersInFiles(strictFiles);
+    final Map<String, Set<String>> files = openPlaceholdersInFiles(
+      strictFiles.map((String f) => _in(root, f)),
+    );
     for (final MapEntry<String, Set<String>> e in files.entries) {
       stderr.writeln(
         'gen_legal_html: ERROR (--strict): ${e.key} still contains placeholders: '
         '${(e.value.toList()..sort()).join(", ")}',
       );
-      exitCode = 1;
+      code = 1;
     }
   }
+  return code;
 }

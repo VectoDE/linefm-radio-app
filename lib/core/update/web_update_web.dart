@@ -37,4 +37,7 @@ Stream<void> webUpdateAvailable() {
   return controller.stream;
 }
 
-void reloadWebApp() => web.window.location.reload();
+/// Reloads the page. [location] is only for tests: reloading the real page
+/// would restart the test run itself, so they pass the location of a frame.
+void reloadWebApp([web.Location? location]) =>
+    (location ?? web.window.location).reload();

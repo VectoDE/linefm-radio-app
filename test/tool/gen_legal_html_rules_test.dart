@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 import '../../tool/gen_legal_html.dart';
 import 'gen_legal_html_helpers.dart';
@@ -199,6 +199,7 @@ void main() {
         'data:text/html,x',
         '//example.org',
         '{{URL}}',
+        'http://[broken',
         'https://',
         '',
       ]) {
@@ -223,6 +224,31 @@ void main() {
       );
       expect(html, isNot(contains('javascript:')));
       expect(html, contains('<p>Klick</p>'));
+    });
+
+    test('an unknown block type is rejected', () {
+      expect(
+        () => renderPage(
+          <String, Object?>{
+            'title': 'T',
+            'blocks': <Object?>[
+              <String, Object?>{'type': 'marquee', 'text': 'x'},
+            ],
+          },
+          kind: 'legal-notice',
+          lang: 'de',
+          baseUrl: 'https://app.linefm.de',
+          providers: <String>{},
+          values: <String, String>{},
+        ),
+        throwsA(
+          isA<FormatException>().having(
+            (FormatException e) => e.message,
+            'message',
+            'Unknown block type: marquee',
+          ),
+        ),
+      );
     });
 
     test('base URL is checked and escaped', () {

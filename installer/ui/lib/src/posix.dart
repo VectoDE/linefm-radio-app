@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io show exit;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -16,20 +17,39 @@ import 'engine.dart';
 /// and, in the installer, the payload. It ships inside the setup UI bundle:
 /// `Contents/Resources/setup` on macOS, `setup/` next to the executable on
 /// Linux.
-Directory posixSetupDir() {
-  final exeDir = File(Platform.resolvedExecutable).parent;
-  return Platform.isMacOS
+///
+/// [executable] and [macos] default to the running process and host OS;
+/// tests pass them to cover both layouts on any host.
+Directory posixSetupDir({String? executable, bool? macos}) {
+  final exeDir = File(executable ?? Platform.resolvedExecutable).parent;
+  return (macos ?? Platform.isMacOS)
       ? Directory('${exeDir.parent.path}/Resources/setup')
       : Directory('${exeDir.path}/setup');
 }
 
+/// Runs a program to completion (`Process.run`); replaced in tests.
+typedef ProcessRunner = Future<ProcessResult> Function(
+  String executable,
+  List<String> arguments,
+);
+
+/// Starts a program (`Process.start`); replaced in tests.
+typedef ProcessStarter = Future<Process> Function(
+  String executable,
+  List<String> arguments, {
+  ProcessStartMode mode,
+});
+
 /// Asks the engine for the start data (`engine.sh context`). Returns null if
 /// the engine is missing or answers with something that is not a context.
-Future<SetupContext?> loadPosixContext(Directory setupDir) async {
+Future<SetupContext?> loadPosixContext(
+  Directory setupDir, {
+  ProcessRunner run = Process.run,
+}) async {
   final engine = File('${setupDir.path}/engine.sh');
   if (!engine.existsSync()) return null;
   try {
-    final result = await Process.run('/bin/sh', [engine.path, 'context']);
+    final result = await run('/bin/sh', [engine.path, 'context']);
     if (result.exitCode != 0) return null;
     return SetupContext.parse(result.stdout as String);
   } on Object {
@@ -42,7 +62,12 @@ Future<SetupContext?> loadPosixContext(Directory setupDir) async {
 /// stdout instead of a named pipe; answers go to its stdin. No privilege
 /// escalation: the engine runs with the rights of the signed-in user.
 class ProcessSetupPlatform implements SetupPlatform {
-  ProcessSetupPlatform({required this.os}) {
+  ProcessSetupPlatform({
+    required this.os,
+    ProcessRunner runProcess = Process.run,
+    ProcessStarter startProcess = Process.start,
+  }) : _run = runProcess,
+       _start = startProcess {
     // Close button and Cmd+Q: the runner (macos/Runner/MainFlutterWindow.swift,
     // linux/runner/my_application.cc) keeps the window open and asks the UI,
     // same confirmation flow as on Windows.
@@ -55,6 +80,8 @@ class ProcessSetupPlatform implements SetupPlatform {
   static const MethodChannel _channel = MethodChannel('linefm_setup/native');
 
   final HostOs os;
+  final ProcessRunner _run;
+  final ProcessStarter _start;
   Process? _process;
 
   final StreamController<EngineEvent> _events =
@@ -79,7 +106,7 @@ class ProcessSetupPlatform implements SetupPlatform {
   }) async {
     if (_process != null) return StartResult.failed;
     try {
-      final process = await Process.start('/bin/sh', [exe, ...args]);
+      final process = await _start('/bin/sh', [exe, ...args]);
       _process = process;
       process.stdout
           .transform(utf8.decoder)
@@ -126,7 +153,7 @@ class ProcessSetupPlatform implements SetupPlatform {
       final ProcessResult result;
       if (os == HostOs.macos) {
         // Values go in as arguments, never into the script text.
-        result = await Process.run('/usr/bin/osascript', [
+        result = await _run('/usr/bin/osascript', [
           '-e',
           'on run argv',
           '-e',
@@ -136,7 +163,7 @@ class ProcessSetupPlatform implements SetupPlatform {
           title,
         ]);
       } else {
-        result = await Process.run('zenity', [
+        result = await _run('zenity', [
           '--file-selection',
           '--directory',
           '--title=$title',
@@ -157,10 +184,10 @@ class ProcessSetupPlatform implements SetupPlatform {
   Future<bool> launch(String exe) async {
     try {
       if (os == HostOs.macos) {
-        final r = await Process.run('/usr/bin/open', [exe]);
+        final r = await _run('/usr/bin/open', [exe]);
         return r.exitCode == 0;
       }
-      await Process.start(exe, const [], mode: ProcessStartMode.detached);
+      await _start(exe, const [], mode: ProcessStartMode.detached);
       return true;
     } on Object {
       return false;
@@ -183,10 +210,9 @@ class ProcessSetupPlatform implements SetupPlatform {
       return false;
     }
     try {
-      final r = await Process.run(
-        os == HostOs.macos ? '/usr/bin/open' : 'xdg-open',
-        [uri.toString()],
-      );
+      final r = await _run(os == HostOs.macos ? '/usr/bin/open' : 'xdg-open', [
+        uri.toString(),
+      ]);
       return r.exitCode == 0;
     } on Object {
       return false;
@@ -205,16 +231,41 @@ class SetupAutopilot {
     required this.boundary,
     required this.outDir,
     required this.prefix,
+    required this.environment,
+    this.exit = io.exit,
+    this.settleDelay = const Duration(milliseconds: 600),
+    this.pollInterval = const Duration(milliseconds: 200),
+    this.stepTimeout = const Duration(minutes: 5),
+    this.encode = _encodePng,
   });
 
   final SetupController controller;
   final GlobalKey boundary;
   final Directory outDir;
   final String prefix;
+
+  /// Process environment (`LF_SETUP_AUTOPILOT_*`).
+  final Map<String, String> environment;
+
+  /// Ends the process; replaced in tests.
+  final void Function(int code) exit;
+
+  /// Pause before a picture so animations are finished.
+  final Duration settleDelay;
+
+  /// How often the progress page is polled.
+  final Duration pollInterval;
+
+  /// Longest wait for the progress page to finish.
+  final Duration stepTimeout;
+
+  /// Encodes a picture as PNG; null skips it. Replaced in tests.
+  final Future<ByteData?> Function(ui.Image image) encode;
   int _shot = 0;
 
-  static String? folderFromEnvironment() {
-    final value = Platform.environment['LF_SETUP_AUTOPILOT'];
+  /// Output folder from `LF_SETUP_AUTOPILOT`; null when not set or empty.
+  static String? folderFrom(Map<String, String> environment) {
+    final value = environment['LF_SETUP_AUTOPILOT'];
     return value == null || value.isEmpty ? null : value;
   }
 
@@ -234,7 +285,7 @@ class SetupAutopilot {
           await _capture('license-accepted');
           await c.next();
         case SetupStep.options:
-          final scope = Platform.environment['LF_SETUP_AUTOPILOT_SCOPE'];
+          final scope = environment['LF_SETUP_AUTOPILOT_SCOPE'];
           if (scope == 'user' || scope == 'machine') {
             c.setScope(Scope.parse(scope));
             await _settle();
@@ -242,7 +293,7 @@ class SetupAutopilot {
           await c.next();
         case SetupStep.confirm:
           c.setDeleteUserData(
-            Platform.environment['LF_SETUP_AUTOPILOT_DELETE_DATA'] == '1',
+            environment['LF_SETUP_AUTOPILOT_DELETE_DATA'] == '1',
           );
           await c.next();
         case SetupStep.progress:
@@ -255,6 +306,7 @@ class SetupAutopilot {
             // instead of waiting forever.
             await _capture('progress-timeout');
             exit(124);
+            return;
           }
           continue;
         case SetupStep.done:
@@ -272,24 +324,26 @@ class SetupAutopilot {
   }
 
   Future<void> _waitWhile(bool Function() condition) async {
-    final until = DateTime.now().add(const Duration(minutes: 5));
+    final until = DateTime.now().add(stepTimeout);
     while (condition() && DateTime.now().isBefore(until)) {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await Future<void>.delayed(pollInterval);
     }
     await _settle();
   }
 
   Future<void> _settle() async {
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await Future<void>.delayed(settleDelay);
     await SchedulerBinding.instance.endOfFrame;
   }
 
   Future<void> _capture(String name) async {
-    final object = boundary.currentContext?.findRenderObject();
-    if (object is! RenderRepaintBoundary) return;
-    final view = ui.PlatformDispatcher.instance.implicitView;
-    final image = await object.toImage(pixelRatio: view?.devicePixelRatio ?? 1);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final context = boundary.currentContext;
+    final object = context?.findRenderObject();
+    if (context == null || object is! RenderRepaintBoundary) return;
+    final image = await object.toImage(
+      pixelRatio: View.of(context).devicePixelRatio,
+    );
+    final bytes = await encode(image);
     image.dispose();
     if (bytes == null) return;
     _shot++;
@@ -298,3 +352,6 @@ class SetupAutopilot {
         .writeAsBytes(bytes.buffer.asUint8List());
   }
 }
+
+Future<ByteData?> _encodePng(ui.Image image) =>
+    image.toByteData(format: ui.ImageByteFormat.png);

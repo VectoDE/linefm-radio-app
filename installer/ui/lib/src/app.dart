@@ -57,19 +57,26 @@ class _SetupAppState extends State<SetupApp> {
     }
     if (c.running) {
       if (c.cancelRequested) return;
-      final yes = await confirmCancel(ctx);
+      final yes = await confirmCancel(ctx, _strings());
       if (yes) await c.cancelRunning();
       return;
     }
-    final yes = await confirmCancel(ctx);
+    final yes = await confirmCancel(ctx, _strings());
     if (yes) c.quit();
+  }
+
+  /// Texts in the language of the window. The cancel question is asked from
+  /// the navigator, which sits above [SetupScope], so it needs them directly.
+  S _strings() {
+    final locale =
+        widget.locale ?? WidgetsBinding.instance.platformDispatcher.locale;
+    return S.forLocale(locale, widget.controller.context.os);
   }
 
   @override
   Widget build(BuildContext context) {
     final dispatcher = WidgetsBinding.instance.platformDispatcher;
-    final locale = widget.locale ?? dispatcher.locale;
-    final strings = S.forLocale(locale, widget.controller.context.os);
+    final strings = _strings();
     final highContrast = dispatcher.accessibilityFeatures.highContrast;
     final c = widget.controller;
     return MaterialApp(
@@ -115,8 +122,7 @@ class _SetupAppState extends State<SetupApp> {
   }
 }
 
-Future<bool> confirmCancel(BuildContext context) async {
-  final s = SetupScope.of(context);
+Future<bool> confirmCancel(BuildContext context, S s) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -185,7 +191,6 @@ class _SetupShellState extends State<SetupShell> {
   }
 
   void _changed() {
-    if (!mounted) return;
     setState(() {});
     final apps = c.runningApps;
     if (apps != null && !_askingRunning) {
@@ -847,13 +852,12 @@ class _OptionsPageState extends State<OptionsPage> {
       String title,
       String hint, {
       bool shield = false,
-      bool available = true,
     }) {
       return RadioListTile<Scope>(
         value: value,
         contentPadding: EdgeInsets.zero,
         dense: true,
-        enabled: !locked && available,
+        enabled: !locked,
         title: Row(
           children: [
             Flexible(
@@ -903,7 +907,6 @@ class _OptionsPageState extends State<OptionsPage> {
                 s.scopeMachine,
                 s.scopeMachineHint,
                 shield: !c.context.elevated,
-                available: c.context.machineScopeAvailable,
               ),
             ],
           ),

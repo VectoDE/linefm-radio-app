@@ -151,15 +151,20 @@ const String firstYearPlaceholder = '{{firstYear}}';
 
 /// Reads STORE-LISTINGS.md and returns path (relative to fastlane/metadata) ->
 /// content. Throws [FormatException] if a section or field is missing.
+/// [sections] replaces [targets] here and in the checks below (for tests).
 /// [firstYear] fills [firstYearPlaceholder]; without it the placeholder stays
 /// and [checkLimits] reports it.
-Map<String, String> parseStoreTexts(String markdown, {int? firstYear}) {
+Map<String, String> parseStoreTexts(
+  String markdown, {
+  int? firstYear,
+  List<MetadataTarget> sections = targets,
+}) {
   if (firstYear != null) {
     markdown = markdown.replaceAll(firstYearPlaceholder, '$firstYear');
   }
   final List<String> lines = const LineSplitter().convert(markdown);
   final Map<String, String> out = <String, String>{};
-  for (final MetadataTarget target in targets) {
+  for (final MetadataTarget target in sections) {
     final int start = lines.indexWhere(
       (String l) => l.startsWith('## ${target.heading}'),
     );
@@ -241,9 +246,12 @@ Map<String, String> parseStoreTexts(String markdown, {int? firstYear}) {
 int charCount(String s) => s.runes.length;
 
 /// Checks limits of the derived files. Returns error messages.
-List<String> checkLimits(Map<String, String> files) {
+List<String> checkLimits(
+  Map<String, String> files, {
+  List<MetadataTarget> sections = targets,
+}) {
   final List<String> problems = <String>[];
-  for (final MetadataTarget target in targets) {
+  for (final MetadataTarget target in sections) {
     for (final MapEntry<String, String> loc in target.languages.entries) {
       for (final MetadataField f in target.fields) {
         final String path = target.pathOf(f, loc.value);
@@ -289,10 +297,14 @@ List<String> checkLimits(Map<String, String> files) {
 
 /// Checks whether the character counts stated in STORE-LISTINGS.md are correct, e.g.
 /// "(12 von 30 Zeichen)" or "(1158 of 4000 characters)".
-List<String> checkStatedCounts(String markdown, Map<String, String> files) {
+List<String> checkStatedCounts(
+  String markdown,
+  Map<String, String> files, {
+  List<MetadataTarget> sections = targets,
+}) {
   final List<String> problems = <String>[];
   final List<String> lines = const LineSplitter().convert(markdown);
-  for (final MetadataTarget target in targets) {
+  for (final MetadataTarget target in sections) {
     final int start = lines.indexWhere(
       (String l) => l.startsWith('## ${target.heading}'),
     );
@@ -389,22 +401,24 @@ List<String> checkRepo(String root) {
   ];
 }
 
-void main(List<String> args) {
+void main(List<String> args) => exitCode = run(args);
+
+/// Checks or (with --write) regenerates the metadata below [root] and returns
+/// the exit code.
+int run(List<String> args, {String root = '.'}) {
   final bool write = args.contains('--write');
-  const String root = '.';
   if (write) {
     final String md = File('$root/docs/STORE-LISTINGS.md')
         .readAsStringSync()
         .replaceAll('\r\n', '\n');
     final Map<String, String> expected = parseStoreTexts(
       md,
-      firstYear: CopyrightConfig.load().firstYear,
+      firstYear: CopyrightConfig.load(root).firstYear,
     );
     final List<String> limits = checkLimits(expected);
     if (limits.isNotEmpty) {
       limits.forEach(stderr.writeln);
-      exitCode = 1;
-      return;
+      return 1;
     }
     final Directory dir = Directory('$root/fastlane/metadata');
     // Replace the texts only; screenshots and graphics (images/) stay.
@@ -419,13 +433,13 @@ void main(List<String> args) {
         ..writeAsStringSync(e.value);
     }
     stdout.writeln('${expected.length} files written to ${dir.path}.');
-    return;
+    return 0;
   }
   final List<String> problems = checkRepo(root);
   if (problems.isEmpty) {
     stdout.writeln('Store metadata OK.');
-    return;
+    return 0;
   }
   problems.forEach(stderr.writeln);
-  exitCode = 1;
+  return 1;
 }

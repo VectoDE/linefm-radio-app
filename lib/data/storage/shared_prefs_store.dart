@@ -41,10 +41,12 @@ class SharedPrefsStore implements PrefsStore {
     : _consent = _readBool(_prefs, PrefsKeys.storageConsent) ?? false;
 
   /// Opens the storage and, without consent, clears old data.
-  static Future<SharedPrefsStore> open() async {
+  static Future<SharedPrefsStore> open({
+    bool screenshotMode = kScreenshotMode,
+  }) async {
     // Screenshot builds keep their own file on desktops, so demo settings
     // never mix with the regular app on the same account.
-    if (kScreenshotMode) await useScreenshotPrefsDirectory();
+    if (screenshotMode) await useScreenshotPrefsDirectory();
     final store = SharedPrefsStore(await SharedPreferences.getInstance());
     if (!store._consent) await store._removeData();
     return store;

@@ -232,7 +232,6 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
   }
 
   Future<void> _open() async {
-    if (!_wanted) return;
     if (!guard.allowed) {
       _blockByTraffic();
       return;
@@ -259,7 +258,6 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
       _onMessage,
       onError: (Object e) => logError('WebSocket: error', e),
       onDone: () async {
-        if (_channel != channel) return;
         await _teardown();
         _onLost();
       },

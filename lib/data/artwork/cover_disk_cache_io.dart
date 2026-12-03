@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:linefm_radio/core/config/app_config.dart';
 import 'package:linefm_radio/core/logging.dart';
 import 'package:linefm_radio/data/artwork/cover_disk_cache.dart';
@@ -11,21 +12,21 @@ import 'package:path_provider/path_provider.dart';
 Future<CoverDiskCache?> openCoverDiskCache() async {
   try {
     final base = await getApplicationCacheDirectory();
-    return FileCoverDiskCache(
-      Directory(
-        [
-          base.path,
-          // Screenshot builds never share the regular cover cache.
-          if (kScreenshotMode) 'screenshot-mode',
-          'covers',
-        ].join(Platform.pathSeparator),
-      ),
-    );
+    return FileCoverDiskCache(Directory(coverCacheFolder(base.path)));
   } on Object catch (e) {
     logInfo('Cover cache unavailable: $e');
     return null;
   }
 }
+
+/// Folder of the cover cache below the app cache folder [base].
+/// [screenshot]: screenshot builds never share the regular cover cache.
+@visibleForTesting
+String coverCacheFolder(String base, {bool screenshot = kScreenshotMode}) => [
+  base,
+  if (screenshot) 'screenshot-mode',
+  'covers',
+].join(Platform.pathSeparator);
 
 /// File based [CoverDiskCache] with a total size limit.
 ///

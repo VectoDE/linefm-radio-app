@@ -35,9 +35,7 @@ class LautSong {
 /// Tolerant JSON parsers (behaviour like `normalizeTrack` of the web app).
 ///
 /// Broken or empty fields yield `null` instead of an exception.
-class LautParsers {
-  const LautParsers._();
-
+abstract final class LautParsers {
   /// Placeholder duration laut.fm uses for `ends_at` on live shows.
   static const Duration livePlaceholderLength = Duration(seconds: 60);
 
@@ -246,7 +244,7 @@ class LautParsers {
   /// [url] as `https`: kept if already `https`, upgraded if it is `http` to a
   /// host in [httpsUpgradeDomains], otherwise `null`. No cleartext stream or
   /// cover is ever loaded in release builds.
-  static String? secureMediaUrl(String url) {
+  static String? secureMediaUrl(String url, {bool debug = kDebugMode}) {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
       return null;
@@ -256,7 +254,7 @@ class LautParsers {
     final host = uri.host.toLowerCase();
     // Debug builds only: the Windows integration test serves its fixtures
     // from a loopback HTTP server. Release builds never accept cleartext.
-    if (kDebugMode && _loopbackHosts.contains(host)) return url;
+    if (debug && _loopbackHosts.contains(host)) return url;
     final upgradable = httpsUpgradeDomains.any(
       (d) => host == d || host.endsWith('.$d'),
     );

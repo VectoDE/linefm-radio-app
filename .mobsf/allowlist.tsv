@@ -2,3 +2,5 @@
 # Format: <tool>	<finding id>	<expires YYYY-MM-DD>	<reason>
 # tool: mobsf (finding id = scorecard title) or apkleaks (<pattern>:<match>).
 # Every entry needs a reviewed reason and an expiry date.
+mobsf	App can be installed on a vulnerable unpatched Android version 7.0, [minSdk=24]	2027-06-30	Android 7.0 (API 24) is the deliberate minimum and matches the Flutter engine minimum; Google Play sets no minSdk floor. Raising it drops Android 7 listeners and needs an owner decision. Re-check at expiry against the Play device statistics.
+mobsf	The App uses the encryption mode CBC with PKCS5/PKCS7 padding. This configuration is vulnerable to padding oracle attacks.	2027-06-30	Not our code: the only match is androidx.media3.exoplayer.hls.Aes128DataSource (pulled in by just_audio), which decrypts HLS AES-128 segments; the HLS spec (RFC 8216) mandates AES-128-CBC with PKCS7, and no decryption error reaches an attacker as an oracle. Our code uses no javax.crypto CBC. Re-check at expiry for a media3 change.

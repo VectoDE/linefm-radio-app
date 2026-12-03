@@ -20,6 +20,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +31,11 @@ MOBSF_BLOCKING = ("high", "warning")
 # apkleaks patterns that only list public strings (links, addresses);
 # every other pattern is a possible secret and counts as medium.
 APKLEAKS_INFO = frozenset({"LinkFinder", "IP_Address", "Mac_Address", "Mailto"})
+
+# apkleaks' JSON_Web_Token pattern also matches plain version strings such as
+# "version=18.2.0". A real JWT is three base64url parts with a JSON header
+# ("eyJ" = base64 of '{"'), so only matches of that shape count.
+JWT_SHAPE = re.compile(r"eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*")
 
 
 @dataclass(frozen=True)
@@ -69,6 +75,8 @@ def apkleaks_findings(data: object) -> list[Finding]:
         if not isinstance(name, str) or name in APKLEAKS_INFO or not isinstance(matches, list):
             continue
         for match in matches:
+            if name == "JSON_Web_Token" and not (isinstance(match, str) and JWT_SHAPE.search(match)):
+                continue
             out.append(Finding("apkleaks", f"{name}:{match}", "medium"))
     return out
 

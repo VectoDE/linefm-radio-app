@@ -116,3 +116,26 @@ class HiddenFlagsTest(unittest.TestCase):
         self.assertEqual(crs.compare(target, live), [])
         self.assertEqual(crs.live_hidden(target, live), ["allow_merge_commit"])
 
+
+
+class MainHiddenTest(unittest.TestCase):
+    def test_live_match_reports_hidden_flags(self) -> None:
+        import copy
+        import io
+        from contextlib import redirect_stdout
+        from unittest import mock
+
+        target = json.loads(
+            (ROOT / ".github/repo-settings.json").read_text(encoding="utf-8")
+        )
+        live = copy.deepcopy(target)
+        hidden = sorted(target["flags"])[0]
+        del live["flags"][hidden]
+        live["pinned_issues"] = target.get("min_pinned_issues", 0)
+        out = io.StringIO()
+        with mock.patch.object(crs, "fetch_live", return_value=live):
+            with redirect_stdout(out):
+                code = crs.main(["--repo", "o/n"])
+        self.assertEqual(code, 0)
+        self.assertIn("not visible to this token", out.getvalue())
+        self.assertIn(hidden, out.getvalue())

@@ -4,9 +4,11 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location(
     "competitors_table", Path(__file__).resolve().parents[2] / "tool/perf/competitors_table.py"
@@ -73,6 +75,13 @@ class CompetitorsBranchesTest(unittest.TestCase):
         sites = {mod.REFERENCE: scores(90)}
         self.assertEqual(mod.behind(sites), [])
         self.assertIn(mod.REFERENCE, mod.table(sites))
+
+    def test_main_without_summary_env(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write(Path(tmp), mod.REFERENCE, scores(90))
+            with mock.patch.dict(os.environ, {}, clear=True):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(mod.main(["x", tmp]), 0)
 
     def test_wrong_argument_count_is_usage_error(self) -> None:
         with contextlib.redirect_stderr(io.StringIO()):

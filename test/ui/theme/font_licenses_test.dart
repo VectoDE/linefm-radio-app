@@ -45,8 +45,8 @@ void main() {
     registerFontLicenses();
     registerFontLicenses(
       bundle: _FakeBundle(const <String, String>{
-        'assets/fonts/Poppins/OFL.txt': 'Poppins license text',
-        'assets/fonts/Syncopate/OFL.txt': 'Syncopate license text',
+        'assets/fonts/OFL.txt': 'Poppins license text',
+        'assets/fonts/LICENSE-Syncopate-Apache2.txt': 'Syncopate license text',
       }),
     );
     registerFontLicenses(bundle: _FakeBundle(const <String, String>{}));

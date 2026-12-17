@@ -5,9 +5,7 @@ import 'package:linefm_radio/ui/theme/native_licenses.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('default platform call is safe', () {
-    registerNativeLicenses();
-  });
+  test('default platform call is safe', registerNativeLicenses);
 
   test('registers native libraries for Windows and Linux', () async {
     registerNativeLicenses(platform: TargetPlatform.windows);

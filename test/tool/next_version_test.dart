@@ -119,6 +119,6 @@ void main() {
   test('an invalid pin is rejected', () async {
     final r = await run(<String>['--pin', 'not-a-version']);
     expect(r.code, 2);
-    expect(r.err, contains('is not a version'));
+    expect(r.err, contains('is not a release version'));
   });
 }

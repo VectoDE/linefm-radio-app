@@ -1,5 +1,6 @@
 {
   "rules": [
+    {"glob": "docs/github-workflows/*.md", "exclude": "Owner-activation staging notes for workflow files are not published to the wiki."},
     {"glob": "docs/de/*.md", "prefix": "DE-", "group": "Deutsch", "index": "Start"},
     {"glob": "docs/en/*.md", "prefix": "EN-", "group": "English", "index": "Start"},
     {"glob": "docs/en/adr/*.md", "prefix": "EN-ADR-", "group": "English", "index": "Start"},

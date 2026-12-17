@@ -1,10 +1,10 @@
 name: Branch Cleanup
 
 # Goal: only the default branch (main) remains. This workflow deletes a
-# branch ONLY with proof it was merged: a merged pull request whose head
+# branch ONLY with proof it was merged: a merged proposed change whose head
 # is this branch in this repository AND whose head SHA still equals the
 # branch tip (no new commits after the merge). It never deletes the
-# default branch, protected branches, branches with an open pull request,
+# default branch, protected branches, branches with an open proposed change,
 # or any unmerged branch.
 
 on:
@@ -63,12 +63,12 @@ jobs:
               if b.get("protected"):
                   print(f"keep {name}: protected"); continue
               if name in open_heads:
-                  print(f"keep {name}: open pull request"); continue
+                  print(f"keep {name}: open proposed change"); continue
               if sha not in merged.get(name, set()):
-                  print(f"keep {name}: no merged PR with this exact tip SHA (unmerged or changed since merge)")
+                  print(f"keep {name}: no merged proposed change with this exact tip SHA (unmerged or changed since merge)")
                   continue
               ref = urllib.parse.quote(name, safe="")
               gh("api", "-X", "DELETE", f"repos/{repo}/git/refs/heads/{ref}")
-              print(f"deleted {name}: merged PR proof, tip {sha[:8]} unchanged since merge")
+              print(f"deleted {name}: merged proposed-change proof, tip {sha[:8]} unchanged since merge")
           PY
           python3 /tmp/cleanup.py

@@ -184,8 +184,7 @@ void main() {
       'linux-03-license-accepted.png',
       'linux-04-options.png',
       'linux-05-done.png',
-      'linux-06-done.png',
-        'linux-07-done-final.png',
+      'linux-06-done-final.png',
       'linux-engine.log',
     ]);
     final shot = File('${run.dir.path}/linux-01-welcome.png').readAsBytesSync();

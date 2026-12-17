@@ -10,6 +10,10 @@ Alle nennenswerten Änderungen an LINEFM Radio stehen hier. Das Format folgt [Ke
 
 - Jede Seite der Web-Version hat jetzt ein eigenes Vorschaubild für geteilte Links, auf Deutsch und Englisch, für Messenger, soziale Netzwerke und X.
 
+### Geändert
+
+- `sentry_flutter` auf 10.8.0 aktualisiert (#208); der iOS-Nullability-Fix aus getsentry/sentry-dart#4234 ist darin enthalten, die zugehörigen Build-Log-Allowlist-Einträge sind entfernt.
+
 ## [0.1.10] - 2026-11-30
 
 Keine für Nutzer sichtbaren Änderungen.

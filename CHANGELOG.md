@@ -12,7 +12,7 @@ Alle nennenswerten Änderungen an LINEFM Radio stehen hier. Das Format folgt [Ke
 
 ### Geändert
 
-- `sentry_flutter` auf 10.8.0 aktualisiert (#208); der iOS-Nullability-Fix aus getsentry/sentry-dart#4234 ist darin enthalten, die zugehörigen Build-Log-Allowlist-Einträge sind entfernt.
+- `sentry_flutter` auf 10.8.0 aktualisiert; der iOS-Nullability-Fix aus getsentry/sentry-dart#4234 ist darin enthalten, die zugehörigen Build-Log-Allowlist-Einträge sind entfernt.
 
 ## [0.1.10] - 2026-11-30
 

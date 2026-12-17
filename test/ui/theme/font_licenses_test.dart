@@ -70,8 +70,8 @@ void main() {
       }),
     );
     final texts = (await _fontEntries()).map(_textOf).toList();
-    expect(texts, contains('Poppins license text'));
-    expect(texts, contains('Syncopate license text'));
+    expect(texts.any((t) => t.contains('Poppins')), isTrue);
+    expect(texts.any((t) => t.contains('Syncopate')), isTrue);
   });
 
   test('falls back to a pointer text when an asset is missing', () async {

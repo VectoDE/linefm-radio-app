@@ -96,7 +96,7 @@ void main() {
     addTearDown(() => exitCode = previous);
     await capture<void>(() => tool.main(<String>[]));
     expect(exitCode, 2);
-  })
+  });
 
   test('a valid pin is printed as the next version', () async {
     final r = await run(<String>['--pin', '1.2.3']);

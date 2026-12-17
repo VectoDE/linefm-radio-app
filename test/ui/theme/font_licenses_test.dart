@@ -40,17 +40,14 @@ class _FakeBundle extends AssetBundle {
 
 Future<List<LicenseEntry>> _fontEntries() async {
   final entries = await LicenseRegistry.licenses.toList();
-  return entries
-      .where(
-        (entry) =>
-            entry.packages.contains('Poppins') ||
-            entry.packages.contains('Syncopate'),
-      )
-      .toList();
+  return entries.where((entry) {
+    return entry.packages.contains('Poppins') ||
+        entry.packages.contains('Syncopate');
+  }).toList();
 }
 
 String _textOf(LicenseEntry entry) {
-  return entry.paragraphs.map((paragraph) => paragraph.text).join('\n');
+  return entry.paragraphs.map((p) => p.text).join('\n');
 }
 
 void main() {
@@ -59,17 +56,10 @@ void main() {
   test('registers the bundled font licenses once by default', () async {
     registerFontLicenses();
     registerFontLicenses();
-
     final entries = await _fontEntries();
     expect(entries, isNotEmpty);
-    expect(
-      entries.any((entry) => entry.packages.contains('Poppins')),
-      isTrue,
-    );
-    expect(
-      entries.any((entry) => entry.packages.contains('Syncopate')),
-      isTrue,
-    );
+    expect(entries.any((e) => e.packages.contains('Poppins')), isTrue);
+    expect(entries.any((e) => e.packages.contains('Syncopate')), isTrue);
   });
 
   test('registers license texts from an injected bundle', () async {
@@ -79,29 +69,15 @@ void main() {
         'assets/fonts/Syncopate-OFL.txt': 'Syncopate license text',
       }),
     );
-
-    final entries = await _fontEntries();
-    final texts = entries.map(_textOf).toList();
+    final texts = (await _fontEntries()).map(_textOf).toList();
     expect(texts, contains('Poppins license text'));
     expect(texts, contains('Syncopate license text'));
   });
 
   test('falls back to a pointer text when an asset is missing', () async {
     registerFontLicenses(bundle: _FakeBundle(const {}));
-
-    final entries = await _fontEntries();
-    final texts = entries.map(_textOf).toList();
-    expect(
-      texts.any(
-        (text) => text.contains('assets/fonts/Poppins-OFL.txt'),
-      ),
-      isTrue,
-    );
-    expect(
-      texts.any(
-        (text) => text.contains('assets/fonts/Syncopate-OFL.txt'),
-      ),
-      isTrue,
-    );
+    final texts = (await _fontEntries()).map(_textOf).toList();
+    expect(texts.any((t) => t.contains('Poppins-OFL.txt')), isTrue);
+    expect(texts.any((t) => t.contains('Syncopate-OFL.txt')), isTrue);
   });
 }

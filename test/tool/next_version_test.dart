@@ -99,7 +99,7 @@ void main() {
   });
 
   test('a valid pin is printed as the next version', () async {
-    final r = await run(<String>['--pin', '1.2.3']);
+    final r = await run(<String>['--items', items([]), '--pin', '1.2.3']);
     expect(r.code, 0);
     expect(r.out, contains('last=\n'));
     expect(r.out, contains('version=1.2.3\n'));
@@ -109,7 +109,7 @@ void main() {
   });
 
   test('a prerelease pin stays a prerelease', () async {
-    final r = await run(<String>['--pin', '0.1.0-alpha.1']);
+    final r = await run(<String>['--items', items([]), '--pin', '0.1.0-alpha.1']);
     expect(r.code, 0);
     expect(r.out, contains('version=0.1.0-alpha.1\n'));
     expect(r.out, contains('stage=alpha\n'));
@@ -117,7 +117,7 @@ void main() {
   });
 
   test('an invalid pin is rejected', () async {
-    final r = await run(<String>['--pin', 'not-a-version']);
+    final r = await run(<String>['--items', items([]), '--pin', 'not-a-version']);
     expect(r.code, 2);
     expect(r.err, contains('is not a release version'));
   });

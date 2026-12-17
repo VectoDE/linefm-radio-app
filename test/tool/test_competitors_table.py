@@ -69,6 +69,11 @@ class CompetitorsBranchesTest(unittest.TestCase):
         sites = {"linefm": ours, "tunein": scores(70)}
         self.assertEqual(CompetitorsTableTest().run_main(sites), 0)
 
+    def test_only_reference_site(self) -> None:
+        sites = {mod.REFERENCE: scores(90)}
+        self.assertEqual(mod.behind(sites), [])
+        self.assertIn(mod.REFERENCE, mod.table(sites))
+
     def test_wrong_argument_count_is_usage_error(self) -> None:
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(mod.main(["x"]), 2)

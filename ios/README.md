@@ -17,6 +17,9 @@ Google iOS 16. macOS: 12.0, weil Sentry (`sentry_flutter`) und
 `file_selector_macos` macOS 12 verlangen; das Projekt setzt den Wert selbst,
 damit `LSMinimumSystemVersion` stimmt.
 
+Seit `sentry_flutter` 10.8.0 ist die Nullability-Warnung im iOS-Header
+behoben; die früheren Build-Log-Allowlist-Einträge dafür sind entfernt.
+
 Cast-SDK-Pin: Das Plugin (2.0.0) erklärt selbst nur iOS 15, fordert das SDK
 aber mit `from: "4.8.4"` an. SPM löst dann 4.8.6 auf, und Xcode bricht am
 Plugin-Ziel ab („GoogleCast requires minimum platform version 16.0 … this

@@ -137,5 +137,5 @@ class MainHiddenTest(unittest.TestCase):
             with redirect_stdout(out):
                 code = crs.main(["--repo", "o/n"])
         self.assertEqual(code, 0)
-        self.assertIn("not visible to this token", out.getvalue())
+        self.assertIn("Not readable with this token", out.getvalue())
         self.assertIn(hidden, out.getvalue())

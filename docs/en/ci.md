@@ -42,6 +42,7 @@ Dashed arrows: the workflow only starts when matching paths change. Calls to oth
 flowchart LR
   t_pr(["Proposed change (pull_request)"])
   t_pr --> wf_a11y["Accessibility / a11y.yml"]
+    t_pr --> wf_branch_cleanup["Branch Cleanup / branch-cleanup.yml"]
   t_pr -.-> wf_build_scripts["Build scripts / build-scripts.yml"]
   t_pr --> wf_build["Build / build.yml"]
   t_pr --> wf_ci["CI / ci.yml"]
@@ -103,6 +104,7 @@ flowchart LR
   t_push_main --> wf_zap["ZAP / zap.yml"]
   t_schedule(["Schedule (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
+    t_schedule --> wf_branch_cleanup["Branch Cleanup / branch-cleanup.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
   t_schedule --> wf_codeql["CodeQL / codeql.yml"]
   t_schedule --> wf_dast["DAST / dast.yml"]
@@ -125,6 +127,7 @@ flowchart LR
   t_schedule --> wf_zap["ZAP / zap.yml"]
   t_dispatch(["Manual (workflow_dispatch)"])
   t_dispatch --> wf_a11y["Accessibility / a11y.yml"]
+    t_dispatch --> wf_branch_cleanup["Branch Cleanup / branch-cleanup.yml"]
   t_dispatch --> wf_build_scripts["Build scripts / build-scripts.yml"]
   t_dispatch --> wf_build["Build / build.yml"]
   t_dispatch --> wf_ci["CI / ci.yml"]
@@ -210,6 +213,13 @@ flowchart LR
   j_ios_audit -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
+```
+
+#### Branch Cleanup (`branch-cleanup.yml`)
+
+```mermaid
+flowchart LR
+    j_cleanup["cleanup"]
 ```
 
 #### Build scripts (`build-scripts.yml`)

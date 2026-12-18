@@ -1,7 +1,7 @@
-# Deletes only branches that are provably merged: a merged pull request in
+# Deletes only branches that are provably merged: a merged change in
 # this repository had the branch as its head and the branch tip is still
-# exactly that pull request's head commit. Protected branches, the default
-# branch and branches used by open pull requests are always kept. Run it
+# exactly that change's head commit. Protected branches, the default
+# branch and branches used by open changes are always kept. Run it
 # manually with dry_run enabled (the default) to only list candidates.
 name: Branch Cleanup
 
@@ -25,12 +25,11 @@ concurrency:
 
 jobs:
   cleanup:
-    name: Delete provably merged branches
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
-      pull-requests: read
+      contents: write # delete merged branches
+      pull-requests: read # list merged and open changes
     steps:
       - name: Delete provably merged branches
         env:
@@ -49,14 +48,12 @@ jobs:
           default_branch = os.environ["DEFAULT_BRANCH"]
           dry_run = os.environ["DRY_RUN"].lower() == "true"
 
-
           def api(path, method="GET"):
               result = subprocess.run(
                   ["gh", "api", "--method", method, path],
                   check=True, capture_output=True, text=True,
               )
               return json.loads(result.stdout) if result.stdout.strip() else None
-
 
           def api_pages(path):
               result = subprocess.run(
@@ -65,7 +62,6 @@ jobs:
               )
               pages = json.loads(result.stdout)
               return [item for page in pages for item in page]
-
 
           branches = api_pages(f"repos/{repo}/branches?per_page=100")
           open_prs = api_pages(f"repos/{repo}/pulls?state=open&per_page=100")

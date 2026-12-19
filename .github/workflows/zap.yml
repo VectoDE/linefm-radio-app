@@ -124,6 +124,7 @@ jobs:
           status=0
           docker run --rm --network host -v "$GITHUB_WORKSPACE/out/full:/zap/wrk:rw" "$ZAP_IMAGE" \
             zap-full-scan.py -t http://127.0.0.1:8788/ -c rules.tsv -m 10 -j -T 90 \
+            -z '-config network.globalExclusions.exclusions.exclusion(0).name=only-local-origin -config network.globalExclusions.exclusions.exclusion(0).value=^https?://(?!127\.0\.0\.1:8788(?:/|$)).*$ -config network.globalExclusions.exclusions.exclusion(0).enabled=true' \
             -r zap-full.html -J zap-full.json -w zap-full.md || status=$?
           test -s out/full/zap-full.json || { echo "::error::ZAP full scan wrote no report"; exit 1; }
           if [ "$status" -ge 3 ]; then

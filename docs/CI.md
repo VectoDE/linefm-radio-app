@@ -40,6 +40,7 @@ Gestrichelte Pfeile: Der Workflow startet nur, wenn sich passende Pfade ändern.
 flowchart LR
   t_pr(["Änderungsvorschlag (pull_request)"])
   t_pr --> wf_a11y["Accessibility / a11y.yml"]
+  t_pr --> wf_branch_cleanup["Branch Cleanup / branch-cleanup.yml"]
   t_pr -.-> wf_build_scripts["Build scripts / build-scripts.yml"]
   t_pr --> wf_build["Build / build.yml"]
   t_pr --> wf_ci["CI / ci.yml"]
@@ -101,6 +102,7 @@ flowchart LR
   t_push_main --> wf_zap["ZAP / zap.yml"]
   t_schedule(["Zeitplan (cron)"])
   t_schedule --> wf_a11y["Accessibility / a11y.yml"]
+  t_schedule --> wf_branch_cleanup["Branch Cleanup / branch-cleanup.yml"]
   t_schedule --> wf_ci["CI / ci.yml"]
   t_schedule --> wf_codeql["CodeQL / codeql.yml"]
   t_schedule --> wf_dast["DAST / dast.yml"]
@@ -123,6 +125,7 @@ flowchart LR
   t_schedule --> wf_zap["ZAP / zap.yml"]
   t_dispatch(["Manuell (workflow_dispatch)"])
   t_dispatch --> wf_a11y["Accessibility / a11y.yml"]
+  t_dispatch --> wf_branch_cleanup["Branch Cleanup / branch-cleanup.yml"]
   t_dispatch --> wf_build_scripts["Build scripts / build-scripts.yml"]
   t_dispatch --> wf_build["Build / build.yml"]
   t_dispatch --> wf_ci["CI / ci.yml"]
@@ -208,6 +211,13 @@ flowchart LR
   j_ios_audit -.-> j_log_gate
   classDef gate fill:#fde68a,stroke:#b45309,color:#1f2937
   class j_log_gate gate
+```
+
+#### Branch Cleanup (`branch-cleanup.yml`)
+
+```mermaid
+flowchart LR
+  j_cleanup["Branch Cleanup"]
 ```
 
 #### Build scripts (`build-scripts.yml`)
@@ -816,7 +826,7 @@ Das Diagramm zeigt alle Workflows, die am Vorschlag laufen. Welche davon den Mer
 ```mermaid
 flowchart TD
   pr(["Änderungsvorschlag (pull_request)"])
-  pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>repo-settings.yml<br/>screenshots.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
+  pr --> checks["Prüfungen am Vorschlag:<br/>a11y.yml<br/>branch-cleanup.yml<br/>build-scripts.yml<br/>build.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>flatpak-check.yml<br/>hosting-headers.yml<br/>itest-linux.yml<br/>itest-windows.yml<br/>labeler.yml<br/>load.yml<br/>pages.yml<br/>performance.yml<br/>pr-meta.yml<br/>repo-settings.yml<br/>screenshots.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>store-snap.yml<br/>supply-chain.yml<br/>verify-release.yml<br/>widget-evidence.yml<br/>zap.yml"]
   checks --> merge{{"Merge in main"}}
   merge --> main["Läufe auf main:<br/>a11y.yml<br/>build-scripts.yml<br/>ci.yml<br/>codeql.yml<br/>dast.yml<br/>hosting-headers.yml<br/>pages.yml<br/>scorecard.yml<br/>screenshots.yml<br/>semgrep.yml<br/>snyk.yml<br/>sonar.yml<br/>supply-chain.yml<br/>wiki-sync.yml<br/>zap.yml"]
   merge --> r_start(["Release: release.yml"])

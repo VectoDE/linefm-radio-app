@@ -93,14 +93,14 @@ void main() {
     test('same platform list as packages/linefm_firebase', () {
       final source = File('packages/linefm_firebase/lib/linefm_firebase.dart')
           .readAsStringSync();
-      final getter = RegExp(r'static bool get supported =>([^;]*);')
+      final getter = RegExp(r'supported =>([^;]*TargetPlatform[^;]*);')
           .firstMatch(source)!
           .group(1)!;
       final platforms = RegExp(r'TargetPlatform\.(\w+)')
           .allMatches(getter)
           .map((m) => m.group(1))
           .toSet();
-      expect(getter, contains('kIsWeb'));
+      expect(getter, contains('isWeb'));
       expect(platforms, <String>{'android', 'iOS', 'macOS'});
     });
   });

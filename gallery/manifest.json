@@ -1,0 +1,1302 @@
+[
+  {
+    "path": "installer-linux/app-running__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/app-running__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/app-running__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/app-running__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__error__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "error",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__error__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "error",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__error__light__de.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "error",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/finish__error__light__en.png",
+    "platform": "installer-linux",
+    "surface": "finish",
+    "state": "error",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/license__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/license__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/license__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/license__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/options__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "options",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/options__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "options",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/options__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "options",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/options__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "options",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/progress__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "progress",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/progress__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "progress",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/progress__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "progress",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/progress__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "progress",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/uninstall__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/uninstall__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/uninstall__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/uninstall__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/update__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "update",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/update__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "update",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/update__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "update",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/update__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "update",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/welcome__default__dark__de.png",
+    "platform": "installer-linux",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/welcome__default__dark__en.png",
+    "platform": "installer-linux",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/welcome__default__light__de.png",
+    "platform": "installer-linux",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-linux/welcome__default__light__en.png",
+    "platform": "installer-linux",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/app-running__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/app-running__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/app-running__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/app-running__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__error__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "error",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__error__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "error",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__error__light__de.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "error",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/finish__error__light__en.png",
+    "platform": "installer-macos",
+    "surface": "finish",
+    "state": "error",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/license__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/license__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/license__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/license__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/options__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "options",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/options__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "options",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/options__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "options",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/options__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "options",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/progress__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "progress",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/progress__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "progress",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/progress__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "progress",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/progress__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "progress",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/uninstall__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/uninstall__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/uninstall__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/uninstall__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/update__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "update",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/update__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "update",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/update__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "update",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/update__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "update",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/welcome__default__dark__de.png",
+    "platform": "installer-macos",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/welcome__default__dark__en.png",
+    "platform": "installer-macos",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/welcome__default__light__de.png",
+    "platform": "installer-macos",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-macos/welcome__default__light__en.png",
+    "platform": "installer-macos",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/app-running__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/app-running__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/app-running__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/app-running__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "app-running",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__error__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "error",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__error__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "error",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__error__light__de.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "error",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/finish__error__light__en.png",
+    "platform": "installer-windows",
+    "surface": "finish",
+    "state": "error",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/license__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/license__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/license__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/license__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/options__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "options",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/options__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "options",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/options__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "options",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/options__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "options",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/progress__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "progress",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/progress__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "progress",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/progress__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "progress",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/progress__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "progress",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/uninstall__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/uninstall__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/uninstall__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/uninstall__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "uninstall",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/update__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "update",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/update__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "update",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/update__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "update",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/update__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "update",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/welcome__default__dark__de.png",
+    "platform": "installer-windows",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/welcome__default__dark__en.png",
+    "platform": "installer-windows",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/welcome__default__light__de.png",
+    "platform": "installer-windows",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "installer-windows/welcome__default__light__en.png",
+    "platform": "installer-windows",
+    "surface": "welcome",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1055,
+    "height": 825
+  },
+  {
+    "path": "web/accessibility__default__dark__de.png",
+    "platform": "web",
+    "surface": "accessibility",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/accessibility__default__dark__en.png",
+    "platform": "web",
+    "surface": "accessibility",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/accessibility__default__light__de.png",
+    "platform": "web",
+    "surface": "accessibility",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/accessibility__default__light__en.png",
+    "platform": "web",
+    "surface": "accessibility",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/legal-notice__default__dark__de.png",
+    "platform": "web",
+    "surface": "legal-notice",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/legal-notice__default__dark__en.png",
+    "platform": "web",
+    "surface": "legal-notice",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/legal-notice__default__light__de.png",
+    "platform": "web",
+    "surface": "legal-notice",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/legal-notice__default__light__en.png",
+    "platform": "web",
+    "surface": "legal-notice",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/license__default__dark__de.png",
+    "platform": "web",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/license__default__dark__en.png",
+    "platform": "web",
+    "surface": "license",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/license__default__light__de.png",
+    "platform": "web",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/license__default__light__en.png",
+    "platform": "web",
+    "surface": "license",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/privacy__default__dark__de.png",
+    "platform": "web",
+    "surface": "privacy",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/privacy__default__dark__en.png",
+    "platform": "web",
+    "surface": "privacy",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/privacy__default__light__de.png",
+    "platform": "web",
+    "surface": "privacy",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/privacy__default__light__en.png",
+    "platform": "web",
+    "surface": "privacy",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/start-shell__default__dark__de.png",
+    "platform": "web",
+    "surface": "start-shell",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/start-shell__default__dark__en.png",
+    "platform": "web",
+    "surface": "start-shell",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/support__default__dark__de.png",
+    "platform": "web",
+    "surface": "support",
+    "state": "default",
+    "theme": "dark",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/support__default__dark__en.png",
+    "platform": "web",
+    "surface": "support",
+    "state": "default",
+    "theme": "dark",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/support__default__light__de.png",
+    "platform": "web",
+    "surface": "support",
+    "state": "default",
+    "theme": "light",
+    "lang": "de",
+    "width": 1280,
+    "height": 800
+  },
+  {
+    "path": "web/support__default__light__en.png",
+    "platform": "web",
+    "surface": "support",
+    "state": "default",
+    "theme": "light",
+    "lang": "en",
+    "width": 1280,
+    "height": 800
+  }
+]

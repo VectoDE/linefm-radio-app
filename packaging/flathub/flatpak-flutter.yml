@@ -129,6 +129,11 @@ modules:
 
   - name: linefm-radio
     buildsystem: simple
+    build-options:
+      # flatpak-flutter replaces this with the SDK path (/var/lib/flutter/bin)
+      # and adds PUB_CACHE once build-options exists. Without it the generated
+      # setup-flutter.sh is not on PATH (exit 127).
+      append-path: /run/build/linefm-radio/flutter/bin
     build-commands:
       # Store build: no self-updater, default build values (no config/app.json
       # in a Flathub build). --no-pub: the packages come from generated/sources/pubspec.json.

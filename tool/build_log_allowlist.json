@@ -1,5 +1,10 @@
 [
   {
+    "pattern": "^actions/(cache-poisoning|untrusted-checkout)/[a-z-]+: ",
+    "expires": "2027-03-31",
+    "reason": "CodeQL annotations for the Actions queries. Every alert is triaged: false positives are dismissed with their own justification, the Swift cache alert is fixed in code (see SECURITY.md). The annotation repeats the alert text on every scan and cannot be removed app-side without hiding real findings."
+  },
+  {
     "pattern": "^(:: )?\\d+ packages? ha(s|ve) newer versions incompatible with dependency constraints\\.$",
     "expires": "2027-02-28",
     "reason": "Summary line of pub get. Every held-back package is still gated on its own line below, so a new one fails the check. The snap build prefixes its part output with ':: '."

@@ -5,3 +5,4 @@
 10096	IGNORE	False positive: numeric constants in compiled Dart output, not server timestamps.
 10109	IGNORE	Informational: the site is a Flutter web app by design.
 90004	IGNORE	No cross-origin isolation needed (no SharedArrayBuffer); require-corp would block station covers and the Cast sender SDK from other origins.
+10112	IGNORE	No sessions or cookies exist (static site, no login); the match is a content hash in AssetManifest.bin.json, not a session token.

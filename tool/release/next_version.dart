@@ -67,7 +67,7 @@ int run(List<String> args) {
     final pinned = SemVer.tryParse(pin);
     if (pinned == null || pinned.stage == null) {
       stderr.writeln('--pin is not a release version: $pin');
-      exit(2);
+      return 2;
     }
     stdout
       ..writeln('last=${last == null ? '' : 'v$last'}')

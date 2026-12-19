@@ -3,7 +3,7 @@ description: >
   Pins the app source of packaging/flathub/flatpak-flutter.yml to a commit (and
   tag for a release) with tool/flathub_manifest.py, then runs flatpak-flutter,
   which writes the offline manifest de.linefm.app.yml with the Flutter SDK and
-  every Dart package as pinned sources (pubspec-sources.json). Used by
+  every Dart package as pinned sources (generated/sources/pubspec.json). Used by
   flatpak-check.yml and flathub-prep.yml.
 
 inputs:
@@ -49,6 +49,7 @@ runs:
         cd "$OUT"
         "$RUNNER_TEMP/ff-venv/bin/python" "$RUNNER_TEMP/flatpak-flutter/flatpak-flutter.py" --app-module linefm-radio flatpak-flutter.yml
         test -s de.linefm.app.yml || { echo "::error::flatpak-flutter wrote no de.linefm.app.yml"; exit 1; }
-        test -s pubspec-sources.json || { echo "::error::flatpak-flutter wrote no pubspec-sources.json"; exit 1; }
+        test -s generated/sources/pubspec.json || { echo "::error::flatpak-flutter wrote no generated/sources/pubspec.json"; exit 1; }
+        grep -q 'generated/sources/pubspec.json' de.linefm.app.yml || { echo "::error::Manifest does not reference the pubspec sources"; exit 1; }
         if grep -qE 'vX\.Y\.Z|# release-tag' de.linefm.app.yml; then echo "::error::Release placeholder left in the manifest"; exit 1; fi
         ls -la

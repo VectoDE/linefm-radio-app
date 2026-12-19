@@ -27,6 +27,7 @@ void main() {
     final length = web.window.history.length;
 
     setBrowserPath('/station/a', query: 'x=1');
+    setBrowserPath('/station/a', query: 'x=1');
 
     expect(web.window.location.pathname, '/station/a');
     expect(web.window.location.search, '?x=1');

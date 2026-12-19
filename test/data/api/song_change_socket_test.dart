@@ -142,7 +142,8 @@ void main() {
       final sub = socket.changes.listen(got.add);
       await socket.connect();
       await until(() => clients.isNotEmpty);
-      final huge = '{"id":1,"type":"song","title":"${'x' * (WebSocketSongChangeSocket.maxMessageBytes)}",'
+      final huge =
+          '{"id":1,"type":"song","title":"${'x' * (WebSocketSongChangeSocket.maxMessageBytes)}",'
           '"artist":{"name":"Y"},"station":"linefm","started_at":"2026-11-18 21:14:00 +0100",'
           '"ends_at":"2026-11-18 21:17:10 +0100"}';
       clients.single.add(huge);

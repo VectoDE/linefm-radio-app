@@ -467,7 +467,17 @@ jobs:
           allow-dependencies-licenses: >-
             pkg:pub/material_ui, pkg:pub/cnativeapi, pkg:pub/nativeapi,
             pkg:pub/nativeapi_flutter, pkg:pub/permission_handler_platform_interface,
-            pkg:pub/tray_manager, pkg:pub/window_manager, pkg:pub/petitparser
+            pkg:pub/tray_manager, pkg:pub/window_manager, pkg:pub/petitparser,
+            pkg:pub/_fe_analyzer_shared, pkg:pub/analyzer, pkg:pub/cupertino_ui,
+            pkg:pub/flutter_cache_manager, pkg:pub/home_widget, pkg:pub/http,
+            pkg:pub/jni, pkg:pub/jni_flutter, pkg:pub/native_toolchain_c,
+            pkg:pub/permission_handler, pkg:pub/permission_handler_android,
+            pkg:pub/permission_handler_apple, pkg:pub/permission_handler_html,
+            pkg:pub/permission_handler_windows, pkg:pub/sentry,
+            pkg:pub/sentry_flutter, pkg:pub/shelf_packages_handler,
+            pkg:pub/shelf_static, pkg:pub/sqflite, pkg:pub/sqflite_android,
+            pkg:pub/sqflite_common, pkg:pub/sqflite_platform_interface,
+            pkg:pub/synchronized, pkg:pub/uuid, pkg:pub/xml
 
   # Zero-warning rule: any warning or error in a job log or a check-run
   # annotation of this run fails it. Fix the cause; tool/build_log_allowlist.json

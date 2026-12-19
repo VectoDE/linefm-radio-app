@@ -3,7 +3,7 @@
 # Flathub builds from source without network access. This file is the input
 # for flatpak-flutter (https://github.com/TheAppgineer/flatpak-flutter), which
 # pins the Flutter SDK and every Dart package as offline sources and writes the
-# final manifest de.linefm.app.yml next to pubspec-sources.json and the Flutter
+# final manifest de.linefm.app.yml next to generated/sources/pubspec.json and the Flutter
 # SDK module. The Rust bridge in pubspec.yaml is only used by smtc_windows
 # (Windows), so the Linux build needs no Cargo sources.
 #
@@ -129,9 +129,19 @@ modules:
 
   - name: linefm-radio
     buildsystem: simple
+    build-options:
+      # flatpak-flutter replaces this with the SDK path (/var/lib/flutter/bin)
+      # and adds PUB_CACHE once build-options exists. Without it the generated
+      # setup-flutter.sh is not on PATH (exit 127).
+      append-path: /run/build/linefm-radio/flutter/bin
+      env:
+        # The SDK environment sets CXX=clang++, but the GNOME SDK ships no
+        # clang++ frontend. GCC is part of the SDK and builds the Linux bundle.
+        CC: gcc
+        CXX: g++
     build-commands:
       # Store build: no self-updater, default build values (no config/app.json
-      # in a Flathub build). --no-pub: the packages come from pubspec-sources.json.
+      # in a Flathub build). --no-pub: the packages come from generated/sources/pubspec.json.
       - flutter build linux --release --no-pub --dart-define=UPDATER_ENABLED=false
       - mkdir -p /app/linefm /app/bin
       - cp -a build/linux/*/release/bundle/. /app/linefm/

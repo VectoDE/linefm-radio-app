@@ -141,7 +141,7 @@ void main() {
         'out/de/a.txt': '  \n',
         'out/de/keywords.txt': 'a, b\n',
         'out/en/a.txt': 'toolong\n',
-        'out/en/keywords.txt': '${'ä' * 11}\n',
+        'out/en/keywords.txt': '${'\u00e4' * 11}\n',
       }, sections: _sections);
       expect(problems, contains('out/de/a.txt is empty'));
       expect(

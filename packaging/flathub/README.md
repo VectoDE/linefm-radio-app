@@ -1,6 +1,6 @@
 # Flathub
 
-Quellmanifest: `flatpak-flutter.yml`. Daraus erzeugt [flatpak-flutter](https://github.com/TheAppgineer/flatpak-flutter) (0.15.0, Abhängigkeiten in `requirements-flatpak-flutter.txt` mit Hashes) das Flathub-Manifest `de.linefm.app.yml` samt `pubspec-sources.json` und Flutter-SDK-Modul. Metainfo: `linux/de.linefm.app.metainfo.xml` (AppStream, der Build installiert sie nach `share/metainfo/`).
+Quellmanifest: `flatpak-flutter.yml`. Daraus erzeugt [flatpak-flutter](https://github.com/TheAppgineer/flatpak-flutter) (0.15.0, Abhängigkeiten in `requirements-flatpak-flutter.txt` mit Hashes) das Flathub-Manifest `de.linefm.app.yml` samt `generated/sources/pubspec.json` und Flutter-SDK-Modul. Metainfo: `linux/de.linefm.app.metainfo.xml` (AppStream, der Build installiert sie nach `share/metainfo/`).
 
 ## Build aus dem Quellcode
 

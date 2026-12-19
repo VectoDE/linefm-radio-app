@@ -278,7 +278,7 @@ void main() {
     );
     expect(run.exits, [0]);
     expect(run.files, contains('linux-05-progress.png'));
-    expect(run.files, contains('linux-06-done.png'));
+    expect(run.files, contains('linux-07-done-final.png'));
   });
 
   testWidgets('gives up after 40 rounds when a step cannot advance', (

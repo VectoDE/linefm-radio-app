@@ -154,7 +154,7 @@ jobs:
             echo "Title: Add de.linefm.app"
             echo ""
             echo "- Manifest: de.linefm.app.yml, built from source (tag ${TAG}, commit ${COMMIT})."
-            echo "- Offline sources: pubspec-sources.json and the Flutter SDK module written by flatpak-flutter."
+            echo "- Offline sources: generated/sources/pubspec.json and the Flutter SDK module written by flatpak-flutter."
             echo "- Check before submitting: packaging/flathub/README.md (proprietary license,"
             echo "  verified domain linefm.de, screenshots, OARS, public repository, runtime not end-of-life)."
             echo "- Submission by the owner only, branch new-pr against flathub/flathub."

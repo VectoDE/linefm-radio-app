@@ -4,9 +4,11 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location(
     "competitors_table", Path(__file__).resolve().parents[2] / "tool/perf/competitors_table.py"
@@ -56,3 +58,46 @@ class CompetitorsTableTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompetitorsBranchesTest(unittest.TestCase):
+    def test_equal_scores_pass(self) -> None:
+        sites = {"linefm": scores(90), "radio-de": scores(90)}
+        self.assertEqual(CompetitorsTableTest().run_main(sites), 0)
+
+    def test_our_missing_value_is_ignored(self) -> None:
+        ours = scores(100)
+        ours["mobile"]["seo"] = None
+        sites = {"linefm": ours, "tunein": scores(70)}
+        self.assertEqual(CompetitorsTableTest().run_main(sites), 0)
+
+    def test_only_reference_site(self) -> None:
+        sites = {mod.REFERENCE: scores(90)}
+        self.assertEqual(mod.behind(sites), [])
+        self.assertIn(mod.REFERENCE, mod.table(sites))
+
+    def test_main_without_summary_env(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write(Path(tmp), mod.REFERENCE, scores(90))
+            with mock.patch.dict(os.environ, {}, clear=True):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(mod.main(["x", tmp]), 0)
+
+    def test_wrong_argument_count_is_usage_error(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(mod.main(["x"]), 2)
+            self.assertEqual(mod.main(["x", "a", "b"]), 2)
+
+    def test_summary_file_is_written(self) -> None:
+        import os
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            write(Path(tmp), "linefm", scores(100))
+            summary = Path(tmp) / "summary.md"
+            env = {"GITHUB_STEP_SUMMARY": str(summary)}
+            with mock.patch.dict(os.environ, env):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = mod.main(["x", tmp])
+            self.assertEqual(code, 0)
+            self.assertIn("linefm", summary.read_text(encoding="utf-8"))

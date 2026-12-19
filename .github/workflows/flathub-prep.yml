@@ -42,7 +42,7 @@ jobs:
       TAG: ${{ inputs.tag }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -86,7 +86,7 @@ jobs:
       TAG: ${{ inputs.tag }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -154,7 +154,7 @@ jobs:
             echo "Title: Add de.linefm.app"
             echo ""
             echo "- Manifest: de.linefm.app.yml, built from source (tag ${TAG}, commit ${COMMIT})."
-            echo "- Offline sources: pubspec-sources.json and the Flutter SDK module written by flatpak-flutter."
+            echo "- Offline sources: generated/sources/pubspec.json and the Flutter SDK module written by flatpak-flutter."
             echo "- Check before submitting: packaging/flathub/README.md (proprietary license,"
             echo "  verified domain linefm.de, screenshots, OARS, public repository, runtime not end-of-life)."
             echo "- Submission by the owner only, branch new-pr against flathub/flathub."
@@ -188,7 +188,7 @@ jobs:
       checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 

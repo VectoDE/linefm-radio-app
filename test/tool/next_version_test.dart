@@ -97,4 +97,38 @@ void main() {
     await capture<void>(() => tool.main(<String>[]));
     expect(exitCode, 2);
   });
+
+  test('a valid pin is printed as the next version', () async {
+    final r = await run(<String>['--items', items([]), '--pin', '1.2.3']);
+    expect(r.code, 0);
+    expect(r.out, contains('last=\n'));
+    expect(r.out, contains('version=1.2.3\n'));
+    expect(r.out, contains('tag=v1.2.3\n'));
+    expect(r.out, contains('stage=stable\n'));
+    expect(r.out, contains('prerelease=false\n'));
+  });
+
+  test('a prerelease pin stays a prerelease', () async {
+    final r = await run(<String>[
+      '--items',
+      items([]),
+      '--pin',
+      '0.1.0-alpha.1',
+    ]);
+    expect(r.code, 0);
+    expect(r.out, contains('version=0.1.0-alpha.1\n'));
+    expect(r.out, contains('stage=alpha\n'));
+    expect(r.out, contains('prerelease=true\n'));
+  });
+
+  test('an invalid pin is rejected', () async {
+    final r = await run(<String>[
+      '--items',
+      items([]),
+      '--pin',
+      'not-a-version',
+    ]);
+    expect(r.code, 2);
+    expect(r.err, contains('is not a release version'));
+  });
 }

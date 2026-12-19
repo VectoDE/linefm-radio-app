@@ -104,7 +104,7 @@ jobs:
       sign_macos: ${{ steps.macos.outputs.ready == 'true' && steps.version.outputs.may_sign == 'true' }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -269,7 +269,7 @@ jobs:
       BUILD_NUMBER: ${{ needs.meta.outputs.build_number }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -307,7 +307,7 @@ jobs:
       # Gradle User Home cache (wrapper, dependencies, transforms). Written on
       # main only, read-only elsewhere, disabled for release builds.
       - name: Gradle cache
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-disabled: ${{ needs.meta.outputs.cache != 'true' }}
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
@@ -452,7 +452,7 @@ jobs:
       JADX_SHA256: 1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -460,7 +460,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref }}
 
       - name: Download APK
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -569,7 +568,7 @@ jobs:
       BUILD_NUMBER: ${{ needs.meta.outputs.build_number }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -675,7 +674,7 @@ jobs:
       BUILD_NUMBER: ${{ needs.meta.outputs.build_number }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -836,7 +835,7 @@ jobs:
       BUILD_NUMBER: ${{ needs.meta.outputs.build_number }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -1118,7 +1117,7 @@ jobs:
       FLUTTER_MACOS_ARM64_ONLY: ${{ github.event_name == 'pull_request' }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -1177,7 +1176,7 @@ jobs:
       FLUTTER_MACOS_ARM64_ONLY: ${{ github.event_name == 'pull_request' }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -1221,9 +1220,10 @@ jobs:
 
       # Swift packages (Sentry binaries etc.) resolved into the derived data
       # folder. Release builds (meta output cache=false) never restore a cache and
-      # resolve from scratch, so no cached content can reach a release.
+      # resolve from scratch, so no cached content can reach a release. A manual
+      # dispatch can build any ref, so it neither restores nor writes this cache.
       - name: Swift package cache
-        if: needs.meta.outputs.cache == 'true'
+        if: needs.meta.outputs.cache == 'true' && github.event_name != 'workflow_dispatch'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/macos/SourcePackages
@@ -1313,7 +1313,7 @@ jobs:
       APP_PATH: build/macos/Build/Products/Release/LINEFM Radio.app
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -1482,7 +1482,7 @@ jobs:
       BUILD_NUMBER: ${{ needs.meta.outputs.build_number }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -1591,7 +1591,7 @@ jobs:
       checks: read # read the check-run annotations for the log gate
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 

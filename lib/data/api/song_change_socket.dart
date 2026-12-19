@@ -265,7 +265,17 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
     );
   }
 
+  /// Largest accepted WebSocket frame. A JSONL line with one song change is
+  /// far below this, so bigger frames are dropped unread instead of decoded.
+  static const int maxMessageBytes = 64 * 1024;
+
   void _onMessage(Object? data) {
+    // Oversized messages are dropped unread (no song change is that big).
+    if ((data is String && data.length > maxMessageBytes) ||
+        (data is List<int> && data.length > maxMessageBytes)) {
+      logInfo('WebSocket: message too large, dropped');
+      return;
+    }
     final String text;
     if (data is String) {
       text = data;

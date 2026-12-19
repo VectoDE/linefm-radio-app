@@ -1,6 +1,6 @@
 [
   {
-    "pattern": "^actions/(cache-poisoning|untrusted-checkout)/[a-z-]+: ",
+    "pattern": "^(##\\[warning\\])?actions/(cache-poisoning|untrusted-checkout)/[a-z-]+: ",
     "expires": "2027-03-31",
     "reason": "CodeQL annotations for the Actions queries. Every alert is triaged: false positives are dismissed with their own justification, the Swift cache alert is fixed in code (see SECURITY.md). The annotation repeats the alert text on every scan and cannot be removed app-side without hiding real findings."
   },

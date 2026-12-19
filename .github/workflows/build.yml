@@ -1220,9 +1220,10 @@ jobs:
 
       # Swift packages (Sentry binaries etc.) resolved into the derived data
       # folder. Release builds (meta output cache=false) never restore a cache and
-      # resolve from scratch, so no cached content can reach a release.
+      # resolve from scratch, so no cached content can reach a release. A manual
+      # dispatch can build any ref, so it neither restores nor writes this cache.
       - name: Swift package cache
-        if: needs.meta.outputs.cache == 'true'
+        if: needs.meta.outputs.cache == 'true' && github.event_name != 'workflow_dispatch'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/macos/SourcePackages

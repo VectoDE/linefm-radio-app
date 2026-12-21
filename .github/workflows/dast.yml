@@ -269,6 +269,9 @@ jobs:
             -keyout "$work/certs/privkey.pem" -out "$work/certs/fullchain.pem" 2>/dev/null
           chmod 644 "$work/certs/"*.pem
           cp deploy/nginx/linefm-app.conf "$work/sites/"
+          # The site config includes snippets/ relative to the directory of the
+          # main config (/work), the same layout as tool/check_hosting_config.sh.
+          cp -r deploy/nginx/snippets "$work/snippets"
           echo '<!doctype html><title>LINEFM</title>' > "$work/www/index.html"
           cat > "$work/nginx.conf" <<'CONF'
           pid /tmp/nginx.pid;
@@ -279,7 +282,6 @@ jobs:
           }
           CONF
           docker run -d --name tls --user 0 -p 127.0.0.1:8443:443 \
-            -v "$GITHUB_WORKSPACE/deploy/nginx/snippets:/etc/nginx/snippets:ro" \
             -v "$work:/work:ro" \
             -v "$work/certs:/etc/letsencrypt/live/app.linefm.de:ro" \
             -v "$work/www:/var/www/linefm-app/current:ro" \

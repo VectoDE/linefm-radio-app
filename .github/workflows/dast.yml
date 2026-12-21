@@ -200,7 +200,10 @@ jobs:
       - name: nuclei
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/nuclei-bin/nuclei" -u http://127.0.0.1:8788             -t "$RUNNER_TEMP/nuclei-templates/http"             -disable-update-check -no-color -silent             -etags dos,fuzz,intrusive,osint             -rate-limit 50 -timeout 10             -jsonl -o out/nuclei.jsonl || true
+          # -jsonl prints every finding to stdout as well; -o already keeps the
+          # same JSONL in out/nuclei.jsonl, so stdout is dropped to keep the job
+          # log free of data dumps that the log gate flags.
+          "$RUNNER_TEMP/nuclei-bin/nuclei" -u http://127.0.0.1:8788             -t "$RUNNER_TEMP/nuclei-templates/http"             -disable-update-check -no-color -silent             -etags dos,fuzz,intrusive,osint             -rate-limit 50 -timeout 10             -jsonl -o out/nuclei.jsonl > /dev/null || true
           touch out/nuclei.jsonl
           total=$(wc -l < out/nuclei.jsonl)
           serious=$(jq -s '[.[] | select(.info.severity == "medium" or .info.severity == "high" or .info.severity == "critical")] | length' out/nuclei.jsonl)
@@ -385,7 +388,7 @@ jobs:
         if: ${{ env.NVD_API_KEY != '' }}
         run: |
           set -euo pipefail
-          for dir in tool/a11y tool/media tool/perf; do
+          for dir in tool/a11y tool/media tool/perf tool/screenshots; do
             npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
           done
 

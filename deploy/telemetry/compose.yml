@@ -71,7 +71,7 @@ services:
   glitchtip:
     <<: *hardening
     # glitchtip/glitchtip 7.x (all-in-one), Stand 18.11.2026
-    image: glitchtip/glitchtip:latest@sha256:c245745b4179667da3aebd73fb8d4f1fd918f7d68ba07d1fd73ea688933b6e01
+    image: glitchtip/glitchtip:latest@sha256:21e73ff06844268d9410c5bf3585fe125452608d1ff88f98d9a0405b9d9d2876
     ports:
       - "127.0.0.1:${GLITCHTIP_PORT:-8000}:8000"
     environment:

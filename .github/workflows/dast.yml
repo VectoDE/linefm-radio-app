@@ -308,7 +308,11 @@ jobs:
       - name: testssl.sh
         run: |
           mkdir -p out
+          # --add-ca: the throwaway certificate from the step above is trusted
+          # for this scan, so the overall grade rates the TLS configuration and
+          # not the deliberately self-signed certificate.
           "$RUNNER_TEMP/testssl/testssl.sh" --quiet --warnings off --color 0 --ip 127.0.0.1 \
+            --add-ca "$RUNNER_TEMP/tls/certs/fullchain.pem" \
             --jsonfile out/testssl.json --htmlfile out/testssl.html app.linefm.de:8443 > out/testssl.txt || true
           test -s out/testssl.json || { echo "::error::testssl.sh wrote no report"; exit 1; }
 

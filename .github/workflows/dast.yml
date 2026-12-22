@@ -200,7 +200,10 @@ jobs:
       - name: nuclei
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/nuclei-bin/nuclei" -u http://127.0.0.1:8788             -t "$RUNNER_TEMP/nuclei-templates/http"             -disable-update-check -no-color -silent             -etags dos,fuzz,intrusive,osint             -rate-limit 50 -timeout 10             -jsonl -o out/nuclei.jsonl || true
+          # -jsonl prints every finding to stdout as well; -o already keeps the
+          # same JSONL in out/nuclei.jsonl, so stdout is dropped to keep the job
+          # log free of data dumps that the log gate flags.
+          "$RUNNER_TEMP/nuclei-bin/nuclei" -u http://127.0.0.1:8788             -t "$RUNNER_TEMP/nuclei-templates/http"             -disable-update-check -no-color -silent             -etags dos,fuzz,intrusive,osint             -rate-limit 50 -timeout 10             -jsonl -o out/nuclei.jsonl > /dev/null || true
           touch out/nuclei.jsonl
           total=$(wc -l < out/nuclei.jsonl)
           serious=$(jq -s '[.[] | select(.info.severity == "medium" or .info.severity == "high" or .info.severity == "critical")] | length' out/nuclei.jsonl)
@@ -269,6 +272,9 @@ jobs:
             -keyout "$work/certs/privkey.pem" -out "$work/certs/fullchain.pem" 2>/dev/null
           chmod 644 "$work/certs/"*.pem
           cp deploy/nginx/linefm-app.conf "$work/sites/"
+          # The site config includes snippets/ relative to the directory of the
+          # main config (/work), the same layout as tool/check_hosting_config.sh.
+          cp -r deploy/nginx/snippets "$work/snippets"
           echo '<!doctype html><title>LINEFM</title>' > "$work/www/index.html"
           cat > "$work/nginx.conf" <<'CONF'
           pid /tmp/nginx.pid;
@@ -279,7 +285,6 @@ jobs:
           }
           CONF
           docker run -d --name tls --user 0 -p 127.0.0.1:8443:443 \
-            -v "$GITHUB_WORKSPACE/deploy/nginx/snippets:/etc/nginx/snippets:ro" \
             -v "$work:/work:ro" \
             -v "$work/certs:/etc/letsencrypt/live/app.linefm.de:ro" \
             -v "$work/www:/var/www/linefm-app/current:ro" \
@@ -303,7 +308,11 @@ jobs:
       - name: testssl.sh
         run: |
           mkdir -p out
+          # --add-ca: the throwaway certificate from the step above is trusted
+          # for this scan, so the overall grade rates the TLS configuration and
+          # not the deliberately self-signed certificate.
           "$RUNNER_TEMP/testssl/testssl.sh" --quiet --warnings off --color 0 --ip 127.0.0.1 \
+            --add-ca "$RUNNER_TEMP/tls/certs/fullchain.pem" \
             --jsonfile out/testssl.json --htmlfile out/testssl.html app.linefm.de:8443 > out/testssl.txt || true
           test -s out/testssl.json || { echo "::error::testssl.sh wrote no report"; exit 1; }
 
@@ -383,7 +392,7 @@ jobs:
         if: ${{ env.NVD_API_KEY != '' }}
         run: |
           set -euo pipefail
-          for dir in tool/a11y tool/media tool/perf; do
+          for dir in tool/a11y tool/media tool/perf tool/screenshots; do
             npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
           done
 

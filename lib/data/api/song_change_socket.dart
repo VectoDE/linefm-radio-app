@@ -272,9 +272,13 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
   void _onMessage(Object? data) {
     // The cap counts UTF-8 bytes, not UTF-16 code units: a String of
     // maxMessageBytes characters can be up to four times as large on the wire.
+    // The UTF-16 length is a lower bound of the UTF-8 length, so an oversized
+    // string is rejected without encoding it.
     final int bytes;
     if (data is String) {
-      bytes = utf8.encode(data).length;
+      bytes = data.length > maxMessageBytes
+          ? data.length
+          : utf8.encode(data).length;
     } else if (data is List<int>) {
       bytes = data.length;
     } else {

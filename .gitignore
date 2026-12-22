@@ -3,6 +3,12 @@
 *.log
 *.pyc
 *.swp
+*.tmp
+*.bak
+__pycache__/
+.venv/
+Thumbs.db
+node_modules/
 .DS_Store
 .atom/
 .build/

@@ -16,7 +16,13 @@
 *.wasm binary
 *.jar binary
 *.keystore binary
+*.webp binary
+*.dmg binary
+*.exe binary
+*.sh text eol=lf
 
 # Generierte Lokalisierung: immer LF (flutter gen-l10n/build schreibt sonst je
 # nach Plattform andere Zeilenenden und erzeugt Diffs).
 lib/l10n/gen/* text eol=lf
+lib/l10n/gen/** linguist-generated
+docs/** linguist-documentation

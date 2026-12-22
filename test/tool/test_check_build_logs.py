@@ -127,13 +127,8 @@ class RepositoryAllowListTest(unittest.TestCase):
 
     HARDEN_LINE = "Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT"
 
-    def test_harden_runner_log_stream_warning_is_allowed_for_prefixed_macos_jobs(self) -> None:
-        allow, problems = cbl.load_allowlist(cbl.DEFAULT_ALLOWLIST)
-        self.assertEqual(problems, [])
-        # Job log files are named after the full job name, workflow prefix included.
-        for job in ("Build___macOS_setup_UI", "Build___macOS_app", "macOS_Gatekeeper__title_bar_and_icon"):
-            self.assertEqual(hits(self.HARDEN_LINE, allow=allow, job=job), [], job)
-        self.assertEqual(len(hits(self.HARDEN_LINE, allow=allow, job="Build___Windows")), 1)
+    # The harden-runner log-stream warning is no longer allow-listed: its
+    # upstream fix is in harden-runner 2.24.0 (on main since 21.12.2026).
 
 
 class AnnotationTest(unittest.TestCase):

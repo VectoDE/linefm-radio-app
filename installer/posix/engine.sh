@@ -606,7 +606,7 @@ cmd_install() {
         printf "progress %d %d\n", base + done, grand; fflush()
         if (system("grep -qx cancel \"" ctl "\"") == 0) exit
       }
-    }' 
+    }'
   if cancel_requested; then
     emit "phase rollback"
     rm -rf "$STAGING"

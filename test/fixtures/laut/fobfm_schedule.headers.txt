@@ -12,7 +12,7 @@ Age: 11
 cache-control: public, must-revalidate, max-age=5100
 etag: "d41d8cd98f00b204e9800998ecf8427e"
 expires: Thu, 26 Nov 2026 00:20:24 GMT
-location: 
+location:
 Server: cloudflare
 via: 1.1 api-frontend-57f55468c6-pxhd2 (Varnish/7.7)
 x-cache: HIT

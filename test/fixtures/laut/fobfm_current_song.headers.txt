@@ -11,7 +11,7 @@ Age: 64
 Cache-Control: public, must-revalidate
 etag: W/"4a1bcde92b5999ab6606ce55a984780f"
 expires: Wed, 18 Nov 2026 20:18:16 GMT
-location: 
+location:
 Server: cloudflare
 vary: Accept-Encoding
 via: 1.1 api-frontend-57f55468c6-pxhd2 (Varnish/7.7)

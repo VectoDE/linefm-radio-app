@@ -12,7 +12,7 @@ cache-control: public, must-revalidate, max-age=4500
 etag: W/"e1cd1bdaad46c3ed1d46955b3ab30ce1"
 Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 expires: Thu, 26 Nov 2026 00:10:23 GMT
-location: 
+location:
 Server: cloudflare
 vary: Accept-Encoding
 via: 1.1 api-frontend-57f55468c6-pxhd2 (Varnish/7.7)

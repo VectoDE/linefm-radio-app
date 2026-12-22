@@ -154,7 +154,7 @@ for i in $(seq 1 "$runs"); do
   layer="$(surface_layer)"
   # Evidence of what the measurement acts on: screen and view tree.
   adb exec-out screencap -p >"$raw/$label-run$i-start.png" || true
-  adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '' >"$raw/$label-run$i-start.xml" || true
+  adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '\r' >"$raw/$label-run$i-start.xml" || true
   if [ -z "$layer" ]; then
     echo "no valid SurfaceFlinger layer SurfaceView[$package/$package$activity] found" >&2
     exit 1

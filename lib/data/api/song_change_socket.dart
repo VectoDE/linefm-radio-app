@@ -270,23 +270,25 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
   static const int maxMessageBytes = 64 * 1024;
 
   void _onMessage(Object? data) {
-    // Oversized messages are dropped unread (no song change is that big).
-    if ((data is String && data.length > maxMessageBytes) ||
-        (data is List<int> && data.length > maxMessageBytes)) {
-      logInfo('WebSocket: message too large, dropped');
-      return;
-    }
-    final String text;
+    // The cap counts UTF-8 bytes, not UTF-16 code units: a String of
+    // maxMessageBytes characters can be up to four times as large on the wire.
+    // The UTF-16 length is a lower bound of the UTF-8 length, so an oversized
+    // string is rejected without encoding it.
+    final int bytes;
     if (data is String) {
-      text = data;
+      bytes = data.length > maxMessageBytes
+          ? data.length
+          : utf8.encode(data).length;
     } else if (data is List<int>) {
-      text = utf8.decode(data, allowMalformed: true);
+      bytes = data.length;
     } else {
       return;
     }
     _receivedSinceOpen = true;
     _failures = 0;
-    guard.record(text.length);
+    // Dropped frames count against the traffic budget too, otherwise a flood
+    // of oversized frames would never trip it.
+    guard.record(bytes);
     if (guard.exceeded) {
       logInfo(
         'WebSocket: traffic budget exceeded '
@@ -295,6 +297,13 @@ class WebSocketSongChangeSocket implements SongChangeSocket {
       unawaited(_teardown().then((_) => _blockByTraffic()));
       return;
     }
+    if (bytes > maxMessageBytes) {
+      logInfo('WebSocket: message too large, dropped');
+      return;
+    }
+    final String text = data is String
+        ? data
+        : utf8.decode(data as List<int>, allowMalformed: true);
     for (final song in LautParsers.parseSongChangeFrame(text, slugs)) {
       _changes.add(
         SongChange(

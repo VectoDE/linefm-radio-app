@@ -155,6 +155,30 @@ void main() {
       await socket.dispose();
     });
 
+    test('drops messages above the byte cap even below the code-unit cap', () async {
+      final socket = WebSocketSongChangeSocket(
+        uri: uri(),
+        guard: TrafficGuard(platformAllowed: true),
+      );
+      final got = <SongChange>[];
+      final sub = socket.changes.listen(got.add);
+      await socket.connect();
+      await until(() => clients.isNotEmpty);
+      // Half the cap in UTF-16 code units, more than the cap in UTF-8 bytes.
+      final huge =
+          '{"id":1,"type":"song","title":"${'\u00e4' * (WebSocketSongChangeSocket.maxMessageBytes ~/ 2 + 1)}",'
+          '"artist":{"name":"Y"},"station":"linefm","started_at":"2026-11-18 21:14:00 +0100",'
+          '"ends_at":"2026-11-18 21:17:10 +0100"}';
+      expect(huge.length, lessThan(WebSocketSongChangeSocket.maxMessageBytes));
+      clients.single.add(huge);
+      clients.single.add(_linefm);
+      await until(() => got.isNotEmpty);
+      expect(got.single.track.title, 'River');
+      expect(socket.state, SongChangeSocketState.connected);
+      await sub.cancel();
+      await socket.dispose();
+    });
+
     test('traffic budget exceeded -> disconnected, polling only', () async {
       final socket = WebSocketSongChangeSocket(
         uri: uri(),

@@ -52,24 +52,6 @@
     "reason": "The iOS job is an unsigned compile check by design (no signing secrets outside releases); Flutter prints this notice for every --no-codesign build."
   },
   {
-    "pattern": "^/.+/sentry_flutter-\\d+\\.\\d+\\.\\d+/Sources/sentry_flutter_objc/include/SentryFlutterReplayScreenshotProvider\\.h:\\d+:\\d+: warning: pointer is missing a nullability type specifier",
-    "job": "iOS.(widget.light.and.dark|accessibility.audit)",
-    "expires": "2027-02-28",
-    "reason": "Header of sentry_flutter 10.7.0 (latest) compiled into the Runner for the widget snapshot test and the accessibility audit UI test; the plugin's own Objective-C lacks a nullability annotation. A third-party source file, so no app-side change removes it."
-  },
-  {
-    "pattern": "^1 warning generated\\.$",
-    "job": "iOS.(widget.light.and.dark|accessibility.audit)",
-    "expires": "2027-02-28",
-    "reason": "Summary line of the single sentry_flutter header warning allow-listed above; it disappears with it. sentry_flutter 10.7.0 is the latest release, a command-line OTHER_CFLAGS suppression does not reach the Swift package target."
-  },
-  {
-    "pattern": "^Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT$",
-    "job": "iOS.(widget.light.and.dark|accessibility.audit|.compile.check)",
-    "expires": "2027-02-28",
-    "reason": "Printed by the Post step of step-security/harden-runner on the macOS runner when its system-log query times out after the job (seen on the widget, accessibility audit and unsigned compile check jobs while the job itself succeeds). Only the hardening report is lost, no build or test result. No app-side change removes it; re-check with the next harden-runner release."
-  },
-  {
     "pattern": "^Warning: 'no file associated with this alert' is not a valid URI in 'instance\\.runs\\[\\d+\\]\\.results\\[\\d+\\]\\.locations\\[0\\]\\.physicalLocation\\.artifactLocation\\.uri'\\.$",
     "job": "Scorecard",
     "expires": "2027-02-28",
@@ -127,18 +109,6 @@
     "job": "Build(.and.upload)?.snap",
     "expires": "2027-02-28",
     "reason": "snapcraft warns about license: Proprietary but rejects the lowercase 'proprietary' it suggests when packing (unknown license). The app has no SPDX licence; Proprietary is the only value snapcraft accepts."
-  },
-  {
-    "pattern": "^Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT$",
-    "job": "macOS.(setup.UI|app|Gatekeeper)",
-    "expires": "2027-02-28",
-    "reason": "Printed by the post step of step-security/harden-runner v2.23.0 on macOS runners (setup UI and Gatekeeper evidence jobs): after the job it dumps the agent's unified log via a spawnSync shell call with a fixed timeout, which can time out on a busy runner. Purely diagnostic output of a third-party action, not of the build; the action documents no input that turns it off."
-  },
-  {
-    "pattern": "\\blevel=WARN msg=\"(pid reused|existing process not stopped, resetting it|Process event is older than \\d+ seconds)",
-    "job": "Windows",
-    "expires": "2027-02-28",
-    "reason": "The post step of step-security/harden-runner v2.23.0 dumps its Windows agent log into the job log; the agent warns each time Windows reuses a process id between its polls (1000+ lines per job, from build tools such as rustc, cmake and git). Process tracking of the third-party agent, not output of our build, and the action has no input to lower its log level. Re-check with the next harden-runner release."
   },
   {
     "pattern": "^w: \\S+ Deprecated 'org\\.jetbrains\\.kotlin\\.android' plugin usage$",

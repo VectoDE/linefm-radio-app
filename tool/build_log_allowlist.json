@@ -388,5 +388,10 @@
     "job": "Windows",
     "expires": "2027-02-28",
     "reason": "The post step of step-security/harden-runner v2.23.0 dumps its Windows agent log into the job log; the agent warns each time Windows reuses a process id between its polls (1000+ lines per job, from build tools such as rustc, cmake and git). Process tracking of the third-party agent, not output of our build, and the action has no input to lower its log level. Re-check with the next harden-runner release."
+  },
+  {
+    "pattern": "\\blevel=ERROR msg=\"error sending nw connection event\"",
+    "expires": "2027-03-31",
+    "reason": "harden-runner 2.24.0 (latest release) fails to report one network event to its own agent log; it is not app output and does not affect the run. Upstream owner: step-security/harden-runner. Re-check at expiry."
   }
 ]

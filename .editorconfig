@@ -11,5 +11,18 @@ trim_trailing_whitespace = true
 [*.{kt,kts,java,gradle,swift}]
 indent_size = 4
 
+# Xcode writes these files with tabs.
+[*.{pbxproj,plist,entitlements,xcprivacy,xcsettings}]
+indent_style = tab
+indent_size = 4
+
+[ios/Flutter/AppFrameworkInfo.plist]
+indent_style = space
+indent_size = 2
+
+# Upstream licence texts are kept byte for byte.
+[OFL.txt]
+trim_trailing_whitespace = false
+
 [*.md]
 trim_trailing_whitespace = false

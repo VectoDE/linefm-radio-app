@@ -166,7 +166,7 @@ void main() {
       await until(() => clients.isNotEmpty);
       // Half the cap in UTF-16 code units, more than the cap in UTF-8 bytes.
       final huge =
-          '{"id":1,"type":"song","title":"${'ä' * (WebSocketSongChangeSocket.maxMessageBytes ~/ 2 + 1)}",'
+          '{"id":1,"type":"song","title":"${'\u00e4' * (WebSocketSongChangeSocket.maxMessageBytes ~/ 2 + 1)}",'
           '"artist":{"name":"Y"},"station":"linefm","started_at":"2026-11-18 21:14:00 +0100",'
           '"ends_at":"2026-11-18 21:17:10 +0100"}';
       expect(huge.length, lessThan(WebSocketSongChangeSocket.maxMessageBytes));

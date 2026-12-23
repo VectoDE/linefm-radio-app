@@ -110,6 +110,11 @@ def test_matches_star_stops_at_a_slash() -> None:
     assert cce.matches("lib/**", "lib/app/main.dart")
 
 
+def test_matches_question_mark_is_one_character() -> None:
+    assert cce.matches("file?.txt", "file1.txt")
+    assert not cce.matches("file?.txt", "file12.txt")
+
+
 def test_main_guard_with_custom_editorconfig(tmp_path: Path, monkeypatch, capsys) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()

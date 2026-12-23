@@ -398,12 +398,12 @@
     "pattern": "^Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT$",
     "job": "iOS.(widget.light.and.dark|accessibility.audit|.compile.check)",
     "expires": "2027-02-28",
-    "reason": "harden-runner v2.24.0 (the pinned SHA, cut 2026-12-02) still prints this on macOS post-steps when the system log stream times out (upstream issue #727). The fix is upstream after v2.24.0, so re-check when the workflow pin moves."
+    "reason": "harden-runner v2.24.0 (the pinned SHA, cut 2026-12-02) still prints this on macOS post-steps when the system log stream times out (upstream: step-security/harden-runner). The fix is upstream after v2.24.0, so re-check when the workflow pin moves."
   },
   {
     "pattern": "^Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT$",
     "job": "macOS.(setup.UI|app|Gatekeeper)",
     "expires": "2027-02-28",
-    "reason": "harden-runner v2.24.0 (the pinned SHA, cut 2026-12-02) still prints this on macOS post-steps when the system log stream times out (upstream issue #727). The fix is upstream after v2.24.0, so re-check when the workflow pin moves."
+    "reason": "harden-runner v2.24.0 (the pinned SHA, cut 2026-12-02) still prints this on macOS post-steps when the system log stream times out (upstream: step-security/harden-runner). The fix is upstream after v2.24.0, so re-check when the workflow pin moves."
   }
 ]

@@ -128,7 +128,7 @@ class RepositoryAllowListTest(unittest.TestCase):
     HARDEN_LINE = "Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT"
 
     # The harden-runner log-stream warning stays allow-listed until the
-    # workflow pin includes the upstream fix (issue #727).
+    # workflow pin includes the upstream fix (a newer harden-runner release).
 
 
 class AnnotationTest(unittest.TestCase):

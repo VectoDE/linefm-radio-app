@@ -73,7 +73,7 @@ fresh_adb_key() {
 }
 
 booted() {
-  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ]
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]
 }
 
 # Starts the emulator and waits a bounded time for the boot to complete.

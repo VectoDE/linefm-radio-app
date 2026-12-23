@@ -69,6 +69,10 @@ jobs:
       - name: Documentation links and language pairs
         run: python3 tool/check_docs.py
 
+      # Index content, so a core.autocrlf checkout does not produce false findings.
+      - name: Editorconfig
+        run: python3 tool/check_editorconfig.py
+
       # GitHub Actions files are English only.
       - name: English GitHub Actions
         run: python3 tool/check_english_ci.py

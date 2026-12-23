@@ -46,8 +46,7 @@ hex_to_der() { # <hex> <out>; only for public data
 }
 
 bin_to_hex() { # <file>
-  od -An -v -tx1 "$1" | tr -d '
-'
+  od -An -v -tx1 "$1" | tr -d '[:space:]'
 }
 
 # Writes the private key as PEM to $work/key.pem.

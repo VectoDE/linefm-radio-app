@@ -393,5 +393,17 @@
     "pattern": "\\blevel=ERROR msg=\"error sending nw connection event\"",
     "expires": "2027-03-31",
     "reason": "harden-runner 2.24.0 (latest release) fails to report one network event to its own agent log; it is not app output and does not affect the run. Upstream owner: step-security/harden-runner. Re-check at expiry."
+  },
+  {
+    "pattern": "^Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT$",
+    "job": "iOS.(widget.light.and.dark|accessibility.audit|.compile.check)",
+    "expires": "2027-02-28",
+    "reason": "harden-runner v2.24.0 (the pinned SHA, cut 2026-12-02) still prints this on macOS post-steps when the system log stream times out (upstream issue #727). The fix is upstream after v2.24.0, so re-check when the workflow pin moves."
+  },
+  {
+    "pattern": "^Warning: Could not fetch system log stream: spawnSync /bin/sh ETIMEDOUT$",
+    "job": "macOS.(setup.UI|app|Gatekeeper)",
+    "expires": "2027-02-28",
+    "reason": "harden-runner v2.24.0 (the pinned SHA, cut 2026-12-02) still prints this on macOS post-steps when the system log stream times out (upstream issue #727). The fix is upstream after v2.24.0, so re-check when the workflow pin moves."
   }
 ]

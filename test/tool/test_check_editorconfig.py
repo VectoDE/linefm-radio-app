@@ -7,9 +7,13 @@ Run from the repository root:
 from __future__ import annotations
 
 import importlib.util
+import runpy
 import subprocess
+import sys
 from pathlib import Path
 from types import ModuleType
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "tool" / "check_editorconfig.py"
@@ -92,3 +96,31 @@ def test_main_is_clean_without_findings(tmp_path: Path) -> None:
 
 def test_main_fails_without_editorconfig(tmp_path: Path) -> None:
     assert cce.main(["--root", str(tmp_path)]) == 1
+
+
+def test_load_skips_comments_and_blank_lines(tmp_path: Path) -> None:
+    cfg = tmp_path / ".editorconfig"
+    cfg.write_text("# Kommentar\n\n[*]\ninsert_final_newline = true\n", encoding="utf-8")
+    assert cce.load(cfg) == [("*", {"insert_final_newline": "true"})]
+
+
+def test_matches_star_stops_at_a_slash() -> None:
+    assert cce.matches("lib/*", "lib/main.dart")
+    assert not cce.matches("lib/*", "lib/app/main.dart")
+    assert cce.matches("lib/**", "lib/app/main.dart")
+
+
+def test_main_guard_with_custom_editorconfig(tmp_path: Path, monkeypatch, capsys) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "good.txt").write_text("a\n", encoding="utf-8")
+    git(repo, "init")
+    git(repo, "add", ".")
+    cfg = tmp_path / "custom.editorconfig"
+    cfg.write_text("root = true\n[*]\ninsert_final_newline = true\n", encoding="utf-8")
+    monkeypatch.setattr(
+        sys, "argv", ["check_editorconfig.py", "--root", str(repo), "--editorconfig", str(cfg)])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_path(str(SCRIPT), run_name="__main__")
+    assert exc.value.code == 0
+    assert "checked 1 files: 0 finding(s)" in capsys.readouterr().out

@@ -26,3 +26,11 @@ trim_trailing_whitespace = false
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Git checks these out with CRLF (.gitattributes).
+[*.{ps1,bat,cmd}]
+end_of_line = crlf
+
+# Test fixtures mirror real recordings (HTTP headers keep their spaces).
+[test/fixtures/**]
+trim_trailing_whitespace = false

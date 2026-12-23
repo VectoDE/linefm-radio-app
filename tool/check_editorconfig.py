@@ -15,7 +15,6 @@ Prints one ::error line per finding and exits 1 when there is one.
 from __future__ import annotations
 
 import argparse
-import fnmatch
 import re
 import subprocess
 import sys
@@ -36,13 +35,32 @@ def expand(pattern: str) -> list[str]:
     return out
 
 
+def glob_regex(pattern: str) -> str:
+    """An editorconfig glob as a regex: '*' stops at '/', '**' crosses it."""
+    out = []
+    index = 0
+    while index < len(pattern):
+        char = pattern[index]
+        if char == "*":
+            if pattern[index:index + 2] == "**":
+                out.append(".*")
+                index += 2
+                continue
+            out.append("[^/]*")
+        elif char == "?":
+            out.append("[^/]")
+        else:
+            out.append(re.escape(char))
+        index += 1
+    return "".join(out)
+
+
 def matches(pattern: str, rel: str) -> bool:
     """Does an editorconfig pattern apply to the repository-relative path?"""
     for variant in expand(pattern):
-        if "/" in variant:
-            if fnmatch.fnmatch(rel, variant):
-                return True
-        elif fnmatch.fnmatch(rel.rsplit("/", 1)[-1], variant):
+        regex = glob_regex(variant)
+        name = rel if "/" in variant else rel.rsplit("/", 1)[-1]
+        if re.fullmatch(regex, name):
             return True
     return False
 
@@ -116,12 +134,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error::no .editorconfig at {config}")
         return 1
     sections = load(config)
+    files = tracked(args.root)
     count = 0
-    for rel in tracked(args.root):
+    for rel in files:
         for finding in findings(rel, index_content(args.root, rel), sections):
             print(f"::error file={rel}::{finding}")
             count += 1
-    print(f"checked {len(tracked(args.root))} files: {count} finding(s)")
+    print(f"checked {len(files)} files: {count} finding(s)")
     return 1 if count else 0
 
 

@@ -53,7 +53,7 @@ services:
   umami-db:
     <<: [*hardening, *privdrop_caps]
     # postgres:18-alpine, Stand 18.11.2026
-    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_DB: umami
       POSTGRES_USER: umami
@@ -97,7 +97,7 @@ services:
 
   glitchtip-db:
     <<: [*hardening, *privdrop_caps]
-    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     # GlitchTip uses partitioned tables and needs more locks.
     command: ["postgres", "-c", "max_locks_per_transaction=512"]
     environment:
